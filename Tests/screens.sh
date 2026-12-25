@@ -31,6 +31,15 @@ for i in 0 59 119; do
 done
 echo "Studio export, styles, preset, garden checks passed"
 xcrun simctl io "$UDID" screenshot "Screens/LayerStudio.png"
+SIMCTL_CHILD_PREVIEW_TAB=17 xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
+for attempt in {1..90}; do
+  if [ -s "$data/Documents/AlbumReady" ]; then break; fi
+  sleep 1
+done
+test -s "$data/Documents/AlbumReady"
+echo "Album timeline import, edit, thumbnail, reload and removal passed"
+sleep 6
+xcrun simctl io "$UDID" screenshot "Screens/AlbumTimeline.png"
 for tab in 0 1 2 3 4 5 6 7 8 9; do
   SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
   if [ "$tab" = 5 ]; then sleep 42; elif [ "$tab" = 9 ]; then sleep 15; else sleep 5; fi

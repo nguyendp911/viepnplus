@@ -308,6 +308,7 @@ struct Settings:View {
                 NavigationLink {LockStudio(selected:b.day,events:b.events)} label:{ArtRow(art:"Tiles",title:"Màn hình khóa",subtitle:"Hình nền toàn màn hình và widget")}
                 NavigationLink("Gia phả"){Lineage()}
                 NavigationLink("Khu vườn và báo cáo"){LifeGarden()}
+                NavigationLink {AlbumTimeline()} label:{Label("Album Timeline",systemImage:"tree.fill")}
                 NavigationLink("Nhật ký và tâm trạng"){DiaryPage()}
                 Toggle("Hiệu ứng chuyển động",isOn:$motion)
                 MotionControls()

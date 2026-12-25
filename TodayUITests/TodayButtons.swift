@@ -11,6 +11,17 @@ final class TodayButtons:XCTestCase {
         button.tap()
         return app
     }
+    @MainActor func testAlbum() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="17"
+        app.launch()
+        let card=app.buttons.matching(identifier:"album.photo").firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout:60))
+        card.tap()
+        XCTAssertTrue(app.navigationBars["Kỷ niệm"].waitForExistence(timeout:25))
+        app.buttons["Xem toàn màn hình"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["album.closeLarge"].firstMatch.waitForExistence(timeout:20))
+    }
     @MainActor func testPhotos() {
         let app = open("home.photos")
         XCTAssertTrue(app.buttons["Đổi tranh"].waitForExistence(timeout:15))

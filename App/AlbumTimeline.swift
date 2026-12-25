@@ -1,0 +1,372 @@
+import SwiftUI
+import PhotosUI
+import ImageIO
+
+struct TreePhoto:Identifiable,Codable,Equatable,Sendable {
+    var id=UUID()
+    var day:Int
+    var stamp=Date()
+    var caption=""
+    var favorite=false
+    var journal=false
+    var month:Int {let d=Day(day); return d.y*100+d.m}
+}
+
+actor AlbumFiles {
+    let root:URL
+    init(root:URL=URL.documentsDirectory.appendingPathComponent("AlbumTimeline",isDirectory:true)) {self.root=root}
+    private func path(_ id:UUID,_ ext:String)->URL {
+        root.appendingPathComponent(id.uuidString+"."+ext)
+    }
+    func update(_ photo:TreePhoto)throws {
+        guard !photo.journal,Day.range.contains(photo.day) else{throw CocoaError(.fileWriteUnknown)}
+        try JSONEncoder().encode(photo).write(to:path(photo.id,"json"),options:[.atomic,.completeFileProtection])
+    }
+    func remove(_ photo:TreePhoto)throws {
+        guard !photo.journal else{throw CocoaError(.fileWriteUnknown)}
+        let fm=FileManager.default
+        let pic=path(photo.id,"jpg")
+        if fm.fileExists(atPath:pic.path){try fm.removeItem(at:pic)}
+        try fm.removeItem(at:path(photo.id,"json"))
+    }
+    private func note(_ day:Int)throws->DiaryNote {
+        let file=URL.documentsDirectory.appendingPathComponent("NhatKy-\(day).json")
+        return try JSONDecoder().decode(DiaryNote.self,from:Data(contentsOf:file))
+    }
+    func list(journals:Bool)throws->([TreePhoto],Int) {
+        let fm=FileManager.default
+        try fm.createDirectory(at:root,withIntermediateDirectories:true)
+        var items:[TreePhoto]=[]
+        var skipped=0
+        for file in try fm.contentsOfDirectory(at:root,includingPropertiesForKeys:nil) where file.pathExtension=="json" {
+            guard let bytes=try? Data(contentsOf:file),let item=try? JSONDecoder().decode(TreePhoto.self,from:bytes),
+                  Day.range.contains(item.day), !item.journal, file.lastPathComponent==item.id.uuidString+".json",
+                  fm.fileExists(atPath:path(item.id,"jpg").path) else{skipped+=1;continue}
+            items.append(item)
+        }
+        if journals {
+            for file in try fm.contentsOfDirectory(at:URL.documentsDirectory,includingPropertiesForKeys:nil) {
+                let name=file.lastPathComponent
+                guard name.hasPrefix("NhatKy-"),name.hasSuffix(".json"),let id=Int(name.dropFirst(7).dropLast(5)),Day.range.contains(id) else{continue}
+                guard let entry=try? note(id) else{skipped+=1;continue}
+                if entry.photo != nil {items.append(TreePhoto(day:id,stamp:Day(id).date,caption:String(entry.words.prefix(180)),journal:true))}
+            }
+        }
+        return (items,skipped)
+    }
+    private func resized(_ src:CGImageSource,_ size:Int)throws->Data {
+        let options:[CFString:Any]=[kCGImageSourceCreateThumbnailFromImageAlways:true,kCGImageSourceCreateThumbnailWithTransform:true,kCGImageSourceThumbnailMaxPixelSize:size]
+        guard let image=CGImageSourceCreateThumbnailAtIndex(src,0,options as CFDictionary),
+              let data=UIImage(cgImage:image).jpegData(compressionQuality:0.88) else{throw CocoaError(.fileReadCorruptFile)}
+        return data
+    }
+    func display(_ photo:TreePhoto,large:Bool)throws->Data {
+        let data:Data
+        if photo.journal {
+            guard let bytes=try note(photo.day).photo else{throw CocoaError(.fileNoSuchFile)}
+            data=bytes
+        } else {data=try Data(contentsOf:path(photo.id,"jpg"),options:.mappedIfSafe)}
+        if large{return data}
+        guard let src=CGImageSourceCreateWithData(data as CFData,nil) else{throw CocoaError(.fileReadCorruptFile)}
+        return try resized(src,480)
+    }
+    @discardableResult func add(_ bytes:Data,day:Int?=nil,caption:String="")throws->TreePhoto {
+        guard let src=CGImageSourceCreateWithData(bytes as CFData,nil) else{throw CocoaError(.fileReadCorruptFile)}
+        var captured:Date?
+        if let info=CGImageSourceCopyPropertiesAtIndex(src,0,nil) as? [CFString:Any],
+           let exif=info[kCGImagePropertyExifDictionary] as? [CFString:Any],
+           let value=exif[kCGImagePropertyExifDateTimeOriginal] as? String {
+            let fmt=DateFormatter()
+            fmt.locale=Locale(identifier:"en_US_POSIX")
+            fmt.timeZone=zone
+            fmt.dateFormat="yyyy:MM:dd HH:mm:ss"
+            captured=fmt.date(from:value)
+        }
+        let stamp=captured ?? Date()
+        let item=TreePhoto(day:day ?? min(Day.today.id,Day(stamp).safe.id),stamp:stamp,caption:caption)
+        let dest=path(item.id,"jpg")
+        try FileManager.default.createDirectory(at:root,withIntermediateDirectories:true)
+        try resized(src,2400).write(to:dest,options:[.atomic,.completeFileProtection])
+        do {try update(item)} catch {try? FileManager.default.removeItem(at:dest);throw error}
+        return item
+    }
+}
+
+private struct MemoryImage:View {
+    let photo:TreePhoto
+    let files:AlbumFiles
+    var large=false
+    @State private var image:UIImage?
+    @State private var failed=false
+    var body:some View {
+        ZStack {
+            if let image=image {
+                Image(uiImage:image).resizable().aspectRatio(contentMode:large ? .fit:.fill)
+            } else if failed {Image(systemName:"photo.badge.exclamationmark")}
+            else {ProgressView()}
+        }.task(id:photo.id) {
+            image=nil;failed=false
+            let data=try? await files.display(photo,large:large)
+            guard !Task.isCancelled else{return}
+            image=data.flatMap{UIImage(data:$0)}
+            failed=image==nil
+        }
+    }
+}
+
+private struct MemoryBranch:View {
+    let item:TreePhoto
+    let left:Bool
+    let files:AlbumFiles
+    private var picture:some View {
+        Color.clear.frame(maxWidth:.infinity).frame(height:166)
+            .overlay{MemoryImage(photo:item,files:files)}
+            .clipShape(RoundedRectangle(cornerRadius:15))
+            .padding(5).background(.white,in:RoundedRectangle(cornerRadius:20))
+            .shadow(color:.black.opacity(0.14),radius:6,y:4)
+            .rotationEffect(.degrees(left ? -3:3))
+    }
+    private var label:some View {
+        let d=Day(item.day)
+        return VStack(alignment:left ? .leading:.trailing,spacing:5) {
+            Text(weekdays[d.week]).font(.caption.bold()).foregroundStyle(.secondary)
+            Text("\(d.d) tháng \(d.m)").font(.system(.title3,design:.serif).bold()).foregroundStyle(pine)
+            if !item.caption.isEmpty {Text(item.caption).font(.subheadline).lineLimit(3)}
+            if item.journal {Label("Nhật ký",systemImage:"book.closed").font(.caption)}
+            if item.favorite {Image(systemName:"heart.fill").foregroundStyle(vermilion)}
+        }.multilineTextAlignment(left ? .leading:.trailing).frame(maxWidth:.infinity,alignment:left ? .leading:.trailing)
+    }
+    var body:some View {
+        HStack(spacing:0) {
+            if left {picture.padding(.vertical,12)} else {label}
+            ZStack {
+                Rectangle().fill(pine.opacity(0.65)).frame(width:4)
+                Path { p in
+                    p.move(to:CGPoint(x:24,y:44))
+                    p.addQuadCurve(to:CGPoint(x:left ? 0:48,y:13),control:CGPoint(x:24,y:18))
+                }.stroke(pine,lineWidth:2.5).frame(width:48,height:64)
+                Image(systemName:"leaf.fill").foregroundStyle(pine).rotationEffect(.degrees(left ? 100:0)).offset(x:left ? 10:-10,y:1)
+                Circle().fill(wheat).frame(width:12,height:12).overlay(Circle().stroke(pine,lineWidth:2)).offset(y:12)
+            }.frame(width:48)
+            if left {label} else {picture.padding(.vertical,12)}
+        }.fixedSize(horizontal:false,vertical:true).contentShape(Rectangle())
+    }
+}
+
+private struct MemoryDetail:View {
+    @Environment(\.dismiss) var dismiss
+    @State var item:TreePhoto
+    let files:AlbumFiles
+    let changed:()->Void
+    @State private var deleting=false
+    @State private var busy=false
+    @State private var errorText=""
+    @State private var enlarged=false
+    private func finish(_ remove:Bool) {
+        busy=true
+        Task {
+            defer{busy=false}
+            do {
+                if remove {try await files.remove(item)} else {try await files.update(item)}
+                changed()
+                dismiss()
+            } catch {errorText=error.localizedDescription}
+        }
+    }
+    var body:some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment:.leading,spacing:16) {
+                    Button {enlarged=true} label:{
+                        MemoryImage(photo:item,files:files,large:true).frame(maxWidth:.infinity).frame(height:315)
+                            .background(.black,in:RoundedRectangle(cornerRadius:16))
+                    }.accessibilityLabel("Xem toàn màn hình")
+                    if item.journal {
+                        Text("Nhật ký · "+Day(item.day).label).font(.headline)
+                        Text(item.caption)
+                        Text("Chỉnh sửa ảnh này trong Nhật ký.").font(.footnote)
+                    } else {
+                        DatePicker("Ngày kỷ niệm",selection:Binding(get:{Day(item.day).date},set:{item.day=Day($0).safe.id}),in:Day(Day.range.lowerBound).date...Day.today.date,displayedComponents:.date).environment(\.timeZone,zone)
+                        TextField("Viết vài dòng về khoảnh khắc này",text:$item.caption,axis:.vertical)
+                            .lineLimit(2...5).textFieldStyle(.roundedBorder)
+                            .onChange(of:item.caption){_,s in if s.count>180 {item.caption=String(s.prefix(180))}}
+                        Toggle("Yêu thích",isOn:$item.favorite).tint(pine)
+                        Button("Xóa khỏi album",role:.destructive){deleting=true}
+                    }
+                    Text(errorText).foregroundStyle(.red)
+                }.padding().disabled(busy)
+            }.navigationTitle("Kỷ niệm").navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement:.cancellationAction){Button("Đóng"){dismiss()}.disabled(busy)}
+                if !item.journal {
+                    ToolbarItem(placement:.confirmationAction){Button("Lưu"){finish(false)}.disabled(busy)}
+                }
+            }
+            .confirmationDialog("Chỉ xóa bản sao trong ViePN. Ảnh gốc trên iPhone vẫn được giữ.",isPresented:$deleting,titleVisibility:.visible){
+                Button("Xóa bản sao",role:.destructive){finish(true)}
+            }
+            .fullScreenCover(isPresented:$enlarged){
+                ZStack(alignment:.topTrailing){
+                    Color.black.ignoresSafeArea()
+                    MemoryImage(photo:item,files:files,large:true).frame(maxWidth:.infinity,maxHeight:.infinity)
+                    Button("Đóng"){enlarged=false}.accessibilityIdentifier("album.closeLarge").buttonStyle(.borderedProminent).padding()
+                }
+            }
+        }
+    }
+}
+
+struct AlbumTimeline:View {
+    @State private var files=AlbumFiles()
+    @State private var items:[TreePhoto]=[]
+    @State private var picks:[PhotosPickerItem]=[]
+    @State private var selected:TreePhoto?
+    @State private var journals=false
+    @State private var hearts=false
+    @State private var descending=true
+    @State private var year=0
+    @State private var busy=true
+    @State private var message=""
+    @State private var warning=""
+    @State private var progress=""
+    @State private var query=""
+    var showcase=false
+    init(showcase:Bool=false){self.showcase=showcase}
+    private var visible:[TreePhoto] {
+        items.filter { p in
+            (!hearts || p.favorite) && (year==0 || Day(p.day).y==year) &&
+            (query.isEmpty || p.caption.localizedStandardContains(query) || Day(p.day).label.contains(query))
+        }.sorted { a,b in
+            if a.day==b.day {return descending ? a.stamp>b.stamp : a.stamp<b.stamp}
+            return descending ? a.day>b.day : a.day<b.day
+        }
+    }
+    private func refresh() async {
+        busy=true
+        defer{busy=false}
+        do {
+            let (list,missing)=try await files.list(journals:journals)
+            items=list
+            if !list.contains(where:{Day($0.day).y==year}) {year=0}
+            warning=missing==0 ? "":"Không đọc được \(missing) mục."
+        } catch {warning=error.localizedDescription}
+    }
+    private func insert(_ batch:[PhotosPickerItem]) async {
+        busy=true
+        var count=0
+        for (i,p) in batch.enumerated() {
+            progress="Đang thêm \(i+1)/\(batch.count)"
+            do {
+                guard let bytes=try await p.loadTransferable(type:Data.self) else{continue}
+                try await files.add(bytes)
+                count+=1
+            } catch {continue}
+        }
+        picks=[]
+        progress=""
+        message="Đã thêm \(count)/\(batch.count) ảnh."+(count<batch.count ? " Hãy thử chọn lại ảnh chưa thêm được.":"")
+        year=0;hearts=false;query="";descending=true
+        await refresh()
+    }
+    private var controls:some View {
+        VStack(spacing:12) {
+            HStack {
+                Menu {
+                    Picker("Năm",selection:$year){
+                        Text("Mọi năm").tag(0)
+                        ForEach(Set(items.map{Day($0.day).y}).sorted(by:>),id:\.self){n in Text(String(n)).tag(n)}
+                    }
+                    Toggle("Chỉ ảnh yêu thích",isOn:$hearts)
+                    Toggle("Hiện ảnh nhật ký",isOn:$journals)
+                    Toggle("Mới nhất trước",isOn:$descending)
+                } label:{Label(year==0 ? "Mọi năm":String(year),systemImage:"slider.horizontal.3")}
+                Spacer()
+                PhotosPicker(selection:$picks,maxSelectionCount:20,matching:.images){
+                    Label("Thêm ảnh",systemImage:"plus")
+                }.buttonStyle(.borderedProminent).tint(pine)
+            }.disabled(busy)
+            if busy {ProgressView(progress)}
+            if !message.isEmpty {Text(message).font(.footnote)}
+            if !warning.isEmpty {Text(warning).foregroundStyle(.red)}
+            if !items.isEmpty {
+                TextField("Tìm chú thích hoặc ngày",text:$query).textFieldStyle(.roundedBorder)
+            }
+            if hearts || journals || year != 0 || !query.isEmpty {
+                Button("Xóa bộ lọc"+(journals ? " và ẩn nhật ký":"")) {year=0;hearts=false;query="";journals=false}.disabled(busy)
+            }
+        }
+    }
+    private func tree(_ list:[TreePhoto])->some View {
+        let grouped=Dictionary(grouping:list,by:{$0.month})
+        let months=grouped.keys.sorted(by:{descending ? $0>$1:$0<$1})
+        return LazyVStack(spacing:0) {
+            Image(systemName:"tree.fill").font(.largeTitle).foregroundStyle(pine)
+            Text("\(list.count) khoảnh khắc").font(.caption.bold()).padding(.bottom,8)
+            ForEach(months,id:\.self){ month in
+                Text("Tháng \(month%100) · "+String(month/100)).font(.headline)
+                    .padding(.horizontal,18).padding(.vertical,7).foregroundStyle(.white).background(pine,in:Capsule())
+                ForEach(Array((grouped[month] ?? []).enumerated()),id:\.element.id){ i,p in
+                    Button {selected=p} label:{
+                        MemoryBranch(item:p,left:i.isMultiple(of:2),files:files)
+                    }.buttonStyle(.plain).disabled(busy)
+                    .accessibilityLabel(Day(p.day).label+" "+p.caption)
+                    .accessibilityIdentifier("album.photo")
+                }
+            }
+            Image(systemName:"heart.fill").foregroundStyle(vermilion)
+        }
+    }
+    var body:some View {
+        let list=visible
+        ScrollView {
+            VStack(spacing:16) {
+                controls
+                if list.isEmpty && !busy {
+                    ContentUnavailableView(items.isEmpty ? "Cây kỷ niệm":"Không có ảnh phù hợp",systemImage:"tree.fill",description:Text(items.isEmpty ? "Chọn ảnh đầu tiên hoặc bật ảnh nhật ký trong bộ lọc.":"Thử đổi năm hoặc xóa bộ lọc."))
+                } else {tree(list)}
+                Text("Bản sao ảnh lưu trên máy, tối đa 2.400 px. Nếu thiếu ngày chụp, ảnh được xếp theo ngày thêm. Chạm ảnh để xem hoặc sửa ngày.").font(.footnote).foregroundStyle(.secondary)
+            }.padding()
+        }.scrollDismissesKeyboard(.interactively).paper()
+        .navigationTitle("Album Timeline").navigationBarTitleDisplayMode(.inline)
+        .sheet(item:$selected){p in MemoryDetail(item:p,files:files){Task{await refresh()}}}
+        .task {
+            #if targetEnvironment(simulator)
+            if showcase {await demo()}
+            #endif
+            await refresh()
+        }
+        .onChange(of:journals){_,_ in Task{await refresh()}}
+        .onChange(of:picks){_,batch in if !batch.isEmpty {Task{await insert(batch)}}}
+    }
+}
+
+#if targetEnvironment(simulator)
+extension AlbumTimeline {
+    @MainActor func demo() async {
+        let dir=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let temp=AlbumFiles(root:dir)
+        files=temp
+        do {
+            let rice=UIImage(named:"Brocade")!.jpegData(compressionQuality:0.85)!
+            let sea=UIImage(named:"Harbor")!.jpegData(compressionQuality:0.85)!
+            var a=try await temp.add(rice,day:Day.today.id-1,caption:"Mùa vàng trên núi")
+            a.favorite=true
+            a.day=Day.today.id
+            try await temp.update(a)
+            let loaded=try await temp.list(journals:false)
+            precondition(loaded.0 == [a])
+            let thumb=try await temp.display(a,large:false)
+            precondition(UIImage(data:thumb) != nil)
+            let discarded=try await temp.add(sea)
+            try await temp.remove(discarded)
+            let after=try await temp.list(journals:false)
+            precondition(after.0.count==1 && after.0.first==a)
+            try await temp.add(sea,day:Day.today.id-1,caption:"Bến đêm")
+            try await temp.add(rice,day:Day.today.id-40,caption:"Đường về bản")
+            let result=try await temp.list(journals:false)
+            precondition(result.0.count==3 && result.1==0)
+            try Data("ok".utf8).write(to:URL.documentsDirectory.appendingPathComponent("AlbumReady"))
+        } catch {fatalError("Album test failed \(error)")}
+    }
+}
+#endif

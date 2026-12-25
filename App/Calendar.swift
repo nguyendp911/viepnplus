@@ -176,6 +176,17 @@ struct Today:View {
                     Spacer()
                     NavigationLink {DiaryPage().toolbar(.visible,for:.navigationBar)} label:{Label("Nhật ký",systemImage:"book.closed")}
                 }.font(.subheadline.bold()).buttonStyle(.plain).padding(.vertical,7)
+                NavigationLink {AlbumTimeline().toolbar(.visible,for:.navigationBar)} label:{
+                    HStack(spacing:12) {
+                        Image(systemName:"tree.fill").font(.title2).foregroundStyle(wheat)
+                        VStack(alignment:.leading) {
+                            Text("Album Timeline").font(.headline)
+                            Text("Cây kỷ niệm của bạn").font(.caption)
+                        }
+                        Spacer()
+                        Image(systemName:"chevron.right")
+                    }.padding(14).foregroundStyle(.white).background(pine,in:RoundedRectangle(cornerRadius:18))
+                }.buttonStyle(.plain).accessibilityIdentifier("home.album")
                 if paperView {
                     NavigationLink { Detail(x:x) } label:{
                         TearSheet(day:x,theme:paperTheme,shade:paperShade)
