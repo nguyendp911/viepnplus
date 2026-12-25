@@ -135,7 +135,7 @@ struct Tools:View {
                     }.navigationTitle("Đổi ngày âm")
     }
     var saved:[Int] { favorites.split(separator:",").compactMap{Int($0)} }
-    var body:some View {
+    var weatherView:some View {
         List {
             Section {
                 ArtRow(art:"Weather",title:"Thời tiết",subtitle:cities[city])
@@ -150,16 +150,23 @@ struct Tools:View {
                 }
                 Link("Nguồn dự báo · Open-Meteo",destination:URL(string:"https://open-meteo.com/")!).font(.caption)
             }
-            Section("Tra cứu") {
+
+        }.paper().navigationTitle("Thời tiết")
+    }
+    var period:some View {
+        Section("Khoảng ngày") {
                 ArtRow(art:"SolarDay",title:x.label,subtitle:weekdays[x.week])
                 DatePicker("Dương lịch",selection:Binding(get:{x.date},set:{b.day = Day($0).safe}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
                 Text("Âm lịch "+x.lunar+" năm "+x.yearName)
-                NavigationLink {converter} label:{ArtRow(art:"Swap",title:"Đổi âm sang dương")}
+
                 HStack {PrintMark("Span");DatePicker("Đến ngày",selection:$end,in:Day(-25567).date...Day(47846).date,displayedComponents:.date)}
                 Text("Khoảng cách \(abs(Day(end).id-x.id)) ngày")
-                NavigationLink { Detail(x:x) } label:{ArtRow(art:"Bronze",title:"Lịch vạn niên")}
-                NavigationLink { Holidays(year:x.y) } label:{ArtRow(art:"Swallow",title:"Ngày lễ trong năm")}
-            }
+
+        }
+    }
+    var fortune:some View {
+        List {
+            period
             Section("Tuổi và ngày tốt · tham khảo") {
                 ArtRow(art:zodiacArt[(born-4)%12],title:cycle(born-4),subtitle:"Tuổi âm lịch")
                 Picker("Năm sinh âm lịch",selection:$born){ForEach(1900...2100,id:\.self){Text(String($0)).tag($0)}}
@@ -190,6 +197,11 @@ struct Tools:View {
                         .swipeActions{Button("Bỏ",role:.destructive){favorites = saved.filter{$0 != i}.map{String($0)}.joined(separator:",")}}
                 }
             }
+
+        }.paper().navigationTitle("Xem ngày tốt")
+    }
+    var culture:some View {
+        List {
             Section("Văn khấn gợi ý") {
                 ArtRow(art:"Scroll",title:"Lời khấn gia đình",subtitle:"Theo ngày âm "+x.lunar)
                 ForEach(rites.indices,id:\.self){ i in
@@ -198,7 +210,66 @@ struct Tools:View {
                     } label:{ArtRow(art:["FullMoon","Ancestor","Tet","Shop","Shovel","House"][i],title:rites[i])}
                 }
             }
+
+        }.paper().navigationTitle("Văn khấn")
+    }
+    let icons = ["Swap","Span","Bronze","Compass","Swallow","Scroll","Weather","Destiny","Frame"]
+    let titles = ["Đổi âm dương","Đếm ngày","Vạn niên","Xem ngày tốt","Ngày lễ","Văn khấn","Thời tiết","Tuổi & mệnh","Bộ sưu tập"]
+    @ViewBuilder func destination(_ i:Int)->some View {
+        switch i {
+        case 0:converter
+        case 1:List {period}.paper().navigationTitle("Đếm ngày")
+        case 2:Detail(x:x)
+        case 3:fortune
+        case 4:Holidays(year:x.y)
+        case 5:culture
+        case 6:weatherView
+        case 7:List {
+            Picker("Năm sinh âm lịch",selection:$born){ForEach(1900...2100,id:\.self){Text(String($0)).tag($0)}}
+            ArtRow(art:zodiacArt[(born-4)%12],title:cycle(born-4),subtitle:elements[(born-4)%60/2])
+            if x.ly>=born { LabeledContent("Tuổi mụ",value:String(x.ly-born+1)) }
+            LabeledContent("Cung phi nam / nữ",value:palace)
+            NavigationLink("Xem ngày theo tuổi"){fortune}
+        }.paper().navigationTitle("Tuổi & mệnh")
+        default:Gallery()
+        }
+    }
+    var body:some View {
+        ScrollView {
+            VStack(alignment:.leading,spacing:20) {
+                Button { b.open(x) } label:{
+                    HStack {
+                        VStack(alignment:.leading,spacing:7) {
+                            Text(x.label+"   ·   "+x.term).font(.subheadline.bold()).foregroundStyle(wheat)
+                            Text("Ngày "+x.name).font(titleFace(25))
+                            Text("Âm "+x.lunar+" · "+x.yearName).font(.subheadline)
+                        }
+                        Spacer()
+                        PrintMark(x.sign,69).padding(4).background(.white,in:RoundedRectangle(cornerRadius:18))
+                    }.foregroundStyle(.white).padding(20).background(pine,in:RoundedRectangle(cornerRadius:21))
+                }.buttonStyle(.plain)
+                LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:10),count:3),spacing:12) {
+                    ForEach(icons.indices,id:\.self){i in
+                        NavigationLink {destination(i)} label:{
+                            VStack(spacing:10) {
+                                PrintMark(icons[i],61)
+                                Text(titles[i]).font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.72)
+                            }.frame(maxWidth:.infinity).padding(.vertical,10).tile(6)
+                        }.buttonStyle(.plain)
+                    }
+                }
+                Text("Sắp đến").font(titleFace(22))
+                ForEach(upcoming) { a in
+                    Button {b.open(a)} label:{
+                        ArtRow(art:a.festival ?? "Swallow",title:a.holiday,subtitle:a.label+" · Âm "+a.lunar).tile()
+                    }.buttonStyle(.plain)
+                }
+            }.padding(.horizontal,17).padding(.bottom,30)
         }.paper().navigationTitle("Tiện ích")
+    }
+    var upcoming:[Day] {
+        let now = Day.today.id
+        return Array((now...now+90).map {Day($0)}.filter{ $0.festival != nil }.prefix(3))
     }
 }
 struct Holidays:View {
