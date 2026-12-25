@@ -52,7 +52,7 @@ struct StudioBackground:View {
     private var tinted:some View {
         let set=index/15
         let base=Color(hue:Double(set)/20,saturation:0.52,brightness:0.34)
-        ZStack {
+        return ZStack {
             PaperScene(id:4+index%15).hueRotation(.degrees(Double(set)*18))
             Canvas {ctx,size in
                 let w=size.width,h=size.height
