@@ -58,10 +58,24 @@ struct Heritage:View {
             }
         }.navigationTitle("Dấu Việt")
     }
+    private var areas:[String] { ["Tất cả"]+Set(stops.map{$0.area}).sorted() }
+    private var festivalMap:some View {
+        Map {
+            ForEach(filtered){ s in
+                Marker(s.id,coordinate:CLLocationCoordinate2D(latitude:s.lat,longitude:s.lon))
+            }
+        }.frame(height:230).id(region+String(month))
+    }
+    private func stopRow(_ s:Stop)->some View {
+        let date = Day.from(b.day.ly,s.m,s.d,false)
+        let label = date?.label ?? "Ngoài phạm vi"
+        let message = "\(s.id) · \(s.area)\n\(s.d)/\(s.m) âm · \(label)"
+        return Button(message){if let d=date { b.open(d) }}
+    }
     private var festivalList:some View {
         Section("Bản đồ lễ hội · tuyển chọn") {
             Picker("Tỉnh, thành",selection:$region){
-                ForEach(["Tất cả"]+Set(stops.map{$0.area}).sorted(),id:\.self){Text($0).tag($0)}
+                ForEach(areas,id:\.self){Text($0).tag($0)}
             }
             Picker("Tháng âm",selection:$month){
                 Text("Cả năm").tag(0)
@@ -69,15 +83,8 @@ struct Heritage:View {
             }
             if filtered.isEmpty {Text("Chưa có điểm phù hợp.")}
             else {
-                Map {
-                    ForEach(filtered){ s in Marker(s.id,coordinate:CLLocationCoordinate2D(latitude:s.lat,longitude:s.lon)) }
-                }.frame(height:230).id(region+String(month))
-                ForEach(filtered){ s in
-                    let date = Day.from(b.day.ly,s.m,s.d,false)
-                    Button {
-                        if let d=date { b.open(d) }
-                    } label:{Text(s.id+" · "+s.area+"\n\(s.d)/\(s.m) âm · "+(date?.label ?? "Ngoài phạm vi"))}
-                }
+                festivalMap
+                ForEach(filtered){ s in stopRow(s) }
             }
             Text("Mốc âm lịch thường lệ và vị trí gần đúng. Kiểm tra lịch tổ chức từng năm trước khi đi.").font(.footnote)
             Link("Di sản · UNESCO",destination:URL(string:"https://ich.unesco.org/en/state/viet-nam-VN")!)

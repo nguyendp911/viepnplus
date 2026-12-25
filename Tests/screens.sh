@@ -20,6 +20,17 @@ if [ ! -s "$data/Documents/StudioReady" ]; then
 fi
 echo "Lock studio opened all four sections"
 xcrun simctl io "$UDID" screenshot "Screens/Studio.png"
+SIMCTL_CHILD_PREVIEW_TAB=16 xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
+for attempt in {1..100}; do
+  if [ -s "$data/Documents/VersionTwoReady" ]; then break; fi
+  sleep 1
+done
+test -s "$data/Documents/VersionTwoReady"
+for i in 0 59 119; do
+  cp "$data/Documents/Design-$i.png" "Screens/Design-$i.png"
+done
+echo "Studio export, styles, preset, garden checks passed"
+xcrun simctl io "$UDID" screenshot "Screens/LayerStudio.png"
 for tab in 0 1 2 3 4 5 6 7 8 9; do
   SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
   if [ "$tab" = 5 ]; then sleep 42; elif [ "$tab" = 9 ]; then sleep 15; else sleep 5; fi
