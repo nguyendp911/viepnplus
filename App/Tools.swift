@@ -10,6 +10,10 @@ extension Day {
     var direct:Int { (branch+24-((termID+3)%24)/2-2)%12 }
     var star:Int { (id+2440588+11)%28 }
     var mansion:String { "Giác Cang Đê Phòng Tâm Vĩ Cơ Đẩu Ngưu Nữ Hư Nguy Thất Bích Khuê Lâu Vị Mão Tất Chủy Sâm Tỉnh Quỷ Liễu Tinh Trương Dực Chẩn".components(separatedBy:" ")[star] }
+    var direction:String {
+        let dirs = ["Đông Nam","Đông Nam","Đông","Đông","Bắc","Bắc","Đông","Đông","Nam","Nam"]
+        return dirs[(id+2440637)%10]
+    }
     var duty:String { "Kiến Trừ Mãn Bình Định Chấp Phá Nguy Thành Thu Khai Bế".components(separatedBy:" ")[direct] }
     var spirit:String { "Thanh Long|Minh Đường|Thiên Hình|Chu Tước|Kim Quỹ|Kim Đường|Bạch Hổ|Ngọc Đường|Thiên Lao|Huyền Vũ|Tư Mệnh|Câu Trần".components(separatedBy:"|")[(branch+24-2*((lm-1)%6))%12] }
     func daylight(_ lat:Double,_ lon:Double) -> String {
@@ -47,9 +51,17 @@ struct Detail:View {
                 LabeledContent(x.lucky ? "Hoàng đạo" : "Hắc đạo",value:x.spirit)
                 LabeledContent("Xung chi",value:animals[(x.branch+6)%12])
                 LabeledContent("Hỷ thần",value:["Đông Bắc","Tây Bắc","Tây Nam","Nam","Đông Nam"][(x.id+2440637)%5])
-                LabeledContent("Tài thần",value:["Đông Nam","Đông Nam","Đông","Đông","Bắc","Bắc","Đông","Đông","Nam","Nam"][(x.id+2440637)%10])
+                LabeledContent("Tài thần",value:x.direction)
+                let elem = elements[(x.id+2440637)%60/2].components(separatedBy:" ").last ?? ""
+                let chain = ["Kim","Thủy","Mộc","Hỏa","Thổ"]
+                if let pos = chain.firstIndex(of:elem) {
+                    LabeledContent("Tương sinh",value:elem+" sinh "+chain[(pos+1)%5])
+                    LabeledContent("Tương khắc",value:elem+" khắc "+chain[(pos+2)%5])
+                }
                 let suitable = jobs.indices.filter { rules[$0].contains(x.direct) }.map{jobs[$0]}
                 Text(suitable.isEmpty ? "Theo bộ lọc này nên hoãn việc lớn." : "Việc hợp trực "+x.duty.lowercased()+": "+suitable.joined(separator:", "))
+                let avoid = jobs.indices.filter { !rules[$0].contains(x.direct) }.map{jobs[$0]}
+                if !avoid.isEmpty { Text("Không ưu tiên theo trực ngày: "+avoid.joined(separator:", ")) }
                 Text("Quan niệm dân gian để tham khảo. Bộ lọc dùng trực ngày, hoàng đạo và chi xung.").font(.caption)
             }
             Section("Mặt trời và mặt trăng") {
@@ -80,6 +92,36 @@ struct Tools:View {
     @State var end = Day.today.shift(3).date
     @AppStorage("favorites") var favorites = ""
     var x:Day { b.day }
+    var palace:String {
+        let sum = String(born).compactMap { $0.wholeNumberValue }.reduce(0,+)
+        let male = ["Khôn","Khảm","Ly","Cấn","Đoài","Càn","Khôn","Tốn","Chấn"]
+        let female = ["Tốn","Cấn","Càn","Đoài","Cấn","Ly","Khảm","Khôn","Chấn"]
+        return male[sum%9]+" / "+female[sum%9]
+    }
+    var days:[Day] {
+        let stop = min(x.id+365,Day(end).id)
+        guard stop >= x.id else { return [] }
+        let birthBranch = (born-4)%12
+        return (x.id...stop).compactMap { n -> Day? in
+            let candidate = Day(n)
+            guard candidate.lucky, rules[job].contains(candidate.direct), (candidate.branch+6)%12 != birthBranch else { return nil }
+            return candidate
+        }
+    }
+    var matches:some View {
+                    List {
+                        Text("Lọc theo hoàng đạo, trực phù hợp và tránh chi xung năm sinh. Tối đa 366 ngày tính từ "+x.label+". Chạm sao để lưu.")
+                        if days.isEmpty {Text("Không có ngày phù hợp. Hãy đổi khoảng ngày.")}
+                        ForEach(days){ a in
+                            HStack {
+                                NavigationLink(a.label+" · "+a.name+" · "+a.duty){ Detail(x:a) }
+                                Button("Lưu",systemImage:saved.contains(a.id) ? "star.fill" : "star") {
+                                    favorites = (saved.contains(a.id) ? saved.filter{$0 != a.id} : saved+[a.id]).map{String($0)}.joined(separator:",")
+                                }.buttonStyle(.borderless).labelStyle(.iconOnly)
+                            }
+                        }
+                    }.navigationTitle(jobs[job])
+    }
     var converter:some View {
                     Form {
                         Picker("Năm",selection:$year){ForEach(1899...2100,id:\.self){Text(String($0)).tag($0)}}
@@ -121,25 +163,14 @@ struct Tools:View {
                 let age = x.ly-born+1
                 if age>0 {
                     Text("\(age) tuổi mụ · "+cycle(born-4)+" · "+elements[(born-4)%60/2])
+                    LabeledContent("Cung phi nam / nữ",value:palace)
                     let tam = ((x.ly-4)+12-[2,11,8,5][(born-4)%4])%12<3
                     let hoang = ["Lục Hoang Ốc","Nhất Cát","Nhì Nghi","Tam Địa Sát","Tứ Tấn Tài","Ngũ Thọ Tử"][(age/10+age%10)%6]
                     Text((tam ? "Tam Tai" : "Không Tam Tai")+" · "+([1,3,6,8].contains(age%9) ? "Kim Lâu" : "Không Kim Lâu")+" · "+hoang).font(.footnote)
                 }
                 Picker("Công việc",selection:$job){ForEach(jobs.indices,id:\.self){Text(jobs[$0]).tag($0)}}
                 NavigationLink("Ngày hợp trong khoảng đã chọn") {
-                    List {
-                        Text("Lọc theo hoàng đạo, trực phù hợp và tránh chi xung năm sinh. Tối đa 366 ngày tính từ "+x.label+". Chạm sao để lưu.")
-                        let days = (x.id...max(x.id,min(x.id+365,Day(end).id))).map{Day($0)}.filter{$0.lucky && rules[job].contains($0.direct) && ($0.branch+6)%12 != (born-4)%12}
-                        if days.isEmpty {Text("Không có ngày phù hợp. Hãy đổi khoảng ngày.")}
-                        ForEach(days){ a in
-                            HStack {
-                                NavigationLink(a.label+" · "+a.name+" · "+a.duty){ Detail(x:a) }
-                                Button("Lưu",systemImage:saved.contains(a.id) ? "star.fill" : "star") {
-                                    favorites = (saved.contains(a.id) ? saved.filter{$0 != a.id} : saved+[a.id]).map{String($0)}.joined(separator:",")
-                                }.buttonStyle(.borderless).labelStyle(.iconOnly)
-                            }
-                        }
-                    }.navigationTitle(jobs[job])
+                    matches
                 }
                 ForEach(saved,id:\.self){ i in
                     NavigationLink(Day(i).label+" · "+Day(i).name){Detail(x:Day(i))}
