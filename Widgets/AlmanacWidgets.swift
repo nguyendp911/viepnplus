@@ -23,8 +23,13 @@ enum DeskStyle:String {
     }
 }
 
-struct AlmanacWidget:Widget {
-    let style:DeskStyle
+struct LunarDeskWidget: AlmanacWidget { let style = DeskStyle.lunar }
+struct SeasonDeskWidget: AlmanacWidget { let style = DeskStyle.season }
+struct MoonDeskWidget: AlmanacWidget { let style = DeskStyle.moon }
+struct AnimalDeskWidget: AlmanacWidget { let style = DeskStyle.animal }
+struct HoursDeskWidget: AlmanacWidget { let style = DeskStyle.hours }
+protocol AlmanacWidget: Widget { var style:DeskStyle { get } }
+extension AlmanacWidget {
     var body:some WidgetConfiguration {
         StaticConfiguration(kind:"ViePN."+style.rawValue,provider:FestivalProvider()) { entry in
             DeskView(x:Day(entry.date),style:style)
