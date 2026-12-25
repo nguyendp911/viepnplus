@@ -164,40 +164,53 @@ struct Tools:View {
 
         }
     }
+    var ageInfo:String {
+        let age = x.ly-born+1
+        guard age>0 else {return ""}
+        let start:Int = [2,11,8,5][(born-4)%4]
+        let tam = (x.ly+8-start)%12<3 ? "Tam Tai" : "Không Tam Tai"
+        let kim = [1,3,6,8].contains(age%9) ? "Kim Lâu" : "Không Kim Lâu"
+        let houses = ["Lục Hoang Ốc","Nhất Cát","Nhì Nghi","Tam Địa Sát","Tứ Tấn Tài","Ngũ Thọ Tử"]
+        return [tam,kim,houses[(age/10+age%10)%6]].joined(separator:" · ")
+    }
+    var ageSection:some View {
+        Section("Năm sinh âm lịch") {
+            ArtRow(art:zodiacArt[(born-4)%12],title:cycle(born-4),subtitle:elements[(born-4)%60/2])
+            Picker("Năm sinh",selection:$born){ForEach(1900...2100,id:\.self){Text(String($0)).tag($0)}}
+            if x.ly >= born {
+                LabeledContent("Tuổi mụ",value:String(x.ly-born+1))
+                LabeledContent("Cung phi nam / nữ",value:palace)
+                Text(ageInfo).font(.footnote)
+            }
+        }
+    }
+    var jobGrid:some View {
+        LazyVGrid(columns:Array(repeating:GridItem(.flexible()),count:3),spacing:10) {
+            ForEach(jobs.indices,id:\.self){i in
+                Button {job = i} label:{
+                    VStack {
+                        PrintMark(jobArt[i],50)
+                        Text(jobs[i]).font(.caption.weight(.medium)).lineLimit(1).minimumScaleFactor(0.7)
+                    }.padding(.vertical,8).frame(maxWidth:.infinity).background(job==i ? vermilion.opacity(0.14) : Color.clear,in:RoundedRectangle(cornerRadius:15))
+                }.buttonStyle(.plain)
+            }
+        }
+    }
     var fortune:some View {
         List {
             period
-            Section("Tuổi và ngày tốt · tham khảo") {
-                ArtRow(art:zodiacArt[(born-4)%12],title:cycle(born-4),subtitle:"Tuổi âm lịch")
-                Picker("Năm sinh âm lịch",selection:$born){ForEach(1900...2100,id:\.self){Text(String($0)).tag($0)}}
-                let age = x.ly-born+1
-                if age>0 {
-                    Text("\(age) tuổi mụ · "+cycle(born-4)+" · "+elements[(born-4)%60/2])
-                    LabeledContent("Cung phi nam / nữ",value:palace)
-                    let tam = ((x.ly-4)+12-[2,11,8,5][(born-4)%4])%12<3
-                    let hoang = ["Lục Hoang Ốc","Nhất Cát","Nhì Nghi","Tam Địa Sát","Tứ Tấn Tài","Ngũ Thọ Tử"][(age/10+age%10)%6]
-                    Text((tam ? "Tam Tai" : "Không Tam Tai")+" · "+([1,3,6,8].contains(age%9) ? "Kim Lâu" : "Không Kim Lâu")+" · "+hoang).font(.footnote)
-                }
+            ageSection
+            Section("Ngày tốt · tham khảo") {
                 ArtRow(art:"Compass",title:"Chọn việc xem ngày")
-                LazyVGrid(columns:Array(repeating:GridItem(.flexible()),count:3),spacing:10) {
-                    ForEach(jobs.indices,id:\.self){i in
-                        Button {job = i} label:{
-                            VStack {
-                                PrintMark(jobArt[i],50)
-                                Text(jobs[i]).font(.caption.weight(.medium)).lineLimit(1).minimumScaleFactor(0.7)
-                            }.padding(.vertical,8).frame(maxWidth:.infinity).background(job==i ? vermilion.opacity(0.14) : .clear,in:RoundedRectangle(cornerRadius:15))
-                        }.buttonStyle(.plain)
-                    }
-                }
-                NavigationLink("Ngày hợp trong khoảng đã chọn") {
-                    matches
-                }
+                jobGrid
+                NavigationLink("Ngày hợp trong khoảng đã chọn") {matches}
+            }
+            Section("Đã lưu") {
                 ForEach(saved,id:\.self){ i in
                     NavigationLink(Day(i).label+" · "+Day(i).name){Detail(x:Day(i))}
                         .swipeActions{Button("Bỏ",role:.destructive){favorites = saved.filter{$0 != i}.map{String($0)}.joined(separator:",")}}
                 }
             }
-
         }.paper().navigationTitle("Xem ngày tốt")
     }
     var culture:some View {
