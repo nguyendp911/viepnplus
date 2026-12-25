@@ -43,6 +43,7 @@ struct MotionControls:View {
     var body:some View {
         VStack(alignment:.leading,spacing:10) {
             RiverBanner()
+            TiltToggle()
             Picker("Phong cảnh",selection:$scene) {
                 ForEach(RiverLight.allCases){ s in Text(s.name).tag(s.rawValue) }
             }
@@ -57,6 +58,8 @@ struct MotionControls:View {
 }
 
 struct RiverBanner:View {
+    var day:Day = .today
+    var sky:LocalSky? = nil
     @AppStorage("riverScene") private var choice = 0
     @AppStorage("riverDensity") private var density = 1
     @AppStorage("motion") private var enabled = true
@@ -66,11 +69,15 @@ struct RiverBanner:View {
     var body:some View {
         TimelineView(.everyMinute) { tick in
             let option = RiverLight(rawValue:choice) ?? .automatic
-            let style = option.scene(vn.component(.hour,from:tick.date))
+            let now = vn.component(.hour,from:tick.date)*60+vn.component(.minute,from:tick.date)
+            let dawn = sky?.dawn ?? 360
+            let dusk = sky?.dusk ?? 1080
+            let style:RiverLight = option != .automatic ? option : (day.lm==8 && day.ld==15 ? .lantern : (now<dawn-30 || now>1320 ? .stars : (now<dawn+130 ? .spring : (now<dusk-75 ? .noon : (now<dusk+30 ? .sunset : .lantern)))))
             let play = enabled && !reduce && visible && phase == .active
             ZStack(alignment:.bottomLeading) {
                 RiverPainting(style:style,density:min(2,max(0,density)),play:play)
                     .id(style).transition(.opacity).allowsHitTesting(false).accessibilityHidden(true)
+                Atmosphere(day:day,weather:now>=dawn && now<dusk || (sky?.current.weather_code ?? 0)>1 ? sky?.current.weather_code : nil,play:play).allowsHitTesting(false)
                 Menu {
                     Picker("Chọn cảnh",selection:$choice) {
                         ForEach(RiverLight.allCases){ scene in Text(scene.name).tag(scene.id) }

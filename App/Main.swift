@@ -101,9 +101,9 @@ struct Home:View {
         TabView(selection:$b.tab) {
             NavigationStack { Today() }.tabItem { Label("Hôm nay",systemImage:"sun.max") }.tag(0)
             NavigationStack { CalendarPage() }.tabItem { Label("Lịch",systemImage:"calendar") }.tag(1)
-            NavigationStack { Events() }.tabItem { Label("Sự kiện",systemImage:"bell") }.tag(2)
-            NavigationStack { Tools() }.tabItem { Label("Tiện ích",systemImage:"square.grid.2x2") }.tag(3)
-            NavigationStack { Settings() }.tabItem { Label("Cài đặt",systemImage:"gearshape") }.tag(4)
+            NavigationStack { Events() }.tabItem { Label("Kế hoạch",systemImage:"bell") }.tag(2)
+            NavigationStack { Tools() }.tabItem { Label("Khám phá",systemImage:"square.grid.2x2") }.tag(3)
+            NavigationStack { Settings() }.tabItem { Label("Cá nhân",systemImage:"gearshape") }.tag(4)
         }
         #if targetEnvironment(simulator)
         .fullScreenCover(isPresented:.constant((Int(ProcessInfo.processInfo.environment["PREVIEW_TAB"] ?? "") ?? 0) >= 5)){
@@ -176,7 +176,7 @@ struct Events:View {
                 if b.events.isEmpty { ArtRow(art:"Bridge",title:"Chưa có sự kiện",subtitle:"Chọn một hình ở trên để tạo lời nhắc đầu tiên.") }
             }
             Text("Lịch nhắc theo giờ Việt Nam. Mỗi lần mở ứng dụng sẽ cập nhật 60 thông báo gần nhất.").font(.footnote)
-        }.paper().navigationTitle("Sự kiện").searchable(text:$query)
+        }.paper().navigationTitle("Kế hoạch").searchable(text:$query)
         .toolbar { Button("Thêm",systemImage:"plus"){ b.edit = Reminder(start:b.day.id) } }
     }
 }

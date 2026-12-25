@@ -171,10 +171,8 @@ struct Today:View {
                 MorningBrief(day:x).riseIntoView(0.04).zIndex(2)
                 if paperView {
                     NavigationLink { Detail(x:x) } label:{
-                        GeometryReader { geo in
-                            LunarPaper(x:x,w:geo.size.width,h:geo.size.height,theme:paperTheme,shade:paperShade)
-                        }.frame(height:305).allowsHitTesting(false).contentShape(Rectangle())
-                    }.buttonStyle(.plain).contentShape(Rectangle()).turnCalendar(x.id).riseIntoView(0.12)
+                        TearSheet(day:x,theme:paperTheme,shade:paperShade)
+                    }.buttonStyle(.plain).contentShape(Rectangle()).riseIntoView(0.12)
                 } else { SceneCard(x:x).allowsHitTesting(false) }
                 DateStrip(x:x).contentShape(Rectangle())
         .simultaneousGesture(DragGesture(minimumDistance:45).onEnded{ v in

@@ -48,6 +48,7 @@ struct MorningBrief:View {
     @EnvironmentObject var b:Book
     @AppStorage("city") var city = 0
     @State private var weather = ""
+    @State private var sky:LocalSky?
     let day:Day
     var body:some View {
         TimelineView(.everyMinute) { tick in
@@ -69,7 +70,13 @@ struct MorningBrief:View {
                     if current { Text("\(now*100/1440)% ngày").monospacedDigit() }
                 }.font(.caption.bold())
                 if current { DayMeter(fraction:Double(now)/1440) }
-                RiverBanner()
+                RiverBanner(day:day,sky:current ? sky : nil)
+                HStack {
+                    PhaseGlobe(day:day).frame(width:40,height:40)
+                    Text("Trăng ngày \(day.ld) · ước tính").font(.caption)
+                    Spacer()
+                    if current,let sky {Text("↑ "+planTime(sky.dawn)+"   ↓ "+planTime(sky.dusk)).font(.caption.bold())}
+                }
                 if let next {
                     Button {b.edit = next} label:{
                         Label(planTime(next.clock)+"   "+next.title,systemImage:"clock.fill").font(.headline).multilineTextAlignment(.leading)
@@ -93,8 +100,9 @@ struct MorningBrief:View {
         }.task(id:"\(city)-\(day.id)") {
             guard day == .today else {return}
             weather = ""
-            let report = await Forecast.summary(city)
-            if !Task.isCancelled { weather = report ?? "Chưa có dự báo" }
+            sky = nil
+            let report = await LocalSky.read(city)
+            if !Task.isCancelled { sky = report; weather = report?.summary ?? "Chưa có dự báo" }
         }
     }
 }

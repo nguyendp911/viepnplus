@@ -272,7 +272,7 @@ struct Tools:View {
                     }.buttonStyle(.plain)
                 }
             }.padding(.horizontal,17).padding(.bottom,30)
-        }.paper().navigationTitle("Tiện ích")
+        }.paper().navigationTitle("Khám phá")
     }
     var upcoming:[Day] {
         let now = Day.today.id
@@ -325,7 +325,7 @@ struct Settings:View {
                 Text("Chỉ thêm sự kiện chưa có. Hãy sao lưu trước khi gỡ ứng dụng.").font(.footnote)
             }
             Text("ViePN Plus · 1.7\nLịch Việt tính theo UTC+7, giai đoạn 1900–2100. Tiết khí và giờ mặt trời là giá trị gần đúng.")
-        }.paper().navigationTitle("Cài đặt").fileImporter(isPresented:$importing,allowedContentTypes:[.json]) { result in
+        }.paper().navigationTitle("Cá nhân").fileImporter(isPresented:$importing,allowedContentTypes:[.json]) { result in
             do {
                 let url = try result.get()
                 let ok = url.startAccessingSecurityScopedResource()
