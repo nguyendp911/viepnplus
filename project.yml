@@ -6,7 +6,7 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
-    CURRENT_PROJECT_VERSION: "11"
+    CURRENT_PROJECT_VERSION: "12"
     MARKETING_VERSION: "1.8"
     CODE_SIGNING_ALLOWED: NO
 targets:
@@ -23,7 +23,7 @@ targets:
       properties:
         CFBundleDisplayName: ViePN Plus
         CFBundleShortVersionString: "1.8"
-        CFBundleVersion: "11"
+        CFBundleVersion: "12"
         UIRequiresFullScreen: true
         UILaunchScreen: {}
         UIApplicationSceneManifest:
@@ -52,11 +52,31 @@ targets:
       properties:
         CFBundleDisplayName: Lịch Việt
         CFBundleShortVersionString: "1.8"
-        CFBundleVersion: "11"
+        CFBundleVersion: "12"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  TodayUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [TodayUITests]
+    dependencies:
+      - target: ViePNPlus
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: vn.nguyendp911.viepnplus.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: ViePNPlus
 schemes:
   ViePNPlus:
     build:
       targets:
         ViePNPlus: all
+
+  TodayTaps:
+    build:
+      targets:
+        ViePNPlus: all
+        TodayUITests: [test]
+    test:
+      targets:
+        - TodayUITests

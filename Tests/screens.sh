@@ -44,3 +44,6 @@ for i in 0 1 2 3; do
   base64 -i "$RUNNER_TEMP/poster.jpg" -b 240
   echo ENDSHOT
 done
+
+echo "Testing the four Today actions"
+xcodebuild test -scheme TodayTaps -configuration Debug -sdk iphonesimulator -destination "id=$UDID" -derivedDataPath simbuild -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- | grep -E "Test Case|Test Suite|error:|failed|passed|TEST" 

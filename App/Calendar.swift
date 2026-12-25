@@ -96,10 +96,10 @@ struct Today:View {
     @AppStorage("posterShade") var paperShade = 0.68
     var x:Day { b.day }
     var header:some View {
-        HStack(spacing:14) {
+        HStack(spacing:8) {
             Button { choosing = true } label:{
                 HStack(spacing:7) {
-                    Text("Lịch Việt").font(titleFace(31))
+                    Text("Lịch Việt").font(titleFace(30)).lineLimit(1).minimumScaleFactor(0.65)
                     Image(systemName:"chevron.down").font(.caption.bold())
                 }
             }.buttonStyle(.plain)
@@ -109,10 +109,24 @@ struct Today:View {
                 Button("Màn hình khóa",systemImage:"lock.rectangle"){studio = true}
                 Button(paperView ? "Hiện lịch phong cảnh" : "Hiện tờ lịch âm",systemImage:"calendar"){paperView.toggle()}
                 Button("Đổi tranh",systemImage:"photo.on.rectangle"){paperView = false; gallery = true}
-            } label:{Image(systemName:"photo.stack").font(.title3)}.accessibilityLabel("Hình nền và màn hình khóa")
+            } label:{Image(systemName:"photo.stack").font(.title3).frame(width:46,height:46).contentShape(Rectangle())}.accessibilityLabel("Hình nền và màn hình khóa").accessibilityIdentifier("home.photos")
 
-            Button {b.edit = Reminder(start:x.id)} label:{ Image(systemName:"plus").bold().frame(width:39,height:39).background(vermilion,in:Circle()).foregroundStyle(.white) }.accessibilityLabel("Thêm sự kiện")
+            Button {b.edit = Reminder(start:x.id)} label:{ Image(systemName:"plus").bold().frame(width:42,height:42).background(vermilion,in:Circle()).foregroundStyle(.white).frame(width:46,height:46).contentShape(Rectangle()) }.buttonStyle(.plain).accessibilityLabel("Thêm sự kiện").accessibilityIdentifier("home.add")
         }.padding(.top,5)
+    }
+    private var quickActions:some View {
+        HStack(spacing:10) {
+            NavigationLink {
+                SentenceEntry().toolbar(.visible,for:.navigationBar)
+            } label:{
+                Label("Nhập nhanh",systemImage:"text.bubble.fill").frame(maxWidth:.infinity,minHeight:48).background(pine,in:RoundedRectangle(cornerRadius:15)).contentShape(Rectangle())
+            }.accessibilityIdentifier("home.sentence")
+            NavigationLink {
+                FamilyBoard().toolbar(.visible,for:.navigationBar)
+            } label:{
+                Label("Gia đình",systemImage:"person.2.fill").frame(maxWidth:.infinity,minHeight:48).background(vermilion,in:RoundedRectangle(cornerRadius:15)).contentShape(Rectangle())
+            }.accessibilityIdentifier("home.family")
+        }.buttonStyle(.plain).foregroundStyle(.white).font(.subheadline.bold())
     }
     var cycleRow:some View {
         NavigationLink {Detail(x:x)} label:{
@@ -148,18 +162,23 @@ struct Today:View {
         }.tile()
     }
     var body:some View {
-        ScrollView {
+        VStack(spacing:0) {
+            header.padding(.horizontal,17).padding(.bottom,7).zIndex(2)
+            ScrollView {
             VStack(spacing:13) {
-                header
-                MorningBrief(day:x)
+                quickActions.zIndex(3)
+                MorningBrief(day:x).zIndex(2)
                 if paperView {
                     NavigationLink { Detail(x:x) } label:{
                         GeometryReader { geo in
                             LunarPaper(x:x,w:geo.size.width,h:geo.size.height,theme:paperTheme,shade:paperShade)
-                        }.frame(height:305)
-                    }.buttonStyle(.plain)
-                } else { SceneCard(x:x) }
-                DateStrip(x:x)
+                        }.frame(height:305).allowsHitTesting(false).contentShape(Rectangle())
+                    }.buttonStyle(.plain).contentShape(Rectangle())
+                } else { SceneCard(x:x).allowsHitTesting(false) }
+                DateStrip(x:x).contentShape(Rectangle())
+        .simultaneousGesture(DragGesture(minimumDistance:45).onEnded{ v in
+            if abs(v.translation.width)>abs(v.translation.height)*2 { withAnimation(.snappy){b.day = Day(x.id+(v.translation.width<0 ? 1 : -1)).safe} }
+        })
                 if !paperView, let art = x.festival { ArtRow(art:art,title:x.holiday,subtitle:"Âm lịch "+x.lunar).tile() }
                 Workday(day:x)
                 Moments(day:x)
@@ -172,15 +191,14 @@ struct Today:View {
                 PrintMark("Swallow",65).tile(5)
                 Text(proverbs[(x.id+70000)%proverbs.count]).font(.system(.title3,design:.serif)).italic().multilineTextAlignment(.center).padding(.bottom,22)
             }.padding(.horizontal,17)
+            }
         }.paper().toolbar(.hidden,for:.navigationBar)
         .sheet(isPresented:$choosing) {
             DatePicker("Chọn ngày",selection:Binding(get:{x.date},set:{b.day = Day($0).safe;choosing = false}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date).datePickerStyle(.graphical).padding().presentationDetents([.medium,.large])
         }
         .sheet(isPresented:$studio){NavigationStack{LockStudio(selected:x,events:b.events).toolbar{ToolbarItem(placement:.cancellationAction){Button("Đóng"){studio = false}}}}}
         .sheet(isPresented:$gallery){NavigationStack{Gallery()}}
-        .simultaneousGesture(DragGesture(minimumDistance:45).onEnded{ v in
-            if abs(v.translation.width)>abs(v.translation.height)*2 { withAnimation(.snappy){b.day = Day(x.id+(v.translation.width<0 ? 1 : -1)).safe} }
-        })
+
     }
 }
 struct Gallery:View {

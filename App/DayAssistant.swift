@@ -87,12 +87,7 @@ struct MorningBrief:View {
                     }
                     Link("Open-Meteo",destination:URL(string:"https://open-meteo.com/")!).font(.caption2)
                 }
-                Divider().overlay(.white.opacity(0.35))
-                HStack {
-                    NavigationLink { SentenceEntry() } label:{ Label("Nhập nhanh",systemImage:"text.bubble") }
-                    Spacer()
-                    NavigationLink { FamilyBoard() } label:{ Label("Gia đình",systemImage:"person.2") }
-                }.font(.subheadline.bold()).foregroundStyle(wheat)
+
             }.foregroundStyle(.white).padding(17).background(LinearGradient(colors:[pine,Color(red:0.05,green:0.36,blue:0.34)],startPoint:.topLeading,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:23))
         }.task(id:"\(city)-\(day.id)") {
             guard day == .today else {return}
