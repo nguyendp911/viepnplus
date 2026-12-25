@@ -1,0 +1,202 @@
+import SwiftUI
+
+struct PlanHub:View {
+    let day:Day
+    var body:some View {
+        VStack(spacing:12) {
+            HStack {
+                NavigationLink { DayFinder(start:day) } label:{ Label("Tìm ngày",systemImage:"sparkles") }
+                Spacer()
+                NavigationLink { CompareDates(start:day) } label:{ Label("So sánh",systemImage:"rectangle.split.3x1") }
+                Spacer()
+                NavigationLink { LeaveFinder(start:day) } label:{ Label("Kỳ nghỉ",systemImage:"airplane") }
+            }.font(.subheadline.bold()).foregroundStyle(wheat)
+            Divider().overlay(.white.opacity(0.4))
+            HStack {
+                NavigationLink { SentenceEntry() } label:{ Label("Nhập lịch nhanh",systemImage:"text.bubble") }
+                Spacer()
+                NavigationLink { FamilyBoard() } label:{ Label("Lịch gia đình",systemImage:"person.2") }
+            }.font(.subheadline).foregroundStyle(.white)
+        }.padding(15).background(pine,in:RoundedRectangle(cornerRadius:18))
+    }
+}
+private struct RankedDay:Identifiable {
+    let day:Day
+    let time:Int
+    let points:Int
+    let reason:String
+    var id:Int {day.id}
+}
+struct DayFinder:View {
+    @EnvironmentObject var b:Book
+    @AppStorage("guideYear") private var year = 0
+    let start:Day
+    @State private var goal = 0
+    @State private var weekend = false
+    @State private var nearMoon = false
+    @State private var length = 120
+    @State private var traditional = true
+    private let names = ["Cưới hỏi","Khai trương","Du lịch","Về quê"]
+    private var choices:[RankedDay] {
+        let now = Date()
+        let first = max(start.id,Day(now).id)
+        var result:[RankedDay] = []
+        for id in first...min(first+89,Day.range.upperBound) {
+            let d = Day(id)
+            if weekend && d.week<5 {continue}
+            if nearMoon && abs(d.ld-15)>2 {continue}
+            let plan = DayPlan(d,b.events)
+            let lower = d == Day(now) ? max(480,minuteNow(now)+1) : 480
+            let slots = plan.slots(from:lower,length:length)
+            guard let earliest = slots.first else {continue}
+            let good = year == 0 ? d.hours : personalHours(d,year)
+            let luckySlot = slots.first{good.contains(($0/60+1)%24/2)}
+            var points = max(0,6-plan.items.count)
+            var reasons = [plan.items.isEmpty ? "Trống lịch" : "\(plan.items.count) việc khác"]
+            if traditional {
+                if d.lucky {points += 2;reasons.append("Hoàng đạo")}
+                if rules[goal >= 2 ? 5 : goal].contains(d.direct) {points += 3;reasons.append("Trực "+d.duty)}
+                if luckySlot != nil {points += 1;reasons.append("Giờ hoàng đạo")}
+                if year != 0 && (d.branch+6)%12 == (year-4)%12 {points -= 3;reasons.append("Xung tuổi")}
+            }
+            if d.week>=5 {points += goal>=2 ? 4 : 1;reasons.append("Cuối tuần")}
+            if goal==3 && [1,15].contains(d.ld) {points += 3;reasons.append(d.ld==1 ? "Mùng một" : "Rằm")}
+            if goal==2 && d.week==5 {points += 2}
+            result.append(RankedDay(day:d,time:traditional ? (luckySlot ?? earliest) : earliest,points:points,reason:reasons.joined(separator:" · ")))
+        }
+        return Array(result.sorted{$0.points==$1.points ? $0.id<$1.id : $0.points>$1.points}.prefix(5))
+    }
+    var body:some View {
+        List {
+            Section {
+                Picker("Dự định",selection:$goal){ ForEach(names.indices,id:\.self){ i in Text(names[i]).tag(i)} }
+                Stepper("Cần trống \(length/60) giờ",value:$length,in:60...480,step:60)
+                Toggle("Chỉ cuối tuần",isOn:$weekend)
+                Toggle("Gần rằm · ngày 13–17 âm",isOn:$nearMoon)
+                Toggle("Tham khảo hoàng đạo và trực",isOn:$traditional)
+                Text("Trong 90 ngày từ "+Day(max(start.id,Day.today.id)).label+". Ưu tiên ít việc, giờ trống từ 8h đến 21h và tiêu chí đã chọn.").font(.footnote)
+            }
+            Section("Gợi ý theo lịch ViePN") {
+                let list = choices
+                if list.isEmpty {Text("Không có ngày phù hợp. Thử giảm thời lượng hoặc bỏ bộ lọc.")}
+                ForEach(list){r in
+                    VStack(alignment:.leading,spacing:7){
+                        Text(weekdays[r.day.week]+", "+r.day.label+" · "+planTime(r.time)).font(.headline)
+                        Text("Âm "+r.day.lunar+" · "+r.reason).font(.subheadline).foregroundStyle(.secondary)
+                        HStack {
+                            NavigationLink("Chi tiết"){ Detail(x:r.day) }
+                            Spacer()
+                            Button("Đặt lịch") {
+                                var item = Reminder(start:r.id,title:names[goal],hour:r.time/60,minute:r.time%60)
+                                item.duration = length
+                                item.countdown = true
+                                b.edit = item
+                            }.buttonStyle(.bordered)
+                        }
+                    }.padding(.vertical,5)
+                }
+            }
+        }.navigationTitle("Tìm ngày theo việc")
+    }
+}
+
+struct LeaveFinder:View {
+    @EnvironmentObject var b:Book
+    let start:Day
+    @State private var budget = 2
+    var body:some View {
+        List {
+            Section {
+                Stepper("Xin nghỉ tối đa \(budget) ngày",value:$budget,in:0...5)
+                Text("Ước tính trong 12 tháng từ "+Day(max(start.id,Day.today.id)).label+", tính thứ Bảy, Chủ nhật và một số ngày lễ cố định. Chưa tính nghỉ bù hay lịch riêng của cơ quan.").font(.footnote)
+            }
+            Section("Kỳ nghỉ dài nhất") {
+                let options = LeavePlan.suggestions(Day(max(start.id,Day.today.id)),budget:budget)
+                if options.isEmpty {Text("Chưa tìm thấy kỳ nghỉ từ 3 ngày.")}
+                ForEach(options){ p in
+                    let count = (p.id...p.end).reduce(0){n,i in n+b.events.filter{$0.occurs(Day(i)) && !$0.done(Day(i))}.count}
+                    VStack(alignment:.leading,spacing:7) {
+                        Text("\(p.total) ngày · "+Day(p.id).label+" – "+Day(p.end).label).font(.headline)
+                        Text(p.leave.isEmpty ? "Không cần xin nghỉ" : "Xin nghỉ "+p.leave.map{shortDate(Day($0))}.joined(separator:", "))
+                        if count>0 {Label("\(count) lịch cần xem lại",systemImage:"exclamationmark.triangle").foregroundStyle(.orange)}
+                        Button("Nhắc chuẩn bị kỳ nghỉ") {
+                            var item = Reminder(start:p.id,title:"Kỳ nghỉ "+shortDate(Day(p.id))+" – "+shortDate(Day(p.end)))
+                            item.note = "Ngày xin nghỉ: "+p.leave.map{Day($0).label}.joined(separator:", ")
+                            item.alerts = [1,7];item.countdown=true
+                            b.edit = item
+                        }.buttonStyle(.bordered)
+                    }
+                }
+            }
+        }.navigationTitle("Tìm kỳ nghỉ")
+    }
+}
+
+struct CompareDates:View {
+    @EnvironmentObject var b:Book
+    @State private var dates:[Day]
+    init(start:Day) {
+        _dates = State(initialValue:[start,Day(start.id+1).safe,Day(start.id+7).safe])
+    }
+    var body:some View {
+        List {
+            ForEach(0..<3,id:\.self) { i in
+                let d = dates[i]
+                let plan = DayPlan(d,b.events)
+                Section {
+                    DatePicker("Ngày \(i+1)",selection:Binding(get:{dates[i].date},set:{dates[i]=Day($0).safe}),in:Day(Day.range.lowerBound).date...Day(Day.range.upperBound).date,displayedComponents:.date)
+                    Text(weekdays[d.week]+" · Âm "+d.lunar+" · "+d.name).font(.headline)
+                    if !d.holiday.isEmpty {Text(d.holiday).foregroundStyle(vermilion)}
+                    Text("Giờ hoàng đạo · "+hourText(d.hours)).font(.subheadline)
+                    Text("\(plan.items.count) việc · \(plan.clashes.count) việc trùng giờ").font(.subheadline.bold())
+                    ForEach(plan.items) { event in
+                        Button(planTime(event.clock)+" · "+event.title){b.edit=event}
+                    }
+                    Button("Chọn ngày này"){ b.edit = Reminder(start:d.id) }
+                }
+            }
+        }.navigationTitle("So sánh ba ngày")
+    }
+}
+
+struct ActivityYear:View {
+    @EnvironmentObject var b:Book
+    let day:Day
+    @Binding var mode:Int
+    @State private var totals:[Int] = []
+    private var peak:Int {totals.max() ?? 0}
+    var body:some View {
+        VStack(alignment:.leading,spacing:12) {
+            Text("Mức độ bận · "+String(day.y)).font(titleFace(22))
+            Text(peak==0 ? "Chưa có lịch trong năm" : "Bận nhất · Tháng "+totals.indices.filter{totals[$0]==peak}.map{String($0+1)}.joined(separator:", ")+" · \(peak) lượt").font(.subheadline)
+            LazyVGrid(columns:Array(repeating:GridItem(.flexible()),count:3),spacing:9){
+                ForEach(0..<12,id:\.self) { i in
+                    let count = totals.indices.contains(i) ? totals[i] : 0
+                    let rate = Double(count)/Double(max(1,peak))
+                    Button {
+                        b.day = Day(day.first).shift(i+1-day.m)
+                        mode = 1
+                    } label:{
+                        VStack(alignment:.leading,spacing:7){
+                            Text("Tháng \(i+1)").font(.caption.bold())
+                            Text("\(count)").font(titleFace(25))
+                            ProgressView(value:rate).tint(rate>0.55 ? wheat : vermilion)
+                        }.frame(maxWidth:.infinity,alignment:.leading).padding(11)
+                        .foregroundStyle(rate>0.55 ? Color.white : Color.primary)
+                        .background(pine.opacity(rate>0.55 ? 0.88 : 0.07+rate*0.45),in:RoundedRectangle(cornerRadius:14))
+                    }.buttonStyle(.plain)
+                }
+            }
+            Text("Đếm từng lần xuất hiện, gồm việc lặp và đã xong. Chạm một tháng để mở.").font(.caption).foregroundStyle(.secondary)
+        }.tile().task(id:day.y){calculate()}.onChange(of:b.events){_,_ in calculate()}
+    }
+    private func calculate() {
+        let first = Day(day.first).shift(1-day.m)
+        totals = (0..<12).map { i in
+            let month = first.shift(i)
+            return (month.id..<(month.id+month.count)).reduce(0) { n,id in
+                n + b.events.filter{$0.occurs(Day(id))}.count
+            }
+        }
+    }
+}

@@ -151,6 +151,7 @@ struct Today:View {
         ScrollView {
             VStack(spacing:13) {
                 header
+                MorningBrief(day:x)
                 if paperView {
                     NavigationLink { Detail(x:x) } label:{
                         GeometryReader { geo in
@@ -160,9 +161,9 @@ struct Today:View {
                 } else { SceneCard(x:x) }
                 DateStrip(x:x)
                 if !paperView, let art = x.festival { ArtRow(art:art,title:x.holiday,subtitle:"Âm lịch "+x.lunar).tile() }
-                ForEach(b.events.filter{$0.occurs(x)}) { e in
-                    Button { b.edit = e } label:{ ArtRow(art:e.art,title:e.title,subtitle:e.note).tile() }.buttonStyle(.plain)
-                }
+                Workday(day:x)
+                Moments(day:x)
+                PersonalGuide(day:x)
                 if !paperView { cycleRow }
                 hours
                 Button { b.open(Day(x.id+x.tet)) } label:{
@@ -212,6 +213,7 @@ struct CalendarPage:View {
     var body:some View {
         ScrollView {
             VStack(spacing:12) {
+                PlanHub(day:x)
                 Picker("Kiểu lịch",selection:$mode){Text("Tuần").tag(0);Text("Tháng").tag(1);Text("Năm").tag(2)}.pickerStyle(.segmented)
                 HStack {
                     Button("Trước",systemImage:"chevron.left"){move(-1)}.labelStyle(.iconOnly).frame(width:35,height:50)
@@ -221,13 +223,7 @@ struct CalendarPage:View {
                     Button("Sau",systemImage:"chevron.right"){move(1)}.labelStyle(.iconOnly).frame(width:35,height:50)
                 }
                 if mode==2 {
-                    LazyVGrid(columns:Array(repeating:GridItem(.flexible()),count:3)) {
-                        ForEach(1...12,id:\.self) { m in
-                            Button { b.day = Day(x.first).shift(m-x.m); mode = 1 } label:{
-                                VStack { PrintMark(zodiacArt[(m+1)%12],42);Text("Tháng \(m)").bold();Text(Day(x.first).shift(m-x.m).monthName).font(.caption) }.frame(maxWidth:.infinity,minHeight:72)
-                            }.buttonStyle(.bordered)
-                        }
-                    }
+                    ActivityYear(day:x,mode:$mode)
                 } else {
                     LazyVGrid(columns:cols,spacing:6) {
                         ForEach(["T2","T3","T4","T5","T6","T7","CN"],id:\.self){Text($0).font(.caption.bold())}
@@ -237,11 +233,15 @@ struct CalendarPage:View {
                                 VStack(spacing:3) {
                                     Text("\(a.d)").font(.headline)
                                     Text(a.ld==1 ? a.lunar : String(a.ld)).font(.caption2).lineLimit(1).minimumScaleFactor(0.45)
-                                    Circle().fill(b.events.contains{$0.occurs(a)} ? Color.orange : Color.clear).frame(width:5,height:5)
+                                    PlanDots(items:b.events.filter{$0.occurs(a)},selected:a==x)
                                 }.frame(maxWidth:.infinity,minHeight:54)
                                 .foregroundStyle(a==x ? Color.white : a.week==6 || !a.holiday.isEmpty ? Color.red : Color.primary)
                                 .background(a==x ? vermilion : Color.clear,in:RoundedRectangle(cornerRadius:12))
                                 .overlay(RoundedRectangle(cornerRadius:12).stroke(a==Day.today ? Color.orange : .clear))
+                            }.contextMenu {
+                                Button("Thêm lịch hẹn"){b.edit = Reminder(start:a.id,category:3)}
+                                Button("Nhắc việc"){b.edit = Reminder(start:a.id,category:7)}
+                                Button("Ngày giỗ"){b.edit = Reminder(start:a.id,mode:6,category:0)}
                             }.disabled(!Day.range.contains(i)).opacity(mode==1 && a.m != x.m ? 0.35 : 1)
                         }
                     }
@@ -249,7 +249,7 @@ struct CalendarPage:View {
                     Text("\(weekdays[x.week]), \(x.label)").font(.title3.bold())
                     Text("Âm \(x.lunar) · \(x.name) · \(x.term)")
                     ArtRow(art:x.festival ?? x.sign,title:x.holiday.isEmpty ? x.spirit : x.holiday,subtitle:"Trực "+x.duty).tile()
-                    ForEach(b.events.filter{$0.occurs(x)}){ e in Button {b.edit = e} label:{ArtRow(art:e.art,title:e.title).tile()} }
+                    Workday(day:x)
                     HStack { Button("Chi tiết"){b.open(x)};Button("Thêm sự kiện"){b.edit = Reminder(start:x.id)} }.buttonStyle(.bordered)
                 }
             }.padding()
@@ -260,5 +260,17 @@ struct CalendarPage:View {
                 b.day = mode==0 ? Day(x.id+7*n).safe : x.shift(mode==1 ? n : 12*n)
             }
         })
+    }
+}
+private struct PlanDots:View {
+    let items:[Reminder]
+    let selected:Bool
+    var body:some View {
+        HStack(spacing:2) {
+            ForEach(items.prefix(3)){ e in
+                Circle().fill(selected ? Color.white : inks[e.color]).frame(width:5,height:5)
+            }
+            if items.count>3 {Text("+").font(.system(size:9,weight:.heavy))}
+        }.frame(height:6)
     }
 }

@@ -1,0 +1,163 @@
+import Foundation
+
+extension Reminder {
+    var minutes:Int { min(1440,max(1,duration ?? 30)) }
+    var clock:Int { hour*60+minute }
+    var familyName:String { (member ?? "").trimmingCharacters(in:.whitespacesAndNewlines) }
+    func done(_ day:Day)->Bool { completed?.contains(day.id) == true }
+    func nextOpen(_ day:Day)->Int? {
+        var n = day.id
+        while n <= Day.range.upperBound, let d = next(n), Day.range.contains(d) {
+            if !done(Day(d)) { return d }
+            n = d+1
+        }
+        return nil
+    }
+}
+func planTime(_ minutes:Int)->String {
+    String(format:"%02d:%02d",minutes/60,minutes%60)
+}
+struct DayPlan {
+    let day:Day
+    let items:[Reminder]
+    let spans:[Range<Int>]
+    let clashes:Set<UUID>
+    init(_ day:Day,_ events:[Reminder]) {
+        self.day = day
+        items = events.filter{$0.occurs(day)}.sorted{$0.clock < $1.clock}
+        var busy:[(UUID,Range<Int>)] = []
+        for delta in -1...1 where Day.range.contains(day.id+delta) {
+            let date = Day(day.id+delta)
+            for item in events where !item.done(date) && item.occurs(date) {
+                let start = item.clock+delta*1440
+                if start+item.minutes <= 0 {continue}
+                busy.append((item.id,start..<(start+item.minutes)))
+            }
+        }
+        var ids = Set<UUID>()
+        busy.sort{$0.1.lowerBound < $1.1.lowerBound}
+        for (i,left) in busy.enumerated() where left.1.lowerBound < 1440 {
+            for right in busy.dropFirst(i+1) {
+                if right.1.lowerBound >= left.1.upperBound { break }
+                if right.1.lowerBound < 1440 { ids.insert(right.0) }
+                if left.1.lowerBound >= 0 { ids.insert(left.0) }
+            }
+        }
+        clashes = ids
+        spans = busy.map{$0.1}
+    }
+    func free(_ start:Int,_ length:Int)->Bool {
+        !spans.contains{$0.overlaps(start..<(start+length))}
+    }
+    func slots(from:Int,length:Int,until:Int = 1260)->[Int] {
+        let first = ((max(0,from)+14)/15)*15
+        var result:[Int] = []
+        var i = first
+        while i+length <= until {
+            if free(i,length) { result.append(i); i += max(length,30) }
+            else { i += 15 }
+        }
+        return result
+    }
+}
+struct LeavePlan:Identifiable {
+    let id:Int
+    let end:Int
+    let leave:[Int]
+    var total:Int {end-id+1}
+    static func holiday(_ d:Day)->Bool {
+        [101,430,501,902].contains(d.m*100+d.d) || (!d.leap && [101,102,103,310].contains(d.lm*100+d.ld))
+    }
+    static func suggestions(_ day:Day,budget:Int)->[Self] {
+        let limit = min(day.id+365,Day.range.upperBound)
+        let off = Set((day.id...limit).filter{Day($0).week>=5 || holiday(Day($0))})
+        var options:[Self] = []
+        for start in day.id...limit {
+            var days:[Int] = []
+            var end = start
+            while end <= limit {
+                if !off.contains(end) {
+                    if days.count == budget { break }
+                    days.append(end)
+                }
+                end += 1
+            }
+            if end-start >= 3 { options.append(Self(id:start,end:end-1,leave:days)) }
+        }
+        var picks:[Self] = []
+        for p in options.sorted(by:{a,b in
+            if a.total != b.total { return a.total > b.total }
+            if a.leave.count != b.leave.count {return a.leave.count < b.leave.count}
+            return a.id < b.id
+        }) {
+            if !picks.contains(where:{($0.id...$0.end).overlaps(p.id...p.end)}) {picks.append(p)}
+            if picks.count == 5 {break}
+        }
+        return picks
+    }
+}
+
+enum VietDraft {
+    static func parse(_ input:String,now:Date)->Reminder? {
+        let original = input.trimmingCharacters(in:.whitespacesAndNewlines)
+        var s = original.lowercased().folding(options:.diacriticInsensitive,locale:Locale(identifier:"vi_VN")).replacingOccurrences(of:"đ",with:"d")
+        while let last = s.last, ".,!?".contains(last) {s.removeLast()}
+        let today = Day(now)
+        var hh = 8, mm = 0
+        func cut(_ pattern:String)->[String]? {
+            guard let regex = try? NSRegularExpression(pattern:pattern),let m = regex.firstMatch(in:s,range:NSRange(s.startIndex...,in:s)),let range = Range(m.range,in:s) else {return nil}
+            let groups = (1..<m.numberOfRanges).map{ i -> String in
+                guard let r = Range(m.range(at:i),in:s) else {return ""}
+                return String(s[r])
+            }
+            s = String(s[..<range.lowerBound]).trimmingCharacters(in:.whitespaces)
+            return groups
+        }
+        if let time = cut(#"\s+(?:luc\s+|vao\s+)?(\d{1,2})\s*(?:gio|h|:)\s*(\d{1,2})?\s*(?:phut)?\s*(sang|chieu|toi)?$"#) {
+            hh = Int(time[0]) ?? 99
+            mm = Int(time[1]) ?? 0
+            if ["chieu","toi"].contains(time[2]) && hh < 12 {hh += 12}
+            if time[2]=="sang" && hh==12 {hh = 0}
+        } else if let time = cut(#"\s+luc\s+(\d{1,2})$"#) {hh = Int(time[0]) ?? 99}
+        guard hh<24,mm<60 else { return nil }
+        let passed = hh*60+mm <= vn.component(.hour,from:now)*60+vn.component(.minute,from:now)
+        var date = today, mode = 0
+        func exact(_ year:Int,_ month:Int,_ day:Int)->Day? {
+            guard (1900...2100).contains(year),(1...12).contains(month),(1...31).contains(day),
+                let raw = vn.date(from:DateComponents(year:year,month:month,day:day)) else {return nil}
+            let value = Day(raw)
+            return value.m == month && value.d == day ? value : nil
+        }
+        if let g = cut(#"\s+(?:vao\s+)?ngay\s+(\d{1,2})\s+(?:hang|moi)\s+thang$"#),let d = Int(g[0]) {
+            mode = 3
+            guard let match = (0...12).compactMap({ i -> Day? in
+                let month = today.shift(i)
+                return exact(month.y,month.m,d)
+            }).first(where:{ $0.id > today.id || ($0 == today && !passed) }) else {return nil}
+            date = match
+        } else if let g = cut(#"\s+(?:vao\s+)?(?:ngay\s+)?(\d{1,2})/(\d{1,2})(?:/(\d{4}))?$"#), let d=Int(g[0]),let m=Int(g[1]) {
+            let y = Int(g[2]) ?? today.y
+            guard let target = exact(y,m,d) else {return nil}
+            date = target
+            if g[2].isEmpty && (target.id < today.id || (target==today && passed)) {
+                guard let next = exact(y+1,m,d) else {return nil}
+                date = next
+            }
+        } else if cut(#"\s+(?:vao\s+)?(?:ngay\s+)?mai$"#) != nil {date = Day(today.id+1)}
+        else if cut(#"\s+hom nay$"#) != nil {date = today}
+        else if cut(#"\s+(?:hang|moi)\s+ngay$"#) != nil {mode = 1; date = Day(today.id+(passed ? 1:0))}
+        else if let g = cut(#"\s+(thu [2-7]|chu nhat)(?:\s+(hang tuan|moi tuan))?$"#) {
+            let week = g[0]=="chu nhat" ? 6 : (Int(g[0].suffix(1)) ?? 2)-2
+            var delta = (week-today.week+7)%7
+            if delta==0 && passed { delta = 7 }
+            date = Day(today.id+delta)
+            mode = g[1].isEmpty ? 0 : 2
+        } else {return nil}
+        let prefix = ["nhac toi ","nhac minh ","nhac "].first(where:{s.hasPrefix($0)}) ?? ""
+        let title = String(original.prefix(s.count).dropFirst(prefix.count)).trimmingCharacters(in:.whitespacesAndNewlines)
+        guard !title.isEmpty,Day.range.contains(date.id) else {return nil}
+        var item = Reminder(start:date.id,title:title,mode:mode,hour:hh,minute:mm)
+        item.category = 7
+        return item
+    }
+}

@@ -304,7 +304,7 @@ private struct PaperAgenda:View {
         for event in events {
             var start = day.id
             for _ in 0..<4 {
-                guard Day.range.contains(start), let id = event.next(start), Day.range.contains(id) else { break }
+                guard Day.range.contains(start), let id = event.nextOpen(Day(start)), Day.range.contains(id) else { break }
                 let time = Day(id).date.addingTimeInterval(Double(event.hour*3600+event.minute*60))
                 if time >= now { list.append((time,event)) }
                 if event.mode == 0 { break }

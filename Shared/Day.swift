@@ -80,6 +80,11 @@ struct Reminder: Codable, Identifiable, Equatable {
     var mode = 0, hour = 8, minute = 0, color = 0
     var alerts = [0]
     var leadMinutes:Int?
+    var duration:Int?
+    var member:String?
+    var completed:[Int]?
+    var priority:Bool?
+    var countdown:Bool?
     var photo:Data?
     var category:Int?
     static let modes = ["Một lần","Hằng ngày","Hằng tuần","Hằng tháng","Hằng năm","Tháng âm","Năm âm"]

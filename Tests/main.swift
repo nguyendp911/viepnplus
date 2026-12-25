@@ -39,3 +39,24 @@ for minutes in [0,5,15,30,60] {
     precondition(decoded == alert)
 }
 print("Reminder backup compatibility verified")
+
+let reference = Day.from(2026,1,1,false)!
+let now = reference.date.addingTimeInterval(10*3600)
+let parsed = VietDraft.parse("Nhắc tôi đóng tiền điện ngày 15 hằng tháng lúc 8 giờ",now:now)!
+precondition(parsed.title=="đóng tiền điện" && parsed.mode==3 && Day(parsed.start).d==15 && parsed.hour==8)
+precondition(VietDraft.parse("Họp ngày mai lúc 3 giờ chiều",now:now)?.hour==15)
+precondition(VietDraft.parse("Gọi nhà ngày mai lúc 19:35",now:now)?.minute==35)
+precondition(VietDraft.parse("Họp ngày 31/02/2026 lúc 9h",now:now)==nil)
+precondition(VietDraft.parse("Họp ngày mai lúc 25h",now:now)==nil)
+var firstTask = Reminder(start:reference.id,hour:9)
+firstTask.duration = 60
+var secondTask = Reminder(start:reference.id,hour:9,minute:45)
+let busyDay = DayPlan(reference,[firstTask,secondTask])
+precondition(busyDay.clashes.count==2 && busyDay.slots(from:540,length:30).first==615)
+secondTask.completed = [reference.id]
+precondition(DayPlan(reference,[firstTask,secondTask]).clashes.isEmpty)
+precondition(secondTask.nextOpen(reference)==nil)
+let overnight = Reminder(start:reference.id-1,hour:23,minute:50)
+precondition(!DayPlan(reference,[overnight]).free(0,15))
+precondition(LeavePlan.suggestions(reference,budget:2).allSatisfy{$0.leave.count<=2 && $0.total>=3})
+print("Planner: Vietnamese input, recurring dates, conflicts, completion and leave checked")

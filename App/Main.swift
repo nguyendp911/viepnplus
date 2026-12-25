@@ -59,7 +59,7 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
                 for item in events where !item.alerts.isEmpty || (item.leadMinutes ?? 0) > 0 {
                     var n = Day.today.id
                     for _ in 0..<68 {
-                        guard let day = item.next(n),Day.range.contains(day) else { break }
+                        guard let day = item.nextOpen(Day(n)),Day.range.contains(day) else { break }
                         let due = Day(day).date.addingTimeInterval(Double(item.hour*3600+item.minute*60))
                         var leads = Set(item.alerts.map { $0 * 1440 })
                         if let lead = item.leadMinutes, lead > 0 { leads.insert(lead) }
@@ -150,6 +150,7 @@ struct Events:View {
     @State var query = ""
     var body:some View {
         List {
+            NavigationLink { SentenceEntry() } label: { Label("Nhập lịch bằng câu tiếng Việt",systemImage:"text.bubble") }
             ReminderSettings()
             Section("Tạo nhanh") {
                 OccasionGrid(selected:nil){i in
@@ -216,6 +217,7 @@ struct Editor:View {
                 Picker("Lặp",selection:$item.mode) { ForEach(0..<7,id:\.self){Text(Reminder.modes[$0]).tag($0)} }
                 if item.mode>=5 { Text("Tháng thiếu dùng ngày cuối tháng. Giỗ tháng nhuận dùng tháng thường khi năm đó không nhuận tháng này.").font(.footnote) }
                 Picker("Màu",selection:$item.color) { ForEach(0..<10,id:\.self){Text(themes[$0]).tag($0)} }
+                PlanFields(item:$item)
                 Section("Thông báo · UTC+7") {
                     Picker("Báo thêm trước giờ",selection:Binding(get:{item.leadMinutes ?? 0},set:{ item.leadMinutes = $0 })) {
                         ForEach([0,5,15,30,60],id:\.self) { m in Text(m == 0 ? "Tắt" : "\(m) phút").tag(m) }
@@ -256,7 +258,7 @@ struct Editor:View {
             e.title = item.title
             e.notes = item.note
             e.startDate = Day(item.start).date.addingTimeInterval(Double(item.hour*3600+item.minute*60))
-            e.endDate = e.startDate.addingTimeInterval(3600)
+            e.endDate = e.startDate.addingTimeInterval(Double(item.minutes*60))
             try store.save(e,span:.thisEvent)
             result = "Đã thêm vào Lịch Apple"
         } catch { result = error.localizedDescription }
