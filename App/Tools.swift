@@ -249,6 +249,7 @@ struct Tools:View {
                         PrintMark(x.sign,69).padding(4)
                     }.foregroundStyle(.white).padding(20).background(pine,in:RoundedRectangle(cornerRadius:21))
                 }.buttonStyle(.plain)
+                NavigationLink {Heritage()} label:{ArtRow(art:"Bronze",title:"Dấu Việt",subtitle:"Lễ hội, chuyện Việt, ẩm thực và phong tục").tile()}.buttonStyle(.plain)
                 LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:10),count:3),spacing:12) {
                     ForEach(icons.indices,id:\.self){i in
                         NavigationLink {destination(i)} label:{
@@ -304,6 +305,7 @@ struct Settings:View {
         Form {
             Section {
                 NavigationLink {LockStudio(selected:b.day,events:b.events)} label:{ArtRow(art:"Tiles",title:"Màn hình khóa",subtitle:"Hình nền toàn màn hình và widget")}
+                NavigationLink("Gia phả"){Lineage()}
                 NavigationLink("Khu vườn và báo cáo"){LifeGarden()}
                 NavigationLink("Nhật ký và tâm trạng"){DiaryPage()}
                 Toggle("Hiệu ứng chuyển động",isOn:$motion)
@@ -326,7 +328,7 @@ struct Settings:View {
                 Button {importing = true} label:{ArtRow(art:"Archive",title:"Nhập bản sao JSON")}
                 Text("Chỉ thêm sự kiện chưa có. Hãy sao lưu trước khi gỡ ứng dụng.").font(.footnote)
             }
-            Text("ViePN Plus · 1.7\nLịch Việt tính theo UTC+7, giai đoạn 1900–2100. Tiết khí và giờ mặt trời là giá trị gần đúng.")
+            Text("ViePN Plus · 2.0\nLịch Việt tính theo UTC+7, giai đoạn 1900–2100. Tiết khí và giờ mặt trời là giá trị gần đúng.")
         }.paper().navigationTitle("Cá nhân").fileImporter(isPresented:$importing,allowedContentTypes:[.json]) { result in
             do {
                 let url = try result.get()

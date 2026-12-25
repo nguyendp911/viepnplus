@@ -267,6 +267,7 @@ struct FamilyBoard:View {
     private var local:[Milestone] {milestones(b.events,from:.today,family:true).filter{member.isEmpty || $0.item.familyName==member}}
     var body:some View {
         List {
+            NavigationLink("Gia phả nhiều thế hệ"){Lineage()}
             Section("Gia đình trên máy") {
                 Picker("Thành viên",selection:$member) {
                     Text("Tất cả").tag("")
