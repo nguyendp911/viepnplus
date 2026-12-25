@@ -407,6 +407,8 @@ struct LockMini:View {
         case .moon:return 1-Double(moon.id-x.id)/16
         case .tet:return 1-Double(x.tet)/385
         case .month,.week:return Double(x.d)/Double(x.count)
+        case .target:return target.map{ 1-min(1,Double(abs($0.id-x.id))/365) } ?? 0
+        case .hours:return 0.5
         default:return Double(x.ld)/Double(Almanac.shared.months[x.row+1][0]-x.month[0])
         }
     }
