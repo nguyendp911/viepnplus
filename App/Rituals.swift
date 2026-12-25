@@ -13,7 +13,7 @@ struct Rite {
         Rite("Mùng một · Gia tiên","Crescent","Ngày sóc, đầu tháng âm lịch","","""
         Con kính lạy tổ tiên, ông bà, cha mẹ đã khuất cùng chư vị hương linh nội ngoại hai bên.
 
-        Hôm nay, {ngày}, nhân lễ đầu tháng, con là {tên}, cùng gia quyến tại {nơi}, kính sửa hương hoa, nước sạch, dâng lên trước án.
+        Nhân lễ đầu tháng, hôm nay là {ngày}. Con là {tên}, cùng gia quyến tại {nơi}, kính sửa hương hoa, nước sạch, dâng lên trước án.
 
         Tháng mới mở đầu, con cháu tề tựu nơi đây, một lòng tưởng nhớ công sinh thành và đức vun bồi của các bậc đi trước. Kính mời ông bà tổ tiên về ngự trước bàn thờ, chứng lòng hiếu kính, thụ hưởng lễ đầu tháng.
 

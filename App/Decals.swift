@@ -2,7 +2,9 @@ import SwiftUI
 
 struct StickerBar:View {
     @Binding var choice:Int
-    @Binding var x,y,scale:Double
+    @Binding var x:Double
+    @Binding var y:Double
+    @Binding var scale:Double
     let labels = ["Tắt","Mèo nón lá","Bánh chưng","Trâu con","Đèn lồng","Hoa sen","Thỏ ngọc","Đầu lân","Cà phê","Lì xì"]
     var body:some View {
         VStack(alignment:.leading,spacing:7) {
