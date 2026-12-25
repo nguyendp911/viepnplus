@@ -25,17 +25,18 @@ struct Poster:View {
     var ink:Color { Color(red:0.02,green:0.10,blue:0.125) }
     var body:some View {
         ZStack(alignment:.bottom) {
-            Image(landscapes[spec.art]).resizable().scaledToFill()
+            Image(landscapes[spec.backgroundIndex(x)]).resizable().scaledToFill()
                 .frame(width:size.width,height:size.height).clipped()
             if spec.mode != 0 {
                 let w = size.width*spec.width
                 let h = size.height*spec.height
                 VStack(spacing:h*0.035) {
-                    if spec.mode == 1 {month(w:w,h:h)} else {day(w:w,h:h)}
+                    if spec.mode == 1 {month(w:w,h:h)} else if spec.mode == 2 {day(w:w,h:h)}
+                    else { FolkPanel(x:x,mode:spec.mode,w:w,h:h) }
                 }.frame(width:w,height:h)
-                .background(ink.opacity(spec.shade),in:RoundedRectangle(cornerRadius:w*0.08))
+                .background((spec.mode == 5 || spec.mode == 3 ? Color(red:0.38,green:0.045,blue:0.025) : ink).opacity(spec.shade),in:RoundedRectangle(cornerRadius:w*0.08))
                 .overlay(RoundedRectangle(cornerRadius:w*0.08).stroke(wheat.opacity(0.53),lineWidth:0.8))
-                .padding(.bottom,size.height*spec.bottom)
+                .padding(.bottom,size.height*min(spec.bottom,0.72-spec.height))
                 .foregroundStyle(.white).minimumScaleFactor(0.6).lineLimit(1)
             }
         }.frame(width:size.width,height:size.height).clipped()
@@ -73,7 +74,7 @@ struct Poster:View {
                             Text(a.ld==1 ? a.lunar : String(a.ld)).font(.system(size:fs*0.67))
                                 .foregroundStyle(a.festival != nil ? wheat : Color.white.opacity(0.75))
                         }.frame(maxWidth:.infinity).frame(height:cell)
-                        .background(a.festival != nil ? Color.white.opacity(0.13) : Color.clear,in:RoundedRectangle(cornerRadius:cell*0.23))
+                        .background(a.id == x.id ? vermilion : a.festival != nil ? Color.white.opacity(0.13) : Color.clear,in:RoundedRectangle(cornerRadius:cell*0.23))
                         .opacity(a.m==x.m ? 1 : 0)
                     }
                 }
@@ -93,7 +94,11 @@ struct WallpaperIntent:AppIntent {
     static var title:LocalizedStringResource = "Tạo hình nền Lịch Việt"
     static var description = IntentDescription("Xuất hình nền hôm nay theo bố cục đã lưu trong ViePN Plus.")
     @MainActor func perform() async throws -> some IntentResult & ReturnsValue<IntentFile> {
+        let defaults = UserDefaults.standard
+        defaults.set(true,forKey:"posterFailed")
         guard let png = renderPoster(.today,spec:.current)?.pngData() else { throw CocoaError(.fileWriteUnknown) }
+        defaults.set(Date().timeIntervalSince1970,forKey:"posterLastExport")
+        defaults.set(false,forKey:"posterFailed")
         return .result(value:IntentFile(data:png,filename:"LichViet.png",type:.png))
     }
 }
@@ -112,14 +117,14 @@ struct LockStudio:View {
     var preview:some View {
         let bounds = UIScreen.main.bounds
         let h = 430*max(bounds.height,bounds.width)/min(bounds.height,bounds.width)
-        let scale = min(0.53,bounds.height*0.40/h)
+        let scale = min(0.53,bounds.height*0.36/h)
         return ZStack(alignment:.top) {
             Poster(x:selected,spec:spec,size:CGSize(width:430,height:h))
             if showTime {
                 VStack(spacing:4) {
                     Text(weekdays[selected.week]+", "+selected.label).font(.system(size:22,weight:.semibold))
                     Text("09:41").font(.system(size:100,weight:.semibold,design:.rounded))
-                }.foregroundStyle(art==2 ? Color.white : pine).padding(.top,78)
+                }.foregroundStyle(spec.backgroundIndex(selected)==2 ? Color.white : pine).padding(.top,78)
             }
         }.frame(width:430,height:h).clipShape(RoundedRectangle(cornerRadius:53))
         .scaleEffect(scale).frame(width:430*scale,height:h*scale)
@@ -128,8 +133,22 @@ struct LockStudio:View {
     var body:some View {
         VStack(spacing:10) {
             preview
-            Picker("Bố cục",selection:$mode){Text("Chỉ tranh").tag(0);Text("Lịch tháng").tag(1);Text("Lịch ngày").tag(2)}
-                .pickerStyle(.segmented).padding(.horizontal)
+            ScrollView(.horizontal,showsIndicators:false) {
+                HStack(spacing:10) {
+                    ForEach([1,3,4,5,6,7,2,0],id:\.self) { i in
+                        Button {
+                            mode = i
+                        } label: {
+                            VStack(spacing:4) {
+                                Image(LockDesign.icons[i]).resizable().scaledToFit().frame(width:40,height:40).clipShape(Circle())
+                                Text(LockDesign.titles[i]).font(.caption.bold()).lineLimit(1)
+                            }.padding(8).frame(minWidth:79)
+                            .background(mode == i ? pine : Color.white.opacity(0.75),in:RoundedRectangle(cornerRadius:16))
+                            .foregroundStyle(mode == i ? Color.white : pine)
+                        }.buttonStyle(.plain).accessibilityAddTraits(mode == i ? .isSelected : [])
+                    }
+                }.padding(.horizontal)
+            }
             ScrollView {
                 VStack(spacing:13) {
                     HStack(spacing:10) {
@@ -143,18 +162,16 @@ struct LockStudio:View {
                             }.buttonStyle(.plain)
                         }
                     }
+                    Toggle("Đổi cảnh mỗi ngày",isOn:Binding(get:{ art == 3 },set:{ art = $0 ? 3 : spec.backgroundIndex(selected) }))
                     if mode != 0 {
-                        control("Rộng",$width,0.72...0.98)
-                        control("Cao",$height,0.23...0.44)
-                        control("Nâng lên",$bottom,0.08...0.24)
+                        control("Rộng",$width,0.65...1.0)
+                        control("Cao",$height,0.23...0.55)
+                        control("Nâng lên",Binding(get:{min(bottom,0.72-height)},set:{bottom = $0}),0.06...min(0.24,0.72-height))
                         control("Nền tối",$shade,0.4...0.95)
                         DatePicker("Ngày hiển thị",selection:Binding(get:{selected.date},set:{selected = Day($0).safe}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
                     }
                     Toggle("Xem thử đồng hồ iOS",isOn:$showTime)
                     Text("Đồng hồ chỉ để xem thử. Hình đã lưu là ảnh tĩnh. Trong Ảnh, chọn Chia sẻ → Dùng làm hình nền.").font(.footnote)
-                    DisclosureGroup("Tự đổi hình nền bằng Phím tắt") {
-                        Text("Trong Phím tắt, tạo tự động hóa hằng ngày. Thêm tác vụ Tạo hình nền Lịch Việt, rồi dùng tệp trả về làm ảnh cho tác vụ đặt hình nền của iOS. Chọn màn hình khóa và tắt xem trước nếu có.").font(.footnote).padding(.top,6)
-                    }
                     DisclosureGroup("Thêm hai widget cạnh nhau") {
                         Text("Nhấn giữ màn hình khóa → Tùy chỉnh → chạm vùng tiện ích dưới đồng hồ. Tìm ViePN Plus, chọn hai ô chữ nhật Lịch Việt và Tiết khí & ngày lễ. Cần bản IPA giữ widget.").font(.footnote)
                     }
@@ -165,14 +182,22 @@ struct LockStudio:View {
                     .frame(maxWidth:.infinity).padding(.vertical,6)
             }.buttonStyle(.borderedProminent).disabled(saving).padding(.horizontal)
         }.padding(.vertical,6).paper().navigationTitle("Màn hình khóa").navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement:.topBarTrailing) {
+                NavigationLink { StudioSetup() } label: { Label("Tự cập nhật",systemImage:"arrow.triangle.2.circlepath").labelStyle(.titleOnly) }
+            }
+        }
         #if targetEnvironment(simulator)
         .task {
             if ProcessInfo.processInfo.environment["PREVIEW_TAB"]=="5" {
-                for i in 0..<3 {
+                for i in 0..<8 {
+                    autoreleasepool {
                     var preset = spec
-                    preset.art = i
+                    preset.art = i % 3
+                    preset.mode = [1,3,5,4,6,7,2,0][i]
                     let path = URL.documentsDirectory.appendingPathComponent("Wallpaper-\(i).png")
                     try? renderPoster(selected,spec:preset)?.pngData()?.write(to:path)
+                    }
                 }
             }
         }
