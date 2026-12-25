@@ -326,6 +326,7 @@ struct Settings:View {
                 Text("Nhấn giữ màn hình chính, chọn thêm tiện ích rồi tìm ViePN Plus. Nhấn giữ widget để chọn kiểu lịch. Bản có widget cần giữ tiện ích khi ký IPA.")
             }
             Section("Dữ liệu trên iPhone") {
+                NavigationLink("Đối chiếu lịch · iCloud Drive"){CalendarExchange()}
                 if !b.events.isEmpty { ShareLink(item:b.path){ArtRow(art:"Backup",title:"Sao lưu sự kiện")} }
                 Button {importing = true} label:{ArtRow(art:"Archive",title:"Nhập bản sao JSON")}
                 Text("Chỉ thêm sự kiện chưa có. Hãy sao lưu trước khi gỡ ứng dụng.").font(.footnote)

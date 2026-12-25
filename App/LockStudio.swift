@@ -235,7 +235,7 @@ struct LockStudio:View {
         VStack(spacing:13) {
             if mode == 9 {
                 Toggle("Hiện tên việc trên ảnh",isOn:$showTitles)
-                Text("Ảnh lưu tối đa 3 lịch sắp tới theo giờ Việt Nam. Xuất lại ảnh khi lịch thay đổi hoặc dùng Phím tắt mỗi ngày. Bật thông báo trong Sự kiện để nhận lời nhắc đúng giờ.").font(.footnote)
+                Text("Ảnh lưu tối đa 3 lịch sắp tới theo giờ Việt Nam. Xuất lại ảnh khi lịch thay đổi hoặc dùng Phím tắt mỗi ngày. Bật thông báo trong Kế hoạch để nhận lời nhắc đúng giờ.").font(.footnote)
             }
             if [1,2,3,8].contains(mode) {
                 Picker("Màu gáy lịch",selection:$binding) {

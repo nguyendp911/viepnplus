@@ -1,9 +1,34 @@
 # ViePN Plus • Lịch Việt
 SwiftUI cho iPhone chạy iOS 17 trở lên. Dùng lịch âm Việt Nam UTC+7, lưu sự kiện và ảnh ngay trên máy. Không cần tài khoản trong ứng dụng.
 
-## ViePN Plus 1.7 · Widget
+## ViePN Plus 2.0
 
-Trong **Tiện ích → Kho widget**, chọn nội dung để xem thử các cỡ nhỏ, vừa, lớn và hai dạng màn hình khóa. Đây là các bản xem trước từ cùng mã SwiftUI với widget. Ảnh minh họa sự kiện và thời tiết dùng dữ liệu mẫu. Màu của widget thực tế phụ thuộc cách hiển thị của iOS.
+- **Hôm nay** hiển thị bản tin theo ngày và dữ liệu thời tiết Open-Meteo của thành phố đã chọn. Thử vuốt ngang tờ lịch để chuyển ngày. Độ nghiêng là tùy chọn trong Cá nhân. Pha trăng là ước tính từ số ngày của tháng âm, không dùng cho quan sát thiên văn chính xác.
+- **Hỏi ViePN** trả lời các dạng câu có sẵn ngay trên máy. Thử “Tháng này tôi rảnh ngày nào?” hoặc “Nhắc tôi đóng tiền điện ngày 15 hằng tháng lúc 8 giờ”. Xem lại nội dung trước khi lưu.
+- **Khu vườn** đếm số lần hoàn thành còn lưu trong lịch. **Nhật ký** lưu ảnh và tâm trạng riêng trên iPhone. Nhớ lưu trước khi chuyển ngày.
+- **Lịch** tìm ngày theo tiêu chí, so sánh ba ngày, xem mức bận theo năm và ước tính kỳ nghỉ. Mỗi lịch chưa có thời lượng được tính 30 phút. Giờ trống chỉ đối chiếu sự kiện trong ViePN.
+- **Kế hoạch** quản lý việc lặp, thông báo, các lần hoàn thành và đếm ngược trực tiếp trong tám giờ trước lịch hẹn. Không tự tải lịch cá nhân lên máy chủ.
+- **Khám phá → Dấu Việt** có bản đồ tuyển chọn, câu chuyện ngắn luân phiên, tiết khí, món ăn và phong tục. Vị trí và mốc hội dùng để tham khảo.
+- **Cá nhân → Gia phả** tạo nhánh theo cha hoặc mẹ. Nhấn vào ngày sinh hoặc giỗ để tạo lịch nhắc riêng. Xuất và gộp tệp gia phả qua Tệp. Để cùng chỉnh sửa sự kiện, mở Gia đình và kết nối một lịch Apple đã chia sẻ.
+- **Cá nhân → Đối chiếu lịch** dùng tệp JSON qua iCloud Drive hoặc thư mục bạn chọn. Xem lại khác biệt trước khi gộp, sau đó xuất bản đã cập nhật. Tệp này không bao gồm gia phả, nhật ký hoặc mẫu Studio.
+
+### Studio nhiều lớp
+
+Trong Cá nhân, chọn Studio nhiều lớp hoặc mở Màn hình khóa → Hình nền → Studio nhiều lớp. Chọn mẫu rồi kéo, chụm và xoay các lớp. Nút trái tim lưu bản sao trên máy. Nút xuất lưu ảnh tĩnh vào Ảnh với chiều rộng 1.290 pixel. Tối đa 16 lớp mỗi mẫu. Ảnh tách nền được xử lý cục bộ bằng Vision.
+
+Kho phối sẵn gồm 120 bố cục con giáp, 15 nền với 20 cách phối màu, 75 hình với 7 kiểu trình bày, 50 kiểu chữ có biến thể độ đậm và dáng, 25 câu mở đầu kết hợp với 40 vế sau, 30 kiểu khung. Không cần tải gói từ Internet.
+
+### Widget và chữ ký
+
+Giữ LichViet.appex trong bản IPA đầy đủ. Thêm **Góc riêng**, nhấn giữ để chọn một trong tám chế độ. Việc và thói quen trên widget lưu độc lập theo tên và ngày. Đồng hồ dùng thời gian Việt Nam và lịch làm mới của iOS. Ảnh và nền ghép yêu cầu hai đích ký cùng App Group `group.vn.nguyendp911.viepnplus`. Nếu hồ sơ ký không hỗ trợ, bỏ entitlement này khi ký lại hoặc dùng bản Core. Bản Core không có widget và Dynamic Island.
+
+### Tham khảo
+
+[Apple ActivityKit](https://developer.apple.com/documentation/activitykit/displaying-live-data-with-live-activities) · [Dữ liệu dùng chung](https://developer.apple.com/documentation/technologyoverviews/shared-data) · [Lịch sử Việt Nam](https://congbao.chinhphu.vn/tai-ve-van-ban-so-145-2013-nd-cp-5206-5333?format=pdf) · [Hội Gióng](https://ich.unesco.org/en/RL/giong-festival-of-phu-djong-and-soc-temples-00443) · [Vía Bà Chúa Xứ](https://ich.unesco.org/en/RL/festival-of-ba-chua-x-goddess-at-sam-mountain-01999) · [Tết Việt](https://vietnam.travel/things-to-do/tet-tradition-reunion-taste/)
+
+## Widget lịch Việt
+
+Trong **Khám phá → Kho widget**, chọn nội dung để xem thử các cỡ nhỏ, vừa, lớn và hai dạng màn hình khóa. Đây là các bản xem trước từ cùng mã SwiftUI với widget. Ảnh minh họa sự kiện và thời tiết dùng dữ liệu mẫu. Màu của widget thực tế phụ thuộc cách hiển thị của iOS.
 
 | Kho widget | Ngày, trăng, Tết và giờ tốt | Tháng, tiết khí và tuần |
 |---|---|---|
@@ -26,7 +51,7 @@ Trong **Tiện ích → Kho widget**, chọn nội dung để xem thử các c�
 
 Trên trang **Hôm nay**, chạm tờ lịch để xem ngày chi tiết. Vuốt ngang để chuyển ngày. Trong menu ảnh, chọn **Hiện lịch phong cảnh** nếu muốn quay lại mẫu cũ.
 
-Mở **Tiện ích → Màn hình khóa**. Chọn Âm lịch chi tiết, Lịch ngày, Lịch bloc hoặc Lịch tháng, sau đó chọn gáy Ngọc bích, Son đỏ hoặc Chàm. Màu này cũng áp dụng cho tờ lịch trong app. Để dễ đọc trên ảnh dọc, thử chiều rộng 90% và chiều cao 38%. Mục Nét tranh chỉnh độ đậm của tranh Tràng An trên giấy.
+Mở **Khám phá → Màn hình khóa**. Chọn Âm lịch chi tiết, Lịch ngày, Lịch bloc hoặc Lịch tháng, sau đó chọn gáy Ngọc bích, Son đỏ hoặc Chàm. Màu này cũng áp dụng cho tờ lịch trong app. Để dễ đọc trên ảnh dọc, thử chiều rộng 90% và chiều cao 38%. Mục Nét tranh chỉnh độ đậm của tranh Tràng An trên giấy.
 
 | Thiết lập | Mùng một Tết | Rằm tháng nhuận |
 |---|---|---|
@@ -42,15 +67,15 @@ Trong **Màn hình khóa → Sticker chữ**, chạm một trong 12 lời nhắn
 |---|---|---|---|
 | ![Văn khấn](Preview/Rite.jpg) | ![Tiết khí](Preview/Terms.jpg) | ![Chia sẻ](Preview/Share.jpg) | ![Âm lịch](Preview/Lunar.jpg) |
 
-- **Tiện ích → Văn khấn** gồm 11 bài biên soạn theo từng lễ và đối tượng kính cáo. Mở mục điền lời khấn để thêm tên, địa chỉ, ngày âm của ngày đang xem và chỉnh cỡ chữ. Thông tin nhập chỉ dùng trong phiên đọc. Khi chia sẻ, nội dung có cả các thông tin đã điền. Hãy điều chỉnh theo gia phong.
-- **Tiện ích → Tiết khí** cho tra 24 mốc mỗi năm. Giờ chuyển tiết gần đúng theo UTC+7, có thể lệch vài phút hoặc sang ngày khác nếu sát nửa đêm. Lịch đánh dấu tiết mới từ đầu ngày chuyển tiết. [Cơ sở phân chia 24 tiết khí](https://www.hko.gov.hk/en/gts/time/24solarterms.htm).
-- **Tiện ích → Màn hình khóa → Âm lịch chi tiết** hiển thị ngày tháng âm, can chi, tiết khí, trực, giờ tốt và dịp lễ. Chọn một trong [9 sticker](Artwork/Stickers.png) rồi chỉnh kích thước, vị trí ngang và dọc. Sticker nằm trong ảnh nền và xuất lại cùng lịch.
-- **Tiện ích → Phím tắt → Chia sẻ phím tắt và lịch chạy** cho gửi liên kết iCloud đã sao chép hoặc tệp .shortcut đã xuất từ Phím tắt. Chọn các điều kiện để gửi kèm hướng dẫn thiết lập với liên kết. ViePN Plus không đọc trực tiếp lịch tự động hóa cá nhân. Người nhận kiểm tra tác vụ, chọn hình nền đích và xác nhận lịch chạy trên thiết bị. [Hướng dẫn của Apple](https://support.apple.com/guide/shortcuts/apdf01f8c054/ios).
+- **Khám phá → Văn khấn** gồm 11 bài biên soạn theo từng lễ và đối tượng kính cáo. Mở mục điền lời khấn để thêm tên, địa chỉ, ngày âm của ngày đang xem và chỉnh cỡ chữ. Thông tin nhập chỉ dùng trong phiên đọc. Khi chia sẻ, nội dung có cả các thông tin đã điền. Hãy điều chỉnh theo gia phong.
+- **Khám phá → Tiết khí** cho tra 24 mốc mỗi năm. Giờ chuyển tiết gần đúng theo UTC+7, có thể lệch vài phút hoặc sang ngày khác nếu sát nửa đêm. Lịch đánh dấu tiết mới từ đầu ngày chuyển tiết. [Cơ sở phân chia 24 tiết khí](https://www.hko.gov.hk/en/gts/time/24solarterms.htm).
+- **Khám phá → Màn hình khóa → Âm lịch chi tiết** hiển thị ngày tháng âm, can chi, tiết khí, trực, giờ tốt và dịp lễ. Chọn một trong [9 sticker](Artwork/Stickers.png) rồi chỉnh kích thước, vị trí ngang và dọc. Sticker nằm trong ảnh nền và xuất lại cùng lịch.
+- **Khám phá → Phím tắt → Chia sẻ phím tắt và lịch chạy** cho gửi liên kết iCloud đã sao chép hoặc tệp .shortcut đã xuất từ Phím tắt. Chọn các điều kiện để gửi kèm hướng dẫn thiết lập với liên kết. ViePN Plus không đọc trực tiếp lịch tự động hóa cá nhân. Người nhận kiểm tra tác vụ, chọn hình nền đích và xác nhận lịch chạy trên thiết bị. [Hướng dẫn của Apple](https://support.apple.com/guide/shortcuts/apdf01f8c054/ios).
 - Bản đầy đủ thêm năm widget **Âm lịch chi tiết**, **Nhị thập tứ tiết khí**, **Hẹn sóc vọng**, **Con giáp mỗi ngày** và **Sáu giờ hoàng đạo**. Mỗi loại có bố cục nhỏ, vừa, tròn, chữ nhật và một dòng. Tùy diện tích, widget chỉ hiện một phần thông tin.
 
 ## Màn hình khóa
 
-Mở **Cài đặt → Màn hình khóa** hoặc chạm biểu tượng ảnh trong Hôm nay. Vuốt hàng mẫu để chọn bố cục. Mỗi mẫu có thể kết hợp với Tràng An, Mù Cang Chải, Hội An hoặc tự đổi cảnh mỗi ngày. Đặt chiều rộng 65–100%, chiều cao 23–55%, vị trí và độ tối. Vị trí cao nhất phụ thuộc chiều cao khung. Đồng hồ chỉ hiện khi xem thử.
+Mở **Cá nhân → Màn hình khóa** hoặc chạm biểu tượng ảnh trong Hôm nay. Vuốt hàng mẫu để chọn bố cục. Mỗi mẫu có thể kết hợp với Tràng An, Mù Cang Chải, Hội An hoặc tự đổi cảnh mỗi ngày. Đặt chiều rộng 65–100%, chiều cao 23–55%, vị trí và độ tối. Vị trí cao nhất phụ thuộc chiều cao khung. Đồng hồ chỉ hiện khi xem thử.
 
 **Lưu hình nền vào Ảnh** xuất ngày đang xem. Trong Ảnh chọn Chia sẻ → Dùng làm hình nền. Phần lịch lớn là ảnh tĩnh. Để thay ảnh tự động, làm một lần trên iPhone theo các bước sau.
 
@@ -66,11 +91,11 @@ Muốn có dữ liệu động dưới đồng hồ, nhấn giữ màn hình kh�
 
 Trong **Hôm nay**, chạm biểu tượng ảnh → Đổi tranh để chọn Tràng An, Hội An, Mù Cang Chải hoặc đổi tranh theo ngày. Chạm tên lịch để chuyển ngày. Vuốt ngang để xem ngày kế tiếp hoặc trước đó.
 
-Trong **Sự kiện**, chọn một trong chín hình để tạo lời nhắc. Ngày giỗ mặc định lặp theo năm âm, sinh nhật theo năm dương. Chọn hình khác trong phần chỉnh sửa chỉ thay đổi hình đại diện.
+Trong **Kế hoạch**, chọn một trong chín hình để tạo lời nhắc. Ngày giỗ mặc định lặp theo năm âm, sinh nhật theo năm dương. Chọn hình khác trong phần chỉnh sửa chỉ thay đổi hình đại diện.
 
 [Hình sự kiện](Artwork/Occasions.png) · [Lễ âm lịch và lễ hội](Artwork/Festivals.png) · [Ngày kỷ niệm](Artwork/Solar.png) · [Con giáp](Artwork/Zodiac.png) · [Tra cứu](Artwork/Instruments.png) · [Xem ngày](Artwork/Fortune.png) · [Cá nhân hóa](Artwork/Studio.png)
 
-Bộ 66 hình 3D được dựng sẵn với nền trong suốt. Cánh hoa trên trang Hôm nay được dựng theo thời gian thực bằng SceneKit. Có thể tắt trong Cài đặt → Hiệu ứng chuyển động.
+Bộ 66 hình 3D được dựng sẵn với nền trong suốt. Cánh hoa trên trang Hôm nay được dựng theo thời gian thực bằng SceneKit. Có thể tắt trong Cá nhân → Hiệu ứng chuyển động.
 
 ## Cài đặt
 Mở [Actions](../../actions), chọn lần build thành công, tải artifact ViePNPlus. Giải nén và ký ViePNPlus.ipa bằng công cụ của bạn. Giữ extension khi ký để sử dụng widget. Nếu công cụ ký không hỗ trợ extension, dùng ViePNPlus-Core.ipa. Hai bản dùng cùng mã ứng dụng. Giữ nguyên tài khoản và bundle ID khi ký lại. Sao lưu trong Cài đặt trước khi gỡ.
