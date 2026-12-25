@@ -64,7 +64,9 @@ struct PrivateArchive:Codable {
     static var catalog:URL{root.appendingPathComponent("BoSuuTap-2.json")}
     static func works() throws ->[StudioWork] {
         guard FileManager.default.fileExists(atPath:catalog.path) else{return []}
-        return try JSONDecoder().decode([StudioWork].self,from:Data(contentsOf:catalog))
+        let list=try JSONDecoder().decode([StudioWork].self,from:Data(contentsOf:catalog))
+        guard Self(studio:list).valid() else{throw CocoaError(.fileReadCorruptFile)}
+        return list
     }
     static func collect() throws ->Data {
         var pack=Self()
@@ -79,7 +81,7 @@ struct PrivateArchive:Codable {
     func valid()->Bool {
         guard version==1,notes.keys.allSatisfy({Day.range.contains($0)}),Set(studio.map{$0.id}).count==studio.count else{return false}
         for w in studio {
-            guard (0..<300).contains(w.backdrop),(0...30).contains(w.frame),Day.range.contains(w.day),
+            guard (0..<(300+PaperScene.originals.count)).contains(w.backdrop),(0...30).contains(w.frame),Day.range.contains(w.day),
                   w.layers.count<=16,Set(w.layers.map{$0.id}).count==w.layers.count else{return false}
             for l in w.layers {
                 guard PosterStickers.items.indices.contains(l.art),(0..<50).contains(l.font),

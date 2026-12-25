@@ -165,13 +165,19 @@ struct PaperScene: View {
         ("Trà chiều","Tea",0x47302a,0xc8a16a),
         ("Phố đêm","Fireworks",0x110c39,0x703777)
     ]
-    static let ids = [0,1,2] + designs.indices.map { $0 + 4 }
-    static func title(_ i:Int) -> String { i < 3 ? places[i] : designs[i-4].name }
+    static let originals = [("Mùa vàng","Brocade"),("Bến đêm","Harbor")]
+    static let ids = [0,1,2] + Array(4..<(4+designs.count+originals.count))
+    static func title(_ i:Int) -> String { i >= 4+designs.count ? originals[i-4-designs.count].0 : (i < 3 ? places[i] : designs[i-4].name) }
     private func tint(_ hex:Int) -> Color {
         Color(red:Double(hex >> 16)/255, green:Double((hex >> 8) & 255)/255, blue:Double(hex & 255)/255)
     }
     var body:some View {
-        if id < 3 {
+        if id >= 4+Self.designs.count {
+            let printID = id-4-Self.designs.count
+            if Self.originals.indices.contains(printID) {
+                Color.clear.background { Image(Self.originals[printID].1).resizable().scaledToFill() }.clipped().allowsHitTesting(false)
+            }
+        } else if id < 3 {
             Image(landscapes[id]).resizable().scaledToFill()
         } else {
             let item = Self.designs[id-4]

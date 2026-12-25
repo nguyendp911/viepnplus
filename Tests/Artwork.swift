@@ -1,5 +1,6 @@
 import AppKit
 let packs = [
+    "HeritageA":"Coracle TetRoll Teapot OldTown Censer Dragonfly Parasol Locomotive LotusPod",
     "Stickers":"Decal1 Decal2 Decal3 Decal4 Decal5 Decal6 Decal7 Decal8 Decal9",
     "Occasions":"Ancestor Cake Rings Booking FullMoon Crescent Gift Bell Journal",
     "Festivals":"Tet Lantern Drum Flag Carp Christmas DoanNgo Rose Vesak",
@@ -15,11 +16,12 @@ for (pack,items) in packs {
     let columns = pack=="Zodiac" ? 4 : 3
     // Gutters measured per row on the original 1254-pixel transparent atlases.
     let horizontal:[String:[Int]] = [
-        "Festivals":[0,414,813,1254], "Zodiac":[0,400,804,1254],
+        "HeritageA":[0,410,818,1254], "Festivals":[0,414,813,1254], "Zodiac":[0,400,804,1254],
         "Instruments":[0,405,824,1254], "Occasions":[0,419,817,1254],
         "Solar":[0,415,819,1254], "Studio":[0,421,829,1254], "Stickers":[0,414,838,1254]
     ]
     let vertical:[String:[[Int]]] = [
+        "HeritageA":[[0,418,831,1254],[0,422,820,1254],[0,418,833,1254]],
         "Zodiac":[[0,315,624,944,1254],[0,316,607,936,1254],[0,307,614,930,1254]],
         "Instruments":[[0,430,814,1254],[0,426,812,1254],[0,395,820,1254]],
         "Festivals":[[0,430,814,1254],[0,441,827,1254],[0,412,820,1254]],

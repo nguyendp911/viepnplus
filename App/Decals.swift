@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum PosterStickers {
-    static let groups = ["Dễ thương","Con giáp","Ngày vui","Lễ hội","Kỷ niệm","Đời sống","Lịch Việt","Trang trí"]
+    static let groups = ["Dễ thương","Con giáp","Ngày vui","Lễ hội","Kỷ niệm","Đời sống","Lịch Việt","Trang trí","Dấu Việt"]
     static let items: [(asset:String, title:String, group:Int)] = [
         ("","Tắt",-1),
         ("Decal1","Mèo nón lá",0),
@@ -78,7 +78,16 @@ enum PosterStickers {
         ("Fan","Quạt",7),
         ("Watch","Đồng hồ",7),
         ("Bridge","Cầu",7),
-        ("Pouch","Túi gấm",7)
+        ("Pouch","Túi gấm",7),
+        ("Coracle","Thuyền thúng",8),
+        ("TetRoll","Bánh tét",8),
+        ("Teapot","Ấm men lam",8),
+        ("OldTown","Nhà phố cổ",8),
+        ("Censer","Đỉnh đồng",8),
+        ("Dragonfly","Chuồn chuồn",8),
+        ("Parasol","Ô hoa sen",8),
+        ("Locomotive","Tàu hỏa",8),
+        ("LotusPod","Gương sen",8)
     ]
     static func valid(_ id:Int) -> Bool { id > 0 && items.indices.contains(id) }
 }

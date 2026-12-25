@@ -45,6 +45,11 @@ enum Wordshelf {
 struct StudioBackground:View {
     let index:Int
     var body:some View {
+        if index >= 300 {
+            PaperScene(id:4+PaperScene.designs.count+(index-300))
+        } else { tinted }
+    }
+    private var tinted:some View {
         let set=index/15
         let base=Color(hue:Double(set)/20,saturation:0.52,brightness:0.34)
         ZStack {

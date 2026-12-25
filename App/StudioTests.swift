@@ -6,7 +6,9 @@ import SwiftUI
     let presets=(0..<120).map(StudioWork.preset)
     precondition(Set(presets.map{$0.backdrop}).count==120)
     precondition(Wordshelf.start.count*Wordshelf.end.count == 1000)
-    precondition(PosterStickers.items.count == 76)
+    precondition(PosterStickers.items.count == 85)
+    for item in PosterStickers.items.dropFirst() {precondition(UIImage(named:item.asset) != nil)}
+    for art in PaperScene.originals {precondition(UIImage(named:art.1) != nil)
     for i in 0..<50 { _ = Wordshelf.font(i,24) }
     let glyphs=GlyphShelf.groups.flatMap{$0}
     precondition(glyphs.count==628 && Set(glyphs).count==628)
@@ -22,7 +24,12 @@ import SwiftUI
     precondition(check == 2)
     for i in [0,59,119] {
         autoreleasepool {
-            let model=presets[i]
+            var model=presets[i]
+            if i != 0 {
+                model.backdrop = i==59 ? 300 : 301
+                model.layers[0].art = i==59 ? 76 : 84
+                precondition(PrivateArchive(studio:[model]).valid())
+            }
             let view=StudioPage(work:model).frame(width:360,height:780)
             let renderer=ImageRenderer(content:view)
             renderer.scale=2

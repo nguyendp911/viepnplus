@@ -45,6 +45,11 @@ struct LayerStudio:View {
     }
     private func store(_ list:[StudioWork]) {
         do {
+            guard try PrivateArchive.works()==saved else {
+                result="Bộ sưu tập đã thay đổi. Hãy mở lại Studio trước khi lưu."
+                return
+            }
+            guard PrivateArchive(studio:list).valid() else {throw CocoaError(.fileWriteUnknown)}
             try JSONEncoder().encode(list).write(to:file,options:[.atomic,.completeFileProtection])
             saved=list;result="Đã cập nhật bộ sưu tập trên máy."
         }catch{result=error.localizedDescription}
@@ -85,7 +90,7 @@ struct LayerStudio:View {
         }.padding(.horizontal).paper().navigationTitle("Studio nhiều lớp").navigationBarTitleDisplayMode(.inline)
         .onAppear{
             if FileManager.default.fileExists(atPath:file.path) {
-                do {saved=try JSONDecoder().decode([StudioWork].self,from:Data(contentsOf:file))}
+                do {saved=try PrivateArchive.works()}
                 catch{result=error.localizedDescription}
             }
         }
@@ -121,13 +126,25 @@ struct LayerStudio:View {
                 Text("Không khung").tag(0)
                 ForEach(1...30,id:\.self){i in Text("Khung \(i)").tag(i)}
             }
+            Text("Tranh Việt · Bản gốc").font(.headline)
+            HStack(spacing:12) {
+                ForEach(PaperScene.originals.indices,id:\.self) { i in
+                    Button {change{$0.backdrop=300+i}} label:{
+                        VStack {
+                            StudioBackground(index:300+i).frame(height:190).clipShape(RoundedRectangle(cornerRadius:14))
+                                .overlay(RoundedRectangle(cornerRadius:14).stroke(work.backdrop==300+i ? Color.accentColor : .clear,lineWidth:3))
+                            Text(PaperScene.originals[i].0).font(.caption.bold())
+                        }.contentShape(Rectangle())
+                    }.buttonStyle(.plain)
+                }
+            }
             Text("15 chủ đề × 20 bảng màu").font(.headline)
             ScrollView(.horizontal,showsIndicators:false){
                 HStack {
                     ForEach(0..<20,id:\.self){ n in
                         Button {color=n;change{$0.backdrop=n*15+$0.backdrop%15}} label:{
                             Circle().fill(Color(hue:Double(n)/20,saturation:0.7,brightness:0.85)).frame(width:32,height:32)
-                                .overlay(Circle().stroke(color==n ? Color.primary : .clear,lineWidth:2))
+                                .overlay(Circle().stroke(work.backdrop<300 && color==n ? Color.primary : .clear,lineWidth:2))
                         }.accessibilityLabel("Màu \(n+1)")
                     }
                 }.padding(3)
@@ -186,7 +203,7 @@ struct LayerStudio:View {
             if glyphMode {
                 EmojiPanel {symbol in add(StudioLayer(glyph:symbol))}
             } else {
-            Text("75 hình × 7 kiểu viền").font(.headline)
+            Text("84 hình × 7 kiểu viền").font(.headline)
             Picker("Chủ đề",selection:$group){
                 ForEach(PosterStickers.groups.indices,id:\.self){i in Text(PosterStickers.groups[i]).tag(i)}
             }
