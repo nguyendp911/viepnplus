@@ -16,13 +16,20 @@ struct PosterSpec {
     var decalX = 0.76
     var decalY = 0.36
     var decalSize = 0.23
+    var agenda:[Reminder] = []
+    var hideTitles = true
     static var current:Self {
         let d = UserDefaults.standard
         func number(_ key:String,_ fallback:Double)->Double { d.object(forKey:key) as? Double ?? fallback }
+        var saved:[Reminder] = []
+        if d.integer(forKey:"posterMode") == 9,
+           let data = try? Data(contentsOf:URL.documentsDirectory.appendingPathComponent("ViePN.json")) {
+            saved = (try? JSONDecoder().decode([Reminder].self,from:data)) ?? []
+        }
         return Self(art:d.integer(forKey:"posterArt"),mode:d.object(forKey:"posterMode") as? Int ?? 1,binding:d.integer(forKey:"lunarBinding"),
                     width:number("posterWidth",0.9),height:number("posterHeight",0.32),
                     bottom:number("posterBottom",0.15),shade:number("posterShade",0.68),sticker:d.integer(forKey:"posterSticker"),
-                    decalX:number("decalX",0.76),decalY:number("decalY",0.36),decalSize:number("decalSize",0.23))
+                    decalX:number("decalX",0.76),decalY:number("decalY",0.36),decalSize:number("decalSize",0.23),agenda:saved,hideTitles:!d.bool(forKey:"posterShowTitles"))
     }
 }
 struct Poster:View {
@@ -32,7 +39,7 @@ struct Poster:View {
     var ink:Color { Color(red:0.02,green:0.10,blue:0.125) }
     var body:some View {
         ZStack(alignment:.bottom) {
-            Image(landscapes[spec.backgroundIndex(x)]).resizable().scaledToFill()
+            PaperScene(id:spec.backgroundIndex(x))
                 .frame(width:size.width,height:size.height).clipped()
             if spec.mode != 0 {
                 let w = size.width*spec.width
@@ -42,7 +49,11 @@ struct Poster:View {
                         .padding(.bottom,size.height*min(spec.bottom,0.72-spec.height))
                 } else {
                 VStack(spacing:h*0.035) {
-                    FolkPanel(x:x,mode:spec.mode,w:w,h:h)
+                    if spec.mode == 9 {
+                        PaperAgenda(day:x,events:spec.agenda,hidden:spec.hideTitles,w:w,h:h)
+                    } else {
+                        FolkPanel(x:x,mode:spec.mode,w:w,h:h)
+                    }
                 }.frame(width:w,height:h)
                 .background((spec.mode == 5 ? Color(red:0.38,green:0.045,blue:0.025) : ink).opacity(spec.shade),in:RoundedRectangle(cornerRadius:w*0.08))
                 .overlay(RoundedRectangle(cornerRadius:w*0.08).stroke(wheat.opacity(0.53),lineWidth:0.8))
@@ -51,9 +62,9 @@ struct Poster:View {
                 }
             }
         }.frame(width:size.width,height:size.height).overlay {
-            if (1...9).contains(spec.sticker) {
+            if PosterStickers.valid(spec.sticker) {
                 let side = size.width*spec.decalSize
-                Image("Decal"+String(spec.sticker)).resizable().scaledToFit().frame(width:side,height:side)
+                Image(PosterStickers.items[spec.sticker].asset).resizable().scaledToFit().frame(width:side,height:side)
                     .shadow(color:.black.opacity(0.26),radius:5,y:3)
                     .position(x:side/2+(size.width-side)*spec.decalX,y:side/2+(size.height-side)*spec.decalY)
             }
@@ -85,6 +96,8 @@ struct LockStudio:View {
     @State var selected:Day
     @AppStorage("posterArt") var art = 0
     @AppStorage("lunarBinding") var binding = 0
+    @EnvironmentObject private var agendaBook:Book
+    @AppStorage("posterShowTitles") private var showTitles = false
     @AppStorage("posterMode") var mode = 1
     @AppStorage("posterWidth") var width = 0.9
     @AppStorage("posterHeight") var height = 0.32
@@ -104,7 +117,7 @@ struct LockStudio:View {
     @State var saving = false
     @State var showTime = true
     @State var typing = false
-    var spec:PosterSpec { PosterSpec(art:art,mode:mode,binding:binding,width:width,height:height,bottom:bottom,shade:shade,lettering:typeBinding.wrappedValue,sticker:sticker,decalX:decalX,decalY:decalY,decalSize:decalSize) }
+    var spec:PosterSpec { PosterSpec(art:art,mode:mode,binding:binding,width:width,height:height,bottom:bottom,shade:shade,lettering:typeBinding.wrappedValue,sticker:sticker,decalX:decalX,decalY:decalY,decalSize:decalSize,agenda:agendaBook.events,hideTitles:!showTitles) }
     var preview:some View {
         let bounds = UIScreen.main.bounds
         let h = 430*max(bounds.height,bounds.width)/min(bounds.height,bounds.width)
@@ -115,7 +128,7 @@ struct LockStudio:View {
                 VStack(spacing:4) {
                     Text(weekdays[selected.week]+", "+selected.label).font(.system(size:22,weight:.semibold))
                     Text("09:41").font(.system(size:100,weight:.semibold,design:.rounded))
-                }.foregroundStyle(spec.backgroundIndex(selected)==2 ? Color.white : pine).padding(.top,78)
+                }.foregroundStyle(spec.backgroundIndex(selected) >= 2 ? Color.white : pine).padding(.top,78)
             }
         }.frame(width:430,height:h).clipShape(RoundedRectangle(cornerRadius:53))
         .scaleEffect(scale).frame(width:430*scale,height:h*scale)
@@ -126,7 +139,7 @@ struct LockStudio:View {
             preview
             if !typing { ScrollView(.horizontal,showsIndicators:false) {
                 HStack(spacing:10) {
-                    ForEach([1,8,3,4,5,6,7,2,0],id:\.self) { i in
+                    ForEach([1,9,8,3,4,5,6,7,2,0],id:\.self) { i in
                         Button {
                             mode = i
                         } label: {
@@ -142,16 +155,10 @@ struct LockStudio:View {
             } }
             ScrollView {
                 VStack(spacing:13) {
-                    HStack(spacing:10) {
-                        ForEach(0..<3,id:\.self){i in
-                            Button {art = i} label:{
-                                VStack {
-                                    Color.clear.frame(height:50).background{Image(landscapes[i]).resizable().scaledToFill()}
-                                        .clipShape(RoundedRectangle(cornerRadius:13)).overlay(RoundedRectangle(cornerRadius:13).stroke(art==i ? vermilion : Color.clear,lineWidth:3))
-                                    Text(places[i]).font(.caption2.bold()).lineLimit(1).minimumScaleFactor(0.65)
-                                }
-                            }.buttonStyle(.plain)
-                        }
+                    ScenePicker(art:$art)
+                    if mode == 9 {
+                        Toggle("Hiện tên việc trên ảnh",isOn:$showTitles)
+                        Text("Ảnh lưu tối đa 3 lịch sắp tới theo giờ Việt Nam. Xuất lại ảnh khi lịch thay đổi hoặc dùng Phím tắt mỗi ngày. Bật thông báo trong Sự kiện để nhận lời nhắc đúng giờ.").font(.footnote)
                     }
                     if [1,2,3,8].contains(mode) {
                         Picker("Màu gáy lịch",selection:$binding) {
@@ -233,5 +240,63 @@ struct LockStudio:View {
             try await PHPhotoLibrary.shared().performChanges { _ = PHAssetChangeRequest.creationRequestForAsset(from:pic) }
             message = "Đã lưu. Mở Ảnh, chọn Chia sẻ → Dùng làm hình nền. Lịch trong ảnh không tự cập nhật."
         } catch {message = error.localizedDescription}
+    }
+}
+private struct ScenePicker: View {
+    @Binding var art:Int
+    var body:some View {
+        ScrollView(.horizontal,showsIndicators:false) {
+            LazyHStack(spacing:10) {
+                ForEach(PaperScene.ids,id:\.self) { i in
+                    Button { art = i } label: {
+                        VStack {
+                            PaperScene(id:i).frame(width:76,height:128)
+                                .clipShape(RoundedRectangle(cornerRadius:13))
+                                .overlay(RoundedRectangle(cornerRadius:13).stroke(art == i ? vermilion : Color.clear,lineWidth:3))
+                            Text(PaperScene.title(i)).font(.caption2.bold()).lineLimit(1).minimumScaleFactor(0.65)
+                        }.frame(width:76)
+                    }.buttonStyle(.plain).accessibilityAddTraits(art == i ? .isSelected : [])
+                }
+            }.padding(3)
+        }.defaultScrollAnchor(.leading)
+    }
+}
+
+private struct PaperAgenda:View {
+    let day:Day
+    let events:[Reminder]
+    let hidden:Bool
+    let w,h:CGFloat
+    private var rows:[(time:Date,item:Reminder)] {
+        let now = day.id == Day.today.id ? Date() : day.date
+        var list:[(time:Date,item:Reminder)] = []
+        for event in events {
+            var start = day.id
+            for _ in 0..<4 {
+                guard Day.range.contains(start), let id = event.next(start), Day.range.contains(id) else { break }
+                let time = Day(id).date.addingTimeInterval(Double(event.hour*3600+event.minute*60))
+                if time >= now { list.append((time,event)) }
+                if event.mode == 0 { break }
+                start = id+1
+            }
+        }
+        return Array(list.sorted { $0.time < $1.time }.prefix(3))
+    }
+    var body:some View {
+        let items = rows
+        VStack(alignment:.leading,spacing:h*0.053) {
+            Label("Sắp tới · "+day.label,systemImage:"calendar").font(.system(size:min(w*0.06,h*0.14),weight:.bold)).foregroundStyle(wheat)
+            if items.isEmpty { Text("Chưa có lịch sắp tới") }
+            ForEach(items.indices,id:\.self) { i in
+                let entry = items[i]
+                let date = Day(entry.time)
+                let task = entry.item.category == 7
+                HStack {
+                    Text(String(format:"%02d/%02d  %02d:%02d",date.d,date.m,entry.item.hour,entry.item.minute)).monospacedDigit()
+                    Image(systemName:task ? "checkmark.circle" : "calendar")
+                    Text(hidden ? (task ? "Nhắc việc" : "Sự kiện") : entry.item.title).lineLimit(1)
+                }.font(.system(size:min(w*0.045,h*0.105),weight:.medium))
+            }
+        }.padding(.horizontal,w*0.06).frame(maxWidth:.infinity,alignment:.leading)
     }
 }

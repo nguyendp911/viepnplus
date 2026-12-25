@@ -1,14 +1,16 @@
 import SwiftUI
 
 enum LockDesign {
-    static let titles = ["Chỉ tranh","Lịch tháng","Lịch ngày","Lịch bloc","Con giáp","Đón Tết","Vạn niên","Phong thủy","Âm lịch chi tiết"]
-    static let icons = ["Frame","Tiles","SolarDay","Scroll","Dragon","Tet","Bronze","Compass","FullMoon"]
+    static let titles = ["Chỉ tranh","Lịch tháng","Lịch ngày","Lịch bloc","Con giáp","Đón Tết","Vạn niên","Phong thủy","Âm lịch chi tiết","Lịch hẹn & việc"]
+    static let icons = ["Frame","Tiles","SolarDay","Scroll","Dragon","Tet","Bronze","Compass","FullMoon","Bell"]
     static let zodiac = ["Rat","Buffalo","Tiger","Cat","Dragon","Snake","Horse","Goat","Monkey","Rooster","Dog","Pig"]
 }
 
 extension PosterSpec {
     func backgroundIndex(_ day: Day) -> Int {
-        art == 3 ? ((day.id % 3) + 3) % 3 : art
+        let ids = PaperScene.ids
+        if art == 3 { return ids[((day.id % ids.count) + ids.count) % ids.count] }
+        return ids.contains(art) ? art : 0
     }
 }
 
@@ -140,5 +142,65 @@ struct StudioSetup: View {
         }.navigationTitle("Tự cập nhật").navigationBarTitleDisplayMode(.inline)
         .onChange(of:phase) { _, value in if value == .active { now = Date() } }
         .alert("Không mở được Phím tắt",isPresented:$error) { Button("Đóng") {} } message: { Text("Kiểm tra ứng dụng Phím tắt đã được cài trên iPhone.") }
+    }
+}
+
+struct PaperScene: View {
+    let id: Int
+    // 3 is reserved for daily rotation in existing preferences.
+    static let designs: [(name:String, asset:String, top:Int, base:Int)] = [
+        ("Xuân đỏ","Tet",0x83142a,0xf6984e),
+        ("Én về","Swallow",0x18516d,0xf1bc74),
+        ("Đêm hội","Lantern",0x261848,0xbb3e46),
+        ("Sen ngọc","Decal5",0x06413a,0x81c8b0),
+        ("Vườn hồng","Rose",0x742645,0xffc6a4),
+        ("Tháng tư","Tulips",0x432569,0xef9aa8),
+        ("Trăng vàng","FullMoon",0x101733,0x386495),
+        ("Trăng non","Crescent",0x27204d,0x9971ae),
+        ("Bờ sông","Boat",0x063258,0x3bb5ba),
+        ("Đông Sơn","Bronze",0x402316,0xb88039),
+        ("Dáng Việt","AoDai",0x6c1831,0xf39480),
+        ("Quạt lụa","Fan",0x213c59,0x87a5ab),
+        ("Diều bay","Kite",0x12678c,0x82d9f2),
+        ("Trà chiều","Tea",0x47302a,0xc8a16a),
+        ("Phố đêm","Fireworks",0x110c39,0x703777)
+    ]
+    static let ids = [0,1,2] + designs.indices.map { $0 + 4 }
+    static func title(_ i:Int) -> String { i < 3 ? places[i] : designs[i-4].name }
+    private func tint(_ hex:Int) -> Color {
+        Color(red:Double(hex >> 16)/255, green:Double((hex >> 8) & 255)/255, blue:Double(hex & 255)/255)
+    }
+    var body:some View {
+        if id < 3 {
+            Image(landscapes[id]).resizable().scaledToFill()
+        } else {
+            let item = Self.designs[id-4]
+            GeometryReader { proxy in
+                let w = proxy.size.width
+                let h = proxy.size.height
+                let x = w * [CGFloat(0.28),0.5,0.72][(id-4)%3]
+                let y = h * 0.39
+                ZStack {
+                    LinearGradient(colors:[tint(item.top),tint(item.base)],startPoint:.top,endPoint:.bottomTrailing)
+                    Circle().fill(RadialGradient(colors:[.white.opacity(0.34),.clear],center:.center,startRadius:0,endRadius:w*0.5))
+                        .frame(width:w,height:w).position(x:x,y:y)
+                    ForEach(0..<4,id:\.self) { j in
+                        Circle().stroke(.white.opacity(0.20),lineWidth:w*0.0016)
+                            .frame(width:w*(0.45+CGFloat(j)*0.11))
+                            .position(x:x,y:y)
+                    }
+                    ForEach(0..<5,id:\.self) { j in
+                        Ellipse().fill(tint(item.top).opacity(0.18))
+                            .frame(width:w*2,height:h*0.86)
+                            .rotationEffect(.degrees(j % 2 == 0 ? 16 : -16))
+                            .position(x:j % 2 == 0 ? 0 : w,y:h*(1.03+CGFloat(j)*0.054))
+                    }
+                    Image(item.asset).resizable().scaledToFit()
+                        .frame(width:w*0.39,height:w*0.39)
+                        .shadow(color:.black.opacity(0.23),radius:w*0.023,y:w*0.018)
+                        .position(x:x,y:y)
+                }.frame(width:w,height:h).clipped()
+            }
+        }
     }
 }

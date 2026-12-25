@@ -177,9 +177,45 @@ struct FestivalWidget:Widget {
 @main struct VieWidgets:WidgetBundle {
     var body:some Widget {VietWidget()
         FestivalWidget()
+        AgendaLauncher(task:true)
+        AgendaLauncher(task:false)
         LunarDeskWidget()
         SeasonDeskWidget()
         MoonDeskWidget()
         AnimalDeskWidget()
         HoursDeskWidget()}
+}
+
+struct AgendaLauncher:Widget {
+    let task:Bool
+    var body:some WidgetConfiguration {
+        StaticConfiguration(kind:task ? "VieTask" : "VieAppointment",provider:FestivalProvider()) { entry in
+            AgendaButton(task:task,day:Day(entry.date))
+        }
+        .configurationDisplayName(task ? "Thêm việc" : "Thêm lịch hẹn")
+        .description("Mở ViePN Plus để đặt giờ và lưu lời nhắc.")
+        .supportedFamilies([.accessoryCircular,.accessoryInline,.accessoryRectangular])
+    }
+}
+private struct AgendaButton:View {
+    @Environment(\.widgetFamily) private var family
+    let task:Bool
+    let day:Day
+    var body:some View {
+        let icon = task ? "checklist" : "calendar.badge.plus"
+        let name = task ? "Thêm việc" : "Thêm lịch hẹn"
+        Group {
+            switch family {
+            case .accessoryCircular:
+                ZStack { AccessoryWidgetBackground(); Image(systemName:icon).font(.title2) }.accessibilityLabel(name)
+            case .accessoryInline: Label(name,systemImage:icon)
+            default:
+                VStack(alignment:.leading) {
+                    Label(name,systemImage:icon).font(.headline)
+                    Text(weekdays[day.week]+" · "+day.label).font(.caption)
+                }.lineLimit(1).minimumScaleFactor(0.65)
+            }
+        }.containerBackground(.clear,for:.widget)
+        .widgetURL(URL(string:task ? "viepn://agenda/task" : "viepn://agenda/event"))
+    }
 }

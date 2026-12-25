@@ -34,7 +34,7 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
     }
     func decode(_ data:Data) throws -> [Reminder] {
         let a = try JSONDecoder().decode([Reminder].self,from:data)
-        guard Set(a.map(\.id)).count==a.count, a.allSatisfy({ Day.range.contains($0.start) && Reminder.modes.indices.contains($0.mode) && inks.indices.contains($0.color) && (0..<24).contains($0.hour) && (0..<60).contains($0.minute) && $0.alerts.allSatisfy{ (0...30).contains($0) } }) else { throw CocoaError(.fileReadCorruptFile) }
+        guard Set(a.map(\.id)).count==a.count, a.allSatisfy({ Day.range.contains($0.start) && Reminder.modes.indices.contains($0.mode) && inks.indices.contains($0.color) && (0..<24).contains($0.hour) && (0..<60).contains($0.minute) && [0,5,15,30,60].contains($0.leadMinutes ?? 0) && $0.alerts.allSatisfy{ (0...30).contains($0) } }) else { throw CocoaError(.fileReadCorruptFile) }
         return a
     }
     func save(_ a:[Reminder]) {
@@ -49,19 +49,27 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
         task = Task {
             let center = UNUserNotificationCenter.current()
             do {
-                if events.contains(where:{ !$0.alerts.isEmpty }) {
+                if events.contains(where:{ !$0.alerts.isEmpty || ($0.leadMinutes ?? 0) > 0 }) {
                     let ok = try await center.requestAuthorization(options:[.alert,.sound])
                     if !ok { self.error = "Hãy bật thông báo cho ViePN Plus trong Cài đặt iOS." }
                 }
                 guard !Task.isCancelled else { return }
-                var queue:[(Date,String)] = []
-                for item in events where !item.alerts.isEmpty {
+                let hide = UserDefaults.standard.bool(forKey:"hideReminderTitles")
+                var queue:[(Date,String,String,String)] = []
+                for item in events where !item.alerts.isEmpty || (item.leadMinutes ?? 0) > 0 {
                     var n = Day.today.id
                     for _ in 0..<68 {
                         guard let day = item.next(n),Day.range.contains(day) else { break }
-                        for offset in item.alerts {
-                            let time = Day(day-offset).date.addingTimeInterval(Double(item.hour*3600+item.minute*60))
-                            if time > Date() { queue.append((time,item.title+" · "+Day(day).label)) }
+                        let due = Day(day).date.addingTimeInterval(Double(item.hour*3600+item.minute*60))
+                        var leads = Set(item.alerts.map { $0 * 1440 })
+                        if let lead = item.leadMinutes, lead > 0 { leads.insert(lead) }
+                        for lead in leads {
+                            let time = due.addingTimeInterval(-Double(lead*60))
+                            guard time > Date() else { continue }
+                            let kind = item.category == 7 ? "Nhắc việc" : "Nhắc lịch"
+                            let when = String(format:"%02d:%02d",item.hour,item.minute)+" · "+Day(day).label
+                            let prefix = lead == 0 ? "Đến giờ" : (lead < 1440 ? "Còn \(lead) phút" : "Còn \(lead/1440) ngày")
+                            queue.append((time,hide ? kind : item.title,prefix+" · "+when,item.id.uuidString))
                         }
                         if item.mode==0 { break }
                         n = day+1
@@ -72,6 +80,8 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
                     guard !Task.isCancelled else { return }
                     let content = UNMutableNotificationContent()
                     content.title = pair.1
+                    content.body = pair.2
+                    content.threadIdentifier = pair.3
                     content.sound = .default
                     var parts = vn.dateComponents([.year,.month,.day,.hour,.minute],from:pair.0)
                     parts.timeZone = zone
@@ -113,7 +123,21 @@ struct Home:View {
         #endif
         .sheet(item:$b.edit) { Editor(item:$0) }
         .alert("ViePN Plus",isPresented:Binding(get:{!b.error.isEmpty},set:{_ in b.error = ""})) { Button("Đóng"){} } message:{Text(b.error)}
-        .onOpenURL { url in if url.scheme=="viepn",let i = Int(url.lastPathComponent), Day.range.contains(i) { b.open(Day(i)) } }
+        .onOpenURL { url in
+            guard url.scheme == "viepn" else { return }
+            if url.host == "agenda" {
+                b.tab = 2
+                b.day = .today
+                if b.edit == nil && ["task","event"].contains(url.lastPathComponent) {
+                    let next = Date().addingTimeInterval(3600)
+                    var draft = Reminder(start:Day(next).safe.id)
+                    draft.category = url.lastPathComponent == "task" ? 7 : 3
+                    draft.hour = vn.component(.hour,from:next)
+                    draft.minute = vn.component(.minute,from:next)
+                    b.edit = draft
+                }
+            } else if let i = Int(url.lastPathComponent), Day.range.contains(i) { b.open(Day(i)) }
+        }
         .onChange(of:phase,initial:true) { _,p in
             if p == .active { roll(); b.refresh() }
         }
@@ -126,6 +150,7 @@ struct Events:View {
     @State var query = ""
     var body:some View {
         List {
+            ReminderSettings()
             Section("Tạo nhanh") {
                 OccasionGrid(selected:nil){i in
                     var event = Reminder(start:b.day.id)
@@ -192,6 +217,9 @@ struct Editor:View {
                 if item.mode>=5 { Text("Tháng thiếu dùng ngày cuối tháng. Giỗ tháng nhuận dùng tháng thường khi năm đó không nhuận tháng này.").font(.footnote) }
                 Picker("Màu",selection:$item.color) { ForEach(0..<10,id:\.self){Text(themes[$0]).tag($0)} }
                 Section("Thông báo · UTC+7") {
+                    Picker("Báo thêm trước giờ",selection:Binding(get:{item.leadMinutes ?? 0},set:{ item.leadMinutes = $0 })) {
+                        ForEach([0,5,15,30,60],id:\.self) { m in Text(m == 0 ? "Tắt" : "\(m) phút").tag(m) }
+                    }
                     Stepper("Giờ \(item.hour)",value:$item.hour,in:0...23)
                     Stepper("Phút \(item.minute)",value:$item.minute,in:0...59)
                     ForEach([0,1,3,7],id:\.self){ n in
@@ -232,5 +260,38 @@ struct Editor:View {
             try store.save(e,span:.thisEvent)
             result = "Đã thêm vào Lịch Apple"
         } catch { result = error.localizedDescription }
+    }
+}
+private struct ReminderSettings:View {
+    @EnvironmentObject private var book:Book
+    @Environment(\.scenePhase) private var phase
+    @AppStorage("hideReminderTitles") private var hide = false
+    @State private var status = "Đang kiểm tra…"
+    @State private var needsPermission = false
+    var body:some View {
+        Section("Nhắc trên màn hình khóa") {
+            Button {
+                if needsPermission {
+                    Task {
+                        do {
+                            _ = try await UNUserNotificationCenter.current().requestAuthorization(options:[.alert,.sound])
+                            book.refresh()
+                            await check()
+                        } catch { book.error = error.localizedDescription }
+                    }
+                } else if let url = URL(string:UIApplication.openNotificationSettingsURLString) {
+                    UIApplication.shared.open(url)
+                }
+            } label: { Label(status,systemImage:"bell.badge") }
+            Toggle("Ẩn tên trong thông báo",isOn:$hide).onChange(of:hide) { _,_ in book.refresh() }
+            Text("Chọn Nhắc việc hoặc Lịch hẹn rồi đặt giờ. iOS có thể trì hoãn thông báo khi bật Tập trung. Ứng dụng lên lịch 60 thông báo gần nhất mỗi lần mở.").font(.footnote)
+        }.task(id:phase) { if phase == .active { await check() } }
+    }
+    private func check() async {
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        needsPermission = settings.authorizationStatus == .notDetermined
+        if needsPermission { status = "Cho phép thông báo" }
+        else if settings.lockScreenSetting == .enabled && settings.authorizationStatus == .authorized { status = "Đã bật · Cài đặt thông báo" }
+        else { status = "Mở Cài đặt để bật Màn hình khóa" }
     }
 }

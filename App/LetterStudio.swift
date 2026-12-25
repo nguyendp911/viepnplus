@@ -10,9 +10,69 @@ struct Lettering:Codable {
     var y = 0.31
     var raised = true
     static let key = "lockLettering"
-    static let faces = ["Tròn xinh","Nét bút","Thanh lịch","Phấn màu","Tạp chí","Nét đậm","Cổ điển","Máy chữ","Chữ nghiêng","Bút lông"]
-    static let palette:[Color] = [.white,Color(red:1,green:0.84,blue:0.35),Color(red:1,green:0.62,blue:0.73),Color(red:0.53,green:1,blue:0.86),Color(red:0.66,green:0.84,blue:1),Color(red:0.86,green:0.72,blue:1),Color(red:0.93,green:0.27,blue:0.16),Color(red:0.02,green:0.14,blue:0.18)]
-    static let samples = ["Bình an nhé ♡","Nắng trong tim","Vạn sự như ý","Thương mình hơn","Chào ngày mới!","An nhiên","Có hẹn với mùa xuân","Hôm nay thật xinh","Nhà là nơi để về","Mơ một giấc xanh","Tết về rồi!","Hẹn nhau ở Hội An"]
+    static let faces = ["Tròn xinh","Nét bút","Thanh lịch","Phấn màu","Tạp chí","Nét đậm","Cổ điển","Máy chữ","Chữ nghiêng","Bút lông","Mảnh","Bản rộng","Tròn nghiêng","Chân đậm","Nét hẹp","Mã nghiêng"]
+    static let palette:[Color] = [.white,Color(red:1,green:0.84,blue:0.35),Color(red:1,green:0.62,blue:0.73),Color(red:0.53,green:1,blue:0.86),Color(red:0.66,green:0.84,blue:1),Color(red:0.86,green:0.72,blue:1),Color(red:0.93,green:0.27,blue:0.16),Color(red:0.02,green:0.14,blue:0.18),.orange,.cyan,.indigo,.green,.pink,.brown,.yellow,.black]
+    static let samples = ["Bình an nhé ♡","Nắng trong tim","Vạn sự như ý","Thương mình hơn","Chào ngày mới!","An nhiên","Có hẹn với mùa xuân","Hôm nay thật xinh","Nhà là nơi để về","Mơ một giấc xanh","Tết về rồi!","Hẹn nhau ở Hội An",
+        "Xuân sang ngõ",
+        "Tết đoàn viên",
+        "Lộc đầy nhà",
+        "An khang thịnh vượng",
+        "Vạn điều may",
+        "Năm mới rạng rỡ",
+        "Khai xuân đón lộc",
+        "Phúc đến muôn nhà",
+        "Tết này về nhé",
+        "Bếp nhà đỏ lửa",
+        "Mừng tuổi mới",
+        "Hoa nở đón xuân",
+        "Cứ bước tiếp",
+        "Mình làm được",
+        "Chậm thôi cũng được",
+        "Bắt đầu từ hôm nay",
+        "Tin vào mình",
+        "Từng chút mỗi ngày",
+        "Dám mơ lớn",
+        "Vững lòng nhé",
+        "Cứ đi rồi sẽ tới",
+        "Học thêm một điều",
+        "Hết mình hôm nay",
+        "Ngày mai lại thử",
+        "Có nhau là nhà",
+        "Nhớ mẹ nấu cơm",
+        "Ba là điểm tựa",
+        "Mình về nhà thôi",
+        "Để dành một cái ôm",
+        "Yêu những điều nhỏ bé",
+        "Nhà mình vui quá",
+        "Cảm ơn vì có bạn",
+        "Nắm tay thật lâu",
+        "Thương từ cái nhìn đầu",
+        "Hẹn nhau cuối tuần",
+        "Bên nhau bình yên",
+        "Hít thở thật sâu",
+        "Một ngày dịu dàng",
+        "Ngủ ngon nhé",
+        "Dành giờ cho mình",
+        "Ngồi nghe mưa rơi",
+        "Nắng ghé bên thềm",
+        "Trà thơm sáng sớm",
+        "Hôm nay nghỉ chút",
+        "Lòng nhẹ như mây",
+        "Thả trôi âu lo",
+        "Một góc yên tĩnh",
+        "Đủ đầy trong tim",
+        "Hà Nội vào thu",
+        "Huế thương",
+        "Sài Gòn thức giấc",
+        "Đà Lạt sớm mai",
+        "Hẹn mùa sen nở",
+        "Gió về miền Tây",
+        "Một thoáng Tràng An",
+        "Biển xanh gọi mình",
+        "Lên đường thôi",
+        "Qua miền nắng gió",
+        "Theo cánh én về",
+        "Chạm mây Tây Bắc"]
     static func read(_ raw:String)->Self {
         guard let s = try? JSONDecoder().decode(Self.self,from:Data(raw.utf8)),faces.indices.contains(s.face),palette.indices.contains(s.ink) else {return Self()}
         return s
@@ -29,6 +89,12 @@ struct Lettering:Codable {
         case 6:return .system(size:size,weight:.semibold,design:.serif)
         case 7:return .system(size:size,weight:.bold,design:.monospaced)
         case 8:return .custom("AvenirNext-BoldItalic",fixedSize:size)
+        case 10:return .system(size:size,weight:.light)
+        case 11:return .system(size:size,weight:.bold).width(.expanded)
+        case 12:return .system(size:size,weight:.medium,design:.rounded).italic()
+        case 13:return .system(size:size,weight:.black,design:.serif)
+        case 14:return .system(size:size,weight:.medium).width(.condensed)
+        case 15:return .system(size:size,weight:.regular,design:.monospaced).italic()
         default:return .custom("SnellRoundhand-Bold",fixedSize:size)
         }
     }
@@ -59,6 +125,8 @@ struct WordMark:View {
 struct LetterStudio:View {
     @Binding var style:Lettering
     @Binding var typing:Bool
+    @State private var topic = 0
+    private let topics = ["Gợi ý","Tết","Động lực","Yêu thương","Thư giãn","Việt Nam"]
     @FocusState private var writing:Bool
     var body:some View {
         VStack(alignment:.leading,spacing:13) {
@@ -76,16 +144,19 @@ struct LetterStudio:View {
                     }
                 if writing { Button("Xong") { writing = false } }
             }
+            Picker("Chủ đề câu chữ",selection:$topic) {
+                ForEach(topics.indices,id:\.self) { i in Text(topics[i]).tag(i) }
+            }.pickerStyle(.menu)
             ScrollView(.horizontal,showsIndicators:false) {
                 HStack {
-                    ForEach(Lettering.samples.indices,id:\.self) { i in
-                        Button { style.phrase = Lettering.samples[i]; style.face = i%10; writing = false } label: {
-                            Text(Lettering.samples[i]).font(Lettering.font(i%10,18)).padding(.horizontal,14).frame(height:42)
+                    ForEach(Lettering.samples.indices.filter { $0 / 12 == topic },id:\.self) { i in
+                        Button { style.phrase = Lettering.samples[i]; style.face = i % Lettering.faces.count; writing = false } label: {
+                            Text(Lettering.samples[i]).font(Lettering.font(i % Lettering.faces.count,18)).padding(.horizontal,14).frame(height:42)
                                 .foregroundStyle(wheat).background(pine,in:Capsule())
                         }.buttonStyle(.plain)
                     }
                 }
-            }
+            }.id(topic)
             if !style.phrase.isEmpty {
                 fonts
                 colors
