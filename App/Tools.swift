@@ -173,7 +173,7 @@ struct Tools:View {
     }
     var ageSection:some View {
         Section("Năm sinh âm lịch") {
-            ArtRow(art:zodiacArt[(born-4)%12],title:cycle(born-4),subtitle:elements[(born-4)%60/2])
+            ArtRow(art:zodiacArt[(born-4)%12],title:lunarYearName(born),subtitle:elements[(born-4)%60/2])
             Picker("Năm sinh",selection:$born){ForEach(1900...2100,id:\.self){Text(String($0)).tag($0)}}
             if x.ly >= born {
                 LabeledContent("Tuổi mụ",value:String(x.ly-born+1))
@@ -224,7 +224,7 @@ struct Tools:View {
         case 6:weatherView
         case 7:List {
             Picker("Năm sinh âm lịch",selection:$born){ForEach(1900...2100,id:\.self){Text(String($0)).tag($0)}}
-            ArtRow(art:zodiacArt[(born-4)%12],title:cycle(born-4),subtitle:elements[(born-4)%60/2])
+            ArtRow(art:zodiacArt[(born-4)%12],title:lunarYearName(born),subtitle:elements[(born-4)%60/2])
             if x.ly>=born { LabeledContent("Tuổi mụ",value:String(x.ly-born+1)) }
             LabeledContent("Cung phi nam / nữ",value:palace)
             NavigationLink("Xem ngày theo tuổi"){fortune}

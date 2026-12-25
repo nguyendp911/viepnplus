@@ -60,3 +60,14 @@ let overnight = Reminder(start:reference.id-1,hour:23,minute:50)
 precondition(!DayPlan(reference,[overnight]).free(0,15))
 precondition(LeavePlan.suggestions(reference,budget:2).allSatisfy{$0.leave.count<=2 && $0.total>=3})
 print("Planner: Vietnamese input, recurring dates, conflicts, completion and leave checked")
+
+precondition(lunarYearName(1992) == "Nhâm Thân")
+precondition(lunarYearName(1996) == "Bính Tý")
+precondition(lunarYearName(1984) == "Giáp Tý")
+for year in 1900...2100 {
+    precondition(lunarYearName(year) == stems[(year+6)%10]+" "+animals[(year+8)%12])
+}
+let nhamThan = Day.from(1992,1,1,false)!
+precondition(nhamThan.label=="4/2/1992" && nhamThan.yearName=="Nhâm Thân")
+precondition(Day(nhamThan.id-1).yearName=="Tân Mùi")
+print("Can chi 1900-2100 checked, including 1992 and its lunar new year boundary")

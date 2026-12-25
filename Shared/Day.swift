@@ -10,6 +10,8 @@ let stems = "Giáp Ất Bính Đinh Mậu Kỷ Canh Tân Nhâm Quý".components(
 let animals = "Tý Sửu Dần Mão Thìn Tỵ Ngọ Mùi Thân Dậu Tuất Hợi".components(separatedBy: " ")
 let weekdays = ["Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy","Chủ nhật"]
 func cycle(_ n: Int) -> String { stems[n%10] + " " + animals[n%12] }
+// 1984 begins a Giáp Tý cycle. Keep year input distinct from day-cycle indices.
+func lunarYearName(_ year:Int)->String { cycle(((year-1984)%60+60)%60) }
 struct Almanac: Decodable {
     let months, terms: [[Int]]
     static let shared: Almanac = {
@@ -49,7 +51,7 @@ struct Day: Hashable, Identifiable {
     var leap:Bool { month[3]==1 }
     var lunar:String { "\(ld)/\(lm)" + (leap ? " nhuận" : "") }
     var name:String { cycle(id+2440637) }
-    var yearName:String { cycle(ly-4) }
+    var yearName:String { lunarYearName(ly) }
     var monthName:String { stems[(ly*12+lm+3)%10]+" "+animals[(lm+1)%12] }
     var branch:Int { (id+2440589)%12 }
     var lucky:Bool { [0,1,4,5,7,10].contains((branch+24-2*((lm-1)%6))%12) }

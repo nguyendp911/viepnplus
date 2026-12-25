@@ -231,7 +231,7 @@ struct PersonalGuide:View {
                 HStack {
                     PrintMark(zodiacArt[(year-4)%12],54)
                     VStack(alignment:.leading) {
-                        Text(cycle(year)+" · "+element).font(.headline)
+                        Text(lunarYearName(year)+" · "+element).font(.headline)
                         Text(hints[name] ?? "").font(.subheadline)
                     }
                 }
