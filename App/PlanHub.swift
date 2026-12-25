@@ -114,8 +114,14 @@ struct LeaveFinder:View {
                 let options = LeavePlan.suggestions(Day(max(start.id,Day.today.id)),budget:budget)
                 if options.isEmpty {Text("Chưa tìm thấy kỳ nghỉ từ 3 ngày.")}
                 ForEach(options){ p in
+                    holidayCard(p)
+                }
+            }
+        }.navigationTitle("Tìm kỳ nghỉ")
+    }
+    private func holidayCard(_ p:LeavePlan)->some View {
                     let count = (p.id...p.end).reduce(0){n,i in n+b.events.filter{$0.occurs(Day(i)) && !$0.done(Day(i))}.count}
-                    VStack(alignment:.leading,spacing:7) {
+                    return VStack(alignment:.leading,spacing:7) {
                         Text("\(p.total) ngày · "+Day(p.id).label+" – "+Day(p.end).label).font(.headline)
                         Text(p.leave.isEmpty ? "Không cần xin nghỉ" : "Xin nghỉ "+p.leave.map{shortDate(Day($0))}.joined(separator:", "))
                         if count>0 {Label("\(count) lịch cần xem lại",systemImage:"exclamationmark.triangle").foregroundStyle(.orange)}
@@ -126,9 +132,6 @@ struct LeaveFinder:View {
                             b.edit = item
                         }.buttonStyle(.bordered)
                     }
-                }
-            }
-        }.navigationTitle("Tìm kỳ nghỉ")
     }
 }
 
