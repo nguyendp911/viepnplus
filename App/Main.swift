@@ -100,7 +100,7 @@ struct Home:View {
             NavigationStack {LockStudio(selected:.today)}
         }
         .onAppear {
-            if let tab = ProcessInfo.processInfo.environment["PREVIEW_TAB"].flatMap(Int.init) { b.tab = tab }
+            if let tab = ProcessInfo.processInfo.environment["PREVIEW_TAB"].flatMap(Int.init), tab<5 { b.tab = tab }
         }
         #endif
         .sheet(item:$b.edit) { Editor(item:$0) }

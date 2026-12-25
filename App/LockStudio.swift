@@ -112,7 +112,7 @@ struct LockStudio:View {
     var preview:some View {
         let bounds = UIScreen.main.bounds
         let h = 430*max(bounds.height,bounds.width)/min(bounds.height,bounds.width)
-        let scale = min(0.53,bounds.height*0.44/h)
+        let scale = min(0.53,bounds.height*0.40/h)
         return ZStack(alignment:.top) {
             Poster(x:selected,spec:spec,size:CGSize(width:430,height:h))
             if showTime {
@@ -165,6 +165,18 @@ struct LockStudio:View {
                     .frame(maxWidth:.infinity).padding(.vertical,6)
             }.buttonStyle(.borderedProminent).disabled(saving).padding(.horizontal)
         }.padding(.vertical,6).paper().navigationTitle("Màn hình khóa").navigationBarTitleDisplayMode(.inline)
+        #if targetEnvironment(simulator)
+        .task {
+            if ProcessInfo.processInfo.environment["PREVIEW_TAB"]=="5" {
+                for i in 0..<3 {
+                    var preset = spec
+                    preset.art = i
+                    let path = URL.documentsDirectory.appendingPathComponent("Wallpaper-\(i).png")
+                    try? renderPoster(selected,spec:preset)?.pngData()?.write(to:path)
+                }
+            }
+        }
+        #endif
         .alert("Hình nền",isPresented:Binding(get:{!message.isEmpty},set:{_ in message = ""})){Button("Đóng") {}} message:{Text(message)}
     }
     func control(_ text:String,_ value:Binding<Double>,_ range:ClosedRange<Double>)->some View {

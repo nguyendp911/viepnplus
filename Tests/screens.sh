@@ -8,10 +8,21 @@ xcrun simctl install "$UDID" simbuild/Build/Products/Debug-iphonesimulator/ViePN
 mkdir -p Screens
 for tab in 0 1 2 3 4 5; do
   SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
-  sleep 4
+  if [ "$tab" = 5 ]; then sleep 10; else sleep 5; fi
   xcrun simctl io "$UDID" screenshot "Screens/$tab.png"
   sips -Z 810 -s format jpeg -s formatOptions 70 "Screens/$tab.png" --out "$RUNNER_TEMP/frame.jpg" >/dev/null
   echo "SHOT$tab"
   base64 -i "$RUNNER_TEMP/frame.jpg" -b 240
+  echo ENDSHOT
+done
+
+data=$(xcrun simctl get_app_container "$UDID" vn.nguyendp911.viepnplus data)
+mkdir -p Wallpapers
+for i in 0 1 2; do
+  cp "$data/Documents/Wallpaper-$i.png" "Wallpapers/$i.png"
+  sips -g pixelWidth -g pixelHeight "Wallpapers/$i.png"
+  sips -Z 810 -s format jpeg -s formatOptions 80 "Wallpapers/$i.png" --out "$RUNNER_TEMP/poster.jpg" >/dev/null
+  echo "SHOT$((6+i))"
+  base64 -i "$RUNNER_TEMP/poster.jpg" -b 240
   echo ENDSHOT
 done
