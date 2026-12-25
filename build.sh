@@ -12,7 +12,25 @@ test -x Payload/ViePNPlus.app/ViePNPlus
 test -x Payload/ViePNPlus.app/PlugIns/LichViet.appex/LichViet
 test -s Payload/ViePNPlus.app/Viet.json
 test -s Payload/ViePNPlus.app/PlugIns/LichViet.appex/Viet.json
+test -s Payload/ViePNPlus.app/Assets.car
+test -s Payload/ViePNPlus.app/PlugIns/LichViet.appex/Assets.car
 zip -qry ViePNPlus.ipa Payload
 zip -qry ViePNPlus-Core.ipa Payload -x 'Payload/ViePNPlus.app/PlugIns/*'
 unzip -tq ViePNPlus.ipa
 unzip -tq ViePNPlus-Core.ipa
+
+python3 - <<'PY'
+import zipfile, plistlib
+for file in ['ViePNPlus.ipa','ViePNPlus-Core.ipa']:
+ with zipfile.ZipFile(file) as z:
+  root='Payload/ViePNPlus.app/'
+  info=plistlib.loads(z.read(root+'Info.plist'))
+  assert info['CFBundleIdentifier']=='vn.nguyendp911.viepnplus'
+  has_widget=any(s.endswith('.appex/Info.plist') for s in z.namelist())
+  assert has_widget==(file=='ViePNPlus.ipa')
+  if has_widget:
+   ext=plistlib.loads(z.read(root+'PlugIns/LichViet.appex/Info.plist'))
+   assert ext['NSExtension']['NSExtensionPointIdentifier']=='com.apple.widgetkit-extension'
+   assert ext['CFBundleIdentifier'].startswith(info['CFBundleIdentifier']+'.')
+  print(file,'validated, widget:',has_widget)
+PY
