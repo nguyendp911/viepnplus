@@ -304,6 +304,7 @@ struct Settings:View {
     var body:some View {
         Form {
             Section {
+                NavigationLink {LayerStudio()} label:{ArtRow(art:"Palette",title:"Studio nhiều lớp",subtitle:"Tách nền, ghép chữ, sticker và 12 con giáp")}
                 NavigationLink {LockStudio(selected:b.day,events:b.events)} label:{ArtRow(art:"Tiles",title:"Màn hình khóa",subtitle:"Hình nền toàn màn hình và widget")}
                 NavigationLink("Gia phả"){Lineage()}
                 NavigationLink("Khu vườn và báo cáo"){LifeGarden()}

@@ -166,6 +166,7 @@ struct LockStudio:View {
                 VStack(spacing:13) {
                     switch section {
                     case 0:
+                        NavigationLink {LayerStudio()} label:{Label("Studio nhiều lớp · 120 mẫu",systemImage:"square.3.layers.3d")}.buttonStyle(.borderedProminent)
                         ScenePicker(art:$art)
                         Toggle("Đổi cảnh mỗi ngày",isOn:Binding(get:{ art == 3 },set:{ art = $0 ? 3 : spec.backgroundIndex(selected) }))
                     case 1:
