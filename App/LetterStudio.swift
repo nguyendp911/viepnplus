@@ -58,6 +58,7 @@ struct WordMark:View {
 }
 struct LetterStudio:View {
     @Binding var style:Lettering
+    @Binding var typing:Bool
     @FocusState private var writing:Bool
     var body:some View {
         VStack(alignment:.leading,spacing:13) {
@@ -95,7 +96,7 @@ struct LetterStudio:View {
                 line("Dọc",$style.y,0...1)
                 Button("Đặt lại kiểu chữ") { style = Lettering(phrase:style.phrase) }
             }
-        }.padding(.vertical,6)
+        }.padding(.vertical,6).onChange(of:writing) { _,isEditing in typing = isEditing }
     }
     var fonts:some View {
         ScrollView(.horizontal,showsIndicators:false) {

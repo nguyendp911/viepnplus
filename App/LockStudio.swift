@@ -137,11 +137,12 @@ struct LockStudio:View {
     @State var message = ""
     @State var saving = false
     @State var showTime = true
+    @State var typing = false
     var spec:PosterSpec { PosterSpec(art:art,mode:mode,width:width,height:height,bottom:bottom,shade:shade,lettering:typeBinding.wrappedValue,sticker:sticker,decalX:decalX,decalY:decalY,decalSize:decalSize) }
     var preview:some View {
         let bounds = UIScreen.main.bounds
         let h = 430*max(bounds.height,bounds.width)/min(bounds.height,bounds.width)
-        let scale = min(0.53,bounds.height*0.36/h)
+        let scale = min(0.53,bounds.height*(typing ? 0.19 : 0.36)/h)
         return ZStack(alignment:.top) {
             Poster(x:selected,spec:spec,size:CGSize(width:430,height:h))
             if showTime {
@@ -157,7 +158,7 @@ struct LockStudio:View {
     var body:some View {
         VStack(spacing:10) {
             preview
-            ScrollView(.horizontal,showsIndicators:false) {
+            if !typing { ScrollView(.horizontal,showsIndicators:false) {
                 HStack(spacing:10) {
                     ForEach([1,8,3,4,5,6,7,2,0],id:\.self) { i in
                         Button {
@@ -172,7 +173,7 @@ struct LockStudio:View {
                         }.buttonStyle(.plain).accessibilityAddTraits(mode == i ? .isSelected : [])
                     }
                 }.padding(.horizontal)
-            }
+            } }
             ScrollView {
                 VStack(spacing:13) {
                     HStack(spacing:10) {
@@ -186,7 +187,7 @@ struct LockStudio:View {
                             }.buttonStyle(.plain)
                         }
                     }
-                    LetterStudio(style:typeBinding)
+                    LetterStudio(style:typeBinding,typing:$typing)
                     StickerBar(choice:$sticker,x:$decalX,y:$decalY,scale:$decalSize)
                     Toggle("Đổi cảnh mỗi ngày",isOn:Binding(get:{ art == 3 },set:{ art = $0 ? 3 : spec.backgroundIndex(selected) }))
                     if mode != 0 {
