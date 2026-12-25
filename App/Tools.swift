@@ -27,6 +27,16 @@ let jobs = ["Cưới hỏi","Khai trương","Động thổ","Nhập trạch","Mu
 let rules = [[4,8],[10,8,2],[0,4,8],[4,8,10],[8,9],[0,10],[4,8],[1,8,10],[1,3]]
 struct Detail:View {
     let x:Day
+    func hourLabel(_ h:Int)->String {
+        let start = (h*2+23)%24
+        let end = h*2+1
+        return "\(start)h – \(end)h"
+    }
+    func hourStem(_ h:Int)->String {
+        let stem = stems[((x.id+2440637)*2+h)%10]
+        let mark = x.hours.contains(h) ? " ✦" : ""
+        return stem+" "+animals[h]+mark
+    }
     @AppStorage("city") var city = 0
     var body:some View {
         List {
@@ -50,7 +60,7 @@ struct Detail:View {
             }
             Section("Can chi giờ") {
                 ForEach(0..<12,id:\.self){ h in
-                    LabeledContent("\((h*2+23)%24)h – \(h*2+1)h",value:stems[((x.id+2440637)*2+h)%10]+" "+animals[h]+(x.hours.contains(h) ? " ✦" : ""))
+                    LabeledContent(hourLabel(h),value:hourStem(h))
                 }
             }
         }.navigationTitle(x.name)
@@ -62,11 +72,24 @@ struct Tools:View {
 
     @EnvironmentObject var b:Book
     @State var year = Day.today.ly
-    @State var month = 1, day = 1, born = 1990, job = 0
+    @State var month = 1
+    @State var day = 1
+    @State var born = 1990
+    @State var job = 0
     @State var leap = false
     @State var end = Day.today.shift(3).date
     @AppStorage("favorites") var favorites = ""
     var x:Day { b.day }
+    var converter:some View {
+                    Form {
+                        Picker("Năm",selection:$year){ForEach(1899...2100,id:\.self){Text(String($0)).tag($0)}}
+                        Stepper("Tháng \(month)",value:$month,in:1...12)
+                        Stepper("Ngày \(day)",value:$day,in:1...30)
+                        Toggle("Tháng nhuận",isOn:$leap)
+                        if let a = Day.from(year,month,day,leap) { Button("Xem ngày "+a.label){b.open(a)} }
+                        else { Text("Ngày không tồn tại hoặc ngoài phạm vi") }
+                    }.navigationTitle("Đổi ngày âm")
+    }
     var saved:[Int] { favorites.split(separator:",").compactMap{Int($0)} }
     var body:some View {
         List {
@@ -86,14 +109,7 @@ struct Tools:View {
                 DatePicker("Dương lịch",selection:Binding(get:{x.date},set:{b.day = Day($0).safe}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
                 Text("Âm lịch "+x.lunar+" năm "+x.yearName)
                 NavigationLink("Đổi âm sang dương") {
-                    Form {
-                        Picker("Năm",selection:$year){ForEach(1899...2100,id:\.self){Text(String($0)).tag($0)}}
-                        Stepper("Tháng \(month)",value:$month,in:1...12)
-                        Stepper("Ngày \(day)",value:$day,in:1...30)
-                        Toggle("Tháng nhuận",isOn:$leap)
-                        if let a = Day.from(year,month,day,leap) { Button("Xem ngày "+a.label){b.open(a)} }
-                        else { Text("Ngày không tồn tại hoặc ngoài phạm vi") }
-                    }.navigationTitle("Đổi ngày âm")
+                    converter
                 }
                 DatePicker("Đến ngày",selection:$end,in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
                 Text("Khoảng cách \(abs(Day(end).id-x.id)) ngày")
