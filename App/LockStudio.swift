@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 struct PosterSpec {
     var art:Int = 0
     var mode:Int = 1
+    var binding = 0
     var width = 0.9
     var height = 0.32
     var bottom = 0.15
@@ -18,7 +19,7 @@ struct PosterSpec {
     static var current:Self {
         let d = UserDefaults.standard
         func number(_ key:String,_ fallback:Double)->Double { d.object(forKey:key) as? Double ?? fallback }
-        return Self(art:d.integer(forKey:"posterArt"),mode:d.object(forKey:"posterMode") as? Int ?? 1,
+        return Self(art:d.integer(forKey:"posterArt"),mode:d.object(forKey:"posterMode") as? Int ?? 1,binding:d.integer(forKey:"lunarBinding"),
                     width:number("posterWidth",0.9),height:number("posterHeight",0.32),
                     bottom:number("posterBottom",0.15),shade:number("posterShade",0.68),sticker:d.integer(forKey:"posterSticker"),
                     decalX:number("decalX",0.76),decalY:number("decalY",0.36),decalSize:number("decalSize",0.23))
@@ -36,15 +37,19 @@ struct Poster:View {
             if spec.mode != 0 {
                 let w = size.width*spec.width
                 let h = size.height*spec.height
+                if spec.mode == 8 {
+                    LunarPaper(x:x,w:w,h:h,theme:spec.binding,shade:spec.shade)
+                        .padding(.bottom,size.height*min(spec.bottom,0.72-spec.height))
+                } else {
                 VStack(spacing:h*0.035) {
                     if spec.mode == 1 {month(w:w,h:h)} else if spec.mode == 2 {day(w:w,h:h)}
-                    else if spec.mode == 8 { LunarPoster(x:x,w:w,h:h) }
                     else { FolkPanel(x:x,mode:spec.mode,w:w,h:h) }
                 }.frame(width:w,height:h)
                 .background((spec.mode == 5 || spec.mode == 3 ? Color(red:0.38,green:0.045,blue:0.025) : ink).opacity(spec.shade),in:RoundedRectangle(cornerRadius:w*0.08))
                 .overlay(RoundedRectangle(cornerRadius:w*0.08).stroke(wheat.opacity(0.53),lineWidth:0.8))
                 .padding(.bottom,size.height*min(spec.bottom,0.72-spec.height))
                 .foregroundStyle(.white).minimumScaleFactor(0.6).lineLimit(1)
+                }
             }
         }.frame(width:size.width,height:size.height).overlay {
             if (1...9).contains(spec.sticker) {
@@ -119,6 +124,7 @@ struct WallpaperIntent:AppIntent {
 struct LockStudio:View {
     @State var selected:Day
     @AppStorage("posterArt") var art = 0
+    @AppStorage("lunarBinding") var binding = 0
     @AppStorage("posterMode") var mode = 1
     @AppStorage("posterWidth") var width = 0.9
     @AppStorage("posterHeight") var height = 0.32
@@ -138,7 +144,7 @@ struct LockStudio:View {
     @State var saving = false
     @State var showTime = true
     @State var typing = false
-    var spec:PosterSpec { PosterSpec(art:art,mode:mode,width:width,height:height,bottom:bottom,shade:shade,lettering:typeBinding.wrappedValue,sticker:sticker,decalX:decalX,decalY:decalY,decalSize:decalSize) }
+    var spec:PosterSpec { PosterSpec(art:art,mode:mode,binding:binding,width:width,height:height,bottom:bottom,shade:shade,lettering:typeBinding.wrappedValue,sticker:sticker,decalX:decalX,decalY:decalY,decalSize:decalSize) }
     var preview:some View {
         let bounds = UIScreen.main.bounds
         let h = 430*max(bounds.height,bounds.width)/min(bounds.height,bounds.width)
@@ -187,6 +193,13 @@ struct LockStudio:View {
                             }.buttonStyle(.plain)
                         }
                     }
+                    if mode == 8 {
+                        Picker("Màu gáy lịch",selection:$binding) {
+                            Text("Ngọc bích").tag(0)
+                            Text("Son đỏ").tag(1)
+                            Text("Chàm").tag(2)
+                        }.pickerStyle(.segmented)
+                    }
                     LetterStudio(style:typeBinding,typing:$typing)
                     StickerBar(choice:$sticker,x:$decalX,y:$decalY,scale:$decalSize)
                     Toggle("Đổi cảnh mỗi ngày",isOn:Binding(get:{ art == 3 },set:{ art = $0 ? 3 : spec.backgroundIndex(selected) }))
@@ -194,7 +207,7 @@ struct LockStudio:View {
                         control("Rộng",$width,0.65...1.0)
                         control("Cao",$height,0.23...0.55)
                         control("Nâng lên",Binding(get:{min(bottom,0.72-height)},set:{bottom = $0}),0.06...min(0.24,0.72-height))
-                        control("Nền tối",$shade,0.4...0.95)
+                        control(mode == 8 ? "Nét tranh" : "Nền tối",$shade,0.4...0.95)
                         DatePicker("Ngày hiển thị",selection:Binding(get:{selected.date},set:{selected = Day($0).safe}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
                     }
                     Toggle("Xem thử đồng hồ iOS",isOn:$showTime)
@@ -217,11 +230,14 @@ struct LockStudio:View {
         #if targetEnvironment(simulator)
         .task {
             if ProcessInfo.processInfo.environment["PREVIEW_TAB"]=="5" {
-                for i in 0..<9 {
+                let initial = spec
+                mode = 8
+                height = 0.38
+                for i in 0..<11 {
                     autoreleasepool {
-                    var preset = spec
+                    var preset = initial
                     preset.art = i % 3
-                    preset.mode = [1,3,5,4,6,7,2,0,8][i]
+                    preset.mode = [1,3,5,4,6,7,2,0,8,8,8][i]
                     if i == 8 {
                         preset.sticker = 6
                         preset.height = 0.38
@@ -229,11 +245,14 @@ struct LockStudio:View {
                         preset.decalY = 0.34
                         preset.lettering = Lettering(phrase:"Bình an nhé ♡",face:2,ink:1,scale:0.086,tilt:-6,x:0.20,y:0.28)
                     }
+                    if i == 9 { preset.binding = 1; preset.width = 0.65; preset.height = 0.23 }
+                    if i == 10 { preset.binding = 2; preset.width = 0.98; preset.height = 0.53 }
                     if i == 2 {
                         preset.lettering = Lettering(phrase:"Tết về rồi!",face:0,ink:1,scale:0.136,tilt:-7,x:0.5,y:0.31)
                     }
                     let path = URL.documentsDirectory.appendingPathComponent("Wallpaper-\(i).png")
-                    try? renderPoster(selected,spec:preset)?.pngData()?.write(to:path)
+                    let sample = i == 9 ? Day.from(2027,1,1,false)! : (i == 10 ? Day.from(2025,6,15,true)! : selected)
+                    try? renderPoster(sample,spec:preset)?.pngData()?.write(to:path)
                     }
                 }
             }
