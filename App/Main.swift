@@ -102,6 +102,7 @@ struct Home:View {
                 case "6": RiteReader(r:Rite.all[3],x:.today)
                 case "7": SeasonGuide(x:.today)
                 case "8": ShortcutExchange()
+                case "9": WidgetGallery(day:.today).task { exportWidgetProofs() }
                 default: LockStudio(selected:.today)
                 }
             }

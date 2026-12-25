@@ -259,6 +259,12 @@ struct Tools:View {
                         }.buttonStyle(PressDepth())
                     }
                 }
+                NavigationLink {WidgetGallery(day:x)} label:{
+                    HStack {
+                        ArtRow(art:"Tiles",title:"Kho widget",subtitle:"Xem thử màn hình chính và màn hình khóa")
+                        Image(systemName:"chevron.right").font(.caption.bold())
+                    }.tile()
+                }.buttonStyle(.plain)
                 Text("Sắp đến").font(titleFace(22))
                 ForEach(upcoming) { a in
                     Button {b.open(a)} label:{
@@ -309,7 +315,7 @@ struct Settings:View {
                 if !wall.isEmpty {Button("Bỏ ảnh cá nhân"){wall = Data()}}
             }
             Section {
-                ArtRow(art:"Tiles",title:"Widget Lịch Việt")
+                NavigationLink {WidgetGallery(day:b.day)} label:{ ArtRow(art:"Tiles",title:"Kho widget",subtitle:"Lịch Việt · Xem mẫu và cách cài") }
                 Text("Nhấn giữ màn hình chính, chọn thêm tiện ích rồi tìm ViePN Plus. Nhấn giữ widget để chọn kiểu lịch. Bản có widget cần giữ tiện ích khi ký IPA.")
             }
             Section("Dữ liệu trên iPhone") {
@@ -317,7 +323,7 @@ struct Settings:View {
                 Button {importing = true} label:{ArtRow(art:"Archive",title:"Nhập bản sao JSON")}
                 Text("Chỉ thêm sự kiện chưa có. Hãy sao lưu trước khi gỡ ứng dụng.").font(.footnote)
             }
-            Text("ViePN Plus · 1.6\nLịch Việt tính theo UTC+7, giai đoạn 1900–2100. Tiết khí và giờ mặt trời là giá trị gần đúng.")
+            Text("ViePN Plus · 1.7\nLịch Việt tính theo UTC+7, giai đoạn 1900–2100. Tiết khí và giờ mặt trời là giá trị gần đúng.")
         }.paper().navigationTitle("Cài đặt").fileImporter(isPresented:$importing,allowedContentTypes:[.json]) { result in
             do {
                 let url = try result.get()
