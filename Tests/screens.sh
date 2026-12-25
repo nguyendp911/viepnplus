@@ -6,7 +6,7 @@ xcodebuild -quiet -scheme ViePNPlus -configuration Debug -sdk iphonesimulator -d
 xcrun simctl bootstatus "$UDID" -b
 xcrun simctl install "$UDID" simbuild/Build/Products/Debug-iphonesimulator/ViePNPlus.app
 mkdir -p Screens
-for tab in 0 1 2 3 4; do
+for tab in 0 1 2 3 4 5; do
   SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
   sleep 4
   xcrun simctl io "$UDID" screenshot "Screens/$tab.png"

@@ -8,6 +8,9 @@ func titleFace(_ size:CGFloat)->Font { .system(size:size,weight:.semibold,design
 
 struct SceneCard:View {
     let x:Day
+    @Environment(\.accessibilityReduceMotion) var reduced
+    @Environment(\.scenePhase) var phase
+    @AppStorage("motion") var motion = true
     @AppStorage("landscape") var choice = 0
     @AppStorage("wall") var wall = Data()
     var index:Int { choice==0 ? x.scene : choice-1 }
@@ -17,10 +20,13 @@ struct SceneCard:View {
                 Group {
                     if let photo = UIImage(data:wall) { Image(uiImage:photo).resizable() }
                     else { Image(landscapes[index]).resizable() }
-                }.scaledToFill().frame(width:g.size.width,height:g.size.height).clipped()
+                }.scaledToFill().frame(width:g.size.width,height:g.size.height,alignment:.center)
+                    .offset(y:wall.isEmpty ? -g.size.width*0.27 : 0).clipped()
+                    .id(index).transition(.opacity)
             }
             LinearGradient(colors:[pine.opacity(0.83),pine.opacity(0.33),.clear],startPoint:.leading,endPoint:.trailing)
             LinearGradient(colors:[.clear,.black.opacity(0.48)],startPoint:.center,endPoint:.bottom)
+            if motion && !reduced && phase == .active { BlossomScene().allowsHitTesting(false).accessibilityHidden(true) }
             VStack(alignment:.leading,spacing:0) {
                 HStack {
                     Text(weekdays[x.week].uppercased()).tracking(2.4).font(.caption.bold())
@@ -39,7 +45,10 @@ struct SceneCard:View {
                     if wall.isEmpty { Label(places[index],systemImage:"mappin").font(.caption.weight(.medium)).labelStyle(.titleAndIcon) }
                 }
             }.foregroundStyle(.white).padding(19).lineLimit(1).minimumScaleFactor(0.7)
-        }.frame(height:256).clipShape(RoundedRectangle(cornerRadius:25,style:.continuous))
+        }.frame(height:271).clipShape(RoundedRectangle(cornerRadius:25,style:.continuous))
+        .overlay(RoundedRectangle(cornerRadius:25).stroke(wheat.opacity(0.42),lineWidth:1))
+        .shadow(color:pine.opacity(0.19),radius:10,y:6)
+        .animation(motion && !reduced ? .easeInOut(duration:0.45) : nil,value:x.id)
     }
 }
 struct DateStrip:View {
@@ -81,6 +90,7 @@ struct Today:View {
     @EnvironmentObject var b:Book
     @State var choosing = false
     @State var gallery = false
+    @State var studio = false
     var x:Day { b.day }
     var header:some View {
         HStack(spacing:14) {
@@ -92,14 +102,18 @@ struct Today:View {
             }.buttonStyle(.plain)
             Spacer()
             if x != Day.today {Button("Hôm nay"){b.day = .today}.font(.footnote.bold())}
-            Button("Đổi tranh",systemImage:"photo.on.rectangle"){gallery = true}.labelStyle(.iconOnly).font(.title3)
+            Menu {
+                Button("Màn hình khóa",systemImage:"lock.rectangle"){studio = true}
+                Button("Đổi tranh",systemImage:"photo.on.rectangle"){gallery = true}
+            } label:{Image(systemName:"photo.stack").font(.title3)}.accessibilityLabel("Hình nền và màn hình khóa")
+
             Button {b.edit = Reminder(start:x.id)} label:{ Image(systemName:"plus").bold().frame(width:39,height:39).background(vermilion,in:Circle()).foregroundStyle(.white) }.accessibilityLabel("Thêm sự kiện")
         }.padding(.top,5)
     }
     var cycleRow:some View {
         NavigationLink {Detail(x:x)} label:{
             HStack(spacing:10) {
-                PrintMark(x.sign,61)
+                PrintMark(x.sign,69)
                 VStack(alignment:.leading,spacing:5) {
                     Text("Ngày "+x.name).font(titleFace(21))
                     Text("Tháng "+x.monthName+" · "+x.duty).font(.subheadline).foregroundStyle(.secondary)
@@ -120,7 +134,7 @@ struct Today:View {
                 ForEach(x.hours,id:\.self){ h in
                     let current = (vn.component(.hour,from:Date())+1)%24/2
                     VStack(spacing:4) {
-                        PrintMark(zodiacArt[h],36)
+                        PrintMark(zodiacArt[h],41)
                         Text(animals[h]).font(.subheadline.bold())
                         Text("\((2*h+23)%24)–\(2*h+1)h").font(.system(size:11)).foregroundStyle(.secondary)
                         Capsule().fill(current==h && x==Day.today ? vermilion : Color.clear).frame(height:2)
@@ -151,6 +165,7 @@ struct Today:View {
         .sheet(isPresented:$choosing) {
             DatePicker("Chọn ngày",selection:Binding(get:{x.date},set:{b.day = Day($0).safe;choosing = false}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date).datePickerStyle(.graphical).padding().presentationDetents([.medium,.large])
         }
+        .sheet(isPresented:$studio){NavigationStack{LockStudio(selected:x).toolbar{ToolbarItem(placement:.cancellationAction){Button("Đóng"){studio = false}}}}}
         .sheet(isPresented:$gallery){NavigationStack{Gallery()}}
         .simultaneousGesture(DragGesture(minimumDistance:45).onEnded{ v in
             if abs(v.translation.width)>abs(v.translation.height)*2 { withAnimation(.snappy){b.day = Day(x.id+(v.translation.width<0 ? 1 : -1)).safe} }

@@ -96,6 +96,9 @@ struct Home:View {
             NavigationStack { Settings() }.tabItem { Label("Cài đặt",systemImage:"gearshape") }.tag(4)
         }
         #if targetEnvironment(simulator)
+        .fullScreenCover(isPresented:.constant(ProcessInfo.processInfo.environment["PREVIEW_TAB"]=="5")){
+            NavigationStack {LockStudio(selected:.today)}
+        }
         .onAppear {
             if let tab = ProcessInfo.processInfo.environment["PREVIEW_TAB"].flatMap(Int.init) { b.tab = tab }
         }
@@ -151,12 +154,12 @@ struct OccasionGrid:View {
             ForEach(marks.indices,id:\.self){i in
                 Button {action(i)} label:{
                     VStack(spacing:6) {
-                        PrintMark(marks[i],54)
+                        PrintMark(marks[i],66)
                         Text(occasionNames[i]).font(.footnote.weight(.medium)).lineLimit(1).minimumScaleFactor(0.7)
                     }.frame(maxWidth:.infinity).padding(.vertical,7)
                     .background(selected==i ? vermilion.opacity(0.13) : .clear,in:RoundedRectangle(cornerRadius:16))
                     .overlay(RoundedRectangle(cornerRadius:16).stroke(selected==i ? vermilion : .clear))
-                }.buttonStyle(.plain)
+                }.buttonStyle(PressDepth())
             }
         }
     }

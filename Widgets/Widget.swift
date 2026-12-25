@@ -75,7 +75,7 @@ struct Face:View {
     var x:Day {
         let day = Day(entry.date)
         let defaults = UserDefaults.standard
-        if entry.options.mode == .month && abs(entry.date.timeIntervalSince1970-defaults.double(forKey:"monthChanged")) < 86400 {
+        if (family == .systemSmall || family == .systemMedium || family == .systemLarge) && entry.options.mode == .month && abs(entry.date.timeIntervalSince1970-defaults.double(forKey:"monthChanged")) < 86400 {
             return day.shift(defaults.integer(forKey:"monthOffset"))
         }
         return day
@@ -105,7 +105,12 @@ struct Face:View {
             switch family {
             case .accessoryInline: Text("Âm "+x.lunar+" · "+x.name)
             case .accessoryCircular: VStack { Text("ÂM").font(.caption2);Text(x.lunar).bold() }
-            case .accessoryRectangular: VStack(alignment:.leading){ Text("Âm "+x.lunar+" · "+x.name).bold();Text(x.term+" · "+x.yearName) }
+            case .accessoryRectangular:
+                VStack(alignment:.leading,spacing:1) {
+                    Text("ÂM LỊCH").font(.caption2.bold()).tracking(1)
+                    Text(x.lunar+" · "+x.name).font(.headline).lineLimit(1).minimumScaleFactor(0.65)
+                    Text("Năm "+x.yearName).font(.caption)
+                }.frame(maxWidth:.infinity,alignment:.leading)
             default:
                 VStack(alignment:.leading,spacing:4) {
                     switch entry.options.mode {
@@ -163,16 +168,51 @@ struct Face:View {
         }.widgetURL(URL(string:"viepn://date/\(x.id)"))
         .containerBackground(for:.widget) {
             if photo {
-                Image(entry.options.backdrop.art(x)).resizable().scaledToFill()
+                GeometryReader { proxy in Image(entry.options.backdrop.art(x)).resizable().scaledToFill().frame(width:proxy.size.width,height:proxy.size.height,alignment:Alignment(horizontal:.center,vertical:.center)).clipped() }
                     .overlay(LinearGradient(colors:[.black.opacity(0.75),.black.opacity(entry.options.mode == .day && family != .systemLarge ? 0.08 : 0.55)],startPoint:.leading,endPoint:.trailing))
             } else { Color(.systemBackground) }
         }
     }
 }
-@main struct VietWidget:Widget {
+struct VietWidget:Widget {
     var body:some WidgetConfiguration {
         AppIntentConfiguration(kind:"LichViet",intent:Options.self,provider:Provider()){ Face(entry:$0) }
             .configurationDisplayName("Lịch Việt").description("Ngày âm dương, lịch tuần, tháng và Tết.")
             .supportedFamilies([.systemSmall,.systemMedium,.systemLarge,.accessoryCircular,.accessoryInline,.accessoryRectangular])
     }
+}
+struct FestivalEntry:TimelineEntry {let date:Date}
+struct FestivalProvider:TimelineProvider {
+    func placeholder(in context:Context)->FestivalEntry { FestivalEntry(date:Date()) }
+    func getSnapshot(in context:Context,completion:@escaping(FestivalEntry)->Void){completion(FestivalEntry(date:Date()))}
+    func getTimeline(in context:Context,completion:@escaping(Timeline<FestivalEntry>)->Void){
+        let now = Date()
+        let entries = (0..<14).map{FestivalEntry(date:$0==0 ? now : Day(Day(now).id+$0).date)}
+        completion(Timeline(entries:entries,policy:.atEnd))
+    }
+}
+struct NextFestival:View {
+    let x:Day
+    var next:Day { (x.id...x.id+35).map{Day($0)}.first{$0.festival != nil} ?? x }
+    var body:some View {
+        let a = next
+        VStack(alignment:.leading,spacing:1){
+            Label(x.term,systemImage:"sun.horizon").font(.caption.bold())
+            Text(a.holiday.components(separatedBy:" · ").first ?? a.holiday).font(.headline).minimumScaleFactor(0.6)
+            Text(a.id==x.id ? "Hôm nay" : "Còn \(a.id-x.id) ngày · \(a.d)/\(a.m)").font(.caption)
+        }.lineLimit(1).frame(maxWidth:.infinity,alignment:.leading)
+        .containerBackground(.clear,for:.widget)
+        .widgetURL(URL(string:"viepn://date/\(a.id)"))
+    }
+}
+struct FestivalWidget:Widget {
+    var body:some WidgetConfiguration {
+        StaticConfiguration(kind:"VietFestival",provider:FestivalProvider()){ NextFestival(x:Day($0.date)) }
+            .configurationDisplayName("Tiết khí & ngày lễ")
+            .description("Đặt bên cạnh Lịch Việt dưới đồng hồ để xem ngày lễ tiếp theo.")
+            .supportedFamilies([.accessoryRectangular])
+    }
+}
+@main struct VieWidgets:WidgetBundle {
+    var body:some Widget {VietWidget();FestivalWidget()}
 }

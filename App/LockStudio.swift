@@ -1,0 +1,184 @@
+import SwiftUI
+import Photos
+import AppIntents
+import UniformTypeIdentifiers
+
+struct PosterSpec {
+    var art:Int = 0
+    var mode:Int = 1
+    var width = 0.9
+    var height = 0.32
+    var bottom = 0.15
+    var shade = 0.68
+    static var current:Self {
+        let d = UserDefaults.standard
+        func number(_ key:String,_ fallback:Double)->Double { d.object(forKey:key) as? Double ?? fallback }
+        return Self(art:d.integer(forKey:"posterArt"),mode:d.object(forKey:"posterMode") as? Int ?? 1,
+                    width:number("posterWidth",0.9),height:number("posterHeight",0.32),
+                    bottom:number("posterBottom",0.15),shade:number("posterShade",0.68))
+    }
+}
+struct Poster:View {
+    let x:Day
+    let spec:PosterSpec
+    let size:CGSize
+    var ink:Color { Color(red:0.02,green:0.10,blue:0.125) }
+    var body:some View {
+        ZStack(alignment:.bottom) {
+            Image(landscapes[spec.art]).resizable().scaledToFill()
+                .frame(width:size.width,height:size.height).clipped()
+            if spec.mode != 0 {
+                let w = size.width*spec.width
+                let h = size.height*spec.height
+                VStack(spacing:h*0.035) {
+                    if spec.mode == 1 {month(w:w,h:h)} else {day(w:w,h:h)}
+                }.frame(width:w,height:h)
+                .background(ink.opacity(spec.shade),in:RoundedRectangle(cornerRadius:w*0.08))
+                .overlay(RoundedRectangle(cornerRadius:w*0.08).stroke(wheat.opacity(0.53),lineWidth:0.8))
+                .padding(.bottom,size.height*spec.bottom)
+                .foregroundStyle(.white).minimumScaleFactor(0.6).lineLimit(1)
+            }
+        }.frame(width:size.width,height:size.height).clipped()
+    }
+    func day(w:CGFloat,h:CGFloat)->some View {
+        VStack(spacing:h*0.04) {
+            Text(weekdays[x.week].uppercased()+"  ·  "+x.label).font(.system(size:min(h*0.1,w*0.055),weight:.bold)).tracking(1)
+            Text("Âm "+x.lunar).font(titleFace(min(w*0.16,h*0.31))).foregroundStyle(wheat)
+            Text(x.name+"  ·  "+x.term).font(titleFace(min(w*0.066,h*0.13)))
+            Text(x.holiday.isEmpty ? "Năm "+x.yearName : x.holiday).font(.system(size:min(w*0.048,h*0.09)))
+        }.frame(width:w*0.9)
+    }
+    func month(w:CGFloat,h:CGFloat)->some View {
+        let start = x.first-Day(x.first).week
+        let rows = (x.count+Day(x.first).week+6)/7
+        let cell = h*0.71/CGFloat(rows)
+        let fs = min(cell*0.48,w*0.047)
+        return VStack(spacing:0) {
+            HStack {
+                Text("Tháng \(x.m) · "+String(x.y)).font(titleFace(min(w*0.067,h*0.085)))
+                Spacer()
+                Text(x.yearName).font(.system(size:w*0.04,weight:.medium)).foregroundStyle(wheat)
+            }.frame(height:h*0.13)
+            HStack(spacing:0) {
+                ForEach(["T2","T3","T4","T5","T6","T7","CN"],id:\.self){s in
+                    Text(s).font(.system(size:fs*0.71,weight:.bold)).foregroundStyle(wheat).frame(maxWidth:.infinity)
+                }
+            }.frame(height:h*0.1)
+            ForEach(0..<rows,id:\.self) { r in
+                HStack(spacing:0) {
+                    ForEach(0..<7,id:\.self) { c in
+                        let a = Day(start+r*7+c)
+                        VStack(spacing:0) {
+                            Text(String(a.d)).font(.system(size:fs,weight:.semibold))
+                            Text(a.ld==1 ? a.lunar : String(a.ld)).font(.system(size:fs*0.67))
+                                .foregroundStyle(a.festival != nil ? wheat : Color.white.opacity(0.75))
+                        }.frame(maxWidth:.infinity).frame(height:cell)
+                        .background(a.festival != nil ? Color.white.opacity(0.13) : Color.clear,in:RoundedRectangle(cornerRadius:cell*0.23))
+                        .opacity(a.m==x.m ? 1 : 0)
+                    }
+                }
+            }
+        }.frame(width:w*0.9)
+    }
+}
+@MainActor func renderPoster(_ day:Day,spec:PosterSpec)->UIImage? {
+    let screen = UIScreen.main.bounds
+    let size = CGSize(width:430,height:430*max(screen.height,screen.width)/min(screen.height,screen.width))
+    let renderer = ImageRenderer(content:Poster(x:day,spec:spec,size:size).environment(\.locale,Locale(identifier:"vi_VN")))
+    renderer.scale = 3
+    renderer.isOpaque = true
+    return renderer.uiImage
+}
+struct WallpaperIntent:AppIntent {
+    static var title:LocalizedStringResource = "Tạo hình nền Lịch Việt"
+    static var description = IntentDescription("Xuất hình nền hôm nay theo bố cục đã lưu trong ViePN Plus.")
+    @MainActor func perform() async throws -> some IntentResult & ReturnsValue<IntentFile> {
+        guard let png = renderPoster(.today,spec:.current)?.pngData() else { throw CocoaError(.fileWriteUnknown) }
+        return .result(value:IntentFile(data:png,filename:"LichViet.png",type:.png))
+    }
+}
+struct LockStudio:View {
+    @State var selected:Day
+    @AppStorage("posterArt") var art = 0
+    @AppStorage("posterMode") var mode = 1
+    @AppStorage("posterWidth") var width = 0.9
+    @AppStorage("posterHeight") var height = 0.32
+    @AppStorage("posterBottom") var bottom = 0.15
+    @AppStorage("posterShade") var shade = 0.68
+    @State var message = ""
+    @State var saving = false
+    @State var showTime = true
+    var spec:PosterSpec { PosterSpec(art:art,mode:mode,width:width,height:height,bottom:bottom,shade:shade) }
+    var preview:some View {
+        let bounds = UIScreen.main.bounds
+        let h = 430*max(bounds.height,bounds.width)/min(bounds.height,bounds.width)
+        let scale = min(0.53,bounds.height*0.44/h)
+        return ZStack(alignment:.top) {
+            Poster(x:selected,spec:spec,size:CGSize(width:430,height:h))
+            if showTime {
+                VStack(spacing:4) {
+                    Text(weekdays[selected.week]+", "+selected.label).font(.system(size:22,weight:.semibold))
+                    Text("09:41").font(.system(size:100,weight:.semibold,design:.rounded))
+                }.foregroundStyle(art==2 ? Color.white : pine).padding(.top,78)
+            }
+        }.frame(width:430,height:h).clipShape(RoundedRectangle(cornerRadius:53))
+        .scaleEffect(scale).frame(width:430*scale,height:h*scale)
+        .shadow(color:.black.opacity(0.18),radius:12,y:6)
+    }
+    var body:some View {
+        VStack(spacing:10) {
+            preview
+            Picker("Bố cục",selection:$mode){Text("Chỉ tranh").tag(0);Text("Lịch tháng").tag(1);Text("Lịch ngày").tag(2)}
+                .pickerStyle(.segmented).padding(.horizontal)
+            ScrollView {
+                VStack(spacing:13) {
+                    HStack(spacing:10) {
+                        ForEach(0..<3,id:\.self){i in
+                            Button {art = i} label:{
+                                VStack {
+                                    Color.clear.frame(height:50).background{Image(landscapes[i]).resizable().scaledToFill()}
+                                        .clipShape(RoundedRectangle(cornerRadius:13)).overlay(RoundedRectangle(cornerRadius:13).stroke(art==i ? vermilion : Color.clear,lineWidth:3))
+                                    Text(places[i]).font(.caption2.bold()).lineLimit(1).minimumScaleFactor(0.65)
+                                }
+                            }.buttonStyle(.plain)
+                        }
+                    }
+                    if mode != 0 {
+                        control("Rộng",$width,0.72...0.98)
+                        control("Cao",$height,0.23...0.44)
+                        control("Nâng lên",$bottom,0.08...0.24)
+                        control("Nền tối",$shade,0.4...0.95)
+                        DatePicker("Ngày hiển thị",selection:Binding(get:{selected.date},set:{selected = Day($0).safe}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
+                    }
+                    Toggle("Xem thử đồng hồ iOS",isOn:$showTime)
+                    Text("Đồng hồ chỉ để xem thử. Hình đã lưu là ảnh tĩnh. Trong Ảnh, chọn Chia sẻ → Dùng làm hình nền.").font(.footnote)
+                    DisclosureGroup("Tự đổi hình nền bằng Phím tắt") {
+                        Text("Trong Phím tắt, tạo tự động hóa hằng ngày. Thêm tác vụ Tạo hình nền Lịch Việt, rồi dùng tệp trả về làm ảnh cho tác vụ đặt hình nền của iOS. Chọn màn hình khóa và tắt xem trước nếu có.").font(.footnote).padding(.top,6)
+                    }
+                    DisclosureGroup("Thêm hai widget cạnh nhau") {
+                        Text("Nhấn giữ màn hình khóa → Tùy chỉnh → chạm vùng tiện ích dưới đồng hồ. Tìm ViePN Plus, chọn hai ô chữ nhật Lịch Việt và Tiết khí & ngày lễ. Cần bản IPA giữ widget.").font(.footnote)
+                    }
+                }.padding(.horizontal).padding(.bottom)
+            }
+            Button {Task {await save()}} label:{
+                Label(saving ? "Đang lưu…" : "Lưu hình nền vào Ảnh",systemImage:"square.and.arrow.down")
+                    .frame(maxWidth:.infinity).padding(.vertical,6)
+            }.buttonStyle(.borderedProminent).disabled(saving).padding(.horizontal)
+        }.padding(.vertical,6).paper().navigationTitle("Màn hình khóa").navigationBarTitleDisplayMode(.inline)
+        .alert("Hình nền",isPresented:Binding(get:{!message.isEmpty},set:{_ in message = ""})){Button("Đóng") {}} message:{Text(message)}
+    }
+    func control(_ text:String,_ value:Binding<Double>,_ range:ClosedRange<Double>)->some View {
+        HStack {Text(text).frame(width:80,alignment:.leading);Slider(value:value,in:range);Text("\(Int((value.wrappedValue*100).rounded()))%").monospacedDigit().frame(width:45)}.font(.subheadline)
+    }
+    @MainActor func save() async {
+        saving = true
+        defer {saving = false}
+        let p = await PHPhotoLibrary.requestAuthorization(for:.addOnly)
+        guard p == .authorized || p == .limited else {message = "Hãy cho phép ViePN Plus thêm ảnh trong Cài đặt iOS.";return}
+        guard let pic = renderPoster(selected,spec:spec) else {message = "Không thể xuất ảnh.";return}
+        do {
+            try await PHPhotoLibrary.shared().performChanges { _ = PHAssetChangeRequest.creationRequestForAsset(from:pic) }
+            message = "Đã lưu. Mở Ảnh, chọn Chia sẻ → Dùng làm hình nền. Lịch trong ảnh không tự cập nhật."
+        } catch {message = error.localizedDescription}
+    }
+}

@@ -189,7 +189,7 @@ struct Tools:View {
             ForEach(jobs.indices,id:\.self){i in
                 Button {job = i} label:{
                     VStack {
-                        PrintMark(jobArt[i],50)
+                        PrintMark(jobArt[i],60)
                         Text(jobs[i]).font(.caption.weight(.medium)).lineLimit(1).minimumScaleFactor(0.7)
                     }.padding(.vertical,8).frame(maxWidth:.infinity).background(job==i ? vermilion.opacity(0.14) : Color.clear,in:RoundedRectangle(cornerRadius:15))
                 }.buttonStyle(.plain)
@@ -265,10 +265,10 @@ struct Tools:View {
                     ForEach(icons.indices,id:\.self){i in
                         NavigationLink {destination(i)} label:{
                             VStack(spacing:10) {
-                                PrintMark(icons[i],61)
+                                PrintMark(icons[i],72)
                                 Text(titles[i]).font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.72)
                             }.frame(maxWidth:.infinity).padding(.vertical,10).tile(6)
-                        }.buttonStyle(.plain)
+                        }.buttonStyle(PressDepth())
                     }
                 }
                 Text("Sắp đến").font(titleFace(22))
@@ -302,12 +302,15 @@ struct Settings:View {
     @EnvironmentObject var b:Book
     @AppStorage("ink") var ink = 0
     @AppStorage("style") var style = 0
+    @AppStorage("motion") var motion = true
     @AppStorage("wall") var wall = Data()
     @State var picture:PhotosPickerItem?
     @State var importing = false
     var body:some View {
         Form {
             Section {
+                NavigationLink {LockStudio(selected:b.day)} label:{ArtRow(art:"Tiles",title:"Màn hình khóa",subtitle:"Hình nền toàn màn hình và widget")}
+                Toggle("Hiệu ứng chuyển động",isOn:$motion)
                 ArtRow(art:"Palette",title:"Diện mạo")
                 Picker("Màu chủ đạo",selection:$ink){ForEach(themes.indices,id:\.self){Text(themes[$0]).tag($0)}}
                 Picker("Chế độ",selection:$style){Text("Hệ thống").tag(0);Text("Sáng").tag(1);Text("Tối").tag(2)}
@@ -326,7 +329,7 @@ struct Settings:View {
                 Button {importing = true} label:{ArtRow(art:"Archive",title:"Nhập bản sao JSON")}
                 Text("Chỉ thêm sự kiện chưa có. Hãy sao lưu trước khi gỡ ứng dụng.").font(.footnote)
             }
-            Text("ViePN Plus · 1.1\nLịch Việt tính theo UTC+7, giai đoạn 1900–2100. Tiết khí và giờ mặt trời là giá trị gần đúng.")
+            Text("ViePN Plus · 1.2\nLịch Việt tính theo UTC+7, giai đoạn 1900–2100. Tiết khí và giờ mặt trời là giá trị gần đúng.")
         }.paper().navigationTitle("Cài đặt").fileImporter(isPresented:$importing,allowedContentTypes:[.json]) { result in
             do {
                 let url = try result.get()
