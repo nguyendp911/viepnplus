@@ -89,6 +89,7 @@ struct ArtRow:View {
 struct Today:View {
     @EnvironmentObject var b:Book
     @State var choosing = false
+    @State private var showPictures = false
     @State var gallery = false
     @State var studio = false
     @AppStorage("todayPaper") var paperView = true
@@ -105,12 +106,10 @@ struct Today:View {
             }.buttonStyle(.plain)
             Spacer()
             if x != Day.today {Button("Hôm nay"){b.day = .today}.font(.footnote.bold())}
-            Menu {
-                Button("Màn hình khóa",systemImage:"lock.rectangle"){studio = true}
-                Button(paperView ? "Hiện lịch phong cảnh" : "Hiện tờ lịch âm",systemImage:"calendar"){paperView.toggle()}
-                Button("Đổi tranh",systemImage:"photo.on.rectangle"){paperView = false; gallery = true}
-            } label:{Image(systemName:"photo.stack").font(.title3).frame(width:46,height:46).contentShape(Rectangle())}.accessibilityLabel("Hình nền và màn hình khóa").accessibilityIdentifier("home.photos")
-
+            Button { showPictures = true } label:{
+                Image(systemName:"photo.stack").font(.title3).frame(width:42,height:42)
+                    .background(pine.opacity(0.12),in:Circle()).frame(width:46,height:46).contentShape(Rectangle())
+            }.buttonStyle(.plain).accessibilityLabel("Hình nền và màn hình khóa").accessibilityIdentifier("home.photos")
             Button {b.edit = Reminder(start:x.id)} label:{ Image(systemName:"plus").bold().frame(width:42,height:42).background(vermilion,in:Circle()).foregroundStyle(.white).frame(width:46,height:46).contentShape(Rectangle()) }.buttonStyle(.plain).accessibilityLabel("Thêm sự kiện").accessibilityIdentifier("home.add")
         }.padding(.top,5)
     }
@@ -193,6 +192,12 @@ struct Today:View {
             }.padding(.horizontal,17)
             }
         }.paper().toolbar(.hidden,for:.navigationBar)
+        .confirmationDialog("Hình nền và màn hình khóa",isPresented:$showPictures,titleVisibility:.visible) {
+            Button("Màn hình khóa"){studio = true}
+            Button(paperView ? "Hiện lịch phong cảnh" : "Hiện tờ lịch âm"){paperView.toggle()}
+            Button("Đổi tranh"){paperView = false; gallery = true}
+            Button("Hủy",role:.cancel) {}
+        }
         .sheet(isPresented:$choosing) {
             DatePicker("Chọn ngày",selection:Binding(get:{x.date},set:{b.day = Day($0).safe;choosing = false}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date).datePickerStyle(.graphical).padding().presentationDetents([.medium,.large])
         }
