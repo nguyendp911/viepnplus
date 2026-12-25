@@ -11,7 +11,25 @@ struct Lettering:Codable {
     var raised = true
     static let key = "lockLettering"
     static let faces = ["Tròn xinh","Nét bút","Thanh lịch","Phấn màu","Tạp chí","Nét đậm","Cổ điển","Máy chữ","Chữ nghiêng","Bút lông","Mảnh","Bản rộng","Tròn nghiêng","Chân đậm","Nét hẹp","Mã nghiêng"]
-    static let palette:[Color] = [.white,Color(red:1,green:0.84,blue:0.35),Color(red:1,green:0.62,blue:0.73),Color(red:0.53,green:1,blue:0.86),Color(red:0.66,green:0.84,blue:1),Color(red:0.86,green:0.72,blue:1),Color(red:0.93,green:0.27,blue:0.16),Color(red:0.02,green:0.14,blue:0.18),.orange,.cyan,.indigo,.green,.pink,.brown,.yellow,.black]
+    static let swatches:[(name:String,color:Color)] = [
+        ("Trắng",.white),
+        ("Vàng",Color(red:1,green:0.84,blue:0.35)),
+        ("Hồng",Color(red:1,green:0.62,blue:0.73)),
+        ("Ngọc",Color(red:0.53,green:1,blue:0.86)),
+        ("Xanh",Color(red:0.66,green:0.84,blue:1)),
+        ("Tím",Color(red:0.86,green:0.72,blue:1)),
+        ("Đỏ",Color(red:0.93,green:0.27,blue:0.16)),
+        ("Mực",Color(red:0.02,green:0.14,blue:0.18)),
+        ("Cam",.orange),
+        ("Xanh lơ",.cyan),
+        ("Chàm",.indigo),
+        ("Xanh lá",.green),
+        ("Hồng đậm",.pink),
+        ("Nâu",.brown),
+        ("Vàng tươi",.yellow),
+        ("Đen",.black)
+    ]
+    static let palette = swatches.map { $0.color }
     static let samples = ["Bình an nhé ♡","Nắng trong tim","Vạn sự như ý","Thương mình hơn","Chào ngày mới!","An nhiên","Có hẹn với mùa xuân","Hôm nay thật xinh","Nhà là nơi để về","Mơ một giấc xanh","Tết về rồi!","Hẹn nhau ở Hội An",
         "Xuân sang ngõ",
         "Tết đoàn viên",
@@ -192,7 +210,7 @@ struct LetterStudio:View {
                         Circle().fill(Lettering.palette[i]).overlay(Circle().stroke(.gray.opacity(0.35)))
                             .frame(width:32,height:32).padding(4)
                             .overlay(Circle().stroke(style.ink == i ? vermilion : Color.clear,lineWidth:2))
-                    }.accessibilityLabel(["Trắng","Vàng","Hồng","Ngọc","Xanh","Tím","Đỏ","Mực"][i])
+                    }.accessibilityLabel(Lettering.swatches[i].name)
                 }
             }.padding(2)
         }

@@ -190,10 +190,13 @@ struct LockStudio:View {
         #if targetEnvironment(simulator)
         .task {
             if ProcessInfo.processInfo.environment["PREVIEW_TAB"]=="15" {
+                let savedLettering = rawLettering
+                typeBinding.wrappedValue = Lettering(phrase:"Chúc một ngày an lành",face:15,ink:15)
                 for index in [0,1,2,3,0] {
                     section = index
                     try? await Task.sleep(nanoseconds:900_000_000)
                 }
+                rawLettering = savedLettering
                 try? Data("ok".utf8).write(to:URL.documentsDirectory.appendingPathComponent("StudioReady"))
             }
             if ProcessInfo.processInfo.environment["PREVIEW_TAB"]=="5" {
