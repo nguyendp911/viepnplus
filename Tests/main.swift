@@ -26,3 +26,16 @@ for year in 1900...2100 {
     precondition(ids.count == 24)
 }
 print("All 24 solar terms verified for each year 1900-2100")
+
+// Old exports omit leadMinutes. Preserve them and round-trip every supported lead.
+let oldData = try JSONEncoder().encode(anniversary)
+let restored = try JSONDecoder().decode(Reminder.self, from:oldData)
+precondition(restored.leadMinutes == nil && restored == anniversary)
+for minutes in [0,5,15,30,60] {
+    var alert = restored
+    alert.leadMinutes = minutes
+    let encoded = try JSONEncoder().encode(alert)
+    let decoded = try JSONDecoder().decode(Reminder.self, from:encoded)
+    precondition(decoded == alert)
+}
+print("Reminder backup compatibility verified")
