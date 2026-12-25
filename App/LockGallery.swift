@@ -1,8 +1,8 @@
 import SwiftUI
 
 enum LockDesign {
-    static let titles = ["Chỉ tranh","Lịch tháng","Lịch ngày","Lịch bloc","Con giáp","Đón Tết","Vạn niên","Phong thủy"]
-    static let icons = ["Frame","Tiles","SolarDay","Scroll","Dragon","Tet","Bronze","Compass"]
+    static let titles = ["Chỉ tranh","Lịch tháng","Lịch ngày","Lịch bloc","Con giáp","Đón Tết","Vạn niên","Phong thủy","Âm lịch chi tiết"]
+    static let icons = ["Frame","Tiles","SolarDay","Scroll","Dragon","Tet","Bronze","Compass","FullMoon"]
     static let zodiac = ["Rat","Buffalo","Tiger","Cat","Dragon","Snake","Horse","Goat","Monkey","Rooster","Dog","Pig"]
 }
 
@@ -97,6 +97,11 @@ struct StudioSetup: View {
     }
     var body: some View {
         List {
+            Section {
+                NavigationLink { ShortcutExchange() } label: {
+                    Label("Chia sẻ phím tắt và lịch chạy",systemImage:"square.and.arrow.up")
+                }
+            }
             Section("Kiểm tra cập nhật") {
                 Label(failed ? "Lần tạo ảnh gần nhất bị lỗi" : stale ? "Chưa tạo ảnh hôm nay" : "Đã tạo ảnh hôm nay",
                       systemImage:failed || stale ? "exclamationmark.circle" : "checkmark.circle.fill")

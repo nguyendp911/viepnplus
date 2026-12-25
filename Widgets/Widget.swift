@@ -214,5 +214,11 @@ struct FestivalWidget:Widget {
     }
 }
 @main struct VieWidgets:WidgetBundle {
-    var body:some Widget {VietWidget();FestivalWidget()}
+    var body:some Widget {VietWidget()
+        FestivalWidget()
+        AlmanacWidget(style:.lunar)
+        AlmanacWidget(style:.season)
+        AlmanacWidget(style:.moon)
+        AlmanacWidget(style:.animal)
+        AlmanacWidget(style:.hours)}
 }

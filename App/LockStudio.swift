@@ -10,12 +10,17 @@ struct PosterSpec {
     var height = 0.32
     var bottom = 0.15
     var shade = 0.68
+    var sticker = 0
+    var decalX = 0.76
+    var decalY = 0.36
+    var decalSize = 0.23
     static var current:Self {
         let d = UserDefaults.standard
         func number(_ key:String,_ fallback:Double)->Double { d.object(forKey:key) as? Double ?? fallback }
         return Self(art:d.integer(forKey:"posterArt"),mode:d.object(forKey:"posterMode") as? Int ?? 1,
                     width:number("posterWidth",0.9),height:number("posterHeight",0.32),
-                    bottom:number("posterBottom",0.15),shade:number("posterShade",0.68))
+                    bottom:number("posterBottom",0.15),shade:number("posterShade",0.68),sticker:d.integer(forKey:"posterSticker"),
+                    decalX:number("decalX",0.76),decalY:number("decalY",0.36),decalSize:number("decalSize",0.23))
     }
 }
 struct Poster:View {
@@ -32,6 +37,7 @@ struct Poster:View {
                 let h = size.height*spec.height
                 VStack(spacing:h*0.035) {
                     if spec.mode == 1 {month(w:w,h:h)} else if spec.mode == 2 {day(w:w,h:h)}
+                    else if spec.mode == 8 { LunarPoster(x:x,w:w,h:h) }
                     else { FolkPanel(x:x,mode:spec.mode,w:w,h:h) }
                 }.frame(width:w,height:h)
                 .background((spec.mode == 5 || spec.mode == 3 ? Color(red:0.38,green:0.045,blue:0.025) : ink).opacity(spec.shade),in:RoundedRectangle(cornerRadius:w*0.08))
@@ -39,7 +45,14 @@ struct Poster:View {
                 .padding(.bottom,size.height*min(spec.bottom,0.72-spec.height))
                 .foregroundStyle(.white).minimumScaleFactor(0.6).lineLimit(1)
             }
-        }.frame(width:size.width,height:size.height).clipped()
+        }.frame(width:size.width,height:size.height).overlay {
+            if (1...9).contains(spec.sticker) {
+                let side = size.width*spec.decalSize
+                Image("Decal"+String(spec.sticker)).resizable().scaledToFit().frame(width:side,height:side)
+                    .shadow(color:.black.opacity(0.26),radius:5,y:3)
+                    .position(x:side/2+(size.width-side)*spec.decalX,y:side/2+(size.height-side)*spec.decalY)
+            }
+        }.clipped()
     }
     func day(w:CGFloat,h:CGFloat)->some View {
         VStack(spacing:h*0.04) {
@@ -110,10 +123,14 @@ struct LockStudio:View {
     @AppStorage("posterHeight") var height = 0.32
     @AppStorage("posterBottom") var bottom = 0.15
     @AppStorage("posterShade") var shade = 0.68
+    @AppStorage("posterSticker") var sticker = 0
+    @AppStorage("decalX") var decalX = 0.76
+    @AppStorage("decalY") var decalY = 0.36
+    @AppStorage("decalSize") var decalSize = 0.23
     @State var message = ""
     @State var saving = false
     @State var showTime = true
-    var spec:PosterSpec { PosterSpec(art:art,mode:mode,width:width,height:height,bottom:bottom,shade:shade) }
+    var spec:PosterSpec { PosterSpec(art:art,mode:mode,width:width,height:height,bottom:bottom,shade:shade,sticker:sticker,decalX:decalX,decalY:decalY,decalSize:decalSize) }
     var preview:some View {
         let bounds = UIScreen.main.bounds
         let h = 430*max(bounds.height,bounds.width)/min(bounds.height,bounds.width)
@@ -135,7 +152,7 @@ struct LockStudio:View {
             preview
             ScrollView(.horizontal,showsIndicators:false) {
                 HStack(spacing:10) {
-                    ForEach([1,3,4,5,6,7,2,0],id:\.self) { i in
+                    ForEach([1,8,3,4,5,6,7,2,0],id:\.self) { i in
                         Button {
                             mode = i
                         } label: {
@@ -162,6 +179,7 @@ struct LockStudio:View {
                             }.buttonStyle(.plain)
                         }
                     }
+                    StickerBar(choice:$sticker,x:$decalX,y:$decalY,scale:$decalSize)
                     Toggle("Đổi cảnh mỗi ngày",isOn:Binding(get:{ art == 3 },set:{ art = $0 ? 3 : spec.backgroundIndex(selected) }))
                     if mode != 0 {
                         control("Rộng",$width,0.65...1.0)
@@ -190,11 +208,12 @@ struct LockStudio:View {
         #if targetEnvironment(simulator)
         .task {
             if ProcessInfo.processInfo.environment["PREVIEW_TAB"]=="5" {
-                for i in 0..<8 {
+                for i in 0..<9 {
                     autoreleasepool {
                     var preset = spec
                     preset.art = i % 3
-                    preset.mode = [1,3,5,4,6,7,2,0][i]
+                    preset.mode = [1,3,5,4,6,7,2,0,8][i]
+                    if i == 8 { preset.sticker = 6; preset.height = 0.38; preset.decalY = 0.35 }
                     let path = URL.documentsDirectory.appendingPathComponent("Wallpaper-\(i).png")
                     try? renderPoster(selected,spec:preset)?.pngData()?.write(to:path)
                     }

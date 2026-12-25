@@ -104,3 +104,14 @@ struct Reminder: Codable, Identifiable, Equatable {
         return (lower...lower+390).first { occurs(Day($0)) }
     }
 }
+extension Day {
+    var seasonIndex:Int { Almanac.index(Almanac.shared.terms,id) }
+    var termStart:Day { Day(Almanac.shared.terms[seasonIndex][0]) }
+    var followingTerm:Day { Day(Almanac.shared.terms[seasonIndex+1][0]) }
+    var crossing:String {
+        let minute = Almanac.shared.terms[seasonIndex][2]
+        return String(format:"%02d:%02d",minute/60,minute%60)
+    }
+    var seasonName:String { ["Xuân","Hạ","Thu","Đông"][((termID+3)%24)/6] }
+    var hourNames:String { hours.map{animals[$0]}.joined(separator:" · ") }
+}

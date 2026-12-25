@@ -1,5 +1,6 @@
 import AppKit
 let packs = [
+    "Stickers":"Decal1 Decal2 Decal3 Decal4 Decal5 Decal6 Decal7 Decal8 Decal9",
     "Occasions":"Ancestor Cake Rings Booking FullMoon Crescent Gift Bell Journal",
     "Festivals":"Tet Lantern Drum Flag Carp Christmas DoanNgo Rose Vesak",
     "Solar":"Fireworks Hearts Tulips Palace Labour Kite Medal AoDai Teacher",

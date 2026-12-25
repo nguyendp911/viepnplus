@@ -4,8 +4,6 @@ import UniformTypeIdentifiers
 
 
 let elements = "Hải Trung Kim|Lư Trung Hỏa|Đại Lâm Mộc|Lộ Bàng Thổ|Kiếm Phong Kim|Sơn Đầu Hỏa|Giản Hạ Thủy|Thành Đầu Thổ|Bạch Lạp Kim|Dương Liễu Mộc|Tuyền Trung Thủy|Ốc Thượng Thổ|Tích Lịch Hỏa|Tùng Bách Mộc|Trường Lưu Thủy|Sa Trung Kim|Sơn Hạ Hỏa|Bình Địa Mộc|Bích Thượng Thổ|Kim Bạch Kim|Phú Đăng Hỏa|Thiên Hà Thủy|Đại Trạch Thổ|Thoa Xuyến Kim|Tang Đố Mộc|Đại Khê Thủy|Sa Trung Thổ|Thiên Thượng Hỏa|Thạch Lựu Mộc|Đại Hải Thủy".components(separatedBy:"|")
-let rites = ["Mùng một và ngày rằm","Giỗ gia tiên","Giao thừa","Khai trương","Động thổ","Nhập trạch"]
-let prayers = ["Nguyện giữ lòng ngay thẳng, vun bồi điều thiện, để trong nhà hòa thuận, xóm giềng bình an.","Nhớ ngày húy nhật, con cháu sum vầy, kính dâng hương hoa tưởng nhớ công ơn sinh thành dưỡng dục. Xin nguyện giữ gìn nếp nhà.","Năm cũ vừa qua, năm mới vừa đến. Con cháu thành kính tri ân tổ tiên, nguyện cùng nhau đón xuân trong an vui, hiếu thuận.","Hôm nay mở cửa hàng, chúng con nguyện lấy chữ tín làm đầu, cân đong ngay thẳng, làm ăn chân chính.","Hôm nay khởi công, chúng con kính cáo việc dựng xây, nguyện giữ an toàn cho thợ, gìn giữ bình yên cho xóm giềng.","Hôm nay về nhà mới, con cháu xin kính rước gia tiên về nơi thờ tự, cùng nhau vun đắp mái ấm."]
 extension Day {
     var direct:Int { (branch+24-((termID+3)%24)/2-2)%12 }
     var star:Int { (id+2440588+11)%28 }
@@ -44,7 +42,7 @@ struct Detail:View {
     @AppStorage("city") var city = 0
     var body:some View {
         List {
-            ArtRow(art:x.sign,title:x.name,subtitle:x.term)
+            NavigationLink { SeasonGuide(x:x) } label: { ArtRow(art:x.sign,title:x.name,subtitle:"Tiết "+x.term+" · Xem 24 tiết khí") }
             Section(x.label+" · Âm "+x.lunar) {
                 LabeledContent("Nạp âm ngày",value:elements[(x.id+2440637)%60/2])
                 LabeledContent("Trực",value:x.duty)
@@ -213,21 +211,8 @@ struct Tools:View {
             }
         }.paper().navigationTitle("Xem ngày tốt")
     }
-    var culture:some View {
-        List {
-            Section("Văn khấn gợi ý") {
-                ArtRow(art:"Scroll",title:"Lời khấn gia đình",subtitle:"Theo ngày âm "+x.lunar)
-                ForEach(rites.indices,id:\.self){ i in
-                    NavigationLink {
-                        ScrollView { Text("Kính lạy chư vị thần linh cai quản nơi đây, kính thưa ông bà tổ tiên nội ngoại.\n\nHôm nay ngày \(x.ld) tháng \(x.lm)\(x.leap ? " nhuận" : "") năm \(x.yearName), gia đình chúng con thành tâm sửa soạn lễ vật, thắp nén hương thơm, kính cẩn thưa trình.\n\n"+prayers[i]+"\n\nLễ mọn lòng thành, cúi xin chứng giám.").font(.system(.title3,design:.serif)).lineSpacing(8).padding() }.paper().navigationTitle(rites[i])
-                    } label:{ArtRow(art:["FullMoon","Ancestor","Tet","Shop","Shovel","House"][i],title:rites[i])}
-                }
-            }
-
-        }.paper().navigationTitle("Văn khấn")
-    }
-    let icons = ["Swap","Span","Bronze","Compass","Swallow","Scroll","Weather","Destiny","Frame"]
-    let titles = ["Đổi âm dương","Đếm ngày","Vạn niên","Xem ngày tốt","Ngày lễ","Văn khấn","Thời tiết","Tuổi & mệnh","Bộ sưu tập"]
+    let icons = ["Swap","Span","Bronze","Compass","Swallow","Scroll","Weather","Destiny","Frame","SolarDay","Tiles","Watch"]
+    let titles = ["Đổi âm dương","Đếm ngày","Vạn niên","Xem ngày tốt","Ngày lễ","Văn khấn","Thời tiết","Tuổi & mệnh","Bộ sưu tập","Tiết khí","Màn hình khóa","Phím tắt"]
     @ViewBuilder func destination(_ i:Int)->some View {
         switch i {
         case 0:converter
@@ -235,7 +220,7 @@ struct Tools:View {
         case 2:Detail(x:x)
         case 3:fortune
         case 4:Holidays(year:x.y)
-        case 5:culture
+        case 5:RiteShelf(x:x)
         case 6:weatherView
         case 7:List {
             Picker("Năm sinh âm lịch",selection:$born){ForEach(1900...2100,id:\.self){Text(String($0)).tag($0)}}
@@ -244,6 +229,9 @@ struct Tools:View {
             LabeledContent("Cung phi nam / nữ",value:palace)
             NavigationLink("Xem ngày theo tuổi"){fortune}
         }.paper().navigationTitle("Tuổi & mệnh")
+        case 9:SeasonGuide(x:x)
+        case 10:LockStudio(selected:x)
+        case 11:StudioSetup()
         default:Gallery()
         }
     }
@@ -329,7 +317,7 @@ struct Settings:View {
                 Button {importing = true} label:{ArtRow(art:"Archive",title:"Nhập bản sao JSON")}
                 Text("Chỉ thêm sự kiện chưa có. Hãy sao lưu trước khi gỡ ứng dụng.").font(.footnote)
             }
-            Text("ViePN Plus · 1.2\nLịch Việt tính theo UTC+7, giai đoạn 1900–2100. Tiết khí và giờ mặt trời là giá trị gần đúng.")
+            Text("ViePN Plus · 1.4\nLịch Việt tính theo UTC+7, giai đoạn 1900–2100. Tiết khí và giờ mặt trời là giá trị gần đúng.")
         }.paper().navigationTitle("Cài đặt").fileImporter(isPresented:$importing,allowedContentTypes:[.json]) { result in
             do {
                 let url = try result.get()

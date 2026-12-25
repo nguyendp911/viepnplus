@@ -96,8 +96,15 @@ struct Home:View {
             NavigationStack { Settings() }.tabItem { Label("Cài đặt",systemImage:"gearshape") }.tag(4)
         }
         #if targetEnvironment(simulator)
-        .fullScreenCover(isPresented:.constant(ProcessInfo.processInfo.environment["PREVIEW_TAB"]=="5")){
-            NavigationStack {LockStudio(selected:.today)}
+        .fullScreenCover(isPresented:.constant((Int(ProcessInfo.processInfo.environment["PREVIEW_TAB"] ?? "") ?? 0) >= 5)){
+            NavigationStack {
+                switch ProcessInfo.processInfo.environment["PREVIEW_TAB"] {
+                case "6": RiteReader(r:Rite.all[3],x:.today)
+                case "7": SeasonGuide(x:.today)
+                case "8": ShortcutExchange()
+                default: LockStudio(selected:.today)
+                }
+            }
         }
         .onAppear {
             if let tab = ProcessInfo.processInfo.environment["PREVIEW_TAB"].flatMap(Int.init), tab<5 { b.tab = tab }

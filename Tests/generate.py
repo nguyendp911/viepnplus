@@ -34,6 +34,16 @@ for i,j in zip(anchors,anchors[1:]):
   if k!=leap:n+=1
   rows.append([moons[k],year+(n>12),(n-1)%12+1,int(k==leap)])
 terms=[[d,int(sun(d+1)//15)] for d in range(rows[0][0],rows[-1][0]) if int(sun(d+1)//15)!=int(sun(d)//15)]
+# Approximate crossing in local minutes from midnight (UTC+7).
+for row in terms:
+ d,index=row
+ lo,hi=d,d+1
+ for _ in range(24):
+  mid=(lo+hi)/2
+  if int(sun(mid)//15)==index: hi=mid
+  else: lo=mid
+ row.append(min(1439,round((hi-d)*1440)))
+assert all(b[1]==(a[1]+1)%24 and 14<=b[0]-a[0]<=16 for a,b in zip(terms,terms[1:]))
 lookup={epoch+timedelta(days=d):(y,m,l) for d,y,m,l in rows}
 for y,m,d in [(2020,1,25),(2023,1,22),(2024,2,10),(2025,1,29),(2026,2,17),(2027,2,6),(2028,1,26)]:
  assert lookup[date(y,m,d)]==(y,1,0)
