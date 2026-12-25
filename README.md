@@ -1,6 +1,22 @@
 # ViePN Plus • Lịch Việt
 SwiftUI cho iPhone chạy iOS 17 trở lên. Dùng lịch âm Việt Nam UTC+7, lưu sự kiện và ảnh ngay trên máy. Không cần tài khoản trong ứng dụng.
 
+## Giao diện 1.1
+
+Ảnh chụp từ trình giả lập iPhone trong [lượt kiểm thử 51726447167](https://github.com/nguyendp911/viepnplus/actions/runs/51726447167).
+
+| Hôm nay | Lịch | Sự kiện | Tiện ích | Cài đặt |
+|---|---|---|---|---|
+| ![Hôm nay](Preview/0.jpg) | ![Lịch](Preview/1.jpg) | ![Sự kiện](Preview/2.jpg) | ![Tiện ích](Preview/3.jpg) | ![Cài đặt](Preview/4.jpg) |
+
+## Bộ tranh
+
+Trong **Hôm nay**, chạm biểu tượng ảnh để chọn Tràng An, Hội An, Mù Cang Chải hoặc đổi tranh theo ngày. Chạm tên lịch để chuyển ngày. Vuốt ngang để xem ngày kế tiếp hoặc trước đó.
+
+Trong **Sự kiện**, chọn một trong chín hình để tạo lời nhắc. Ngày giỗ mặc định lặp theo năm âm, sinh nhật theo năm dương. Chọn hình khác trong phần chỉnh sửa chỉ thay đổi hình đại diện.
+
+[Hình sự kiện](Artwork/Occasions.png) · [Lễ âm lịch và lễ hội](Artwork/Festivals.png) · [Ngày kỷ niệm](Artwork/Solar.png) · [Con giáp](Artwork/Zodiac.png) · [Tra cứu](Artwork/Instruments.png) · [Xem ngày](Artwork/Fortune.png) · [Cá nhân hóa](Artwork/Studio.png)
+
 ![Tràng An](Shared/Art.xcassets/TrangAn.imageset/TrangAn.png)
 
 ## Cài đặt
