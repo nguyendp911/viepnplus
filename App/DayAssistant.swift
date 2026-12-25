@@ -68,7 +68,8 @@ struct MorningBrief:View {
                     Spacer()
                     if current { Text("\(now*100/1440)% ngày").monospacedDigit() }
                 }.font(.caption.bold())
-                if current { ProgressView(value:Double(now),total:1440).tint(wheat) }
+                if current { DayMeter(fraction:Double(now)/1440) }
+                RiverBanner()
                 if let next {
                     Button {b.edit = next} label:{
                         Label(planTime(next.clock)+"   "+next.title,systemImage:"clock.fill").font(.headline).multilineTextAlignment(.leading)
@@ -145,7 +146,7 @@ struct Workday:View {
                 if !done.insert(day.id).inserted {done.remove(day.id)}
                 events[i].completed = done.sorted()
                 b.save(events)
-            } label:{ Image(systemName:item.done(day) ? "checkmark.circle.fill" : "circle").font(.title2) }
+            } label:{ DoneMedallion(done:item.done(day)) }
             .accessibilityLabel(item.done(day) ? "Đánh dấu chưa xong" : "Hoàn thành")
             Button {b.edit=item} label:{
                 HStack {

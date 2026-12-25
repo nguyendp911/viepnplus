@@ -305,6 +305,7 @@ struct Settings:View {
             Section {
                 NavigationLink {LockStudio(selected:b.day,events:b.events)} label:{ArtRow(art:"Tiles",title:"Màn hình khóa",subtitle:"Hình nền toàn màn hình và widget")}
                 Toggle("Hiệu ứng chuyển động",isOn:$motion)
+                MotionControls()
                 ArtRow(art:"Palette",title:"Diện mạo")
                 Picker("Màu chủ đạo",selection:$ink){ForEach(themes.indices,id:\.self){Text(themes[$0]).tag($0)}}
                 Picker("Chế độ",selection:$style){Text("Hệ thống").tag(0);Text("Sáng").tag(1);Text("Tối").tag(2)}

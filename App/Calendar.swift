@@ -88,6 +88,8 @@ struct ArtRow:View {
 }
 struct Today:View {
     @EnvironmentObject var b:Book
+    @AppStorage("motion") private var animateToday = true
+    @Environment(\.accessibilityReduceMotion) private var reduceToday
     @State var choosing = false
     @State private var showPictures = false
     @State var gallery = false
@@ -166,17 +168,17 @@ struct Today:View {
             ScrollView {
             VStack(spacing:13) {
                 quickActions.zIndex(3)
-                MorningBrief(day:x).zIndex(2)
+                MorningBrief(day:x).riseIntoView(0.04).zIndex(2)
                 if paperView {
                     NavigationLink { Detail(x:x) } label:{
                         GeometryReader { geo in
                             LunarPaper(x:x,w:geo.size.width,h:geo.size.height,theme:paperTheme,shade:paperShade)
                         }.frame(height:305).allowsHitTesting(false).contentShape(Rectangle())
-                    }.buttonStyle(.plain).contentShape(Rectangle())
+                    }.buttonStyle(.plain).contentShape(Rectangle()).turnCalendar(x.id).riseIntoView(0.12)
                 } else { SceneCard(x:x).allowsHitTesting(false) }
                 DateStrip(x:x).contentShape(Rectangle())
         .simultaneousGesture(DragGesture(minimumDistance:45).onEnded{ v in
-            if abs(v.translation.width)>abs(v.translation.height)*2 { withAnimation(.snappy){b.day = Day(x.id+(v.translation.width<0 ? 1 : -1)).safe} }
+            if abs(v.translation.width)>abs(v.translation.height)*2 { withAnimation(animateToday && !reduceToday ? .snappy : nil){b.day = Day(x.id+(v.translation.width<0 ? 1 : -1)).safe} }
         })
                 if !paperView, let art = x.festival { ArtRow(art:art,title:x.holiday,subtitle:"Âm lịch "+x.lunar).tile() }
                 Workday(day:x)
@@ -228,6 +230,10 @@ struct Gallery:View {
     }
 }
 struct CalendarPage:View {
+    @AppStorage("motion") private var motion = true
+    @Environment(\.accessibilityReduceMotion) private var reduce
+    @Namespace private var focus
+    private var glide:Animation? { motion && !reduce ? .spring(response:0.38,dampingFraction:0.84) : nil }
     @EnvironmentObject var b:Book
     @State var mode = 1
     var x:Day { b.day }
@@ -236,12 +242,12 @@ struct CalendarPage:View {
     var body:some View {
         ScrollView {
             VStack(spacing:12) {
-                PlanHub(day:x)
+                PlanHub(day:x).riseIntoView(0.04)
                 Picker("Kiểu lịch",selection:$mode){Text("Tuần").tag(0);Text("Tháng").tag(1);Text("Năm").tag(2)}.pickerStyle(.segmented)
                 HStack {
                     Button("Trước",systemImage:"chevron.left"){move(-1)}.labelStyle(.iconOnly).frame(width:35,height:50)
                     Spacer()
-                    Text((mode==2 ? "Năm " : "Tháng \(x.m) · ")+String(x.y)).font(titleFace(24))
+                    Text((mode==2 ? "Năm " : "Tháng \(x.m) · ")+String(x.y)).font(titleFace(24)).contentTransition(.numericText()).animation(glide,value:x.id)
                     Spacer()
                     Button("Sau",systemImage:"chevron.right"){move(1)}.labelStyle(.iconOnly).frame(width:35,height:50)
                 }
@@ -259,7 +265,15 @@ struct CalendarPage:View {
                                     PlanDots(items:b.events.filter{$0.occurs(a)},selected:a==x)
                                 }.frame(maxWidth:.infinity,minHeight:54)
                                 .foregroundStyle(a==x ? Color.white : a.week==6 || !a.holiday.isEmpty ? Color.red : Color.primary)
-                                .background(a==x ? vermilion : Color.clear,in:RoundedRectangle(cornerRadius:12))
+                                .background {
+                                    if a == x {
+                                        RoundedRectangle(cornerRadius:12)
+                                            .fill(LinearGradient(colors:[vermilion,.orange],startPoint:.topLeading,endPoint:.bottomTrailing))
+                                            .matchedGeometryEffect(id:"selected-day",in:focus)
+                                            .shadow(color:vermilion.opacity(0.24),radius:5,y:3)
+                                            .allowsHitTesting(false)
+                                    }
+                                }
                                 .overlay(RoundedRectangle(cornerRadius:12).stroke(a==Day.today ? Color.orange : .clear))
                             }.contextMenu {
                                 Button("Thêm lịch hẹn"){b.edit = Reminder(start:a.id,category:3)}
@@ -268,7 +282,7 @@ struct CalendarPage:View {
                             }.disabled(!Day.range.contains(i)).opacity(mode==1 && a.m != x.m ? 0.35 : 1)
                         }
                     }
-                     .tile(9)
+                     .tile(9).animation(glide,value:x.id).animation(glide,value:mode)
                     Text("\(weekdays[x.week]), \(x.label)").font(.title3.bold())
                     Text("Âm \(x.lunar) · \(x.name) · \(x.term)")
                     ArtRow(art:x.festival ?? x.sign,title:x.holiday.isEmpty ? x.spirit : x.holiday,subtitle:"Trực "+x.duty).tile()
