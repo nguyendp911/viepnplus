@@ -1,13 +1,21 @@
 # ViePN Plus • Lịch Việt
 SwiftUI cho iPhone chạy iOS 17 trở lên. Dùng lịch âm Việt Nam UTC+7, lưu sự kiện và ảnh ngay trên máy. Không cần tài khoản trong ứng dụng.
 
-## ViePN Plus 1.5
+## ViePN Plus 1.6
 
-Ảnh chụp và hình nền xuất từ [iPhone giả lập](https://github.com/nguyendp911/viepnplus/actions/runs/51743895630).
-
-| Tiện ích | Thiết lập | Tết tại Hội An |
+| Hôm nay | Màn hình khóa | Lịch tháng |
 |---|---|---|
-| ![Tiện ích](Preview/3.jpg) | ![Thiết lập](Preview/5.jpg) | ![Đón Tết](Preview/8.jpg) |
+| ![Tờ lịch](Preview/0.jpg) | ![Hội An](Preview/Lunar.jpg) | ![Lịch tháng](Preview/6.jpg) |
+
+Trên trang **Hôm nay**, chạm tờ lịch để xem ngày chi tiết. Vuốt ngang để chuyển ngày. Trong menu ảnh, chọn **Hiện lịch phong cảnh** nếu muốn quay lại mẫu cũ.
+
+Mở **Tiện ích → Màn hình khóa**. Chọn Âm lịch chi tiết, Lịch ngày, Lịch bloc hoặc Lịch tháng, sau đó chọn gáy Ngọc bích, Son đỏ hoặc Chàm. Màu này cũng áp dụng cho tờ lịch trong app. Để dễ đọc trên ảnh dọc, thử chiều rộng 90% và chiều cao 38%. Mục Nét tranh chỉnh độ đậm của tranh Tràng An trên giấy.
+
+| Thiết lập | Mùng một Tết | Rằm tháng nhuận |
+|---|---|---|
+| ![Thiết lập](Preview/5.jpg) | ![Gáy son](Preview/Son.jpg) | ![Gáy chàm](Preview/Cham.jpg) |
+
+[Ảnh xuất từ iPhone giả lập](https://github.com/nguyendp911/viepnplus/actions/runs/51749961761). Tờ lịch lớn nằm trong ảnh nền. Hai widget chữ nhật Lịch Việt và Âm lịch chi tiết dùng phiên bản thu gọn dưới đồng hồ.
 
 Trong **Màn hình khóa → Sticker chữ**, chạm một trong 12 lời nhắn hoặc tự viết tối đa 32 ký tự. Chọn 10 kiểu chữ, 8 màu, cỡ, độ nghiêng, hiệu ứng nổi và vị trí. Có thể ghép một sticker hình với một sticker chữ. Tác vụ tạo ảnh dùng lại thiết lập này. Tránh để thông tin riêng trên màn hình khóa.
 
