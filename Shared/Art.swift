@@ -29,7 +29,7 @@ struct PrintMark:View {
     let size:CGFloat
     init(_ name:String,_ size:CGFloat = 44){self.name = name;self.size = size}
     var body:some View {
-        Image(name).resizable().scaledToFit().frame(width:size,height:size).clipShape(RoundedRectangle(cornerRadius:size*0.22)).accessibilityHidden(true)
+        Image(name).resizable().scaledToFit().frame(width:size,height:size).shadow(color:.black.opacity(0.17),radius:size*0.036,y:size*0.029).accessibilityHidden(true)
     }
 }
 struct Paper:ViewModifier {

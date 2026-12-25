@@ -246,7 +246,7 @@ struct Tools:View {
                             Text("Âm "+x.lunar+" · "+x.yearName).font(.subheadline)
                         }
                         Spacer()
-                        PrintMark(x.sign,69).padding(4).background(.white,in:RoundedRectangle(cornerRadius:18))
+                        PrintMark(x.sign,69).padding(4)
                     }.foregroundStyle(.white).padding(20).background(pine,in:RoundedRectangle(cornerRadius:21))
                 }.buttonStyle(.plain)
                 LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:10),count:3),spacing:12) {
@@ -317,7 +317,7 @@ struct Settings:View {
                 Button {importing = true} label:{ArtRow(art:"Archive",title:"Nhập bản sao JSON")}
                 Text("Chỉ thêm sự kiện chưa có. Hãy sao lưu trước khi gỡ ứng dụng.").font(.footnote)
             }
-            Text("ViePN Plus · 1.4\nLịch Việt tính theo UTC+7, giai đoạn 1900–2100. Tiết khí và giờ mặt trời là giá trị gần đúng.")
+            Text("ViePN Plus · 1.5\nLịch Việt tính theo UTC+7, giai đoạn 1900–2100. Tiết khí và giờ mặt trời là giá trị gần đúng.")
         }.paper().navigationTitle("Cài đặt").fileImporter(isPresented:$importing,allowedContentTypes:[.json]) { result in
             do {
                 let url = try result.get()

@@ -44,7 +44,7 @@ struct FolkPanel: View {
             } else {
                 HStack(spacing:w*0.04) {
                     Image(icon).resizable().scaledToFit().frame(width:u*0.38,height:u*0.38)
-                        .clipShape(Circle()).shadow(color:.black.opacity(0.24),radius:6,y:4)
+                        .shadow(color:.black.opacity(0.38),radius:6,y:5)
                     VStack(alignment:.leading,spacing:u*0.018) {
                         switch mode {
                         case 4:

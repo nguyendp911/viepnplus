@@ -53,7 +53,7 @@ struct LunarPoster:View {
                     Text("Tháng \(x.lm)"+(x.leap ? " nhuận" : "")+" · "+x.yearName).font(titleFace(unit*0.073)).foregroundStyle(wheat)
                 }
                 Spacer()
-                Image(x.sign).resizable().scaledToFit().frame(width:unit*0.25,height:unit*0.25).clipShape(Circle())
+                Image(x.sign).resizable().scaledToFit().frame(width:unit*0.25,height:unit*0.25).shadow(color:.black.opacity(0.34),radius:4,y:3)
             }
             Spacer()
             Rectangle().fill(wheat.opacity(0.55)).frame(height:1)

@@ -10,6 +10,7 @@ struct PosterSpec {
     var height = 0.32
     var bottom = 0.15
     var shade = 0.68
+    var lettering = Lettering.current
     var sticker = 0
     var decalX = 0.76
     var decalY = 0.36
@@ -52,7 +53,7 @@ struct Poster:View {
                     .shadow(color:.black.opacity(0.26),radius:5,y:3)
                     .position(x:side/2+(size.width-side)*spec.decalX,y:side/2+(size.height-side)*spec.decalY)
             }
-        }.clipped()
+        }.overlay { WordMark(style:spec.lettering,size:size) }.clipped()
     }
     func day(w:CGFloat,h:CGFloat)->some View {
         VStack(spacing:h*0.04) {
@@ -127,10 +128,16 @@ struct LockStudio:View {
     @AppStorage("decalX") var decalX = 0.76
     @AppStorage("decalY") var decalY = 0.36
     @AppStorage("decalSize") var decalSize = 0.23
+    @AppStorage(Lettering.key) var rawLettering = ""
+    private var typeBinding:Binding<Lettering> {
+        Binding(get:{Lettering.read(rawLettering)},set:{ value in
+            if let data = try? JSONEncoder().encode(value) {rawLettering = String(decoding:data,as:UTF8.self)}
+        })
+    }
     @State var message = ""
     @State var saving = false
     @State var showTime = true
-    var spec:PosterSpec { PosterSpec(art:art,mode:mode,width:width,height:height,bottom:bottom,shade:shade,sticker:sticker,decalX:decalX,decalY:decalY,decalSize:decalSize) }
+    var spec:PosterSpec { PosterSpec(art:art,mode:mode,width:width,height:height,bottom:bottom,shade:shade,lettering:typeBinding.wrappedValue,sticker:sticker,decalX:decalX,decalY:decalY,decalSize:decalSize) }
     var preview:some View {
         let bounds = UIScreen.main.bounds
         let h = 430*max(bounds.height,bounds.width)/min(bounds.height,bounds.width)
@@ -157,7 +164,7 @@ struct LockStudio:View {
                             mode = i
                         } label: {
                             VStack(spacing:4) {
-                                Image(LockDesign.icons[i]).resizable().scaledToFit().frame(width:40,height:40).clipShape(Circle())
+                                Image(LockDesign.icons[i]).resizable().scaledToFit().frame(width:40,height:40).shadow(color:.black.opacity(0.18),radius:2,y:1)
                                 Text(LockDesign.titles[i]).font(.caption.bold()).lineLimit(1)
                             }.padding(8).frame(minWidth:79)
                             .background(mode == i ? pine : Color.white.opacity(0.75),in:RoundedRectangle(cornerRadius:16))
@@ -179,6 +186,7 @@ struct LockStudio:View {
                             }.buttonStyle(.plain)
                         }
                     }
+                    LetterStudio(style:typeBinding)
                     StickerBar(choice:$sticker,x:$decalX,y:$decalY,scale:$decalSize)
                     Toggle("Đổi cảnh mỗi ngày",isOn:Binding(get:{ art == 3 },set:{ art = $0 ? 3 : spec.backgroundIndex(selected) }))
                     if mode != 0 {
@@ -199,7 +207,7 @@ struct LockStudio:View {
                 Label(saving ? "Đang lưu…" : "Lưu hình nền vào Ảnh",systemImage:"square.and.arrow.down")
                     .frame(maxWidth:.infinity).padding(.vertical,6)
             }.buttonStyle(.borderedProminent).disabled(saving).padding(.horizontal)
-        }.padding(.vertical,6).paper().navigationTitle("Màn hình khóa").navigationBarTitleDisplayMode(.inline)
+        }.scrollDismissesKeyboard(.interactively).padding(.vertical,6).paper().navigationTitle("Màn hình khóa").navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement:.topBarTrailing) {
                 NavigationLink { StudioSetup() } label: { Label("Tự cập nhật",systemImage:"arrow.triangle.2.circlepath").labelStyle(.titleOnly) }
@@ -213,7 +221,16 @@ struct LockStudio:View {
                     var preset = spec
                     preset.art = i % 3
                     preset.mode = [1,3,5,4,6,7,2,0,8][i]
-                    if i == 8 { preset.sticker = 6; preset.height = 0.38; preset.decalY = 0.35 }
+                    if i == 8 {
+                        preset.sticker = 6
+                        preset.height = 0.38
+                        preset.decalX = 0.90
+                        preset.decalY = 0.34
+                        preset.lettering = Lettering(phrase:"Bình an nhé ♡",face:2,ink:1,scale:0.086,tilt:-6,x:0.20,y:0.28)
+                    }
+                    if i == 2 {
+                        preset.lettering = Lettering(phrase:"Tết về rồi!",face:0,ink:1,scale:0.136,tilt:-7,x:0.5,y:0.31)
+                    }
                     let path = URL.documentsDirectory.appendingPathComponent("Wallpaper-\(i).png")
                     try? renderPoster(selected,spec:preset)?.pngData()?.write(to:path)
                     }
