@@ -230,7 +230,7 @@ struct Tools:View {
             NavigationLink("Xem ngày theo tuổi"){fortune}
         }.paper().navigationTitle("Tuổi & mệnh")
         case 9:SeasonGuide(x:x)
-        case 10:LockStudio(selected:x)
+        case 10:LockStudio(selected:x,events:b.events)
         case 11:StudioSetup()
         default:Gallery()
         }
@@ -303,7 +303,7 @@ struct Settings:View {
     var body:some View {
         Form {
             Section {
-                NavigationLink {LockStudio(selected:b.day)} label:{ArtRow(art:"Tiles",title:"Màn hình khóa",subtitle:"Hình nền toàn màn hình và widget")}
+                NavigationLink {LockStudio(selected:b.day,events:b.events)} label:{ArtRow(art:"Tiles",title:"Màn hình khóa",subtitle:"Hình nền toàn màn hình và widget")}
                 Toggle("Hiệu ứng chuyển động",isOn:$motion)
                 ArtRow(art:"Palette",title:"Diện mạo")
                 Picker("Màu chủ đạo",selection:$ink){ForEach(themes.indices,id:\.self){Text(themes[$0]).tag($0)}}

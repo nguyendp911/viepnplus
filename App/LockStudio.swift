@@ -96,7 +96,8 @@ struct LockStudio:View {
     @State var selected:Day
     @AppStorage("posterArt") var art = 0
     @AppStorage("lunarBinding") var binding = 0
-    @EnvironmentObject private var agendaBook:Book
+    var events:[Reminder] = []
+    @State private var section = 0
     @AppStorage("posterShowTitles") private var showTitles = false
     @AppStorage("posterMode") var mode = 1
     @AppStorage("posterWidth") var width = 0.9
@@ -117,7 +118,8 @@ struct LockStudio:View {
     @State var saving = false
     @State var showTime = true
     @State var typing = false
-    var spec:PosterSpec { PosterSpec(art:art,mode:mode,binding:binding,width:width,height:height,bottom:bottom,shade:shade,lettering:typeBinding.wrappedValue,sticker:sticker,decalX:decalX,decalY:decalY,decalSize:decalSize,agenda:agendaBook.events,hideTitles:!showTitles) }
+    var spec:PosterSpec { PosterSpec(art:art,mode:LockDesign.titles.indices.contains(mode) ? mode : 1,binding:binding,width:min(1,max(0.65,width)),height:safeHeight,bottom:min(0.24,max(0.06,bottom)),shade:min(0.95,max(0.4,shade)),lettering:typeBinding.wrappedValue,sticker:sticker,decalX:decalX,decalY:decalY,decalSize:decalSize,agenda:mode == 9 ? events : [],hideTitles:!showTitles) }
+    private var safeHeight:Double { min(0.55,max(0.23,height)) }
     var preview:some View {
         let bounds = UIScreen.main.bounds
         let h = 430*max(bounds.height,bounds.width)/min(bounds.height,bounds.width)
@@ -138,10 +140,11 @@ struct LockStudio:View {
         VStack(spacing:10) {
             preview
             if !typing { ScrollView(.horizontal,showsIndicators:false) {
-                HStack(spacing:10) {
+                LazyHStack(spacing:10) {
                     ForEach([1,9,8,3,4,5,6,7,2,0],id:\.self) { i in
                         Button {
                             mode = i
+                            if i == 9 { section = 3 }
                         } label: {
                             VStack(spacing:4) {
                                 Image(LockDesign.icons[i]).resizable().scaledToFit().frame(width:40,height:40).shadow(color:.black.opacity(0.18),radius:2,y:1)
@@ -152,38 +155,28 @@ struct LockStudio:View {
                         }.buttonStyle(.plain).accessibilityAddTraits(mode == i ? .isSelected : [])
                     }
                 }.padding(.horizontal)
-            } }
+            }.frame(height:84) }
+            Picker("Kho trang trí",selection:$section) {
+                Text("Hình nền").tag(0)
+                Text("Chữ").tag(1)
+                Text("Sticker").tag(2)
+                Text("Bố cục").tag(3)
+            }.pickerStyle(.segmented).padding(.horizontal)
             ScrollView {
                 VStack(spacing:13) {
-                    ScenePicker(art:$art)
-                    if mode == 9 {
-                        Toggle("Hiện tên việc trên ảnh",isOn:$showTitles)
-                        Text("Ảnh lưu tối đa 3 lịch sắp tới theo giờ Việt Nam. Xuất lại ảnh khi lịch thay đổi hoặc dùng Phím tắt mỗi ngày. Bật thông báo trong Sự kiện để nhận lời nhắc đúng giờ.").font(.footnote)
-                    }
-                    if [1,2,3,8].contains(mode) {
-                        Picker("Màu gáy lịch",selection:$binding) {
-                            Text("Ngọc bích").tag(0)
-                            Text("Son đỏ").tag(1)
-                            Text("Chàm").tag(2)
-                        }.pickerStyle(.segmented)
-                    }
-                    LetterStudio(style:typeBinding,typing:$typing)
-                    StickerBar(choice:$sticker,x:$decalX,y:$decalY,scale:$decalSize)
-                    Toggle("Đổi cảnh mỗi ngày",isOn:Binding(get:{ art == 3 },set:{ art = $0 ? 3 : spec.backgroundIndex(selected) }))
-                    if mode != 0 {
-                        control("Rộng",$width,0.65...1.0)
-                        control("Cao",$height,0.23...0.55)
-                        control("Nâng lên",Binding(get:{min(bottom,0.72-height)},set:{bottom = $0}),0.06...min(0.24,0.72-height))
-                        control([1,2,3,8].contains(mode) ? "Nét tranh" : "Nền tối",$shade,0.4...0.95)
-                        DatePicker("Ngày hiển thị",selection:Binding(get:{selected.date},set:{selected = Day($0).safe}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
-                    }
-                    Toggle("Xem thử đồng hồ iOS",isOn:$showTime)
-                    Text("Đồng hồ chỉ để xem thử. Hình đã lưu là ảnh tĩnh. Trong Ảnh, chọn Chia sẻ → Dùng làm hình nền.").font(.footnote)
-                    DisclosureGroup("Thêm hai widget cạnh nhau") {
-                        Text("Nhấn giữ màn hình khóa → Tùy chỉnh → chạm vùng tiện ích dưới đồng hồ. Tìm ViePN Plus, chọn hai ô chữ nhật Lịch Việt và Tiết khí & ngày lễ. Cần bản IPA giữ widget.").font(.footnote)
+                    switch section {
+                    case 0:
+                        ScenePicker(art:$art)
+                        Toggle("Đổi cảnh mỗi ngày",isOn:Binding(get:{ art == 3 },set:{ art = $0 ? 3 : spec.backgroundIndex(selected) }))
+                    case 1:
+                        LetterStudio(style:typeBinding,typing:$typing)
+                    case 2:
+                        StickerBar(choice:$sticker,x:$decalX,y:$decalY,scale:$decalSize)
+                    default:
+                        layoutControls
                     }
                 }.padding(.horizontal).padding(.bottom)
-            }
+            }.id(section).onChange(of:section) { _,_ in typing = false }
             Button {Task {await save()}} label:{
                 Label(saving ? "Đang lưu…" : "Lưu hình nền vào Ảnh",systemImage:"square.and.arrow.down")
                     .frame(maxWidth:.infinity).padding(.vertical,6)
@@ -196,6 +189,13 @@ struct LockStudio:View {
         }
         #if targetEnvironment(simulator)
         .task {
+            if ProcessInfo.processInfo.environment["PREVIEW_TAB"]=="15" {
+                for index in [0,1,2,3,0] {
+                    section = index
+                    try? await Task.sleep(nanoseconds:900_000_000)
+                }
+                try? Data("ok".utf8).write(to:URL.documentsDirectory.appendingPathComponent("StudioReady"))
+            }
             if ProcessInfo.processInfo.environment["PREVIEW_TAB"]=="5" {
                 let initial = spec
                 mode = 8
@@ -227,6 +227,34 @@ struct LockStudio:View {
         #endif
         .alert("Hình nền",isPresented:Binding(get:{!message.isEmpty},set:{_ in message = ""})){Button("Đóng") {}} message:{Text(message)}
     }
+    private var layoutControls:some View {
+        VStack(spacing:13) {
+            if mode == 9 {
+                Toggle("Hiện tên việc trên ảnh",isOn:$showTitles)
+                Text("Ảnh lưu tối đa 3 lịch sắp tới theo giờ Việt Nam. Xuất lại ảnh khi lịch thay đổi hoặc dùng Phím tắt mỗi ngày. Bật thông báo trong Sự kiện để nhận lời nhắc đúng giờ.").font(.footnote)
+            }
+            if [1,2,3,8].contains(mode) {
+                Picker("Màu gáy lịch",selection:$binding) {
+                    Text("Ngọc bích").tag(0)
+                    Text("Son đỏ").tag(1)
+                    Text("Chàm").tag(2)
+                }.pickerStyle(.segmented)
+            }
+            if mode != 0 {
+                control("Rộng",$width,0.65...1.0)
+                control("Cao",$height,0.23...0.55)
+                control("Nâng lên",Binding(get:{min(bottom,0.72-safeHeight)},set:{bottom = $0}),0.06...min(0.24,0.72-safeHeight))
+                control([1,2,3,8].contains(mode) ? "Nét tranh" : "Nền tối",$shade,0.4...0.95)
+                DatePicker("Ngày hiển thị",selection:Binding(get:{selected.date},set:{selected = Day($0).safe}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
+            }
+            Toggle("Xem thử đồng hồ iOS",isOn:$showTime)
+            Text("Đồng hồ chỉ để xem thử. Hình đã lưu là ảnh tĩnh. Trong Ảnh, chọn Chia sẻ → Dùng làm hình nền.").font(.footnote)
+            DisclosureGroup("Thêm hai widget cạnh nhau") {
+                Text("Nhấn giữ màn hình khóa → Tùy chỉnh → chạm vùng tiện ích dưới đồng hồ. Tìm ViePN Plus, chọn hai ô chữ nhật Lịch Việt và Tiết khí & ngày lễ. Cần bản IPA giữ widget.").font(.footnote)
+            }
+
+        }
+    }
     func control(_ text:String,_ value:Binding<Double>,_ range:ClosedRange<Double>)->some View {
         HStack {Text(text).frame(width:80,alignment:.leading);Slider(value:value,in:range);Text("\(Int((value.wrappedValue*100).rounded()))%").monospacedDigit().frame(width:45)}.font(.subheadline)
     }
@@ -250,7 +278,7 @@ private struct ScenePicker: View {
                 ForEach(PaperScene.ids,id:\.self) { i in
                     Button { art = i } label: {
                         VStack {
-                            PaperScene(id:i).frame(width:76,height:128)
+                            Color.clear.frame(width:76,height:128).background { PaperScene(id:i) }
                                 .clipShape(RoundedRectangle(cornerRadius:13))
                                 .overlay(RoundedRectangle(cornerRadius:13).stroke(art == i ? vermilion : Color.clear,lineWidth:3))
                             Text(PaperScene.title(i)).font(.caption2.bold()).lineLimit(1).minimumScaleFactor(0.65)
@@ -258,7 +286,7 @@ private struct ScenePicker: View {
                     }.buttonStyle(.plain).accessibilityAddTraits(art == i ? .isSelected : [])
                 }
             }.padding(3)
-        }.defaultScrollAnchor(.leading)
+        }.frame(height:160)
     }
 }
 

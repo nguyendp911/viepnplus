@@ -8,6 +8,18 @@ echo "Simulator build complete"
 xcrun simctl bootstatus "$UDID" -b
 xcrun simctl install "$UDID" simbuild/Build/Products/Debug-iphonesimulator/ViePNPlus.app
 mkdir -p Screens
+data=$(xcrun simctl get_app_container "$UDID" vn.nguyendp911.viepnplus data)
+SIMCTL_CHILD_PREVIEW_TAB=15 xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
+for attempt in {1..60}; do
+  if [ -s "$data/Documents/StudioReady" ]; then break; fi
+  sleep 1
+done
+if [ ! -s "$data/Documents/StudioReady" ]; then
+  xcrun simctl spawn "$UDID" log show --last 90s --predicate 'process == "ViePNPlus"' | tail -80
+  exit 1
+fi
+echo "Lock studio opened all four sections"
+xcrun simctl io "$UDID" screenshot "Screens/Studio.png"
 for tab in 0 1 2 3 4 5 6 7 8 9; do
   SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
   if [ "$tab" = 5 ]; then sleep 42; elif [ "$tab" = 9 ]; then sleep 15; else sleep 5; fi

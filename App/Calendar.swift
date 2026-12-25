@@ -175,7 +175,7 @@ struct Today:View {
         .sheet(isPresented:$choosing) {
             DatePicker("Chọn ngày",selection:Binding(get:{x.date},set:{b.day = Day($0).safe;choosing = false}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date).datePickerStyle(.graphical).padding().presentationDetents([.medium,.large])
         }
-        .sheet(isPresented:$studio){NavigationStack{LockStudio(selected:x).toolbar{ToolbarItem(placement:.cancellationAction){Button("Đóng"){studio = false}}}}}
+        .sheet(isPresented:$studio){NavigationStack{LockStudio(selected:x,events:b.events).toolbar{ToolbarItem(placement:.cancellationAction){Button("Đóng"){studio = false}}}}}
         .sheet(isPresented:$gallery){NavigationStack{Gallery()}}
         .simultaneousGesture(DragGesture(minimumDistance:45).onEnded{ v in
             if abs(v.translation.width)>abs(v.translation.height)*2 { withAnimation(.snappy){b.day = Day(x.id+(v.translation.width<0 ? 1 : -1)).safe} }
