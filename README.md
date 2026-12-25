@@ -1,9 +1,9 @@
 # ViePN Plus • Lịch Việt
 SwiftUI cho iPhone chạy iOS 17 trở lên. Dùng lịch âm Việt Nam UTC+7, lưu sự kiện và ảnh ngay trên máy. Không cần tài khoản trong ứng dụng.
 
-## Giao diện 1.2
+## Giao diện 1.3
 
-Ảnh chụp từ trình giả lập iPhone trong [lượt kiểm thử 51730226740](https://github.com/nguyendp911/viepnplus/actions/runs/51730226740).
+Ảnh chụp từ trình giả lập iPhone trong [lượt kiểm thử 51733901997](https://github.com/nguyendp911/viepnplus/actions/runs/51733901997).
 
 | Hôm nay | Lịch | Sự kiện | Tiện ích | Cài đặt |
 |---|---|---|---|---|
@@ -11,13 +11,23 @@ SwiftUI cho iPhone chạy iOS 17 trở lên. Dùng lịch âm Việt Nam UTC+7, 
 
 ## Màn hình khóa
 
-Mở **Cài đặt → Màn hình khóa** hoặc chạm biểu tượng ảnh phía trên mục Hôm nay. Chọn Tràng An, Mù Cang Chải hoặc Hội An, rồi chọn Chỉ tranh, Lịch tháng hoặc Lịch ngày. Dùng các thanh trượt đổi chiều rộng, chiều cao, vị trí và độ tối. Đồng hồ trong phần xem thử không được in lên ảnh.
+Mở **Cài đặt → Màn hình khóa** hoặc chạm biểu tượng ảnh trong Hôm nay. Vuốt hàng mẫu để chọn bố cục. Mỗi mẫu có thể kết hợp với Tràng An, Mù Cang Chải, Hội An hoặc tự đổi cảnh mỗi ngày. Đặt chiều rộng 65–100%, chiều cao 23–55%, vị trí và độ tối. Vị trí cao nhất phụ thuộc chiều cao khung. Đồng hồ chỉ hiện khi xem thử.
 
-| Thiết lập | Tràng An | Mù Cang Chải | Hội An |
+| Thiết lập | Lịch tháng | Lịch bloc | Đón Tết |
 |---|---|---|---|
-| ![Thiết lập](Preview/5.jpg) | ![Tràng An](Preview/6.jpg) | ![Mù Cang Chải](Preview/7.jpg) | ![Hội An](Preview/8.jpg) |
+| ![Thiết lập](Preview/5.jpg) | ![Tháng](Preview/6.jpg) | ![Bloc](Preview/7.jpg) | ![Tết](Preview/8.jpg) |
 
-Chạm **Lưu hình nền vào Ảnh** rồi vào Ảnh → Chia sẻ → Dùng làm hình nền. Ảnh tĩnh giữ nguyên ngày đã chọn. Để tự cập nhật, có thể tạo tự động hóa hằng ngày trong Phím tắt với tác vụ **Tạo hình nền Lịch Việt** rồi chuyển ảnh đầu ra sang tác vụ đặt hình nền của iOS. Tác vụ dùng ngày hiện tại và bố cục gần nhất.
+| Con giáp | Vạn niên | Phong thủy | Lịch ngày |
+|---|---|---|---|
+| ![Con giáp](Preview/9.jpg) | ![Vạn niên](Preview/10.jpg) | ![Phong thủy](Preview/11.jpg) | ![Ngày](Preview/12.jpg) |
+
+**Lưu hình nền vào Ảnh** xuất ngày đang xem. Trong Ảnh chọn Chia sẻ → Dùng làm hình nền. Phần lịch lớn là ảnh tĩnh. Để thay ảnh tự động, làm một lần trên iPhone theo các bước sau.
+
+1. Chạm **Tự cập nhật**, sao chép tên **ViePN Lịch khóa**, mở trình tạo Phím tắt và đặt đúng tên vừa sao chép.
+2. Thêm tác vụ **Tạo hình nền Lịch Việt** rồi **Đặt ảnh hình nền**. Chọn đầu ra của tác vụ đầu làm ảnh, chọn màn hình khóa dùng ảnh đã có, tắt xem trước nếu có và lưu.
+3. Chạy thử khi iPhone mở khóa và kiểm tra màn hình đích. Tác vụ lấy ngày hiện tại ở Việt Nam và bố cục đã lưu. Mốc thời gian trong app chỉ xác nhận đã xuất ảnh.
+4. Trong Phím tắt → Tự động hóa, chọn 00:01 hằng ngày hoặc Ứng dụng → Bị đóng rồi chọn ứng dụng. Chọn Chạy ngay lập tức và chọn **ViePN Lịch khóa**. Tạo hai tự động hóa riêng nếu muốn dùng cả hai cách.
+5. Nếu lịch không đổi, xem hướng dẫn khắc phục trong **Tự cập nhật**. Sau khi đổi màn hình khóa, mở lại trình sửa để chọn đích mới.
 
 Muốn có dữ liệu động dưới đồng hồ, nhấn giữ màn hình khóa → Tùy chỉnh và thêm hai widget chữ nhật **Lịch Việt** cùng **Tiết khí & ngày lễ**. Bản Core không có widget.
 
