@@ -151,6 +151,7 @@ struct Events:View {
     var body:some View {
         List {
             NavigationLink { SentenceEntry() } label: { Label("Nhập lịch bằng câu tiếng Việt",systemImage:"text.bubble") }
+            NavigationLink {IslandPanel()} label:{ Label("Đếm ngược trực tiếp",systemImage:"timer") }
             ReminderSettings()
             Section("Tạo nhanh") {
                 OccasionGrid(selected:nil){i in

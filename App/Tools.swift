@@ -320,6 +320,7 @@ struct Settings:View {
                 if !wall.isEmpty {Button("Bỏ ảnh cá nhân"){wall = Data()}}
             }
             Section {
+                NavigationLink("Widget & trực tiếp"){IslandPanel()}
                 NavigationLink {WidgetGallery(day:b.day)} label:{ ArtRow(art:"Tiles",title:"Kho widget",subtitle:"Lịch Việt · Xem mẫu và cách cài") }
                 Text("Nhấn giữ màn hình chính, chọn thêm tiện ích rồi tìm ViePN Plus. Nhấn giữ widget để chọn kiểu lịch. Bản có widget cần giữ tiện ích khi ký IPA.")
             }

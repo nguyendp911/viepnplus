@@ -183,7 +183,10 @@ struct FestivalWidget:Widget {
         SeasonDeskWidget()
         MoonDeskWidget()
         AnimalDeskWidget()
-        HoursDeskWidget()}
+        ExtraCorners().body}
+}
+struct ExtraCorners:WidgetBundle {
+    var body:some Widget {HoursDeskWidget();PersonalCorner();IslandClock()}
 }
 
 struct TaskLauncher:Widget {
