@@ -12,6 +12,7 @@ struct LayerStudio:View {
     @State private var saved:[StudioWork]=[]
     @State private var tab=0
     @State private var color=0
+    @State private var glyphMode=false
     @State private var finish=0
     @State private var group=0
     @State private var caption=""
@@ -181,6 +182,10 @@ struct LayerStudio:View {
                     }catch{result="Không xử lý được ảnh. Thử ảnh khác hoặc tắt tách nền. "+error.localizedDescription}
                 }
             }.disabled(busy)
+            Picker("Loại hình",selection:$glyphMode){Text("Sticker 3D").tag(false);Text("628 emoji").tag(true)}.pickerStyle(.segmented)
+            if glyphMode {
+                EmojiPanel {symbol in add(StudioLayer(glyph:symbol))}
+            } else {
             Text("75 hình × 7 kiểu viền").font(.headline)
             Picker("Chủ đề",selection:$group){
                 ForEach(PosterStickers.groups.indices,id:\.self){i in Text(PosterStickers.groups[i]).tag(i)}
@@ -194,14 +199,20 @@ struct LayerStudio:View {
                         .accessibilityLabel(PosterStickers.items[i].title)
                 }
             }
+            }
         }
+    }
+    private func layerName(_ row:StudioLayer)->String {
+        if let glyph=row.glyph {return "Emoji "+glyph}
+        if row.photo != nil {return "Ảnh cá nhân"}
+        return row.words.isEmpty ? PosterStickers.items[row.art].title : row.words
     }
     private var layers:some View {
         VStack(alignment:.leading) {
             Text("Kéo để di chuyển. Chụm và xoay hai ngón tay trên lớp.").font(.footnote)
             ForEach(work.layers.reversed()){ row in
                 Button {selected=row.id} label:{
-                    HStack {LayerArt(layer:row,width:42);Text(row.words.isEmpty ? (row.photo != nil ? "Ảnh cá nhân" : PosterStickers.items[row.art].title) : row.words).lineLimit(1);Spacer();if row.id==selected{Image(systemName:"checkmark")}}
+                    HStack {LayerArt(layer:row,width:42);Text(layerName(row)).lineLimit(1);Spacer();if row.id==selected{Image(systemName:"checkmark")}}
                 }.padding(5)
             }
             if let i=index {

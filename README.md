@@ -16,7 +16,9 @@ SwiftUI cho iPhone chạy iOS 17 trở lên. Dùng lịch âm Việt Nam UTC+7, 
 
 Trong Cá nhân, chọn Studio nhiều lớp hoặc mở Màn hình khóa → Hình nền → Studio nhiều lớp. Chọn mẫu rồi kéo, chụm và xoay các lớp. Nút trái tim lưu bản sao trên máy. Nút xuất lưu ảnh tĩnh vào Ảnh với chiều rộng 1.290 pixel. Tối đa 16 lớp mỗi mẫu. Ảnh tách nền được xử lý cục bộ bằng Vision.
 
-Kho phối sẵn gồm 120 bố cục con giáp, 15 nền với 20 cách phối màu, 75 hình với 7 kiểu trình bày, 50 kiểu chữ có biến thể độ đậm và dáng, 25 câu mở đầu kết hợp với 40 vế sau, 30 kiểu khung. Không cần tải gói từ Internet.
+Kho phối sẵn gồm 120 bố cục con giáp, 15 nền với 20 cách phối màu, 75 hình với 7 kiểu trình bày, 50 kiểu chữ có biến thể độ đậm và dáng, 25 câu mở đầu kết hợp với 40 vế sau, 30 kiểu khung. Ngoài ra có 628 emoji iPhone chia thành sáu nhóm. Không cần tải gói từ Internet.
+
+**Cá nhân → Sao lưu nhật ký và Studio** xuất các ngày đã lưu và mẫu yêu thích, kèm ảnh. Khi khôi phục, app giữ bản nhật ký đã có cùng ngày và thiết kế đã có cùng mã. Tệp có dữ liệu riêng tư, chỉ lưu ở nơi tin cậy.
 
 ### Widget và chữ ký
 

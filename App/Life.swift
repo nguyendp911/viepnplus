@@ -101,7 +101,7 @@ private struct LifeChart:View {
     }
 }
 
-private struct DiaryNote:Codable {
+struct DiaryNote:Codable {
     var mood = "Bình yên"
     var words = ""
     var photo:Data?

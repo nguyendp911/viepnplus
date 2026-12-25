@@ -6,6 +6,7 @@ import CoreImage
 
 struct StudioLayer:Identifiable,Codable,Equatable {
     var id=UUID()
+    var glyph:String?
     var words=""
     var art=0
     var photo:Data?
@@ -67,7 +68,8 @@ struct LayerArt:View {
     let width:CGFloat
     var body:some View {
         Group {
-            if let bytes=layer.photo,let im=UIImage(data:bytes){
+            if let symbol=layer.glyph {RaisedGlyph(symbol:symbol,side:width)}
+            else if let bytes=layer.photo,let im=UIImage(data:bytes){
                 Image(uiImage:im).resizable().scaledToFit().frame(width:width,height:width)
             } else if PosterStickers.valid(layer.art) {
                 ZStack {
