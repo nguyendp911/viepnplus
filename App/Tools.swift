@@ -1,0 +1,178 @@
+import SwiftUI
+import PhotosUI
+import UniformTypeIdentifiers
+
+let proverbs = ["Uống nước nhớ nguồn.","Có công mài sắt, có ngày nên kim.","Ăn quả nhớ kẻ trồng cây.","Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao.","Đi một ngày đàng, học một sàng khôn.","Lá lành đùm lá rách.","Thương người như thể thương thân."]
+let elements = "Hải Trung Kim|Lư Trung Hỏa|Đại Lâm Mộc|Lộ Bàng Thổ|Kiếm Phong Kim|Sơn Đầu Hỏa|Giản Hạ Thủy|Thành Đầu Thổ|Bạch Lạp Kim|Dương Liễu Mộc|Tuyền Trung Thủy|Ốc Thượng Thổ|Tích Lịch Hỏa|Tùng Bách Mộc|Trường Lưu Thủy|Sa Trung Kim|Sơn Hạ Hỏa|Bình Địa Mộc|Bích Thượng Thổ|Kim Bạch Kim|Phú Đăng Hỏa|Thiên Hà Thủy|Đại Trạch Thổ|Thoa Xuyến Kim|Tang Đố Mộc|Đại Khê Thủy|Sa Trung Thổ|Thiên Thượng Hỏa|Thạch Lựu Mộc|Đại Hải Thủy".components(separatedBy:"|")
+let rites = ["Mùng một và ngày rằm","Giỗ gia tiên","Giao thừa","Khai trương","Động thổ","Nhập trạch"]
+let prayers = ["Nguyện giữ lòng ngay thẳng, vun bồi điều thiện, để trong nhà hòa thuận, xóm giềng bình an.","Nhớ ngày húy nhật, con cháu sum vầy, kính dâng hương hoa tưởng nhớ công ơn sinh thành dưỡng dục. Xin nguyện giữ gìn nếp nhà.","Năm cũ vừa qua, năm mới vừa đến. Con cháu thành kính tri ân tổ tiên, nguyện cùng nhau đón xuân trong an vui, hiếu thuận.","Hôm nay mở cửa hàng, chúng con nguyện lấy chữ tín làm đầu, cân đong ngay thẳng, làm ăn chân chính.","Hôm nay khởi công, chúng con kính cáo việc dựng xây, nguyện giữ an toàn cho thợ, gìn giữ bình yên cho xóm giềng.","Hôm nay về nhà mới, con cháu xin kính rước gia tiên về nơi thờ tự, cùng nhau vun đắp mái ấm."]
+extension Day {
+    var direct:Int { (branch+24-((termID+3)%24)/2-2)%12 }
+    var star:Int { (id+2440588+11)%28 }
+    var mansion:String { "Giác Cang Đê Phòng Tâm Vĩ Cơ Đẩu Ngưu Nữ Hư Nguy Thất Bích Khuê Lâu Vị Mão Tất Chủy Sâm Tỉnh Quỷ Liễu Tinh Trương Dực Chẩn".components(separatedBy:" ")[star] }
+    var duty:String { "Kiến Trừ Mãn Bình Định Chấp Phá Nguy Thành Thu Khai Bế".components(separatedBy:" ")[direct] }
+    var spirit:String { "Thanh Long|Minh Đường|Thiên Hình|Chu Tước|Kim Quỹ|Kim Đường|Bạch Hổ|Ngọc Đường|Thiên Lao|Huyền Vũ|Tư Mệnh|Câu Trần".components(separatedBy:"|")[(branch+24-2*((lm-1)%6))%12] }
+    func daylight(_ lat:Double,_ lon:Double) -> String {
+        let a = 2*Double.pi*Double((vn.ordinality(of:.day,in:.year,for:date) ?? 1)-1)/365
+        let delta = 0.006918-0.399912*cos(a)+0.070257*sin(a)-0.006758*cos(2*a)+0.000907*sin(2*a)-0.002697*cos(3*a)+0.00148*sin(3*a)
+        let eq = 229.18*(0.000075+0.001868*cos(a)-0.032077*sin(a)-0.014615*cos(2*a)-0.040849*sin(2*a))
+        let p = lat*Double.pi/180
+        let half = 720*acos(cos(90.833*Double.pi/180)/(cos(p)*cos(delta))-tan(p)*tan(delta))/Double.pi
+        func hm(_ h:Double)->String {let n = Int(h.rounded());return String(format:"%02d:%02d",n/60,n%60)}
+        let noon = 1140-4*lon-eq
+        return hm(noon-half)+" – "+hm(noon+half)
+    }
+}
+let jobs = ["Cưới hỏi","Khai trương","Động thổ","Nhập trạch","Mua xe","Xuất hành","Ký hợp đồng","Chuyển nhà","Cắt tóc"]
+let rules = [[4,8],[10,8,2],[0,4,8],[4,8,10],[8,9],[0,10],[4,8],[1,8,10],[1,3]]
+struct Detail:View {
+    let x:Day
+    @AppStorage("city") var city = 0
+    var body:some View {
+        List {
+            Section(x.label+" · Âm "+x.lunar) {
+                LabeledContent("Nạp âm ngày",value:elements[(x.id+2440637)%60/2])
+                LabeledContent("Trực",value:x.duty)
+                LabeledContent("Nhị thập bát tú",value:x.mansion)
+                LabeledContent(x.lucky ? "Hoàng đạo" : "Hắc đạo",value:x.spirit)
+                LabeledContent("Xung chi",value:animals[(x.branch+6)%12])
+                LabeledContent("Hỷ thần",value:["Đông Bắc","Tây Bắc","Tây Nam","Nam","Đông Nam"][(x.id+2440637)%5])
+                LabeledContent("Tài thần",value:["Đông Nam","Đông Nam","Đông","Đông","Bắc","Bắc","Đông","Đông","Nam","Nam"][(x.id+2440637)%10])
+                let suitable = jobs.indices.filter { rules[$0].contains(x.direct) }.map{jobs[$0]}
+                Text(suitable.isEmpty ? "Theo bộ lọc này nên hoãn việc lớn." : "Việc hợp trực "+x.duty.lowercased()+": "+suitable.joined(separator:", "))
+                Text("Quan niệm dân gian để tham khảo. Bộ lọc dùng trực ngày, hoàng đạo và chi xung.").font(.caption)
+            }
+            Section("Mặt trời và mặt trăng") {
+                Picker("Thành phố",selection:$city){Text("Hà Nội").tag(0);Text("Đà Nẵng").tag(1);Text("TP.HCM").tag(2)}
+                LabeledContent("Mọc – lặn (ước tính)",value:x.daylight([21.03,16.05,10.78][city],[105.85,108.2,106.7][city]))
+                let light = Int(50-50*cos(Double(x.ld-1)*2*Double.pi/29.53))
+                Label("Trăng \(x.ld<16 ? "lớn" : "khuyết") · sáng khoảng \(light)%",systemImage:x.ld<8 ? "moonphase.waxing.crescent" : x.ld<14 ? "moonphase.waxing.gibbous" : x.ld<17 ? "moonphase.full.moon" : "moonphase.waning.crescent")
+            }
+            Section("Can chi giờ") {
+                ForEach(0..<12,id:\.self){ h in
+                    LabeledContent("\((h*2+23)%24)h – \(h*2+1)h",value:stems[((x.id+2440637)*2+h)%10]+" "+animals[h]+(x.hours.contains(h) ? " ✦" : ""))
+                }
+            }
+        }.navigationTitle(x.name)
+    }
+}
+struct Tools:View {
+    @EnvironmentObject var b:Book
+    @State var year = Day.today.ly
+    @State var month = 1, day = 1, born = 1990, job = 0
+    @State var leap = false
+    @State var end = Day.today.shift(3).date
+    @AppStorage("favorites") var favorites = ""
+    var x:Day { b.day }
+    var saved:[Int] { favorites.split(separator:",").compactMap{Int($0)} }
+    var body:some View {
+        List {
+            Section("Tra cứu") {
+                DatePicker("Dương lịch",selection:Binding(get:{x.date},set:{b.day = Day($0).safe}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
+                Text("Âm lịch "+x.lunar+" năm "+x.yearName)
+                NavigationLink("Đổi âm sang dương") {
+                    Form {
+                        Picker("Năm",selection:$year){ForEach(1899...2100,id:\.self){Text(String($0)).tag($0)}}
+                        Stepper("Tháng \(month)",value:$month,in:1...12)
+                        Stepper("Ngày \(day)",value:$day,in:1...30)
+                        Toggle("Tháng nhuận",isOn:$leap)
+                        if let a = Day.from(year,month,day,leap) { Button("Xem ngày "+a.label){b.open(a)} }
+                        else { Text("Ngày không tồn tại hoặc ngoài phạm vi") }
+                    }.navigationTitle("Đổi ngày âm")
+                }
+                DatePicker("Đến ngày",selection:$end,in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
+                Text("Khoảng cách \(abs(Day(end).id-x.id)) ngày")
+                NavigationLink("Lịch vạn niên"){ Detail(x:x) }
+                NavigationLink("Ngày lễ trong năm"){ Holidays(year:x.y) }
+            }
+            Section("Tuổi và ngày tốt · tham khảo") {
+                Picker("Năm sinh âm lịch",selection:$born){ForEach(1900...2100,id:\.self){Text(String($0)).tag($0)}}
+                let age = x.ly-born+1
+                if age>0 {
+                    Text("\(age) tuổi mụ · "+cycle(born-4)+" · "+elements[(born-4)%60/2])
+                    let tam = ((x.ly-4)+12-[2,11,8,5][(born-4)%4])%12<3
+                    let hoang = ["Lục Hoang Ốc","Nhất Cát","Nhì Nghi","Tam Địa Sát","Tứ Tấn Tài","Ngũ Thọ Tử"][(age/10+age%10)%6]
+                    Text((tam ? "Tam Tai" : "Không Tam Tai")+" · "+([1,3,6,8].contains(age%9) ? "Kim Lâu" : "Không Kim Lâu")+" · "+hoang).font(.footnote)
+                }
+                Picker("Công việc",selection:$job){ForEach(jobs.indices,id:\.self){Text(jobs[$0]).tag($0)}}
+                NavigationLink("Ngày hợp trong khoảng đã chọn") {
+                    List {
+                        Text("Lọc theo hoàng đạo, trực phù hợp và tránh chi xung năm sinh. Tối đa 366 ngày tính từ "+x.label+". Chạm sao để lưu.")
+                        let days = (x.id...max(x.id,min(x.id+365,Day(end).id))).map{Day($0)}.filter{$0.lucky && rules[job].contains($0.direct) && ($0.branch+6)%12 != (born-4)%12}
+                        if days.isEmpty {Text("Không có ngày phù hợp. Hãy đổi khoảng ngày.")}
+                        ForEach(days){ a in
+                            HStack {
+                                NavigationLink(a.label+" · "+a.name+" · "+a.duty){ Detail(x:a) }
+                                Button("Lưu",systemImage:saved.contains(a.id) ? "star.fill" : "star") {
+                                    favorites = (saved.contains(a.id) ? saved.filter{$0 != a.id} : saved+[a.id]).map{String($0)}.joined(separator:",")
+                                }.buttonStyle(.borderless).labelStyle(.iconOnly)
+                            }
+                        }
+                    }.navigationTitle(jobs[job])
+                }
+                ForEach(saved,id:\.self){ i in
+                    NavigationLink(Day(i).label+" · "+Day(i).name){Detail(x:Day(i))}
+                        .swipeActions{Button("Bỏ",role:.destructive){favorites = saved.filter{$0 != i}.map{String($0)}.joined(separator:",")}}
+                }
+            }
+            Section("Văn khấn gợi ý") {
+                ForEach(rites.indices,id:\.self){ i in
+                    NavigationLink(rites[i]){
+                        ScrollView { Text("Kính lạy chư vị thần linh cai quản nơi đây, kính thưa ông bà tổ tiên nội ngoại.\n\nHôm nay ngày \(x.ld) tháng \(x.lm)\(x.leap ? " nhuận" : "") năm \(x.yearName), gia đình chúng con thành tâm sửa soạn lễ vật, thắp nén hương thơm, kính cẩn thưa trình.\n\n"+prayers[i]+"\n\nLễ mọn lòng thành, cúi xin chứng giám.").font(.system(.title3,design:.serif)).lineSpacing(8).padding() }.navigationTitle(rites[i])
+                    }
+                }
+            }
+        }.navigationTitle("Tiện ích")
+    }
+}
+struct Holidays:View {
+    @EnvironmentObject var b:Book
+    let year:Int
+    @State var search = ""
+    var body:some View {
+        let first = Day(vn.date(from:DateComponents(year:year,month:1,day:1))!).id
+        List {
+            ForEach((first..<first+366).map{Day($0)}.filter{$0.y==year && !$0.holiday.isEmpty && (search.isEmpty || $0.holiday.localizedCaseInsensitiveContains(search))}){ a in
+                Button(a.label+" · "+a.holiday){b.open(a)}
+            }
+        }.searchable(text:$search).navigationTitle("Ngày lễ "+String(year))
+    }
+}
+struct Settings:View {
+    @EnvironmentObject var b:Book
+    @AppStorage("ink") var ink = 0
+    @AppStorage("style") var style = 0
+    @AppStorage("wall") var wall = Data()
+    @State var picture:PhotosPickerItem?
+    @State var importing = false
+    var body:some View {
+        Form {
+            Section("Diện mạo") {
+                Picker("Màu chủ đạo",selection:$ink){ForEach(themes.indices,id:\.self){Text(themes[$0]).tag($0)}}
+                Picker("Chế độ",selection:$style){Text("Hệ thống").tag(0);Text("Sáng").tag(1);Text("Tối").tag(2)}
+                Image("TrangAn").resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius:14))
+                PhotosPicker("Đổi tranh trang chủ",selection:$picture,matching:.images).onChange(of:picture){ _,p in Task {
+                    if let d = try? await p?.loadTransferable(type:Data.self),let im = UIImage(data:d),let data = im.preparingThumbnail(of:CGSize(width:1400,height:1400))?.jpegData(compressionQuality:0.85) { wall = data }
+                }}
+                if !wall.isEmpty {Button("Dùng tranh Tràng An"){wall = Data()}}
+            }
+            Section("Widget Lịch Việt") {
+                Text("Nhấn giữ màn hình chính, chọn thêm tiện ích rồi tìm ViePN Plus. Nhấn giữ widget để chọn kiểu lịch. Bản có widget cần giữ tiện ích khi ký IPA.")
+            }
+            Section("Dữ liệu trên iPhone") {
+                if !b.events.isEmpty { ShareLink("Sao lưu sự kiện",item:b.path) }
+                Button("Nhập bản sao JSON"){importing = true}
+                Text("Chỉ thêm sự kiện chưa có. Hãy sao lưu trước khi gỡ ứng dụng.").font(.footnote)
+            }
+            Text("ViePN Plus · 1.0\nLịch Việt tính theo UTC+7, giai đoạn 1900–2100. Tiết khí và giờ mặt trời là giá trị gần đúng.")
+        }.navigationTitle("Cài đặt").fileImporter(isPresented:$importing,allowedContentTypes:[.json]) { result in
+            do {
+                let url = try result.get()
+                let ok = url.startAccessingSecurityScopedResource()
+                defer { if ok { url.stopAccessingSecurityScopedResource() } }
+                let additions = try b.decode(Data(contentsOf:url)).filter{e in !b.events.contains{$0.id==e.id}}
+                b.save(b.events+additions)
+            } catch { b.error = error.localizedDescription }
+        }
+    }
+}
