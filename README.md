@@ -1,7 +1,24 @@
 # ViePN Plus • Lịch Việt
 SwiftUI cho iPhone chạy iOS 17 trở lên. Dùng lịch âm Việt Nam UTC+7, lưu sự kiện và ảnh ngay trên máy. Không cần tài khoản trong ứng dụng.
 
-## ViePN Plus 1.6
+## ViePN Plus 1.7 · Widget
+
+Trong **Tiện ích → Kho widget**, chọn nội dung để xem thử các cỡ nhỏ, vừa, lớn và hai dạng màn hình khóa. Đây là các bản xem trước từ cùng mã SwiftUI với widget. Ảnh minh họa sự kiện và thời tiết dùng dữ liệu mẫu. Màu của widget thực tế phụ thuộc cách hiển thị của iOS.
+
+| Kho widget | Ngày, trăng, Tết và giờ tốt | Tháng, tiết khí và tuần |
+|---|---|---|
+| ![Kho](Preview/Widgets.jpg) | ![Hình minh họa](Preview/Cards.jpg) | ![Tháng](Preview/Grid.jpg) |
+
+| Âm lịch, sự kiện, thời tiết, tục ngữ | Bản thu gọn dưới đồng hồ |
+|---|---|
+| ![Âm lịch](Preview/Almanac.jpg) | ![Khóa](Preview/Lock.jpg) |
+
+1. Ký **ViePNPlus.ipa** và giữ phần mở rộng LichViet. Mở ViePN Plus một lần trên iPhone.
+2. Thêm tiện ích trên màn hình chính. Chọn **Lịch Việt** và kích thước, sau đó nhấn giữ widget → **Sửa tiện ích**. Chọn mục **Hiển thị** và **Phong cách**. Theo tranh dùng phong cảnh đã chọn, riêng mẫu Tết có tranh xuân. Tắt Hiện tranh để dùng giấy ngà khi chọn Theo tranh.
+3. Ngoài Lịch Việt còn có các mẫu riêng **Âm lịch chi tiết**, **Nhị thập tứ tiết khí**, **Hẹn sóc vọng**, **Con giáp mỗi ngày**, **Sáu giờ hoàng đạo** với màu cố định. Nút chuyển tháng ở mẫu Lịch tháng cỡ vừa và lớn. Chạm vào tên tháng để về hiện tại.
+4. Ở màn hình khóa, chọn Tùy chỉnh → thêm tiện ích dưới đồng hồ. Mẫu chữ nhật hiển thị nhiều thông tin hơn mẫu tròn. Có thể đặt lịch một dòng ở vị trí ngày phía trên đồng hồ.
+
+## Tờ lịch và hình nền
 
 | Hôm nay | Màn hình khóa | Lịch tháng |
 |---|---|---|
