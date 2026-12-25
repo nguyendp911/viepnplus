@@ -31,3 +31,10 @@ jobs:
           name: ViePNPlus
           path: "*.ipa"
           if-no-files-found: error
+
+      - name: Check iPhone interface
+        run: bash Tests/screens.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Screens
+          path: Screens/*.png

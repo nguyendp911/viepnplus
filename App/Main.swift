@@ -95,6 +95,11 @@ struct Home:View {
             NavigationStack { Tools() }.tabItem { Label("Tiện ích",systemImage:"square.grid.2x2") }.tag(3)
             NavigationStack { Settings() }.tabItem { Label("Cài đặt",systemImage:"gearshape") }.tag(4)
         }
+        #if targetEnvironment(simulator)
+        .onAppear {
+            if let tab = ProcessInfo.processInfo.environment["PREVIEW_TAB"].flatMap(Int.init) { b.tab = tab }
+        }
+        #endif
         .sheet(item:$b.edit) { Editor(item:$0) }
         .alert("ViePN Plus",isPresented:Binding(get:{!b.error.isEmpty},set:{_ in b.error = ""})) { Button("Đóng"){} } message:{Text(b.error)}
         .onOpenURL { url in if url.scheme=="viepn",let i = Int(url.lastPathComponent), Day.range.contains(i) { b.open(Day(i)) } }
@@ -110,31 +115,50 @@ struct Events:View {
     @State var query = ""
     var body:some View {
         List {
+            Section("Tạo nhanh") {
+                OccasionGrid(selected:nil){i in
+                    var event = Reminder(start:b.day.id)
+                    event.category = i
+                    event.mode = [6,4,4,0,5,5,0,0,0][i]
+                    if i==4 || i==5 {
+                        let d = b.day.id
+                        event.start = (d...min(d+30,Day.range.upperBound)).first(where:{Day($0).ld==(i==4 ? 15 : 1)}) ?? d
+                        event.title = occasionNames[i]
+                    }
+                    b.edit = event
+                }
+            }
             Section("Sắp tới và đã lưu") {
                 ForEach(b.events.filter { query.isEmpty || ($0.title+" "+$0.note).localizedCaseInsensitiveContains(query) }.sorted { ($0.next(Day.today.id) ?? Int.max) < ($1.next(Day.today.id) ?? Int.max) }) { e in
                     Button { b.edit = e } label:{
                         let next = e.next(Day.today.id)
-                        VStack(alignment:.leading) {
-                            Label(e.title,systemImage:"circle.fill").foregroundStyle(inks[e.color])
-                            Text((next.map { Day($0).label } ?? "Đã qua")+" · "+Reminder.modes[e.mode]).font(.caption).foregroundStyle(.secondary)
-                        }
-                    }.swipeActions { Button("Xóa",role:.destructive){ b.save(b.events.filter{$0.id != e.id}) } }
+                        ArtRow(art:e.art,title:e.title,subtitle:(next.map {Day($0).label} ?? "Đã qua")+" · "+Reminder.modes[e.mode])
+                            .overlay(alignment:.trailing){ Circle().fill(inks[e.color]).frame(width:7,height:7) }
+                    }.buttonStyle(.plain).swipeActions { Button("Xóa",role:.destructive){ b.save(b.events.filter{$0.id != e.id}) } }
                 }
-                if b.events.isEmpty { Text("Thêm ngày giỗ, sinh nhật hoặc lịch hẹn bằng dấu +.") }
-            }
-            Section("Nhắc định kỳ") {
-                ForEach([1,15],id:\.self) { n in
-                    Button(n==1 ? "Nhắc mùng một" : "Nhắc ngày rằm") {
-                        let i = Day.today.id
-                        if let d = (i...i+30).first(where:{Day($0).ld==n}) {
-                            b.edit = Reminder(start:d,title:n==1 ? "Mùng một" : "Ngày rằm",mode:5)
-                        }
-                    }
-                }
+                if b.events.isEmpty { ArtRow(art:"Bridge",title:"Chưa có sự kiện",subtitle:"Chọn một hình ở trên để tạo lời nhắc đầu tiên.") }
             }
             Text("Lịch nhắc theo giờ Việt Nam. Mỗi lần mở ứng dụng sẽ cập nhật 60 thông báo gần nhất.").font(.footnote)
-        }.navigationTitle("Sự kiện").searchable(text:$query)
+        }.paper().navigationTitle("Sự kiện").searchable(text:$query)
         .toolbar { Button("Thêm",systemImage:"plus"){ b.edit = Reminder(start:b.day.id) } }
+    }
+}
+struct OccasionGrid:View {
+    let selected:Int?
+    let action:(Int)->Void
+    var body:some View {
+        LazyVGrid(columns:Array(repeating:GridItem(.flexible()),count:3),spacing:10) {
+            ForEach(marks.indices,id:\.self){i in
+                Button {action(i)} label:{
+                    VStack(spacing:6) {
+                        PrintMark(marks[i],54)
+                        Text(occasionNames[i]).font(.footnote.weight(.medium)).lineLimit(1).minimumScaleFactor(0.7)
+                    }.frame(maxWidth:.infinity).padding(.vertical,7)
+                    .background(selected==i ? vermilion.opacity(0.13) : .clear,in:RoundedRectangle(cornerRadius:16))
+                    .overlay(RoundedRectangle(cornerRadius:16).stroke(selected==i ? vermilion : .clear))
+                }.buttonStyle(.plain)
+            }
+        }
     }
 }
 struct Editor:View {
@@ -146,6 +170,9 @@ struct Editor:View {
     var body:some View {
         NavigationStack {
             Form {
+                Section("Hình đại diện") {
+                    OccasionGrid(selected:item.badge){i in item.category = i}
+                }
                 TextField("Tên sự kiện",text:$item.title)
                 TextField("Ghi chú",text:$item.note,axis:.vertical)
                 DatePicker("Ngày",selection:Binding(get:{Day(item.start).date},set:{item.start = Day($0).safe.id}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
@@ -175,7 +202,7 @@ struct Editor:View {
                 }
                 Button("Chép lần đầu sang Lịch Apple"){ Task { await export() } }.disabled(item.title.isEmpty)
                 Text(result)
-            }.navigationTitle("Chi tiết").toolbar {
+            }.paper().navigationTitle("Chi tiết").toolbar {
                 ToolbarItem(placement:.cancellationAction){ Button("Hủy"){ dismiss() } }
                 ToolbarItem(placement:.confirmationAction){ Button("Lưu"){ b.save(b.events.filter{$0.id != item.id}+[item]); dismiss() }.disabled(item.title.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty) }
             }

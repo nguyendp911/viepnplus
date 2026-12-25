@@ -44,6 +44,7 @@ struct Detail:View {
     @AppStorage("city") var city = 0
     var body:some View {
         List {
+            ArtRow(art:x.sign,title:x.name,subtitle:x.term)
             Section(x.label+" · Âm "+x.lunar) {
                 LabeledContent("Nạp âm ngày",value:elements[(x.id+2440637)%60/2])
                 LabeledContent("Trực",value:x.duty)
@@ -65,6 +66,7 @@ struct Detail:View {
                 Text("Quan niệm dân gian để tham khảo. Bộ lọc dùng trực ngày, hoàng đạo và chi xung.").font(.caption)
             }
             Section("Mặt trời và mặt trăng") {
+                ArtRow(art:"Watch",title:"Nhịp mặt trời")
                 Picker("Thành phố",selection:$city){Text("Hà Nội").tag(0);Text("Đà Nẵng").tag(1);Text("TP.HCM").tag(2)}
                 LabeledContent("Mọc – lặn (ước tính)",value:x.daylight([21.03,16.05,10.78][city],[105.85,108.2,106.7][city]))
                 let light = Int(50-50*cos(Double(x.ld-1)*2*Double.pi/29.53))
@@ -72,7 +74,7 @@ struct Detail:View {
             }
             Section("Can chi giờ") {
                 ForEach(0..<12,id:\.self){ h in
-                    LabeledContent(hourLabel(h),value:hourStem(h))
+                    HStack {PrintMark(zodiacArt[h],35);LabeledContent(hourLabel(h),value:hourStem(h))}
                 }
             }
         }.navigationTitle(x.name)
@@ -135,7 +137,8 @@ struct Tools:View {
     var saved:[Int] { favorites.split(separator:",").compactMap{Int($0)} }
     var body:some View {
         List {
-            Section("Thời tiết hiện tại") {
+            Section {
+                ArtRow(art:"Weather",title:"Thời tiết",subtitle:cities[city])
                 Picker("Thành phố",selection:$city) { ForEach(0..<3,id:\.self){Text(cities[$0]).tag($0)} }.onChange(of:city){ _,_ in weather = "Chạm để tải" }
                 Button(weather) {
                     let current = city
@@ -148,17 +151,17 @@ struct Tools:View {
                 Link("Nguồn dự báo · Open-Meteo",destination:URL(string:"https://open-meteo.com/")!).font(.caption)
             }
             Section("Tra cứu") {
+                ArtRow(art:"SolarDay",title:x.label,subtitle:weekdays[x.week])
                 DatePicker("Dương lịch",selection:Binding(get:{x.date},set:{b.day = Day($0).safe}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
                 Text("Âm lịch "+x.lunar+" năm "+x.yearName)
-                NavigationLink("Đổi âm sang dương") {
-                    converter
-                }
-                DatePicker("Đến ngày",selection:$end,in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
+                NavigationLink {converter} label:{ArtRow(art:"Swap",title:"Đổi âm sang dương")}
+                HStack {PrintMark("Span");DatePicker("Đến ngày",selection:$end,in:Day(-25567).date...Day(47846).date,displayedComponents:.date)}
                 Text("Khoảng cách \(abs(Day(end).id-x.id)) ngày")
-                NavigationLink("Lịch vạn niên"){ Detail(x:x) }
-                NavigationLink("Ngày lễ trong năm"){ Holidays(year:x.y) }
+                NavigationLink { Detail(x:x) } label:{ArtRow(art:"Bronze",title:"Lịch vạn niên")}
+                NavigationLink { Holidays(year:x.y) } label:{ArtRow(art:"Swallow",title:"Ngày lễ trong năm")}
             }
             Section("Tuổi và ngày tốt · tham khảo") {
+                ArtRow(art:zodiacArt[(born-4)%12],title:cycle(born-4),subtitle:"Tuổi âm lịch")
                 Picker("Năm sinh âm lịch",selection:$born){ForEach(1900...2100,id:\.self){Text(String($0)).tag($0)}}
                 let age = x.ly-born+1
                 if age>0 {
@@ -168,7 +171,17 @@ struct Tools:View {
                     let hoang = ["Lục Hoang Ốc","Nhất Cát","Nhì Nghi","Tam Địa Sát","Tứ Tấn Tài","Ngũ Thọ Tử"][(age/10+age%10)%6]
                     Text((tam ? "Tam Tai" : "Không Tam Tai")+" · "+([1,3,6,8].contains(age%9) ? "Kim Lâu" : "Không Kim Lâu")+" · "+hoang).font(.footnote)
                 }
-                Picker("Công việc",selection:$job){ForEach(jobs.indices,id:\.self){Text(jobs[$0]).tag($0)}}
+                ArtRow(art:"Compass",title:"Chọn việc xem ngày")
+                LazyVGrid(columns:Array(repeating:GridItem(.flexible()),count:3),spacing:10) {
+                    ForEach(jobs.indices,id:\.self){i in
+                        Button {job = i} label:{
+                            VStack {
+                                PrintMark(jobArt[i],50)
+                                Text(jobs[i]).font(.caption.weight(.medium)).lineLimit(1).minimumScaleFactor(0.7)
+                            }.padding(.vertical,8).frame(maxWidth:.infinity).background(job==i ? vermilion.opacity(0.14) : .clear,in:RoundedRectangle(cornerRadius:15))
+                        }.buttonStyle(.plain)
+                    }
+                }
                 NavigationLink("Ngày hợp trong khoảng đã chọn") {
                     matches
                 }
@@ -178,13 +191,14 @@ struct Tools:View {
                 }
             }
             Section("Văn khấn gợi ý") {
+                ArtRow(art:"Scroll",title:"Lời khấn gia đình",subtitle:"Theo ngày âm "+x.lunar)
                 ForEach(rites.indices,id:\.self){ i in
-                    NavigationLink(rites[i]){
-                        ScrollView { Text("Kính lạy chư vị thần linh cai quản nơi đây, kính thưa ông bà tổ tiên nội ngoại.\n\nHôm nay ngày \(x.ld) tháng \(x.lm)\(x.leap ? " nhuận" : "") năm \(x.yearName), gia đình chúng con thành tâm sửa soạn lễ vật, thắp nén hương thơm, kính cẩn thưa trình.\n\n"+prayers[i]+"\n\nLễ mọn lòng thành, cúi xin chứng giám.").font(.system(.title3,design:.serif)).lineSpacing(8).padding() }.navigationTitle(rites[i])
-                    }
+                    NavigationLink {
+                        ScrollView { Text("Kính lạy chư vị thần linh cai quản nơi đây, kính thưa ông bà tổ tiên nội ngoại.\n\nHôm nay ngày \(x.ld) tháng \(x.lm)\(x.leap ? " nhuận" : "") năm \(x.yearName), gia đình chúng con thành tâm sửa soạn lễ vật, thắp nén hương thơm, kính cẩn thưa trình.\n\n"+prayers[i]+"\n\nLễ mọn lòng thành, cúi xin chứng giám.").font(.system(.title3,design:.serif)).lineSpacing(8).padding() }.paper().navigationTitle(rites[i])
+                    } label:{ArtRow(art:["FullMoon","Ancestor","Tet","Shop","Shovel","House"][i],title:rites[i])}
                 }
             }
-        }.navigationTitle("Tiện ích")
+        }.paper().navigationTitle("Tiện ích")
     }
 }
 struct Holidays:View {
@@ -195,7 +209,7 @@ struct Holidays:View {
         let first = Day(vn.date(from:DateComponents(year:year,month:1,day:1))!).id
         List {
             ForEach((first..<first+366).map{Day($0)}.filter{$0.y==year && !$0.holiday.isEmpty && (search.isEmpty || $0.holiday.localizedCaseInsensitiveContains(search))}){ a in
-                Button(a.label+" · "+a.holiday){b.open(a)}
+                Button {b.open(a)} label:{ArtRow(art:a.festival ?? "Swallow",title:a.holiday,subtitle:a.label+" · Âm "+a.lunar)}.buttonStyle(.plain)
             }
         }.searchable(text:$search).navigationTitle("Ngày lễ "+String(year))
     }
@@ -209,25 +223,27 @@ struct Settings:View {
     @State var importing = false
     var body:some View {
         Form {
-            Section("Diện mạo") {
+            Section {
+                ArtRow(art:"Palette",title:"Diện mạo")
                 Picker("Màu chủ đạo",selection:$ink){ForEach(themes.indices,id:\.self){Text(themes[$0]).tag($0)}}
                 Picker("Chế độ",selection:$style){Text("Hệ thống").tag(0);Text("Sáng").tag(1);Text("Tối").tag(2)}
-                Image("TrangAn").resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius:14))
+                NavigationLink {Gallery()} label:{ArtRow(art:"Frame",title:"Tranh quê hương")}
                 PhotosPicker("Đổi tranh trang chủ",selection:$picture,matching:.images).onChange(of:picture){ _,p in Task {
                     if let d = try? await p?.loadTransferable(type:Data.self),let im = UIImage(data:d),let data = im.preparingThumbnail(of:CGSize(width:1400,height:1400))?.jpegData(compressionQuality:0.85) { wall = data }
                 }}
-                if !wall.isEmpty {Button("Dùng tranh Tràng An"){wall = Data()}}
+                if !wall.isEmpty {Button("Bỏ ảnh cá nhân"){wall = Data()}}
             }
-            Section("Widget Lịch Việt") {
+            Section {
+                ArtRow(art:"Tiles",title:"Widget Lịch Việt")
                 Text("Nhấn giữ màn hình chính, chọn thêm tiện ích rồi tìm ViePN Plus. Nhấn giữ widget để chọn kiểu lịch. Bản có widget cần giữ tiện ích khi ký IPA.")
             }
             Section("Dữ liệu trên iPhone") {
-                if !b.events.isEmpty { ShareLink("Sao lưu sự kiện",item:b.path) }
-                Button("Nhập bản sao JSON"){importing = true}
+                if !b.events.isEmpty { ShareLink(item:b.path){ArtRow(art:"Backup",title:"Sao lưu sự kiện")} }
+                Button {importing = true} label:{ArtRow(art:"Archive",title:"Nhập bản sao JSON")}
                 Text("Chỉ thêm sự kiện chưa có. Hãy sao lưu trước khi gỡ ứng dụng.").font(.footnote)
             }
-            Text("ViePN Plus · 1.0\nLịch Việt tính theo UTC+7, giai đoạn 1900–2100. Tiết khí và giờ mặt trời là giá trị gần đúng.")
-        }.navigationTitle("Cài đặt").fileImporter(isPresented:$importing,allowedContentTypes:[.json]) { result in
+            Text("ViePN Plus · 1.1\nLịch Việt tính theo UTC+7, giai đoạn 1900–2100. Tiết khí và giờ mặt trời là giá trị gần đúng.")
+        }.paper().navigationTitle("Cài đặt").fileImporter(isPresented:$importing,allowedContentTypes:[.json]) { result in
             do {
                 let url = try result.get()
                 let ok = url.startAccessingSecurityScopedResource()

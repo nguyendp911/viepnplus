@@ -4,6 +4,7 @@ python3 Tests/generate.py
 swiftc -O Shared/Day.swift Tests/main.swift -o /tmp/viepn-tests
 /tmp/viepn-tests
 sips -z 1024 1024 Icon.png --out App/Assets.xcassets/AppIcon.appiconset/Icon.png
+swift Tests/Artwork.swift
 xcodegen generate
 xcodebuild -quiet -project ViePNPlus.xcodeproj -scheme ViePNPlus -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
 mkdir -p Payload

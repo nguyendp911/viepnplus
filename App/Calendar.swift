@@ -1,105 +1,212 @@
 import SwiftUI
+
 let cols = Array(repeating:GridItem(.flexible(),spacing:3),count:7)
-struct DayBar:View {
-    @EnvironmentObject var b:Book
-    let step:Int
-    func move(_ n:Int) {
-        withAnimation { b.day = step==0 ? Day(b.day.id+n).safe : step==7 ? Day(b.day.id+7*n).safe : b.day.shift(n*step) }
-    }
+let vermilion = Color(red:0.76,green:0.21,blue:0.115)
+let pine = Color(red:0.045,green:0.25,blue:0.23)
+let wheat = Color(red:1,green:0.88,blue:0.61)
+func titleFace(_ size:CGFloat)->Font { .system(size:size,weight:.semibold,design:.serif) }
+
+struct SceneCard:View {
+    let x:Day
+    @AppStorage("landscape") var choice = 0
+    @AppStorage("wall") var wall = Data()
+    var index:Int { choice==0 ? x.scene : choice-1 }
     var body:some View {
-        HStack {
-            Button("Trước",systemImage:"chevron.left"){move(-1)}.labelStyle(.iconOnly).frame(width:44,height:44)
-            Spacer()
-            DatePicker("Chọn ngày",selection:Binding(get:{b.day.date},set:{b.day = Day($0).safe}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date).labelsHidden()
-            Spacer()
-            Button("Sau",systemImage:"chevron.right"){move(1)}.labelStyle(.iconOnly).frame(width:44,height:44)
-        }
+        ZStack {
+            GeometryReader { g in
+                Group {
+                    if let photo = UIImage(data:wall) { Image(uiImage:photo).resizable() }
+                    else { Image(landscapes[index]).resizable() }
+                }.scaledToFill().frame(width:g.size.width,height:g.size.height).clipped()
+            }
+            LinearGradient(colors:[pine.opacity(0.83),pine.opacity(0.33),.clear],startPoint:.leading,endPoint:.trailing)
+            LinearGradient(colors:[.clear,.black.opacity(0.48)],startPoint:.center,endPoint:.bottom)
+            VStack(alignment:.leading,spacing:0) {
+                HStack {
+                    Text(weekdays[x.week].uppercased()).tracking(2.4).font(.caption.bold())
+                    Spacer()
+                    Text(x.term).font(.caption.weight(.semibold)).padding(.horizontal,11).padding(.vertical,6).background(pine.opacity(0.8),in:Capsule())
+                }
+                Text(String(x.d)).font(.system(size:100,weight:.medium,design:.serif)).tracking(-4).contentTransition(.numericText())
+                Text("Tháng \(x.m) · "+String(x.y)).font(titleFace(21))
+                Spacer()
+                HStack(alignment:.bottom) {
+                    VStack(alignment:.leading,spacing:4) {
+                        Text("ÂM LỊCH").tracking(1.7).font(.caption2.bold()).foregroundStyle(wheat)
+                        Text(x.lunar+" · "+x.yearName).font(.headline)
+                    }
+                    Spacer()
+                    if wall.isEmpty { Label(places[index],systemImage:"mappin").font(.caption.weight(.medium)).labelStyle(.titleAndIcon) }
+                }
+            }.foregroundStyle(.white).padding(19).lineLimit(1).minimumScaleFactor(0.7)
+        }.frame(height:256).clipShape(RoundedRectangle(cornerRadius:25,style:.continuous))
+    }
+}
+struct DateStrip:View {
+    @EnvironmentObject var b:Book
+    let x:Day
+    var body:some View {
+        HStack(spacing:2) {
+            ForEach(0..<7,id:\.self) { n in
+                let a = Day(x.id-x.week+n)
+                Button { b.day = a } label:{
+                    VStack(spacing:6) {
+                        Text(n==6 ? "CN" : "T\(n+2)").font(.caption2.bold()).opacity(0.8)
+                        Text(String(a.d)).font(titleFace(20))
+                        Circle().fill(a==Day.today || a.festival != nil ? (x==a ? wheat : vermilion) : .clear).frame(width:4,height:4)
+                    }.frame(maxWidth:.infinity).padding(.vertical,8)
+                    .foregroundStyle(x==a ? Color.white : n==6 ? vermilion : Color.primary)
+                    .background(x==a ? vermilion : Color.clear,in:Capsule())
+                }.disabled(!Day.range.contains(a.id)).accessibilityLabel(weekdays[n]+" "+a.label)
+            }
+        }.buttonStyle(.plain).sensoryFeedback(.selection,trigger:x.id)
+    }
+}
+struct ArtRow:View {
+    let art:String
+    let title:String
+    var subtitle:String = ""
+    var body:some View {
+        HStack(spacing:13) {
+            PrintMark(art,51)
+            VStack(alignment:.leading,spacing:4) {
+                Text(title).font(.headline).foregroundStyle(.primary)
+                if !subtitle.isEmpty {Text(subtitle).font(.subheadline).foregroundStyle(.secondary)}
+            }.multilineTextAlignment(.leading)
+            Spacer(minLength:0)
+        }.contentShape(Rectangle())
     }
 }
 struct Today:View {
     @EnvironmentObject var b:Book
-    @AppStorage("ink") var ink = 0
-    @AppStorage("wall") var wall = Data()
+    @State var choosing = false
+    @State var gallery = false
     var x:Day { b.day }
+    var header:some View {
+        HStack(spacing:14) {
+            Button { choosing = true } label:{
+                HStack(spacing:7) {
+                    Text("Lịch Việt").font(titleFace(31))
+                    Image(systemName:"chevron.down").font(.caption.bold())
+                }
+            }.buttonStyle(.plain)
+            Spacer()
+            if x != Day.today {Button("Hôm nay"){b.day = .today}.font(.footnote.bold())}
+            Button("Đổi tranh",systemImage:"photo.on.rectangle"){gallery = true}.labelStyle(.iconOnly).font(.title3)
+            Button {b.edit = Reminder(start:x.id)} label:{ Image(systemName:"plus").bold().frame(width:39,height:39).background(vermilion,in:Circle()).foregroundStyle(.white) }.accessibilityLabel("Thêm sự kiện")
+        }.padding(.top,5)
+    }
+    var cycleRow:some View {
+        NavigationLink {Detail(x:x)} label:{
+            HStack(spacing:10) {
+                PrintMark(x.sign,61)
+                VStack(alignment:.leading,spacing:5) {
+                    Text("Ngày "+x.name).font(titleFace(21))
+                    Text("Tháng "+x.monthName+" · "+x.duty).font(.subheadline).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+            }.tile()
+        }.buttonStyle(.plain)
+    }
+    var hours:some View {
+        VStack(alignment:.leading,spacing:14) {
+            HStack {
+                Text("Giờ hoàng đạo").font(titleFace(21))
+                Spacer()
+                Text(x.spirit).font(.caption.bold()).foregroundStyle(.secondary)
+            }
+            HStack(spacing:0) {
+                ForEach(x.hours,id:\.self){ h in
+                    let current = (vn.component(.hour,from:Date())+1)%24/2
+                    VStack(spacing:4) {
+                        PrintMark(zodiacArt[h],36)
+                        Text(animals[h]).font(.subheadline.bold())
+                        Text("\((2*h+23)%24)–\(2*h+1)h").font(.system(size:11)).foregroundStyle(.secondary)
+                        Capsule().fill(current==h && x==Day.today ? vermilion : Color.clear).frame(height:2)
+                    }.lineLimit(1).minimumScaleFactor(0.65).frame(maxWidth:.infinity)
+                }
+            }
+        }.tile()
+    }
+    var body:some View {
+        ScrollView {
+            VStack(spacing:13) {
+                header
+                SceneCard(x:x)
+                DateStrip(x:x)
+                if let art = x.festival { ArtRow(art:art,title:x.holiday,subtitle:"Âm lịch "+x.lunar).tile() }
+                ForEach(b.events.filter{$0.occurs(x)}) { e in
+                    Button { b.edit = e } label:{ ArtRow(art:e.art,title:e.title,subtitle:e.note).tile() }.buttonStyle(.plain)
+                }
+                cycleRow
+                hours
+                Button { b.open(Day(x.id+x.tet)) } label:{
+                    ArtRow(art:"Tet",title:x.tet==0 ? "Chúc mừng năm mới" : "Còn \(x.tet) ngày đến Tết",subtitle:Day(x.id+x.tet).label).tile()
+                }.buttonStyle(.plain).disabled(!Day.range.contains(x.id+x.tet))
+                PrintMark("Swallow",65).tile(5)
+                Text(proverbs[(x.id+70000)%proverbs.count]).font(.system(.title3,design:.serif)).italic().multilineTextAlignment(.center).padding(.bottom,22)
+            }.padding(.horizontal,17)
+        }.paper().toolbar(.hidden,for:.navigationBar)
+        .sheet(isPresented:$choosing) {
+            DatePicker("Chọn ngày",selection:Binding(get:{x.date},set:{b.day = Day($0).safe;choosing = false}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date).datePickerStyle(.graphical).padding().presentationDetents([.medium,.large])
+        }
+        .sheet(isPresented:$gallery){NavigationStack{Gallery()}}
+        .simultaneousGesture(DragGesture(minimumDistance:45).onEnded{ v in
+            if abs(v.translation.width)>abs(v.translation.height)*2 { withAnimation(.snappy){b.day = Day(x.id+(v.translation.width<0 ? 1 : -1)).safe} }
+        })
+    }
+}
+struct Gallery:View {
+    @Environment(\.dismiss) var dismiss
+    @AppStorage("landscape") var choice = 0
+    @AppStorage("wall") var wall = Data()
     var body:some View {
         ScrollView {
             VStack(spacing:14) {
-                DayBar(step:0)
-                ZStack(alignment:.bottomLeading) {
-                    Color.clear.frame(height:270).background {
-                        if let photo = UIImage(data:wall) { Image(uiImage:photo).resizable().scaledToFill() }
-                        else { Image("TrangAn").resizable().scaledToFill() }
-                    }.clipped()
-                    LinearGradient(colors:[.clear,.black.opacity(0.78)],startPoint:.center,endPoint:.bottom)
-                    VStack(alignment:.leading,spacing:2) {
-                        Text(weekdays[x.week].uppercased()).font(.caption.bold()).tracking(2)
-                        Text("\(x.d)").font(.system(size:76,weight:.bold,design:.serif))
-                        Text("Tháng \(x.m) · \(String(x.y))").font(.headline)
-                    }.foregroundStyle(Color(red:0.13,green:0.24,blue:0.2)).padding(15).background(Color(white:0.99).opacity(0.85),in:RoundedRectangle(cornerRadius:18)).padding().frame(maxHeight:.infinity,alignment:.topLeading)
-                    HStack {
-                        VStack(alignment:.leading) {
-                            Text("ÂM LỊCH").font(.caption.bold()).tracking(2)
-                            Text(x.lunar+" · "+x.yearName).font(.title2.bold())
-                        }
-                        Spacer()
-                        Text(x.term).font(.headline)
-                    }.padding().foregroundStyle(.white)
-                }.frame(height:270).clipShape(RoundedRectangle(cornerRadius:26))
-                if !x.holiday.isEmpty { Text(x.holiday).bold().foregroundStyle(inks[ink]) }
-                HStack {
-                    ForEach([["Ngày",x.name],["Tháng",x.monthName],["Năm",x.yearName]],id:\.self) { pair in
-                        VStack { Text(pair[0]).font(.caption).foregroundStyle(.secondary);Text(pair[1]).bold() }.frame(maxWidth:.infinity)
-                    }
-                }.padding(.vertical).background(inks[ink].opacity(0.09),in:RoundedRectangle(cornerRadius:18))
-                ForEach(b.events.filter{$0.occurs(x)}) { e in
-                    Button { b.edit = e } label:{ Label(e.title,systemImage:"bell.fill").foregroundStyle(inks[e.color]).frame(maxWidth:.infinity,alignment:.leading) }
-                }
-                HStack {
-                    Text("Giờ hoàng đạo").font(.title3.bold())
-                    Spacer()
-                    Text(x.lucky ? "Ngày hoàng đạo" : "Ngày hắc đạo").font(.caption)
-                }
-                LazyVGrid(columns:Array(repeating:GridItem(.flexible()),count:3)) {
-                    ForEach(x.hours,id:\.self) { h in
-                        VStack { Text(animals[h]).bold();Text("\((2*h+23)%24)h – \(2*h+1)h").font(.caption) }
-                            .frame(maxWidth:.infinity).padding(.vertical,10).background(.thinMaterial,in:RoundedRectangle(cornerRadius:15))
+                Button {choice = 0;wall = Data();dismiss()} label:{
+                    ArtRow(art:"Tiles",title:"Đổi tranh theo ngày",subtitle:"Tràng An, Hội An và Mù Cang Chải").tile()
+                }.buttonStyle(.plain)
+                ForEach(0..<3,id:\.self){ i in
+                    Button {choice = i+1;wall = Data();dismiss()} label:{
+                        Color.clear.frame(height:153).background{Image(landscapes[i]).resizable().scaledToFill()}.clipped()
+                            .overlay(alignment:.bottomLeading){Text(places[i]).font(titleFace(21)).padding(13).foregroundStyle(.white).background(pine.opacity(0.85),in:RoundedRectangle(cornerRadius:16)).padding(8)}
+                            .clipShape(RoundedRectangle(cornerRadius:22))
                     }
                 }
-                NavigationLink { Detail(x:x) } label:{ Label("Xem lịch vạn niên",systemImage:"book.closed").frame(maxWidth:.infinity) }.buttonStyle(.borderedProminent)
-                Text(x.tet==0 ? "Chúc mừng năm mới!" : "Còn \(x.tet) ngày đến Tết").font(.headline)
-                Text(proverbs[(x.id+70000)%proverbs.count]).font(.system(.body,design:.serif)).italic().multilineTextAlignment(.center)
-            }.padding(.horizontal).padding(.bottom,24)
-        }.navigationTitle("Lịch Việt").navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement:.topBarLeading){Button("Hôm nay"){b.day = .today}}
-            ToolbarItem(placement:.topBarTrailing){Button("Tạo sự kiện",systemImage:"plus.circle.fill"){b.edit = Reminder(start:x.id)}}
-        }.simultaneousGesture(DragGesture(minimumDistance:45).onEnded{ v in
-            if abs(v.translation.width)>abs(v.translation.height)*2 { b.day = Day(x.id+(v.translation.width<0 ? 1 : -1)).safe }
-        })
+            }.padding()
+        }.paper().navigationTitle("Tranh quê hương")
     }
 }
 struct CalendarPage:View {
     @EnvironmentObject var b:Book
     @State var mode = 1
     var x:Day { b.day }
+    func move(_ n:Int){b.day = mode==0 ? Day(x.id+7*n).safe : x.shift(mode==1 ? n : 12*n)}
     var start:Int { mode==0 ? x.id-x.week : x.first-Day(x.first).week }
     var body:some View {
         ScrollView {
             VStack(spacing:12) {
                 Picker("Kiểu lịch",selection:$mode){Text("Tuần").tag(0);Text("Tháng").tag(1);Text("Năm").tag(2)}.pickerStyle(.segmented)
-                DayBar(step:[7,1,12][mode])
+                HStack {
+                    Button("Trước",systemImage:"chevron.left"){move(-1)}.labelStyle(.iconOnly).frame(width:35,height:50)
+                    Spacer()
+                    Text((mode==2 ? "Năm " : "Tháng \(x.m) · ")+String(x.y)).font(titleFace(24))
+                    Spacer()
+                    Button("Sau",systemImage:"chevron.right"){move(1)}.labelStyle(.iconOnly).frame(width:35,height:50)
+                }
                 if mode==2 {
                     LazyVGrid(columns:Array(repeating:GridItem(.flexible()),count:3)) {
                         ForEach(1...12,id:\.self) { m in
                             Button { b.day = Day(x.first).shift(m-x.m); mode = 1 } label:{
-                                VStack { Text("Tháng \(m)").bold();Text(Day(x.first).shift(m-x.m).monthName).font(.caption) }.frame(maxWidth:.infinity,minHeight:72)
+                                VStack { PrintMark(zodiacArt[(m+1)%12],42);Text("Tháng \(m)").bold();Text(Day(x.first).shift(m-x.m).monthName).font(.caption) }.frame(maxWidth:.infinity,minHeight:72)
                             }.buttonStyle(.bordered)
                         }
                     }
                 } else {
                     LazyVGrid(columns:cols,spacing:6) {
                         ForEach(["T2","T3","T4","T5","T6","T7","CN"],id:\.self){Text($0).font(.caption.bold())}
-                        ForEach(start..<(start+(mode==0 ? 7 : 42)),id:\.self) { i in
+                        ForEach(start..<(start+(mode==0 ? 7 : ((x.count+Day(x.first).week+6)/7)*7)),id:\.self) { i in
                             let a = Day(i)
                             Button { b.day = a } label:{
                                 VStack(spacing:3) {
@@ -108,20 +215,20 @@ struct CalendarPage:View {
                                     Circle().fill(b.events.contains{$0.occurs(a)} ? Color.orange : Color.clear).frame(width:5,height:5)
                                 }.frame(maxWidth:.infinity,minHeight:54)
                                 .foregroundStyle(a==x ? Color.white : a.week==6 || !a.holiday.isEmpty ? Color.red : Color.primary)
-                                .background(a==x ? Color.accentColor : Color.clear,in:RoundedRectangle(cornerRadius:12))
+                                .background(a==x ? vermilion : Color.clear,in:RoundedRectangle(cornerRadius:12))
                                 .overlay(RoundedRectangle(cornerRadius:12).stroke(a==Day.today ? Color.orange : .clear))
                             }.disabled(!Day.range.contains(i)).opacity(mode==1 && a.m != x.m ? 0.35 : 1)
                         }
                     }
-                    Divider()
+                     .tile(9)
                     Text("\(weekdays[x.week]), \(x.label)").font(.title3.bold())
                     Text("Âm \(x.lunar) · \(x.name) · \(x.term)")
-                    Text(x.holiday)
-                    ForEach(b.events.filter{$0.occurs(x)}){ e in Button(e.title){b.edit = e} }
+                    ArtRow(art:x.festival ?? x.sign,title:x.holiday.isEmpty ? x.spirit : x.holiday,subtitle:"Trực "+x.duty).tile()
+                    ForEach(b.events.filter{$0.occurs(x)}){ e in Button {b.edit = e} label:{ArtRow(art:e.art,title:e.title).tile()} }
                     HStack { Button("Chi tiết"){b.open(x)};Button("Thêm sự kiện"){b.edit = Reminder(start:x.id)} }.buttonStyle(.bordered)
                 }
             }.padding()
-        }.navigationTitle("Lịch Việt").toolbar { Button("Hôm nay"){ b.day = .today } }
+        }.paper().navigationTitle("Lịch").navigationBarTitleDisplayMode(.inline).toolbar { Button("Hôm nay"){ b.day = .today } }
         .simultaneousGesture(DragGesture(minimumDistance:45).onEnded{ v in
             if abs(v.translation.width)>abs(v.translation.height)*2 {
                 let n = v.translation.width<0 ? 1 : -1

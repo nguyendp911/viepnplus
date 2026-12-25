@@ -1,0 +1,17 @@
+#!/bin/bash
+set -euo pipefail
+UDID=$(xcrun simctl list devices available -j | python3 -c 'import sys,json; print(next(d["udid"] for k,ds in reversed(list(json.load(sys.stdin)["devices"].items())) if ".iOS-" in k for d in ds if d["name"].startswith("iPhone")))') 
+xcrun simctl boot "$UDID"
+xcodebuild -quiet -scheme ViePNPlus -configuration Debug -sdk iphonesimulator -destination "id=$UDID" -derivedDataPath simbuild CODE_SIGNING_ALLOWED=NO build
+xcrun simctl bootstatus "$UDID" -b
+xcrun simctl install "$UDID" simbuild/Build/Products/Debug-iphonesimulator/ViePNPlus.app
+mkdir -p Screens
+for tab in 0 1 2 3 4; do
+  SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
+  sleep 4
+  xcrun simctl io "$UDID" screenshot "Screens/$tab.png"
+  sips -Z 810 -s format jpeg -s formatOptions 70 "Screens/$tab.png" --out "$RUNNER_TEMP/frame.jpg" >/dev/null
+  echo "SHOT$tab"
+  base64 -i "$RUNNER_TEMP/frame.jpg" -b 240
+  echo ENDSHOT
+done

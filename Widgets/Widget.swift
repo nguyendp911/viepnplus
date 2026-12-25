@@ -7,6 +7,19 @@ enum LayoutChoice:String,AppEnum {
     static var typeDisplayRepresentation:TypeDisplayRepresentation = "Nội dung"
     static var caseDisplayRepresentations:[Self:DisplayRepresentation] = [.day:"Ngày âm dương",.month:"Lịch tháng",.tet:"Đếm ngược Tết",.hours:"Giờ hoàng đạo",.week:"Lịch tuần",.target:"Sự kiện riêng",.proverb:"Tục ngữ",.weather:"Thời tiết"]
 }
+enum Backdrop:String,AppEnum {
+    case auto,river,rice,lantern
+    static var typeDisplayRepresentation:TypeDisplayRepresentation = "Tranh"
+    static var caseDisplayRepresentations:[Self:DisplayRepresentation] = [.auto:"Theo ngày",.river:"Tràng An",.rice:"Mù Cang Chải",.lantern:"Hội An"]
+    func art(_ day:Day)->String {
+        switch self {
+        case .auto:return landscapes[day.scene]
+        case .river:return "TrangAn"
+        case .rice:return "Rice"
+        case .lantern:return "HoiAn"
+        }
+    }
+}
 struct Options:WidgetConfigurationIntent {
     static var title:LocalizedStringResource = "Lịch Việt"
     @Parameter(title:"Hiển thị",default:.day) var mode:LayoutChoice
@@ -14,7 +27,8 @@ struct Options:WidgetConfigurationIntent {
     @Parameter(title:"Ngày đếm ngược") var eventDate:Date?
     @Parameter(title:"Thành phố",default:.hanoi) var city:City
     @Parameter(title:"Chữ có chân",default:true) var serif:Bool
-    @Parameter(title:"Tranh Tràng An",default:true) var painting:Bool
+    @Parameter(title:"Phong cảnh",default:.auto) var backdrop:Backdrop
+    @Parameter(title:"Hiện tranh",default:true) var painting:Bool
 }
 enum City:String,AppEnum {
     case hanoi,danang,hcm
@@ -107,13 +121,22 @@ struct Face:View {
                         }.buttonStyle(.plain).font(.caption.bold())
                         grid
                     case .tet:
+                        if !small {PrintMark("Tet",43)}
                         Text("TẾT NGUYÊN ĐÁN").font(.caption.bold())
                         Text(x.tet==0 ? "Chúc mừng năm mới" : "\(x.tet) ngày").font(.title.bold())
                         Text(Day(x.id+x.tet).label)
                     case .hours:
                         Text("Giờ hoàng đạo").font(.headline)
-                        ForEach(x.hours,id:\.self){ h in Text(animals[h]+"  \((h*2+23)%24)h – \(h*2+1)h").font(.caption2) }
+                        LazyVGrid(columns:Array(repeating:GridItem(.flexible()),count:3),spacing:5) {
+                            ForEach(x.hours,id:\.self){h in
+                                VStack(spacing:1){
+                                    PrintMark(zodiacArt[h],small ? 23 : 31)
+                                    Text("\((h*2+23)%24)–\(h*2+1)h").font(.caption2)
+                                }
+                            }
+                        }
                     case .target:
+                        if !small {PrintMark("Booking",37)}
                         Text(entry.options.eventName ?? "Sự kiện").font(.headline)
                         if let date = entry.options.eventDate {
                             let diff = Day(date).id-x.id
@@ -125,12 +148,12 @@ struct Face:View {
                         Text(proverbs[(x.id+70000)%proverbs.count]).italic()
                     case .weather:
                         Text(x.label+" · Âm "+x.lunar).font(.caption)
-                        Text(cities[entry.options.city.index]).bold()
+                        HStack { PrintMark("Weather",30);Text(cities[entry.options.city.index]).bold() }
                         Text(entry.weather ?? "Chưa có dữ liệu").font(.headline)
                         Text("Open-Meteo").font(.caption2)
                     case .day:
                         Text(weekdays[x.week]+" · Tháng \(x.m)").font(.caption.bold())
-                        Text(String(x.d)).font(.system(size:small ? 42 : 54,weight:.bold,design:entry.options.serif ? .serif : .rounded))
+                        HStack { Text(String(x.d)).font(.system(size:small ? 42 : 54,weight:.bold,design:entry.options.serif ? .serif : .rounded)); if !small {Spacer();PrintMark(x.festival ?? x.sign,47)} }
                         Text("Âm "+x.lunar+" · "+x.name).font(.subheadline.bold())
                         Text(x.holiday.isEmpty ? x.term : x.holiday).font(.caption)
                         if family == .systemLarge { Divider();grid }
@@ -140,7 +163,7 @@ struct Face:View {
         }.widgetURL(URL(string:"viepn://date/\(x.id)"))
         .containerBackground(for:.widget) {
             if photo {
-                Image("TrangAn").resizable().scaledToFill()
+                Image(entry.options.backdrop.art(x)).resizable().scaledToFill()
                     .overlay(LinearGradient(colors:[.black.opacity(0.75),.black.opacity(entry.options.mode == .day && family != .systemLarge ? 0.08 : 0.55)],startPoint:.leading,endPoint:.trailing))
             } else { Color(.systemBackground) }
         }
