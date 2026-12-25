@@ -1,25 +1,31 @@
 # ViePN Plus • Lịch Việt
 SwiftUI cho iPhone chạy iOS 17 trở lên. Dùng lịch âm Việt Nam UTC+7, lưu sự kiện và ảnh ngay trên máy. Không cần tài khoản trong ứng dụng.
 
-## Giao diện 1.3
+## ViePN Plus 1.5
 
-Ảnh chụp từ trình giả lập iPhone trong [lượt kiểm thử 51733901997](https://github.com/nguyendp911/viepnplus/actions/runs/51733901997).
+Ảnh chụp và hình nền xuất từ [iPhone giả lập](https://github.com/nguyendp911/viepnplus/actions/runs/51743895630).
 
-| Hôm nay | Lịch | Sự kiện | Tiện ích | Cài đặt |
-|---|---|---|---|---|
-| ![Hôm nay](Preview/0.jpg) | ![Lịch](Preview/1.jpg) | ![Sự kiện](Preview/2.jpg) | ![Tiện ích](Preview/3.jpg) | ![Cài đặt](Preview/4.jpg) |
+| Tiện ích | Thiết lập | Tết tại Hội An |
+|---|---|---|
+| ![Tiện ích](Preview/3.jpg) | ![Thiết lập](Preview/5.jpg) | ![Đón Tết](Preview/8.jpg) |
+
+Trong **Màn hình khóa → Sticker chữ**, chạm một trong 12 lời nhắn hoặc tự viết tối đa 32 ký tự. Chọn 10 kiểu chữ, 8 màu, cỡ, độ nghiêng, hiệu ứng nổi và vị trí. Có thể ghép một sticker hình với một sticker chữ. Tác vụ tạo ảnh dùng lại thiết lập này. Tránh để thông tin riêng trên màn hình khóa.
+
+## Lịch và tiện ích
+
+| Văn khấn | Tiết khí | Chia sẻ | Âm lịch chi tiết |
+|---|---|---|---|
+| ![Văn khấn](Preview/Rite.jpg) | ![Tiết khí](Preview/Terms.jpg) | ![Chia sẻ](Preview/Share.jpg) | ![Âm lịch](Preview/Lunar.jpg) |
+
+- **Tiện ích → Văn khấn** gồm 11 bài biên soạn theo từng lễ và đối tượng kính cáo. Mở mục điền lời khấn để thêm tên, địa chỉ, ngày âm của ngày đang xem và chỉnh cỡ chữ. Thông tin nhập chỉ dùng trong phiên đọc. Khi chia sẻ, nội dung có cả các thông tin đã điền. Hãy điều chỉnh theo gia phong.
+- **Tiện ích → Tiết khí** cho tra 24 mốc mỗi năm. Giờ chuyển tiết gần đúng theo UTC+7, có thể lệch vài phút hoặc sang ngày khác nếu sát nửa đêm. Lịch đánh dấu tiết mới từ đầu ngày chuyển tiết. [Cơ sở phân chia 24 tiết khí](https://www.hko.gov.hk/en/gts/time/24solarterms.htm).
+- **Tiện ích → Màn hình khóa → Âm lịch chi tiết** hiển thị ngày tháng âm, can chi, tiết khí, trực, giờ tốt và dịp lễ. Chọn một trong [9 sticker](Artwork/Stickers.png) rồi chỉnh kích thước, vị trí ngang và dọc. Sticker nằm trong ảnh nền và xuất lại cùng lịch.
+- **Tiện ích → Phím tắt → Chia sẻ phím tắt và lịch chạy** cho gửi liên kết iCloud đã sao chép hoặc tệp .shortcut đã xuất từ Phím tắt. Chọn các điều kiện để gửi kèm hướng dẫn thiết lập với liên kết. ViePN Plus không đọc trực tiếp lịch tự động hóa cá nhân. Người nhận kiểm tra tác vụ, chọn hình nền đích và xác nhận lịch chạy trên thiết bị. [Hướng dẫn của Apple](https://support.apple.com/guide/shortcuts/apdf01f8c054/ios).
+- Bản đầy đủ thêm năm widget **Âm lịch chi tiết**, **Nhị thập tứ tiết khí**, **Hẹn sóc vọng**, **Con giáp mỗi ngày** và **Sáu giờ hoàng đạo**. Mỗi loại có bố cục nhỏ, vừa, tròn, chữ nhật và một dòng. Tùy diện tích, widget chỉ hiện một phần thông tin.
 
 ## Màn hình khóa
 
 Mở **Cài đặt → Màn hình khóa** hoặc chạm biểu tượng ảnh trong Hôm nay. Vuốt hàng mẫu để chọn bố cục. Mỗi mẫu có thể kết hợp với Tràng An, Mù Cang Chải, Hội An hoặc tự đổi cảnh mỗi ngày. Đặt chiều rộng 65–100%, chiều cao 23–55%, vị trí và độ tối. Vị trí cao nhất phụ thuộc chiều cao khung. Đồng hồ chỉ hiện khi xem thử.
-
-| Thiết lập | Lịch tháng | Lịch bloc | Đón Tết |
-|---|---|---|---|
-| ![Thiết lập](Preview/5.jpg) | ![Tháng](Preview/6.jpg) | ![Bloc](Preview/7.jpg) | ![Tết](Preview/8.jpg) |
-
-| Con giáp | Vạn niên | Phong thủy | Lịch ngày |
-|---|---|---|---|
-| ![Con giáp](Preview/9.jpg) | ![Vạn niên](Preview/10.jpg) | ![Phong thủy](Preview/11.jpg) | ![Ngày](Preview/12.jpg) |
 
 **Lưu hình nền vào Ảnh** xuất ngày đang xem. Trong Ảnh chọn Chia sẻ → Dùng làm hình nền. Phần lịch lớn là ảnh tĩnh. Để thay ảnh tự động, làm một lần trên iPhone theo các bước sau.
 
@@ -39,7 +45,7 @@ Trong **Sự kiện**, chọn một trong chín hình để tạo lời nhắc. 
 
 [Hình sự kiện](Artwork/Occasions.png) · [Lễ âm lịch và lễ hội](Artwork/Festivals.png) · [Ngày kỷ niệm](Artwork/Solar.png) · [Con giáp](Artwork/Zodiac.png) · [Tra cứu](Artwork/Instruments.png) · [Xem ngày](Artwork/Fortune.png) · [Cá nhân hóa](Artwork/Studio.png)
 
-Bộ hình sứ 3D được dựng sẵn. Cánh hoa trên trang Hôm nay được dựng theo thời gian thực bằng SceneKit. Có thể tắt trong Cài đặt → Hiệu ứng chuyển động.
+Bộ 66 hình 3D được dựng sẵn với nền trong suốt. Cánh hoa trên trang Hôm nay được dựng theo thời gian thực bằng SceneKit. Có thể tắt trong Cài đặt → Hiệu ứng chuyển động.
 
 ## Cài đặt
 Mở [Actions](../../actions), chọn lần build thành công, tải artifact ViePNPlus. Giải nén và ký ViePNPlus.ipa bằng công cụ của bạn. Giữ extension khi ký để sử dụng widget. Nếu công cụ ký không hỗ trợ extension, dùng ViePNPlus-Core.ipa. Hai bản dùng cùng mã ứng dụng. Giữ nguyên tài khoản và bundle ID khi ký lại. Sao lưu trong Cài đặt trước khi gỡ.
