@@ -32,6 +32,7 @@ struct DayFinder:View {
     @AppStorage("guideYear") private var year = 0
     let start:Day
     @State private var goal = 0
+    init(start:Day,initialGoal:Int=0){self.start=start;_goal=State(initialValue:initialGoal)}
     @State private var weekend = false
     @State private var nearMoon = false
     @State private var length = 120

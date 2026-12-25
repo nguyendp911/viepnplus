@@ -304,6 +304,8 @@ struct Settings:View {
         Form {
             Section {
                 NavigationLink {LockStudio(selected:b.day,events:b.events)} label:{ArtRow(art:"Tiles",title:"Màn hình khóa",subtitle:"Hình nền toàn màn hình và widget")}
+                NavigationLink("Khu vườn và báo cáo"){LifeGarden()}
+                NavigationLink("Nhật ký và tâm trạng"){DiaryPage()}
                 Toggle("Hiệu ứng chuyển động",isOn:$motion)
                 MotionControls()
                 ArtRow(art:"Palette",title:"Diện mạo")

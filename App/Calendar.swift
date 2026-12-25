@@ -169,6 +169,13 @@ struct Today:View {
             VStack(spacing:13) {
                 quickActions.zIndex(3)
                 MorningBrief(day:x).riseIntoView(0.04).zIndex(2)
+                HStack {
+                    NavigationLink {VietHelper().toolbar(.visible,for:.navigationBar)} label:{Label("Hỏi ViePN",systemImage:"sparkles")}
+                    Spacer()
+                    NavigationLink {LifeGarden().toolbar(.visible,for:.navigationBar)} label:{Label("Khu vườn",systemImage:"leaf.fill")}
+                    Spacer()
+                    NavigationLink {DiaryPage().toolbar(.visible,for:.navigationBar)} label:{Label("Nhật ký",systemImage:"book.closed")}
+                }.font(.subheadline.bold()).buttonStyle(.plain).padding(.vertical,7)
                 if paperView {
                     NavigationLink { Detail(x:x) } label:{
                         TearSheet(day:x,theme:paperTheme,shade:paperShade)
