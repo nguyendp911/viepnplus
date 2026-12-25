@@ -24,6 +24,7 @@ struct SentenceEntry:View {
                 TextField("Nhắc tôi…",text:$phrase,axis:.vertical).lineLimit(2...5)
                 if let item = VietDraft.parse(phrase,now:Date()) {
                     ArtRow(art:"Bell",title:item.title,subtitle:Day(item.start).label+" · "+planTime(item.clock)+" · "+Reminder.modes[item.mode])
+                    Text("\(item.minutes) phút" + (item.leadMinutes.map{" · Báo trước \($0) phút"} ?? "")).font(.subheadline)
                     if Day(item.start).date.addingTimeInterval(Double(item.clock)*60) < Date() {
                         Text("Giờ này đã qua. Chỉnh lại giờ trước khi lưu.").foregroundStyle(.orange)
                     }
@@ -31,7 +32,7 @@ struct SentenceEntry:View {
                 } else if !phrase.isEmpty { Text("Chưa nhận ra ngày hoặc giờ. Thử một mẫu dưới đây.").foregroundStyle(.secondary) }
             }
             Section("Chạm để thử") {
-                ForEach(["Nhắc tôi đóng tiền điện ngày 15 hằng tháng lúc 8 giờ","Họp thứ 2 hằng tuần lúc 9h","Đón mẹ ngày mai lúc 3 giờ chiều","Đi bộ mỗi ngày lúc 6:30","Đặt vé ngày 25/12 lúc 18h"],id:\.self) { sample in
+                ForEach(["Nhắc tôi đóng tiền điện ngày 15 hằng tháng lúc 8 giờ","Họp thứ hai hằng tuần lúc 9h trong 45 phút nhắc trước 15 phút","Tưới cây sau 30 phút","Chuẩn bị lễ rằm hằng tháng lúc 7h","Đón mẹ ngày mai lúc 3 giờ chiều","Đi bộ mỗi ngày lúc 6:30","Đặt vé ngày 25/12 lúc 18h"],id:\.self) { sample in
                     Button(sample){phrase = sample}
                 }
             }
@@ -382,4 +383,27 @@ private struct CalendarEditor:UIViewControllerRepresentable {
         return vc
     }
     func updateUIViewController(_ controller:EKEventEditViewController,context:Context){}
+}
+
+struct ScheduleCheck:View {
+    @Binding var item:Reminder
+    let events:[Reminder]
+    var body:some View {
+        let check=ScheduleAdvice(item,events:events,now:Date())
+        if !check.conflicts.isEmpty {
+            Section("Trùng lịch trong ViePN") {
+                Label(check.conflicts.map{$0.label}.joined(separator:", "),systemImage:"exclamationmark.triangle").foregroundStyle(.orange)
+                if check.alternatives.isEmpty {
+                    Text("Chưa tìm thấy giờ trống chung từ 7h đến 22h.")
+                } else {
+                    Text("Đổi giờ cho cả lịch · Đã kiểm tra \(check.checked) lần hẹn sắp tới")
+                    HStack {
+                        ForEach(check.alternatives,id:\.self) { t in
+                            Button(planTime(t)){item.hour=t/60;item.minute=t%60}.buttonStyle(.bordered)
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

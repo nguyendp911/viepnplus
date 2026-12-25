@@ -113,7 +113,28 @@ enum VietDraft {
             s = String(s[..<range.lowerBound]).trimmingCharacters(in:.whitespaces)
             return groups
         }
-        if let time = cut(#"\s+(?:luc\s+|vao\s+)?(\d{1,2})\s*(?:gio|h|:)\s*(\d{1,2})?\s*(?:phut)?\s*(sang|chieu|toi)?$"#) {
+        var length:Int?, early:Int?
+        for _ in 0..<2 {
+            if let g=cut(#"\s+nhac truoc (\d+) phut$"#) {
+                guard early==nil,let m=Int(g[0]),[5,15,30,60].contains(m) else{return nil}
+                early=m
+            } else if let g=cut(#"\s+trong (\d+) (gio|phut)$"#) {
+                guard length==nil,let m=Int(g[0]),(1...1440).contains(m) else{return nil}
+                let minutes=m*(g[1]=="gio" ? 60:1)
+                guard minutes<=1440 else{return nil}
+                length=minutes
+            }
+        }
+        var relative:Day?
+        if let g=cut(#"\s+sau (\d+) (gio|phut)$"#) {
+            guard let m=Int(g[0]),(1...10080).contains(m) else{return nil}
+            let delta=m*(g[1]=="gio" ? 60:1)
+            guard delta<=10080,(early ?? 0)<delta else{return nil}
+            let target=now.addingTimeInterval(Double(delta*60))
+            relative=Day(target)
+            hh=vn.component(.hour,from:target)
+            mm=vn.component(.minute,from:target)
+        } else if let time = cut(#"\s+(?:luc\s+|vao\s+)?(\d{1,2})\s*(?:gio|h|:)\s*(\d{1,2})?\s*(?:phut)?\s*(sang|chieu|toi)?$"#) {
             hh = Int(time[0]) ?? 99
             mm = Int(time[1]) ?? 0
             if ["chieu","toi"].contains(time[2]) && hh < 12 {hh += 12}
@@ -128,7 +149,15 @@ enum VietDraft {
             let value = Day(raw)
             return value.m == month && value.d == day ? value : nil
         }
-        if let g = cut(#"\s+(?:vao\s+)?ngay\s+(\d{1,2})\s+(?:hang|moi)\s+thang$"#),let d = Int(g[0]) {
+        if let relative=relative {date=relative}
+        else if let g=cut(#"\s+(?:vao\s+)?(?:ngay\s+)?(mung 1|mong 1|ram)\s+(?:hang|moi)\s+thang(?: am)?$"#) {
+            let lunarDay=g[0]=="ram" ? 15:1
+            guard let id=(today.id...min(today.id+32,Day.range.upperBound)).first(where:{
+                ($0 != today.id || !passed) && Day($0).ld==lunarDay
+            }) else{return nil}
+            date=Day(id)
+            mode=5
+        } else if let g = cut(#"\s+(?:vao\s+)?ngay\s+(\d{1,2})\s+(?:hang|moi)\s+thang$"#),let d = Int(g[0]) {
             mode = 3
             guard let match = (0...12).compactMap({ i -> Day? in
                 let month = today.shift(i)
@@ -146,8 +175,8 @@ enum VietDraft {
         } else if cut(#"\s+(?:vao\s+)?(?:ngay\s+)?mai$"#) != nil {date = Day(today.id+1)}
         else if cut(#"\s+hom nay$"#) != nil {date = today}
         else if cut(#"\s+(?:hang|moi)\s+ngay$"#) != nil {mode = 1; date = Day(today.id+(passed ? 1:0))}
-        else if let g = cut(#"\s+(thu [2-7]|chu nhat)(?:\s+(hang tuan|moi tuan))?$"#) {
-            let week = g[0]=="chu nhat" ? 6 : (Int(g[0].suffix(1)) ?? 2)-2
+        else if let g = cut(#"\s+(thu (?:[2-7]|hai|ba|tu|nam|sau|bay)|chu nhat)(?:\s+(hang tuan|moi tuan))?$"#) {
+            let week = ["thu hai","thu ba","thu tu","thu nam","thu sau","thu bay","chu nhat"].firstIndex(of:g[0]) ?? ((Int(g[0].suffix(1)) ?? 2)-2)
             var delta = (week-today.week+7)%7
             if delta==0 && passed { delta = 7 }
             date = Day(today.id+delta)
@@ -158,6 +187,38 @@ enum VietDraft {
         guard !title.isEmpty,Day.range.contains(date.id) else {return nil}
         var item = Reminder(start:date.id,title:title,mode:mode,hour:hh,minute:mm)
         item.category = 7
+        item.duration=length
+        item.leadMinutes=early
         return item
+    }
+}
+
+struct ScheduleAdvice {
+    var checked = 0
+    var conflicts:[Day] = []
+    var alternatives:[Int] = []
+    init(_ draft:Reminder, events:[Reminder], now:Date) {
+        let today=Day(now)
+        let first=max(today.id,draft.start)
+        let last=min(first+62,Day.range.upperBound)
+        guard first<=last else{return}
+        let others=events.filter{$0.id != draft.id}
+        var plans:[DayPlan]=[]
+        for id in first...last {
+            let date=Day(id)
+            if draft.occurs(date) && !draft.done(date) {
+                let plan=DayPlan(date,others)
+                plans.append(plan)
+                if !plan.free(draft.clock,draft.minutes) {conflicts.append(date)}
+                if draft.mode==0 || plans.count==5 {break}
+            }
+        }
+        checked=plans.count
+        guard !conflicts.isEmpty else{return}
+        let current=vn.component(.hour,from:now)*60+vn.component(.minute,from:now)
+        let lower=plans.first?.day==today ? max(420,current+1):420
+        let options=stride(from:lower+((15-lower%15)%15),through:1320-draft.minutes,by:15)
+        let available=options.filter{ t in plans.allSatisfy{$0.free(t,draft.minutes)} }
+        alternatives=Array(available.sorted{ abs($0-draft.clock)<abs($1-draft.clock) }.prefix(3)).sorted()
     }
 }

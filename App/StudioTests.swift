@@ -8,7 +8,7 @@ import SwiftUI
     precondition(Wordshelf.start.count*Wordshelf.end.count == 1000)
     precondition(PosterStickers.items.count == 85)
     for item in PosterStickers.items.dropFirst() {precondition(UIImage(named:item.asset) != nil)}
-    for art in PaperScene.originals {precondition(UIImage(named:art.1) != nil)
+    for art in PaperScene.originals {precondition(UIImage(named:art.1) != nil)}
     for i in 0..<50 { _ = Wordshelf.font(i,24) }
     let glyphs=GlyphShelf.groups.flatMap{$0}
     precondition(glyphs.count==628 && Set(glyphs).count==628)

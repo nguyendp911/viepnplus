@@ -220,6 +220,7 @@ struct Editor:View {
                 if item.mode>=5 { Text("Tháng thiếu dùng ngày cuối tháng. Giỗ tháng nhuận dùng tháng thường khi năm đó không nhuận tháng này.").font(.footnote) }
                 Picker("Màu",selection:$item.color) { ForEach(0..<10,id:\.self){Text(themes[$0]).tag($0)} }
                 PlanFields(item:$item)
+                ScheduleCheck(item:$item,events:b.events)
                 Section("Thông báo · UTC+7") {
                     Picker("Báo thêm trước giờ",selection:Binding(get:{item.leadMinutes ?? 0},set:{ item.leadMinutes = $0 })) {
                         ForEach([0,5,15,30,60],id:\.self) { m in Text(m == 0 ? "Tắt" : "\(m) phút").tag(m) }

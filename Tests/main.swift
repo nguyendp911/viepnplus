@@ -71,3 +71,18 @@ let nhamThan = Day.from(1992,1,1,false)!
 precondition(nhamThan.label=="4/2/1992" && nhamThan.yearName=="Nhâm Thân")
 precondition(Day(nhamThan.id-1).yearName=="Tân Mùi")
 print("Can chi 1900-2100 checked, including 1992 and its lunar new year boundary")
+
+let meeting=VietDraft.parse("Họp thứ hai hằng tuần lúc 9h trong 45 phút nhắc trước 15 phút",now:now)!
+precondition(meeting.title=="Họp" && meeting.mode==2 && Day(meeting.start).week==0 && meeting.minutes==45 && meeting.leadMinutes==15)
+let late=VietDraft.parse("Tưới cây sau 30 phút",now:reference.date.addingTimeInterval(23*3600+45*60))!
+precondition(late.start==reference.id+1 && late.clock==15)
+let lunarTask=VietDraft.parse("Chuẩn bị lễ rằm hằng tháng lúc 7h",now:now)!
+precondition(lunarTask.mode==5 && Day(lunarTask.start).ld==15 && lunarTask.title=="Chuẩn bị lễ")
+precondition(VietDraft.parse("Họp mai lúc 9h trong 25 giờ",now:now)==nil)
+precondition(VietDraft.parse("Họp mai lúc 9h nhắc trước 7 phút",now:now)==nil)
+let laterBlock=Reminder(start:meeting.start+7,hour:9)
+let advice=ScheduleAdvice(meeting,events:[meeting,laterBlock],now:now)
+precondition(advice.checked==5 && advice.conflicts.map{$0.id}==[laterBlock.start] && !advice.alternatives.isEmpty)
+precondition(advice.alternatives.allSatisfy{$0+45<=540 || $0>=570})
+precondition(ScheduleAdvice(meeting,events:[meeting],now:now).conflicts.isEmpty)
+print("Planner: lunar recurrence, advance alerts, relative times and alternative slots passed")
