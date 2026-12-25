@@ -73,10 +73,13 @@ struct WidgetGallery:View {
                         if kind == .weather || kind == .target {Text("Dữ liệu minh họa").font(.caption.bold())}
                     }.frame(maxWidth:.infinity,alignment:.leading)
                 }
+                if kind == .hours {
+                    Text("Có thể thêm riêng tiện ích Sáu giờ hoàng đạo với nền Ngọc bích.").font(.footnote).foregroundStyle(.secondary)
+                }
                 Text("Màn hình khóa").font(titleFace(19))
                 HStack(spacing:16) {
-                    LockMini(x:day,kind:kind,family:.accessoryRectangular).frame(width:150,height:55)
-                    LockMini(x:day,kind:kind,family:.accessoryCircular).frame(width:54,height:54)
+                    LockMini(x:day,kind:kind,family:.accessoryRectangular,target:Day(day.id+12),event:"Sinh nhật mẹ",weather:"24°C · Nắng nhẹ").frame(width:150,height:55)
+                    LockMini(x:day,kind:kind,family:.accessoryCircular,target:Day(day.id+12),event:"Sinh nhật mẹ",weather:"24°C · Nắng nhẹ").frame(width:54,height:54)
                 }.foregroundStyle(.white).padding(13).frame(maxWidth:.infinity)
                     .background(pine.gradient,in:RoundedRectangle(cornerRadius:20))
                 Text("Cỡ lớn").font(titleFace(19))

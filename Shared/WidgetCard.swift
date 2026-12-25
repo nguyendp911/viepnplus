@@ -184,7 +184,7 @@ struct WidgetCard:View {
             let next = x.followingTerm
             return ("MÙA "+x.seasonName.uppercased(),x.term,"Tiếp theo · "+next.term,"\(next.d)/\(next.m)  ≈  "+next.crossing)
         case .animal:
-            return ("CON GIÁP  ·  "+x.label,animals[x.branch],x.name+"  ·  Âm "+x.lunar,"Xung "+animals[(x.branch+6)%12]+" · "+x.yearName)
+            return (small ? "CON GIÁP" : "CON GIÁP  ·  "+x.label,animals[x.branch],x.name+"  ·  Âm "+x.lunar,"Xung "+animals[(x.branch+6)%12]+" · "+x.yearName)
         case .moon:
             return (moon.ld == 1 ? "MÙNG MỘT" : "NGÀY RẰM",distance(moon),moon.label,"Âm "+moon.lunar+"  ·  "+moon.name)
         case .tet:
@@ -207,7 +207,7 @@ struct WidgetCard:View {
             if !small && !festivalArt { PrintMark(art,min(w*0.36,h*0.89)) }
             VStack(alignment:.leading,spacing:0) {
                 HStack(spacing:2) {
-                    Text(label).tracking(0.6).font(.system(size:h*0.087,weight:.bold)).foregroundStyle(gold)
+                    Text(label).tracking(0.5).font(.system(size:h*0.087,weight:.bold)).foregroundStyle(gold).minimumScaleFactor(0.57)
                     Spacer(minLength:0)
                     if small && !festivalArt {PrintMark(art,h*0.31)}
                 }
@@ -215,8 +215,12 @@ struct WidgetCard:View {
                 Text(hero).font(.system(size:h*(kind == .weather ? 0.16 : (small ? 0.21 : 0.235)),weight:.bold,design:design))
                     .lineLimit(kind == .weather ? 2 : 1).widgetAccentable()
                 if kind == .season {
-                    ProgressView(value:Double(x.id-x.termStart.id+1),total:Double(x.followingTerm.id-x.termStart.id))
-                        .tint(gold).padding(.vertical,3)
+                    let fraction = CGFloat(x.id-x.termStart.id+1)/CGFloat(x.followingTerm.id-x.termStart.id)
+                    Capsule().fill(base.opacity(0.22))
+                        .overlay(alignment:.leading) {
+                            Capsule().fill(gold).frame(width:(small ? w : w*0.61)*fraction)
+                        }.frame(height:4).padding(.vertical,4)
+                        .accessibilityLabel("Ngày \(x.id-x.termStart.id+1) của tiết "+x.term)
                 }
                 Spacer(minLength:1)
                 Text(line).font(.system(size:h*0.105,weight:.semibold))
@@ -370,7 +374,7 @@ struct LockMini:View {
                     Circle().trim(from:0,to:progress).stroke(style:StrokeStyle(lineWidth:2.5,lineCap:.round))
                         .rotationEffect(.degrees(-90)).padding(1.5)
                     VStack(spacing:0) {
-                        Text(value).font(.system(size:20,weight:.bold,design:.rounded))
+                        Text(value).font(.system(size:value.count > 2 ? 16 : 20,weight:.bold,design:.rounded))
                         Text(unit).font(.system(size:9,weight:.heavy))
                     }.padding(5)
                 }.widgetLabel {Text(title)}
@@ -382,7 +386,7 @@ struct LockMini:View {
                             Capsule().frame(width:3,height:7)
                         }
                         Rectangle().frame(height:1)
-                        Text(value).font(.system(size:22,weight:.bold,design:.serif))
+                        Text(value).font(.system(size:value.count > 2 ? 17 : 22,weight:.bold,design:.serif)).frame(width:35)
                         Text(unit).font(.system(size:9,weight:.heavy)).tracking(0.4)
                     }.padding(.bottom,4).frame(width:43)
                     .overlay(RoundedRectangle(cornerRadius:8).strokeBorder(lineWidth:1.25).padding(.top,3))
@@ -406,9 +410,10 @@ struct LockMini:View {
         case .season:return Double(x.id-x.termStart.id+1)/Double(x.followingTerm.id-x.termStart.id)
         case .moon:return 1-Double(moon.id-x.id)/16
         case .tet:return 1-Double(x.tet)/385
+        case .animal:return Double(x.branch+1)/12
         case .month,.week:return Double(x.d)/Double(x.count)
         case .target:return target.map{ 1-min(1,Double(abs($0.id-x.id))/365) } ?? 0
-        case .hours:return 0.5
+        case .hours:return 1
         default:return Double(x.ld)/Double(Almanac.shared.months[x.row+1][0]-x.month[0])
         }
     }
