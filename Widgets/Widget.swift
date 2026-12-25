@@ -177,8 +177,8 @@ struct FestivalWidget:Widget {
 @main struct VieWidgets:WidgetBundle {
     var body:some Widget {VietWidget()
         FestivalWidget()
-        AgendaLauncher(task:true)
-        AgendaLauncher(task:false)
+        TaskLauncher()
+        AppointmentLauncher()
         LunarDeskWidget()
         SeasonDeskWidget()
         MoonDeskWidget()
@@ -186,13 +186,22 @@ struct FestivalWidget:Widget {
         HoursDeskWidget()}
 }
 
-struct AgendaLauncher:Widget {
-    let task:Bool
+struct TaskLauncher:Widget {
     var body:some WidgetConfiguration {
-        StaticConfiguration(kind:task ? "VieTask" : "VieAppointment",provider:FestivalProvider()) { entry in
-            AgendaButton(task:task,day:Day(entry.date))
+        StaticConfiguration(kind:"VieTask",provider:FestivalProvider()) { entry in
+            AgendaButton(task:true,day:Day(entry.date))
         }
-        .configurationDisplayName(task ? "Thêm việc" : "Thêm lịch hẹn")
+        .configurationDisplayName("Thêm việc")
+        .description("Mở ViePN Plus để đặt giờ và lưu lời nhắc.")
+        .supportedFamilies([.accessoryCircular,.accessoryInline,.accessoryRectangular])
+    }
+}
+struct AppointmentLauncher:Widget {
+    var body:some WidgetConfiguration {
+        StaticConfiguration(kind:"VieAppointment",provider:FestivalProvider()) { entry in
+            AgendaButton(task:false,day:Day(entry.date))
+        }
+        .configurationDisplayName("Thêm lịch hẹn")
         .description("Mở ViePN Plus để đặt giờ và lưu lời nhắc.")
         .supportedFamilies([.accessoryCircular,.accessoryInline,.accessoryRectangular])
     }
