@@ -2,7 +2,7 @@ import SwiftUI
 import PhotosUI
 import UniformTypeIdentifiers
 
-let proverbs = ["Uống nước nhớ nguồn.","Có công mài sắt, có ngày nên kim.","Ăn quả nhớ kẻ trồng cây.","Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao.","Đi một ngày đàng, học một sàng khôn.","Lá lành đùm lá rách.","Thương người như thể thương thân."]
+
 let elements = "Hải Trung Kim|Lư Trung Hỏa|Đại Lâm Mộc|Lộ Bàng Thổ|Kiếm Phong Kim|Sơn Đầu Hỏa|Giản Hạ Thủy|Thành Đầu Thổ|Bạch Lạp Kim|Dương Liễu Mộc|Tuyền Trung Thủy|Ốc Thượng Thổ|Tích Lịch Hỏa|Tùng Bách Mộc|Trường Lưu Thủy|Sa Trung Kim|Sơn Hạ Hỏa|Bình Địa Mộc|Bích Thượng Thổ|Kim Bạch Kim|Phú Đăng Hỏa|Thiên Hà Thủy|Đại Trạch Thổ|Thoa Xuyến Kim|Tang Đố Mộc|Đại Khê Thủy|Sa Trung Thổ|Thiên Thượng Hỏa|Thạch Lựu Mộc|Đại Hải Thủy".components(separatedBy:"|")
 let rites = ["Mùng một và ngày rằm","Giỗ gia tiên","Giao thừa","Khai trương","Động thổ","Nhập trạch"]
 let prayers = ["Nguyện giữ lòng ngay thẳng, vun bồi điều thiện, để trong nhà hòa thuận, xóm giềng bình an.","Nhớ ngày húy nhật, con cháu sum vầy, kính dâng hương hoa tưởng nhớ công ơn sinh thành dưỡng dục. Xin nguyện giữ gìn nếp nhà.","Năm cũ vừa qua, năm mới vừa đến. Con cháu thành kính tri ân tổ tiên, nguyện cùng nhau đón xuân trong an vui, hiếu thuận.","Hôm nay mở cửa hàng, chúng con nguyện lấy chữ tín làm đầu, cân đong ngay thẳng, làm ăn chân chính.","Hôm nay khởi công, chúng con kính cáo việc dựng xây, nguyện giữ an toàn cho thợ, gìn giữ bình yên cho xóm giềng.","Hôm nay về nhà mới, con cháu xin kính rước gia tiên về nơi thờ tự, cùng nhau vun đắp mái ấm."]
@@ -57,6 +57,9 @@ struct Detail:View {
     }
 }
 struct Tools:View {
+    @AppStorage("city") var city = 0
+    @State var weather = "Chạm để tải"
+
     @EnvironmentObject var b:Book
     @State var year = Day.today.ly
     @State var month = 1, day = 1, born = 1990, job = 0
@@ -67,6 +70,18 @@ struct Tools:View {
     var saved:[Int] { favorites.split(separator:",").compactMap{Int($0)} }
     var body:some View {
         List {
+            Section("Thời tiết hiện tại") {
+                Picker("Thành phố",selection:$city) { ForEach(0..<3,id:\.self){Text(cities[$0]).tag($0)} }.onChange(of:city){ _,_ in weather = "Chạm để tải" }
+                Button(weather) {
+                    let current = city
+                    weather = "Đang cập nhật…"
+                    Task {
+                        let info = await Forecast.summary(current)
+                        if current == city {weather = info ?? "Mất kết nối · Thử lại"}
+                    }
+                }
+                Link("Nguồn dự báo · Open-Meteo",destination:URL(string:"https://open-meteo.com/")!).font(.caption)
+            }
             Section("Tra cứu") {
                 DatePicker("Dương lịch",selection:Binding(get:{x.date},set:{b.day = Day($0).safe}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
                 Text("Âm lịch "+x.lunar+" năm "+x.yearName)

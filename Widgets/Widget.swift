@@ -3,24 +3,54 @@ import SwiftUI
 import AppIntents
 
 enum LayoutChoice:String,AppEnum {
-    case day, month, tet, hours, week
+    case day, month, tet, hours, week, target, proverb, weather
     static var typeDisplayRepresentation:TypeDisplayRepresentation = "Nội dung"
-    static var caseDisplayRepresentations:[Self:DisplayRepresentation] = [.day:"Ngày âm dương",.month:"Lịch tháng",.tet:"Đếm ngược Tết",.hours:"Giờ hoàng đạo",.week:"Lịch tuần"]
+    static var caseDisplayRepresentations:[Self:DisplayRepresentation] = [.day:"Ngày âm dương",.month:"Lịch tháng",.tet:"Đếm ngược Tết",.hours:"Giờ hoàng đạo",.week:"Lịch tuần",.target:"Sự kiện riêng",.proverb:"Tục ngữ",.weather:"Thời tiết"]
 }
 struct Options:WidgetConfigurationIntent {
     static var title:LocalizedStringResource = "Lịch Việt"
     @Parameter(title:"Hiển thị",default:.day) var mode:LayoutChoice
+    @Parameter(title:"Tên sự kiện") var eventName:String?
+    @Parameter(title:"Ngày đếm ngược") var eventDate:Date?
+    @Parameter(title:"Thành phố",default:.hanoi) var city:City
+    @Parameter(title:"Chữ có chân",default:true) var serif:Bool
     @Parameter(title:"Tranh Tràng An",default:true) var painting:Bool
+}
+enum City:String,AppEnum {
+    case hanoi,danang,hcm
+    static var typeDisplayRepresentation:TypeDisplayRepresentation = "Thành phố"
+    static var caseDisplayRepresentations:[Self:DisplayRepresentation] = [.hanoi:"Hà Nội",.danang:"Đà Nẵng",.hcm:"TP.HCM"]
+    var index:Int { self == .hanoi ? 0 : self == .danang ? 1 : 2 }
+}
+struct FlipMonth: AppIntent {
+    static var title:LocalizedStringResource = "Chuyển tháng"
+    @Parameter(title:"Số tháng") var step:Int
+    init() {}
+    init(_ n:Int) { step = n }
+    func perform() async throws -> some IntentResult {
+        let defaults = UserDefaults.standard
+        let offset = step == 0 ? 0 : min(120,max(-120,defaults.integer(forKey:"monthOffset")+step))
+        defaults.set(offset,forKey:"monthOffset")
+        defaults.set(Date().timeIntervalSince1970,forKey:"monthChanged")
+        WidgetCenter.shared.reloadTimelines(ofKind:"LichViet")
+        return .result()
+    }
 }
 struct Entry:TimelineEntry {
     let date:Date
     let options:Options
+    var weather:String? = nil
 }
 struct Provider:AppIntentTimelineProvider {
     func placeholder(in context:Context)->Entry { Entry(date:Date(),options:Options()) }
     func snapshot(for configuration:Options,in context:Context) async ->Entry {Entry(date:Date(),options:configuration)}
     func timeline(for configuration:Options,in context:Context) async ->Timeline<Entry> {
         let now = Date()
+        if configuration.mode == .weather {
+            let summary = await Forecast.summary(configuration.city.index)
+            let entry = Entry(date:now,options:configuration,weather:summary)
+            return Timeline(entries:[entry],policy:.after(min(now.addingTimeInterval(3600),Day(Day(now).id+1).date)))
+        }
         let entries = (0..<14).map{Entry(date:$0==0 ? now : Day(Day(now).id+$0).date,options:configuration)}
         return Timeline(entries:entries,policy:.atEnd)
     }
@@ -28,7 +58,14 @@ struct Provider:AppIntentTimelineProvider {
 struct Face:View {
     @Environment(\.widgetFamily) var family
     let entry:Entry
-    var x:Day { Day(entry.date) }
+    var x:Day {
+        let day = Day(entry.date)
+        let defaults = UserDefaults.standard
+        if entry.options.mode == .month && abs(entry.date.timeIntervalSince1970-defaults.double(forKey:"monthChanged")) < 86400 {
+            return day.shift(defaults.integer(forKey:"monthOffset"))
+        }
+        return day
+    }
     var small:Bool { family == .systemSmall }
     var photo:Bool { entry.options.painting && family != .accessoryCircular && family != .accessoryInline && family != .accessoryRectangular }
     var grid:some View {
@@ -43,7 +80,7 @@ struct Face:View {
                         VStack(spacing:0) {
                             Text(String(day.d)).bold()
                             if family == .systemLarge || isWeek { Text(String(day.ld)).opacity(0.75) }
-                        }.frame(maxWidth:.infinity).background(day==x ? Color.red : Color.clear,in:Capsule()).foregroundStyle(day==x ? Color.white : (photo ? Color.white : Color.primary))
+                        }.frame(maxWidth:.infinity).background(day==Day(entry.date) ? Color.red : Color.clear,in:Capsule()).foregroundStyle(day==Day(entry.date) ? Color.white : (photo ? Color.white : Color.primary))
                     }
                 } else { Text(" ") }
             }
@@ -59,7 +96,15 @@ struct Face:View {
                 VStack(alignment:.leading,spacing:4) {
                     switch entry.options.mode {
                     case .month,.week:
-                        Text("Tháng \(x.m) · "+String(x.y)).font(.caption.bold())
+                        HStack {
+                            if entry.options.mode == .month && !small {
+                                Button(intent:FlipMonth(-1)){ Image(systemName:"chevron.left") }
+                                Spacer()
+                                Button(intent:FlipMonth(0)){Text("Tháng \(x.m) · "+String(x.y))}
+                                Spacer()
+                                Button(intent:FlipMonth(1)){ Image(systemName:"chevron.right") }
+                            } else {Text("Tháng \(x.m) · "+String(x.y))}
+                        }.buttonStyle(.plain).font(.caption.bold())
                         grid
                     case .tet:
                         Text("TẾT NGUYÊN ĐÁN").font(.caption.bold())
@@ -68,9 +113,24 @@ struct Face:View {
                     case .hours:
                         Text("Giờ hoàng đạo").font(.headline)
                         ForEach(x.hours,id:\.self){ h in Text(animals[h]+"  \((h*2+23)%24)h – \(h*2+1)h").font(.caption2) }
+                    case .target:
+                        Text(entry.options.eventName ?? "Sự kiện").font(.headline)
+                        if let date = entry.options.eventDate {
+                            let diff = Day(date).id-x.id
+                            Text(diff==0 ? "Hôm nay" : diff>0 ? "Còn \(diff) ngày" : "Đã qua \(-diff) ngày").font(.title2.bold())
+                            Text(Day(date).label)
+                        } else { Text("Sửa widget để chọn ngày") }
+                    case .proverb:
+                        Text(x.label+" · Âm "+x.lunar).font(.caption.bold())
+                        Text(proverbs[(x.id+70000)%proverbs.count]).italic()
+                    case .weather:
+                        Text(x.label+" · Âm "+x.lunar).font(.caption)
+                        Text(cities[entry.options.city.index]).bold()
+                        Text(entry.weather ?? "Chưa có dữ liệu").font(.headline)
+                        Text("Open-Meteo").font(.caption2)
                     case .day:
                         Text(weekdays[x.week]+" · Tháng \(x.m)").font(.caption.bold())
-                        Text(String(x.d)).font(.system(size:small ? 42 : 54,weight:.bold,design:.serif))
+                        Text(String(x.d)).font(.system(size:small ? 42 : 54,weight:.bold,design:entry.options.serif ? .serif : .rounded))
                         Text("Âm "+x.lunar+" · "+x.name).font(.subheadline.bold())
                         Text(x.holiday.isEmpty ? x.term : x.holiday).font(.caption)
                         if family == .systemLarge { Divider();grid }
