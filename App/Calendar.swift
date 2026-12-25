@@ -243,27 +243,10 @@ struct CalendarPage:View {
     @State var mode = 1
     var x:Day { b.day }
     func move(_ n:Int){b.day = mode==0 ? Day(x.id+7*n).safe : x.shift(mode==1 ? n : 12*n)}
-    var start:Int { mode==0 ? x.id-x.week : x.first-Day(x.first).week }
-    var body:some View {
-        ScrollView {
-            VStack(spacing:12) {
-                PlanHub(day:x).riseIntoView(0.04)
-                Picker("Kiểu lịch",selection:$mode){Text("Tuần").tag(0);Text("Tháng").tag(1);Text("Năm").tag(2)}.pickerStyle(.segmented)
-                HStack {
-                    Button("Trước",systemImage:"chevron.left"){move(-1)}.labelStyle(.iconOnly).frame(width:35,height:50)
-                    Spacer()
-                    Text((mode==2 ? "Năm " : "Tháng \(x.m) · ")+String(x.y)).font(titleFace(24)).contentTransition(.numericText()).animation(glide,value:x.id)
-                    Spacer()
-                    Button("Sau",systemImage:"chevron.right"){move(1)}.labelStyle(.iconOnly).frame(width:35,height:50)
-                }
-                if mode==2 {
-                    ActivityYear(day:x,mode:$mode)
-                } else {
-                    LazyVGrid(columns:cols,spacing:6) {
-                        ForEach(["T2","T3","T4","T5","T6","T7","CN"],id:\.self){Text($0).font(.caption.bold())}
-                        ForEach(start..<(start+(mode==0 ? 7 : ((x.count+Day(x.first).week+6)/7)*7)),id:\.self) { i in
+    private var cellCount:Int { if mode==0 {return 7};let n=x.count+Day(x.first).week;return ((n+6)/7)*7 }
+    private func dayCell(_ i:Int)->some View {
                             let a = Day(i)
-                            Button { b.day = a } label:{
+                            return Button { b.day = a } label:{
                                 VStack(spacing:3) {
                                     Text("\(a.d)").font(.headline)
                                     Text(a.ld==1 ? a.lunar : String(a.ld)).font(.caption2).lineLimit(1).minimumScaleFactor(0.45)
@@ -285,9 +268,34 @@ struct CalendarPage:View {
                                 Button("Nhắc việc"){b.edit = Reminder(start:a.id,category:7)}
                                 Button("Ngày giỗ"){b.edit = Reminder(start:a.id,mode:6,category:0)}
                             }.disabled(!Day.range.contains(i)).opacity(mode==1 && a.m != x.m ? 0.35 : 1)
+    }
+    private var dayGrid:some View {
+                    LazyVGrid(columns:cols,spacing:6) {
+                        ForEach(["T2","T3","T4","T5","T6","T7","CN"],id:\.self){Text($0).font(.caption.bold())}
+                        ForEach(start..<(start+cellCount),id:\.self) { i in
+                            dayCell(i)
                         }
                     }
                      .tile(9).animation(glide,value:x.id).animation(glide,value:mode)
+
+    }
+    var start:Int { mode==0 ? x.id-x.week : x.first-Day(x.first).week }
+    var body:some View {
+        ScrollView {
+            VStack(spacing:12) {
+                PlanHub(day:x).riseIntoView(0.04)
+                Picker("Kiểu lịch",selection:$mode){Text("Tuần").tag(0);Text("Tháng").tag(1);Text("Năm").tag(2)}.pickerStyle(.segmented)
+                HStack {
+                    Button("Trước",systemImage:"chevron.left"){move(-1)}.labelStyle(.iconOnly).frame(width:35,height:50)
+                    Spacer()
+                    Text((mode==2 ? "Năm " : "Tháng \(x.m) · ")+String(x.y)).font(titleFace(24)).contentTransition(.numericText()).animation(glide,value:x.id)
+                    Spacer()
+                    Button("Sau",systemImage:"chevron.right"){move(1)}.labelStyle(.iconOnly).frame(width:35,height:50)
+                }
+                if mode==2 {
+                    ActivityYear(day:x,mode:$mode)
+                } else {
+                    dayGrid
                     Text("\(weekdays[x.week]), \(x.label)").font(.title3.bold())
                     Text("Âm \(x.lunar) · \(x.name) · \(x.term)")
                     ArtRow(art:x.festival ?? x.sign,title:x.holiday.isEmpty ? x.spirit : x.holiday,subtitle:"Trực "+x.duty).tile()
