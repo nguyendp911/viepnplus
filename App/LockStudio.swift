@@ -37,15 +37,14 @@ struct Poster:View {
             if spec.mode != 0 {
                 let w = size.width*spec.width
                 let h = size.height*spec.height
-                if spec.mode == 8 {
-                    LunarPaper(x:x,w:w,h:h,theme:spec.binding,shade:spec.shade)
+                if [1,2,3,8].contains(spec.mode) {
+                    LunarPaper(x:x,w:w,h:h,theme:spec.binding,shade:spec.shade,mode:spec.mode)
                         .padding(.bottom,size.height*min(spec.bottom,0.72-spec.height))
                 } else {
                 VStack(spacing:h*0.035) {
-                    if spec.mode == 1 {month(w:w,h:h)} else if spec.mode == 2 {day(w:w,h:h)}
-                    else { FolkPanel(x:x,mode:spec.mode,w:w,h:h) }
+                    FolkPanel(x:x,mode:spec.mode,w:w,h:h)
                 }.frame(width:w,height:h)
-                .background((spec.mode == 5 || spec.mode == 3 ? Color(red:0.38,green:0.045,blue:0.025) : ink).opacity(spec.shade),in:RoundedRectangle(cornerRadius:w*0.08))
+                .background((spec.mode == 5 ? Color(red:0.38,green:0.045,blue:0.025) : ink).opacity(spec.shade),in:RoundedRectangle(cornerRadius:w*0.08))
                 .overlay(RoundedRectangle(cornerRadius:w*0.08).stroke(wheat.opacity(0.53),lineWidth:0.8))
                 .padding(.bottom,size.height*min(spec.bottom,0.72-spec.height))
                 .foregroundStyle(.white).minimumScaleFactor(0.6).lineLimit(1)
@@ -60,46 +59,7 @@ struct Poster:View {
             }
         }.overlay { WordMark(style:spec.lettering,size:size) }.clipped()
     }
-    func day(w:CGFloat,h:CGFloat)->some View {
-        VStack(spacing:h*0.04) {
-            Text(weekdays[x.week].uppercased()+"  ·  "+x.label).font(.system(size:min(h*0.1,w*0.055),weight:.bold)).tracking(1)
-            Text("Âm "+x.lunar).font(titleFace(min(w*0.16,h*0.31))).foregroundStyle(wheat)
-            Text(x.name+"  ·  "+x.term).font(titleFace(min(w*0.066,h*0.13)))
-            Text(x.holiday.isEmpty ? "Năm "+x.yearName : x.holiday).font(.system(size:min(w*0.048,h*0.09)))
-        }.frame(width:w*0.9)
-    }
-    func month(w:CGFloat,h:CGFloat)->some View {
-        let start = x.first-Day(x.first).week
-        let rows = (x.count+Day(x.first).week+6)/7
-        let cell = h*0.71/CGFloat(rows)
-        let fs = min(cell*0.48,w*0.047)
-        return VStack(spacing:0) {
-            HStack {
-                Text("Tháng \(x.m) · "+String(x.y)).font(titleFace(min(w*0.067,h*0.085)))
-                Spacer()
-                Text(x.yearName).font(.system(size:w*0.04,weight:.medium)).foregroundStyle(wheat)
-            }.frame(height:h*0.13)
-            HStack(spacing:0) {
-                ForEach(["T2","T3","T4","T5","T6","T7","CN"],id:\.self){s in
-                    Text(s).font(.system(size:fs*0.71,weight:.bold)).foregroundStyle(wheat).frame(maxWidth:.infinity)
-                }
-            }.frame(height:h*0.1)
-            ForEach(0..<rows,id:\.self) { r in
-                HStack(spacing:0) {
-                    ForEach(0..<7,id:\.self) { c in
-                        let a = Day(start+r*7+c)
-                        VStack(spacing:0) {
-                            Text(String(a.d)).font(.system(size:fs,weight:.semibold))
-                            Text(a.ld==1 ? a.lunar : String(a.ld)).font(.system(size:fs*0.67))
-                                .foregroundStyle(a.festival != nil ? wheat : Color.white.opacity(0.75))
-                        }.frame(maxWidth:.infinity).frame(height:cell)
-                        .background(a.id == x.id ? vermilion : a.festival != nil ? Color.white.opacity(0.13) : Color.clear,in:RoundedRectangle(cornerRadius:cell*0.23))
-                        .opacity(a.m==x.m ? 1 : 0)
-                    }
-                }
-            }
-        }.frame(width:w*0.9)
-    }
+
 }
 @MainActor func renderPoster(_ day:Day,spec:PosterSpec)->UIImage? {
     let screen = UIScreen.main.bounds
@@ -193,7 +153,7 @@ struct LockStudio:View {
                             }.buttonStyle(.plain)
                         }
                     }
-                    if mode == 8 {
+                    if [1,2,3,8].contains(mode) {
                         Picker("Màu gáy lịch",selection:$binding) {
                             Text("Ngọc bích").tag(0)
                             Text("Son đỏ").tag(1)
@@ -207,7 +167,7 @@ struct LockStudio:View {
                         control("Rộng",$width,0.65...1.0)
                         control("Cao",$height,0.23...0.55)
                         control("Nâng lên",Binding(get:{min(bottom,0.72-height)},set:{bottom = $0}),0.06...min(0.24,0.72-height))
-                        control(mode == 8 ? "Nét tranh" : "Nền tối",$shade,0.4...0.95)
+                        control([1,2,3,8].contains(mode) ? "Nét tranh" : "Nền tối",$shade,0.4...0.95)
                         DatePicker("Ngày hiển thị",selection:Binding(get:{selected.date},set:{selected = Day($0).safe}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
                     }
                     Toggle("Xem thử đồng hồ iOS",isOn:$showTime)

@@ -5,6 +5,9 @@ struct LunarPaper:View {
     let w,h:CGFloat
     let theme:Int
     let shade:Double
+    var mode = 8
+    var isMonth:Bool { mode == 1 }
+    var isBloc:Bool { mode == 3 }
     var u:CGFloat { min(w,h) }
     var accent:Color {
         switch theme {
@@ -30,9 +33,12 @@ struct LunarPaper:View {
             }
             VStack(spacing:0) {
                 mast
-                dateArt
-                facts
-                hours
+                if isMonth { monthGrid }
+                else {
+                    dateArt
+                    if mode == 2 { simple }
+                    else { facts; hours }
+                }
             }
             .frame(width:w*0.985,height:h*0.93)
             .background(LinearGradient(colors:[cream,Color(red:0.977,green:0.945,blue:0.865)],startPoint:.top,endPoint:.bottom))
@@ -58,9 +64,9 @@ struct LunarPaper:View {
     }
     var mast:some View {
         HStack {
-            Text(weekdays[x.week].uppercased()).tracking(u*0.004).frame(width:w*0.36,alignment:.leading)
+            Text(isMonth ? "THÁNG "+String(x.m) : weekdays[x.week].uppercased()).tracking(u*0.004).frame(width:w*0.36,alignment:.leading)
             Spacer(minLength:0)
-            Text(String(format:"%02d · %02d · %04d",x.d,x.m,x.y)).monospacedDigit()
+            Text(isMonth ? String(x.y)+"  ·  "+x.yearName : String(format:"%02d · %02d · %04d",x.d,x.m,x.y)).monospacedDigit()
                 .frame(width:w*0.38,alignment:.trailing)
         }.font(.system(size:min(w*0.044,h*0.063),weight:.bold,design:.rounded))
         .foregroundStyle(cream).padding(.horizontal,w*0.048).padding(.top,h*0.017)
@@ -77,14 +83,14 @@ struct LunarPaper:View {
             VStack(spacing:0) {
                 HStack(spacing:w*0.018) {
                     Rectangle().fill(gold).frame(width:w*0.065,height:1)
-                    Text("ÂM LỊCH").tracking(u*0.009)
+                    Text(isBloc ? "DƯƠNG LỊCH" : "ÂM LỊCH").tracking(u*0.009)
                     Rectangle().fill(gold).frame(width:w*0.065,height:1)
                 }.font(.system(size:u*0.043,weight:.bold)).foregroundStyle(accent)
-                Text(String(x.ld)).font(.system(size:min(h*0.315,w*0.295),weight:.bold,design:.serif))
+                Text(String(isBloc ? x.d : x.ld)).font(.system(size:min(h*0.315,w*0.295),weight:.bold,design:.serif))
                     .tracking(-u*0.009).foregroundStyle(red)
                     .frame(width:w*0.47,height:h*0.294)
                     .shadow(color:cream,radius:3)
-                Text("Tháng \(x.lm)"+(x.leap ? " nhuận" : "")+"  ·  "+x.yearName)
+                Text(isBloc ? "Âm "+x.lunar+"  ·  "+x.yearName : "Tháng \(x.lm)"+(x.leap ? " nhuận" : "")+"  ·  "+x.yearName)
                     .font(titleFace(min(w*0.052,h*0.067))).foregroundStyle(ink)
                     .frame(width:w*0.64)
             }.padding(.top,h*0.008)
@@ -105,7 +111,7 @@ struct LunarPaper:View {
             }
             HStack(spacing:w*0.015) {
                 if !x.holiday.isEmpty {
-                    Text(x.holiday.components(separatedBy:" · ").first ?? x.holiday).foregroundStyle(red).bold()
+                    Text(x.holiday).foregroundStyle(red).bold().minimumScaleFactor(0.5)
                     Text("•").foregroundStyle(gold)
                 }
                 Text("Trực "+x.duty+"  ·  "+(x.lucky ? "Hoàng đạo" : "Hắc đạo"))
@@ -131,5 +137,43 @@ struct LunarPaper:View {
             Text(x.hourNames).font(.system(size:min(h*0.05,w*0.042),weight:.semibold))
                 .foregroundStyle(cream)
         }.frame(width:w*0.985,height:h*0.105).background(accent)
+    }
+    var simple:some View {
+        VStack(spacing:0) {
+            Text(x.name+"   •   "+x.term).font(titleFace(min(w*0.062,h*0.09)))
+                .frame(height:h*0.18)
+            Text(x.holiday.isEmpty ? "Tháng "+x.monthName : x.holiday)
+                .font(.system(size:min(w*0.047,h*0.062),weight:.semibold))
+                .foregroundStyle(cream).frame(width:w*0.985,height:h*0.13).background(accent)
+        }
+    }
+    var monthGrid:some View {
+        let start = x.first-Day(x.first).week
+        let rows = (x.count+Day(x.first).week+6)/7
+        let cell = h*0.66/CGFloat(rows)
+        let fs = min(cell*0.48,w*0.047)
+        return VStack(spacing:0) {
+            HStack(spacing:0) {
+                ForEach(["T2","T3","T4","T5","T6","T7","CN"],id:\.self){s in
+                    Text(s).font(.system(size:fs*0.71,weight:.bold)).foregroundStyle(s == "CN" ? red : accent).frame(maxWidth:.infinity)
+                }
+            }.frame(height:h*0.092)
+            ForEach(0..<rows,id:\.self) { r in
+                HStack(spacing:0) {
+                    ForEach(0..<7,id:\.self) { c in
+                        let a = Day(start+r*7+c)
+                        VStack(spacing:0) {
+                            Text(String(a.d)).font(.system(size:fs,weight:.semibold)).foregroundStyle(a.id == x.id ? cream : (c == 6 ? red : ink))
+                            Text(a.ld==1 ? a.lunar : String(a.ld)).font(.system(size:fs*0.67))
+                                .foregroundStyle(a.id == x.id ? cream : (a.festival != nil ? red : accent))
+                        }.frame(maxWidth:.infinity).frame(height:cell)
+                        .background(a.id == x.id ? red : a.festival != nil ? gold.opacity(0.16) : Color.clear,in:RoundedRectangle(cornerRadius:cell*0.23))
+                        .opacity(a.m==x.m ? 1 : 0)
+                    }
+                }
+            }
+        }.frame(width:w*0.92,height:h*0.785).background(alignment:.bottom) {
+            Image("LunarVista").resizable().scaledToFit().opacity(shade*0.18)
+        }
     }
 }

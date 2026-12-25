@@ -106,11 +106,7 @@ struct Face:View {
             case .accessoryInline: Text("Âm "+x.lunar+" · "+x.name)
             case .accessoryCircular: VStack { Text("ÂM").font(.caption2);Text(x.lunar).bold() }
             case .accessoryRectangular:
-                VStack(alignment:.leading,spacing:1) {
-                    Text("ÂM LỊCH").font(.caption2.bold()).tracking(1)
-                    Text(x.lunar+" · "+x.name).font(.headline).lineLimit(1).minimumScaleFactor(0.65)
-                    Text("Năm "+x.yearName).font(.caption)
-                }.frame(maxWidth:.infinity,alignment:.leading)
+                PocketCalendar(x:x,details:false)
             default:
                 VStack(alignment:.leading,spacing:4) {
                     switch entry.options.mode {

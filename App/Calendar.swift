@@ -91,6 +91,9 @@ struct Today:View {
     @State var choosing = false
     @State var gallery = false
     @State var studio = false
+    @AppStorage("todayPaper") var paperView = true
+    @AppStorage("lunarBinding") var paperTheme = 0
+    @AppStorage("posterShade") var paperShade = 0.68
     var x:Day { b.day }
     var header:some View {
         HStack(spacing:14) {
@@ -104,7 +107,8 @@ struct Today:View {
             if x != Day.today {Button("Hôm nay"){b.day = .today}.font(.footnote.bold())}
             Menu {
                 Button("Màn hình khóa",systemImage:"lock.rectangle"){studio = true}
-                Button("Đổi tranh",systemImage:"photo.on.rectangle"){gallery = true}
+                Button(paperView ? "Hiện lịch phong cảnh" : "Hiện tờ lịch âm",systemImage:"calendar"){paperView.toggle()}
+                Button("Đổi tranh",systemImage:"photo.on.rectangle"){paperView = false; gallery = true}
             } label:{Image(systemName:"photo.stack").font(.title3)}.accessibilityLabel("Hình nền và màn hình khóa")
 
             Button {b.edit = Reminder(start:x.id)} label:{ Image(systemName:"plus").bold().frame(width:39,height:39).background(vermilion,in:Circle()).foregroundStyle(.white) }.accessibilityLabel("Thêm sự kiện")
@@ -147,13 +151,19 @@ struct Today:View {
         ScrollView {
             VStack(spacing:13) {
                 header
-                SceneCard(x:x)
+                if paperView {
+                    NavigationLink { Detail(x:x) } label:{
+                        GeometryReader { geo in
+                            LunarPaper(x:x,w:geo.size.width,h:geo.size.height,theme:paperTheme,shade:paperShade)
+                        }.frame(height:305)
+                    }.buttonStyle(.plain)
+                } else { SceneCard(x:x) }
                 DateStrip(x:x)
-                if let art = x.festival { ArtRow(art:art,title:x.holiday,subtitle:"Âm lịch "+x.lunar).tile() }
+                if !paperView, let art = x.festival { ArtRow(art:art,title:x.holiday,subtitle:"Âm lịch "+x.lunar).tile() }
                 ForEach(b.events.filter{$0.occurs(x)}) { e in
                     Button { b.edit = e } label:{ ArtRow(art:e.art,title:e.title,subtitle:e.note).tile() }.buttonStyle(.plain)
                 }
-                cycleRow
+                if !paperView { cycleRow }
                 hours
                 Button { b.open(Day(x.id+x.tet)) } label:{
                     ArtRow(art:"Tet",title:x.tet==0 ? "Chúc mừng năm mới" : "Còn \(x.tet) ngày đến Tết",subtitle:Day(x.id+x.tet).label).tile()

@@ -113,6 +113,7 @@ struct DeskView:View {
                 Text(compact).font(.headline)
             }.widgetLabel { Text(info[0]) }
         case .accessoryRectangular:
+            if style == .lunar { PocketCalendar(x:x,details:true) } else {
             VStack(alignment:.leading,spacing:1) {
                 if style == .hours {
                     ForEach(info,id:\.self) { Text($0).font(.caption.bold()) }
@@ -122,6 +123,7 @@ struct DeskView:View {
                     Text(style == .season ? info[2] : info[1]).font(.caption)
                 }
             }.frame(maxWidth:.infinity,alignment:.leading)
+            }
         default:
             HStack(spacing:12) {
                 if wide { PrintMark(art,85) }
@@ -140,5 +142,28 @@ struct DeskView:View {
                 }
             }.foregroundStyle(.white)
         }
+    }
+}
+struct PocketCalendar:View {
+    let x:Day
+    let details:Bool
+    var body:some View {
+        HStack(spacing:7) {
+            VStack(spacing:1) {
+                HStack(spacing:14) {
+                    Capsule().frame(width:3,height:7)
+                    Capsule().frame(width:3,height:7)
+                }
+                Rectangle().frame(height:1.2)
+                Text(String(x.ld)).font(.system(size:24,weight:.bold,design:.serif))
+                Text("T\(x.lm)"+(x.leap ? " N" : "")).font(.system(size:10,weight:.bold))
+            }.padding(.bottom,3).frame(width:43)
+            .overlay(RoundedRectangle(cornerRadius:7).strokeBorder(lineWidth:1.3).padding(.top,3))
+            VStack(alignment:.leading,spacing:1) {
+                Text(details ? x.name : weekdays[x.week]).font(.headline)
+                Text(details ? "Th. "+x.monthName : "Âm "+x.lunar).font(.caption)
+                Text(x.yearName).font(.caption.bold())
+            }
+        }.lineLimit(1).minimumScaleFactor(0.65).frame(maxWidth:.infinity,alignment:.leading)
     }
 }

@@ -12,7 +12,7 @@ for tab in 0 1 2 3 4 5 6 7 8; do
   SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
   if [ "$tab" = 5 ]; then sleep 42; else sleep 5; fi
   xcrun simctl io "$UDID" screenshot "Screens/$tab.png"
-  if [ "$tab" != 5 ]; then continue; fi
+  if [ "$tab" != 5 ] && [ "$tab" != 0 ]; then continue; fi
   sips -Z 810 -s format jpeg -s formatOptions 70 "Screens/$tab.png" --out "$RUNNER_TEMP/frame.jpg" >/dev/null
   echo "SHOT$tab"
   base64 -i "$RUNNER_TEMP/frame.jpg" -b 240
@@ -24,8 +24,8 @@ mkdir -p Wallpapers
 for i in 0 1 2 3 4 5 6 7 8 9 10; do
   cp "$data/Documents/Wallpaper-$i.png" "Wallpapers/$i.png"
   sips -g pixelWidth -g pixelHeight "Wallpapers/$i.png"
-  if [ "$i" -lt 8 ]; then continue; fi
-  sips -Z 950 -s format jpeg -s formatOptions 68 "Wallpapers/$i.png" --out "$RUNNER_TEMP/poster.jpg" >/dev/null
+  if [ "$i" -lt 8 ] && [ "$i" != 0 ] && [ "$i" != 1 ] && [ "$i" != 6 ]; then continue; fi
+  sips -Z 860 -s format jpeg -s formatOptions 68 "Wallpapers/$i.png" --out "$RUNNER_TEMP/poster.jpg" >/dev/null
   echo "SHOT$((9+i))"
   base64 -i "$RUNNER_TEMP/poster.jpg" -b 240
   echo ENDSHOT

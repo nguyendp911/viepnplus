@@ -13,7 +13,7 @@ permissions:
 jobs:
   build:
     runs-on: ${{ inputs.runner || (contains(github.event.head_commit.message, '[intel]') && 'macos-15-intel') || 'macos-15' }}
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Install XcodeGen 2.45.3
