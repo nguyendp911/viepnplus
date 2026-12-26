@@ -29,11 +29,7 @@ actor AlbumFiles {
         if fm.fileExists(atPath:pic.path){try fm.removeItem(at:pic)}
         try fm.removeItem(at:path(photo.id,"json"))
     }
-    private func note(_ day:Int)throws->DiaryNote {
-        let file=URL.documentsDirectory.appendingPathComponent("NhatKy-\(day).json")
-        return try JSONDecoder().decode(DiaryNote.self,from:Data(contentsOf:file))
-    }
-    func list(journals:Bool)throws->([TreePhoto],Int) {
+    func list()throws->([TreePhoto],Int) {
         let fm=FileManager.default
         try fm.createDirectory(at:root,withIntermediateDirectories:true)
         var items:[TreePhoto]=[]
@@ -44,14 +40,6 @@ actor AlbumFiles {
                   fm.fileExists(atPath:path(item.id,"jpg").path) else{skipped+=1;continue}
             items.append(item)
         }
-        if journals {
-            for file in try fm.contentsOfDirectory(at:URL.documentsDirectory,includingPropertiesForKeys:nil) {
-                let name=file.lastPathComponent
-                guard name.hasPrefix("NhatKy-"),name.hasSuffix(".json"),let id=Int(name.dropFirst(7).dropLast(5)),Day.range.contains(id) else{continue}
-                guard let entry=try? note(id) else{skipped+=1;continue}
-                if entry.photo != nil {items.append(TreePhoto(day:id,stamp:Day(id).date,caption:String(entry.words.prefix(180)),journal:true))}
-            }
-        }
         return (items,skipped)
     }
     private func resized(_ src:CGImageSource,_ size:Int)throws->Data {
@@ -61,11 +49,7 @@ actor AlbumFiles {
         return data
     }
     func display(_ photo:TreePhoto,large:Bool)throws->Data {
-        let data:Data
-        if photo.journal {
-            guard let bytes=try note(photo.day).photo else{throw CocoaError(.fileNoSuchFile)}
-            data=bytes
-        } else {data=try Data(contentsOf:path(photo.id,"jpg"),options:.mappedIfSafe)}
+        let data=try Data(contentsOf:path(photo.id,"jpg"),options:.mappedIfSafe)
         if large{return data}
         guard let src=CGImageSourceCreateWithData(data as CFData,nil) else{throw CocoaError(.fileReadCorruptFile)}
         return try resized(src,480)
@@ -130,6 +114,8 @@ private struct MemoryDay:Identifiable {
 }
 
 private struct MemoryBranch:View {
+    let flowers:Int
+    let variety:Int
     let count:Int
     let expanded:Bool
     let item:TreePhoto
@@ -168,7 +154,7 @@ private struct MemoryBranch:View {
             Text("\(d.d) tháng \(d.m)").font(.system(.title3,design:.serif).bold()).foregroundStyle(pine)
             if !item.caption.isEmpty {Text(item.caption).font(.subheadline).lineLimit(3)}
             if count>1 {Label(expanded ? "Thu gọn":"Xem cả ngày",systemImage:expanded ? "chevron.up":"chevron.down").font(.caption.bold()).foregroundStyle(pine)}
-            if item.journal {Label("Nhật ký",systemImage:"book.closed").font(.caption)}
+
             if item.favorite {Image(systemName:"heart.fill").foregroundStyle(vermilion)}
         }.multilineTextAlignment(left ? .leading:.trailing).frame(maxWidth:.infinity,alignment:left ? .leading:.trailing)
     }
@@ -183,7 +169,7 @@ private struct MemoryBranch:View {
                 }.stroke(pine,lineWidth:2.5).frame(width:48,height:64)
                 Image(systemName:"leaf.fill").foregroundStyle(pine).rotationEffect(.degrees(left ? 100:0)).offset(x:left ? 10:-10,y:1)
                 Circle().fill(wheat).frame(width:12,height:12).overlay(Circle().stroke(pine,lineWidth:2)).offset(y:12)
-                if effect != 0 {BranchBloom(effect:effect,left:left).id(effect)}
+                BranchBloom(effect:effect,left:left,flowers:flowers,variety:variety,seed:item.day).id(effect)
             }.frame(width:48)
             if left {label} else {picture.padding(.vertical,12)}
         }.fixedSize(horizontal:false,vertical:true).contentShape(Rectangle())
@@ -218,11 +204,7 @@ private struct MemoryDetail:View {
                         MemoryImage(photo:item,files:files,large:true).frame(maxWidth:.infinity).frame(height:315)
                             .background(.black,in:RoundedRectangle(cornerRadius:16))
                     }.accessibilityLabel("Xem toàn màn hình")
-                    if item.journal {
-                        Text("Nhật ký · "+Day(item.day).label).font(.headline)
-                        Text(item.caption)
-                        Text("Chỉnh sửa ảnh này trong Nhật ký.").font(.footnote)
-                    } else {
+                    Group {
                         DatePicker("Ngày kỷ niệm",selection:Binding(get:{Day(item.day).date},set:{item.day=Day($0).safe.id}),in:Day(Day.range.lowerBound).date...Day.today.date,displayedComponents:.date).environment(\.timeZone,zone)
                         TextField("Viết vài dòng về khoảnh khắc này",text:$item.caption,axis:.vertical)
                             .lineLimit(2...5).textFieldStyle(.roundedBorder)
@@ -235,8 +217,8 @@ private struct MemoryDetail:View {
             }.navigationTitle("Kỷ niệm").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement:.cancellationAction){Button("Đóng"){dismiss()}.disabled(busy)}
-                if !item.journal {
-                    ToolbarItem(placement:.confirmationAction){Button("Lưu"){finish(false)}.disabled(busy)}
+                ToolbarItemGroup(placement:.confirmationAction) {
+                    Button("Lưu"){finish(false)}.disabled(busy)
                 }
             }
             .confirmationDialog("Chỉ xóa bản sao trong ViePN. Ảnh gốc trên iPhone vẫn được giữ.",isPresented:$deleting,titleVisibility:.visible){
@@ -258,7 +240,27 @@ struct AlbumTimeline:View {
     @State private var items:[TreePhoto]=[]
     @State private var picks:[PhotosPickerItem]=[]
     @State private var selected:TreePhoto?
-    @State private var journals=false
+    @State private var care=TreeCare()
+    @State private var careDay=Day.today.id
+    @Environment(\.scenePhase) private var scene
+    private func tend(_ task:Int?=nil) {
+        let day=Day.today.id
+        var next=care
+        if !showcase,let saved=UserDefaults.standard.data(forKey:"timeline.care.v1"){
+            guard let decoded=try? JSONDecoder().decode(TreeCare.self,from:saved) else {
+                warning="Không đọc được tiến độ chăm cây."
+                return
+            }
+            next=decoded
+        }
+        next.visit(day)
+        if let task=task {next.finish(task,on:day)}
+        careDay=day
+        care=next
+        if !showcase,let bytes=try? JSONEncoder().encode(next) {
+            UserDefaults.standard.set(bytes,forKey:"timeline.care.v1")
+        }
+    }
     @State private var hearts=false
     @State private var descending=true
     @State private var year=0
@@ -287,7 +289,7 @@ struct AlbumTimeline:View {
         busy=true
         defer{busy=false}
         do {
-            let (list,missing)=try await files.list(journals:journals)
+            let (list,missing)=try await files.list()
             items=list
             if !list.contains(where:{Day($0.day).y==year}) {year=0}
             warning=missing==0 ? "":"Không đọc được \(missing) mục."
@@ -319,7 +321,6 @@ struct AlbumTimeline:View {
                         ForEach(Set(items.map{Day($0.day).y}).sorted(by:>),id:\.self){n in Text(String(n)).tag(n)}
                     }
                     Toggle("Chỉ ảnh yêu thích",isOn:$hearts)
-                    Toggle("Hiện ảnh nhật ký",isOn:$journals)
                     Toggle("Mới nhất trước",isOn:$descending)
                 } label:{Label(year==0 ? "Mọi năm":String(year),systemImage:"slider.horizontal.3")}
                 Spacer()
@@ -333,8 +334,8 @@ struct AlbumTimeline:View {
             if !items.isEmpty {
                 TextField("Tìm chú thích hoặc ngày",text:$query).textFieldStyle(.roundedBorder)
             }
-            if hearts || journals || year != 0 || !query.isEmpty {
-                Button("Xóa bộ lọc"+(journals ? " và ẩn nhật ký":"")) {year=0;hearts=false;query="";journals=false}.disabled(busy)
+            if hearts || year != 0 || !query.isEmpty {
+                Button("Xóa bộ lọc") {year=0;hearts=false;query=""}.disabled(busy)
             }
         }
     }
@@ -389,8 +390,8 @@ struct AlbumTimeline:View {
                             .overlay{MemoryImage(photo:photo,files:files)}
                             .clipShape(RoundedRectangle(cornerRadius:12))
                             .overlay(alignment:.bottomTrailing){
-                                if photo.favorite || photo.journal {
-                                    Image(systemName:photo.favorite ? "heart.fill":"book.closed.fill")
+                                if photo.favorite {
+                                    Image(systemName:"heart.fill")
                                         .foregroundStyle(.white).font(.caption).padding(6)
                                         .background(.black.opacity(0.55),in:Circle()).padding(4)
                                 }
@@ -403,7 +404,7 @@ struct AlbumTimeline:View {
         }.padding(12).background(pine.opacity(0.08),in:RoundedRectangle(cornerRadius:18))
         .disabled(busy)
     }
-    private func branch(_ group:MemoryDay,left:Bool)->some View {
+    private func branch(_ group:MemoryDay,left:Bool,flowers:Int)->some View {
         let open=group.photos.count>1 && expandedDay==group.id
         return VStack(spacing:0) {
             Button {
@@ -414,7 +415,7 @@ struct AlbumTimeline:View {
                     }
                 }
             } label:{
-                MemoryBranch(count:group.photos.count,expanded:open,item:group.cover,left:left,files:files,effect:activeEffect)
+                MemoryBranch(flowers:flowers,variety:care.species,count:group.photos.count,expanded:open,item:group.cover,left:left,files:files,effect:activeEffect)
             }.buttonStyle(.plain).disabled(busy)
             .accessibilityLabel(Day(group.id).label+" · \(group.photos.count) ảnh · "+group.cover.caption)
             .accessibilityHint(group.photos.count==1 ? "Xem ảnh":(open ? "Thu gọn":"Mở nhóm ảnh"))
@@ -424,16 +425,19 @@ struct AlbumTimeline:View {
     }
     private func tree(_ list:[TreePhoto])->some View {
         let days=MemoryDay.groups(list)
+        let total=care.blooms
+        let ranks=Dictionary(uniqueKeysWithValues:days.enumerated().map{($0.element.id,$0.offset)})
         let grouped=Dictionary(grouping:days,by:{$0.cover.month})
         let months=grouped.keys.sorted(by:{descending ? $0>$1:$0<$1})
         return LazyVStack(spacing:0) {
-            Image(systemName:"tree.fill").font(.largeTitle).foregroundStyle(pine)
             Text("\(list.count) ảnh · \(days.count) ngày").font(.caption.bold()).padding(.bottom,8)
             ForEach(months,id:\.self){ month in
                 Text("Tháng \(month%100) · "+String(month/100)).font(.headline)
                     .padding(.horizontal,18).padding(.vertical,7).foregroundStyle(.white).background(pine,in:Capsule())
                 ForEach(Array((grouped[month] ?? []).enumerated()),id:\.element.id){ i,group in
-                    branch(group,left:i.isMultiple(of:2))
+                    let rank=ranks[group.id] ?? 0
+                    let quantity=total/days.count + (rank < total%days.count ? 1:0)
+                    branch(group,left:i.isMultiple(of:2),flowers:min(5,quantity))
                 }
             }
             Image(systemName:"heart.fill").foregroundStyle(vermilion)
@@ -443,10 +447,11 @@ struct AlbumTimeline:View {
         let list=visible
         ScrollView {
             VStack(spacing:16) {
+                MemoryCanopy(care:care,today:careDay,motion:activeEffect != 0,action:{tend($0)})
                 controls
                 if !list.isEmpty {highlights(list)}
                 if list.isEmpty && !busy {
-                    ContentUnavailableView(items.isEmpty ? "Cây kỷ niệm":"Không có ảnh phù hợp",systemImage:"tree.fill",description:Text(items.isEmpty ? "Chọn ảnh đầu tiên hoặc bật ảnh nhật ký trong bộ lọc.":"Thử đổi năm hoặc xóa bộ lọc."))
+                    ContentUnavailableView(items.isEmpty ? "Cây kỷ niệm":"Không có ảnh phù hợp",systemImage:"tree.fill",description:Text(items.isEmpty ? "Thêm ảnh đầu tiên để cây có thêm nhánh kỷ niệm.":"Thử đổi năm hoặc xóa bộ lọc."))
                 } else {tree(list)}
                 Text("Bản sao ảnh lưu trên máy, tối đa 2.400 px. Nếu thiếu ngày chụp, ảnh được xếp theo ngày thêm. Chạm ảnh để xem hoặc sửa ngày.").font(.footnote).foregroundStyle(.secondary)
             }.padding()
@@ -460,7 +465,16 @@ struct AlbumTimeline:View {
             #endif
             await refresh()
         }
-        .onChange(of:journals){_,_ in Task{await refresh()}}
+        .onAppear{tend()}
+        .onChange(of:scene){_,value in if value == .active {tend()} }
+        .task(id:scene){
+            guard scene == .active else{return}
+            while !Task.isCancelled {
+                let delay=max(1,Day(Day.today.id+1).date.timeIntervalSinceNow+0.2)
+                do {try await Task.sleep(for:.seconds(delay))} catch{return}
+                if !Task.isCancelled {tend()}
+            }
+        }
         .onChange(of:picks){_,batch in if !batch.isEmpty {Task{await insert(batch)}}}
     }
 }
@@ -478,13 +492,13 @@ extension AlbumTimeline {
             a.favorite=true
             a.day=Day.today.id
             try await temp.update(a)
-            let loaded=try await temp.list(journals:false)
+            let loaded=try await temp.list()
             precondition(loaded.0 == [a])
             let thumb=try await temp.display(a,large:false)
             precondition(UIImage(data:thumb) != nil)
             let discarded=try await temp.add(sea)
             try await temp.remove(discarded)
-            let after=try await temp.list(journals:false)
+            let after=try await temp.list()
             precondition(after.0.count==1 && after.0.first==a)
             var evening=try await temp.add(sea,day:Day.today.id,caption:"Bến đêm")
             evening.stamp=a.stamp.addingTimeInterval(-60)
@@ -498,7 +512,7 @@ extension AlbumTimeline {
             let old=try await temp.add(sea,day:last.id,caption:"Chuyến đi ngày ấy")
             precondition(MemoryReel.anniversary([a,old],on:.today)==[old])
             precondition(MemoryReel.anniversary([a],on:.today).isEmpty)
-            let result=try await temp.list(journals:false)
+            let result=try await temp.list()
             precondition(result.0.count==4 && result.1==0)
             precondition(MemoryDay.groups(result.0).count==3)
             try Data("ok".utf8).write(to:URL.documentsDirectory.appendingPathComponent("AlbumReady"))
@@ -594,30 +608,36 @@ private struct MemoryShow:View {
 private struct BranchBloom:View {
     let effect:Int
     let left:Bool
+    let flowers:Int
+    let variety:Int
+    let seed:Int
     @State private var open=false
+    private let offsets:[CGFloat]=[-14,42,-57,73,-85]
     var body:some View {
         ZStack {
-            if effect==1 {
-                ForEach(0..<6,id:\.self){ n in
-                    Ellipse().fill(n.isMultiple(of:2) ? Color.pink.opacity(0.82):Color(red:1,green:0.66,blue:0.65))
-                        .frame(width:8,height:12).offset(y:-7).rotationEffect(.degrees(Double(n)*60.0))
-                }
-                Circle().fill(wheat).frame(width:8,height:8)
-            } else {
+            ForEach(0..<flowers,id:\.self){ n in
+                Image(TreeCare.flowers[(abs(seed)+n)%variety])
+                    .resizable().scaledToFit().frame(width:n==0 ? 32:24)
+                    .rotationEffect(.degrees(Double(n*55)))
+                    .offset(x:CGFloat(left == n.isMultiple(of:2) ? -6:6),y:offsets[n])
+                    .transition(effect==0 ? .identity:.scale)
+            }
+            if effect==2 {
                 ForEach(0..<4,id:\.self){ n in
                     Circle().fill(.yellow).frame(width:5,height:5).shadow(color:.orange,radius:4)
                         .offset(x:open ? CGFloat(n*10-15):0,y:open ? -CGFloat(15+n*14):0)
                         .opacity(open ? 0.1:1)
                 }
             }
-        }.frame(width:28,height:28)
+        }.frame(width:32,height:32)
         .scaleEffect(effect==1 && !open ? 0.1:1)
         .rotationEffect(.degrees(effect==1 && !open ? -80:0))
         .onAppear {
-            let a=effect==1 ? Animation.spring(duration:0.8):Animation.easeInOut(duration:2.6).repeatForever(autoreverses:true)
-            withAnimation(a){open=true}
+            if effect != 0 {
+                let a=effect==1 ? Animation.spring(duration:0.8):Animation.easeInOut(duration:2.6).repeatForever(autoreverses:true)
+                withAnimation(a){open=true}
+            }
         }.onDisappear{open=false}
-        .offset(x:left ? -6:6,y:effect==1 ? -14:5)
         .allowsHitTesting(false).accessibilityHidden(true)
     }
 }

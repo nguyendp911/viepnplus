@@ -1,5 +1,6 @@
 import AppKit
 let packs = [
+    "Botanical":"PeachBloom MaiBloom WhiteBloom CamelliaBloom CosmosBloom LotusBloom WaterCan SoilFeed FallenLeaves",
     "HeritageA":"Coracle TetRoll Teapot OldTown Censer Dragonfly Parasol Locomotive LotusPod",
     "Stickers":"Decal1 Decal2 Decal3 Decal4 Decal5 Decal6 Decal7 Decal8 Decal9",
     "Occasions":"Ancestor Cake Rings Booking FullMoon Crescent Gift Bell Journal",
@@ -16,11 +17,12 @@ for (pack,items) in packs {
     let columns = pack=="Zodiac" ? 4 : 3
     // Gutters measured per row on the original 1254-pixel transparent atlases.
     let horizontal:[String:[Int]] = [
-        "HeritageA":[0,410,818,1254], "Festivals":[0,414,813,1254], "Zodiac":[0,400,804,1254],
+        "Botanical":[0,412,844,1254], "HeritageA":[0,410,818,1254], "Festivals":[0,414,813,1254], "Zodiac":[0,400,804,1254],
         "Instruments":[0,405,824,1254], "Occasions":[0,419,817,1254],
         "Solar":[0,415,819,1254], "Studio":[0,421,829,1254], "Stickers":[0,414,838,1254]
     ]
     let vertical:[String:[[Int]]] = [
+        "Botanical":[[0,424,832,1254],[0,415,821,1254],[0,427,816,1254]],
         "HeritageA":[[0,418,831,1254],[0,422,820,1254],[0,418,833,1254]],
         "Zodiac":[[0,315,624,944,1254],[0,316,607,936,1254],[0,307,614,930,1254]],
         "Instruments":[[0,430,814,1254],[0,426,812,1254],[0,395,820,1254]],
@@ -34,7 +36,8 @@ for (pack,items) in packs {
         let left = xs[c]*sheet.width/1254, top = ys[r]*sheet.height/1254
         let rect = CGRect(x:left,y:top,width:xs[c+1]*sheet.width/1254-left,height:ys[r+1]*sheet.height/1254-top)
         let sprite = sheet.cropping(to:rect)!
-        let dir = root.appendingPathComponent(name+".imageset")
+        let target = pack=="Botanical" ? URL(fileURLWithPath:"App/Assets.xcassets") : root
+        let dir = target.appendingPathComponent(name+".imageset")
         try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
         let png = NSBitmapImageRep(cgImage:sprite).representation(using:.png,properties:[:])!
         try png.write(to:dir.appendingPathComponent("print.png"))

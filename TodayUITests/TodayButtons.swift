@@ -18,6 +18,14 @@ final class TodayButtons:XCTestCase {
         let play=app.buttons["album.play"]
         XCTAssertTrue(play.waitForExistence(timeout:60))
         XCTAssertTrue(app.buttons["album.past"].exists)
+        for i in 0..<3 {
+            let task=app.buttons["tree.task.\(i)"]
+            XCTAssertTrue(task.waitForExistence(timeout:20))
+            task.tap()
+            XCTAssertFalse(task.isEnabled)
+        }
+        XCTAssertTrue(app.staticTexts["Đã nhận hoa thưởng"].waitForExistence(timeout:12))
+        if !play.isHittable {app.swipeUp()}
         play.tap()
         let pause=app.buttons["reel.play"]
         XCTAssertTrue(pause.waitForExistence(timeout:25))
@@ -26,7 +34,8 @@ final class TodayButtons:XCTestCase {
         XCTAssertTrue(app.staticTexts["Bến đêm"].waitForExistence(timeout:15))
         app.buttons["reel.close"].tap()
         let card=app.buttons.matching(identifier:"album.photo").firstMatch
-        XCTAssertTrue(card.waitForExistence(timeout:60))
+        if !card.exists {app.swipeUp()}
+        XCTAssertTrue(card.waitForExistence(timeout:30))
         if !card.isHittable {app.swipeUp()}
         card.tap()
         let photos=app.buttons.matching(identifier:"album.dayPhoto")

@@ -86,3 +86,17 @@ precondition(advice.checked==5 && advice.conflicts.map{$0.id}==[laterBlock.start
 precondition(advice.alternatives.allSatisfy{$0+45<=540 || $0>=570})
 precondition(ScheduleAdvice(meeting,events:[meeting],now:now).conflicts.isEmpty)
 print("Planner: lunar recurrence, advance alerts, relative times and alternative slots passed")
+
+var careTest=TreeCare()
+careTest.visit(100)
+careTest.visit(100)
+precondition(careTest.days==1 && careTest.blooms==1)
+for task in [0,0,1,2,2,7] {careTest.finish(task,on:100)}
+precondition(careTest.completed(100)==3 && careTest.blooms==2)
+careTest.visit(102)
+precondition(careTest.completed(102)==0 && careTest.blooms==3)
+for d in 103...118 {careTest.visit(d)}
+let savedCare=try! JSONEncoder().encode(careTest)
+let restoredCare=try! JSONDecoder().decode(TreeCare.self,from:savedCare)
+precondition(restoredCare==careTest && restoredCare.species==6 && restoredCare.blooms==19)
+print("Tree care visits, daily tasks, rewards, unlocks and persistence passed")

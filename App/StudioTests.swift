@@ -13,15 +13,14 @@ import SwiftUI
     let glyphs=GlyphShelf.groups.flatMap{$0}
     precondition(glyphs.count==628 && Set(glyphs).count==628)
     var package=PrivateArchive()
-    package.notes[Day.today.id]=DiaryNote(mood:"Vui",words:"Kiểm tra")
+
     package.studio=presets
     let encoded=try! JSONEncoder().encode(package)
     let decoded=try! JSONDecoder().decode(PrivateArchive.self,from:encoded)
-    precondition(decoded.valid() && decoded.studio==presets && decoded.notes[Day.today.id]?.words=="Kiểm tra")
+    precondition(decoded.valid() && decoded.studio==presets)
     package.studio[0].layers[0].art=99999
     precondition(!package.valid())
-    let check = LifeStats.streak([Day.today.id:1,Day.today.id-1:2])
-    precondition(check == 2)
+    for name in TreeCare.flowers+TreeCare.tools+["MemoryTree"] {precondition(UIImage(named:name) != nil)}
     for i in [0,59,119] {
         autoreleasepool {
             var model=presets[i]

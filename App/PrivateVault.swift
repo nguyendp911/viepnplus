@@ -10,7 +10,7 @@ struct PrivateVault:View {
     @State private var status=""
     var body:some View {
         Form {
-            Section("Nhật ký và Studio") {
+            Section("Thiết kế Studio") {
                 Text("Tệp JSON có cả ảnh riêng tư và chữ trong thiết kế. Chỉ lưu ở nơi bạn tin cậy. Lịch và gia phả dùng tệp riêng.")
                 Button("Tạo bản sao"){Task{await prepare()}}.disabled(busy)
                 Button("Chọn tệp khôi phục"){importing=true}.disabled(busy)
@@ -19,14 +19,14 @@ struct PrivateVault:View {
             }
             if let pack=preview {
                 Section("Xem trước") {
-                    Text("\(pack.notes.count) ngày, \(pack.studio.count) thiết kế trong tệp.")
-                    Text("Giữ nhật ký đã có trên máy và mẫu đã có cùng mã. Chỉ thêm dữ liệu còn thiếu.")
+                    Text("\(pack.studio.count) thiết kế trong tệp.")
+                    Text("Chỉ thêm thiết kế Studio chưa có trên máy.")
                     Button("Thêm vào máy") {Task{await restore(pack)}}.disabled(busy)
                     Button("Hủy"){preview=nil}.disabled(busy)
                 }
             }
         }.navigationTitle("Bản sao riêng tư")
-        .fileExporter(isPresented:$exporting,document:file,contentType:.json,defaultFilename:"ViePN-NhatKy-Studio"){r in
+        .fileExporter(isPresented:$exporting,document:file,contentType:.json,defaultFilename:"ViePN-Studio"){r in
             file=VaultFile(bytes:Data())
             switch r {case .success:status="Đã xuất tệp.";case .failure(let e):status=e.localizedDescription}
         }
@@ -58,7 +58,6 @@ struct PrivateVault:View {
 }
 struct PrivateArchive:Codable {
     var version=1
-    var notes:[Int:DiaryNote]=[:]
     var studio:[StudioWork]=[]
     static var root:URL{URL.documentsDirectory}
     static var catalog:URL{root.appendingPathComponent("BoSuuTap-2.json")}
@@ -71,15 +70,10 @@ struct PrivateArchive:Codable {
     static func collect() throws ->Data {
         var pack=Self()
         pack.studio=try works()
-        for url in try FileManager.default.contentsOfDirectory(at:root,includingPropertiesForKeys:nil) {
-            let name=url.lastPathComponent
-            guard name.hasPrefix("NhatKy-"),name.hasSuffix(".json"),let i=Int(name.dropFirst(7).dropLast(5)),Day.range.contains(i) else{continue}
-            pack.notes[i]=try JSONDecoder().decode(DiaryNote.self,from:Data(contentsOf:url))
-        }
         return try JSONEncoder().encode(pack)
     }
     func valid()->Bool {
-        guard version==1,notes.keys.allSatisfy({Day.range.contains($0)}),Set(studio.map{$0.id}).count==studio.count else{return false}
+        guard version==1,Set(studio.map{$0.id}).count==studio.count else{return false}
         for w in studio {
             guard (0..<(300+PaperScene.originals.count)).contains(w.backdrop),(0...30).contains(w.frame),Day.range.contains(w.day),
                   w.layers.count<=16,Set(w.layers.map{$0.id}).count==w.layers.count else{return false}
@@ -101,19 +95,11 @@ struct PrivateArchive:Codable {
         return pack
     }
     func addMissing()throws->String {
-        var count=0
         let saved=try Self.works()
         let existing=Set(saved.map{$0.id})
         let new=studio.filter{!existing.contains($0.id)}
         if !new.isEmpty {try JSONEncoder().encode(saved+new).write(to:Self.catalog,options:[.atomic,.completeFileProtection])}
-        for (id,note) in notes {
-            let path=Self.root.appendingPathComponent("NhatKy-\(id).json")
-            if !FileManager.default.fileExists(atPath:path.path){
-                try JSONEncoder().encode(note).write(to:path,options:[.withoutOverwriting,.completeFileProtection])
-                count+=1
-            }
-        }
-        return "Đã thêm \(count) ngày và \(new.count) thiết kế."
+        return "Đã thêm \(new.count) thiết kế."
     }
 }
 private struct VaultFile:FileDocument {

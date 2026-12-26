@@ -171,17 +171,14 @@ struct Today:View {
                 MorningBrief(day:x).riseIntoView(0.04).zIndex(2)
                 HStack {
                     NavigationLink {VietHelper().toolbar(.visible,for:.navigationBar)} label:{Label("Hỏi ViePN",systemImage:"sparkles")}
-                    Spacer()
-                    NavigationLink {LifeGarden().toolbar(.visible,for:.navigationBar)} label:{Label("Khu vườn",systemImage:"leaf.fill")}
-                    Spacer()
-                    NavigationLink {DiaryPage().toolbar(.visible,for:.navigationBar)} label:{Label("Nhật ký",systemImage:"book.closed")}
+
                 }.font(.subheadline.bold()).buttonStyle(.plain).padding(.vertical,7)
                 NavigationLink {AlbumTimeline().toolbar(.visible,for:.navigationBar)} label:{
                     HStack(spacing:12) {
-                        Image(systemName:"tree.fill").font(.title2).foregroundStyle(wheat)
+                        Image("MemoryTree").resizable().scaledToFit().frame(width:46,height:46)
                         VStack(alignment:.leading) {
                             Text("Album Timeline").font(.headline)
-                            Text("Cây kỷ niệm của bạn").font(.caption)
+                            Text("Xem ảnh và chăm cây kỷ niệm").font(.caption)
                         }
                         Spacer()
                         Image(systemName:"chevron.right")

@@ -307,9 +307,9 @@ struct Settings:View {
                 NavigationLink {LayerStudio()} label:{ArtRow(art:"Palette",title:"Studio nhiều lớp",subtitle:"Tách nền, ghép chữ, sticker và 12 con giáp")}
                 NavigationLink {LockStudio(selected:b.day,events:b.events)} label:{ArtRow(art:"Tiles",title:"Màn hình khóa",subtitle:"Hình nền toàn màn hình và widget")}
                 NavigationLink("Gia phả"){Lineage()}
-                NavigationLink("Khu vườn và báo cáo"){LifeGarden()}
+
                 NavigationLink {AlbumTimeline()} label:{Label("Album Timeline",systemImage:"tree.fill")}
-                NavigationLink("Nhật ký và tâm trạng"){DiaryPage()}
+
                 Toggle("Hiệu ứng chuyển động",isOn:$motion)
                 MotionControls()
                 ArtRow(art:"Palette",title:"Diện mạo")
@@ -327,7 +327,7 @@ struct Settings:View {
                 Text("Nhấn giữ màn hình chính, chọn thêm tiện ích rồi tìm ViePN Plus. Nhấn giữ widget để chọn kiểu lịch. Bản có widget cần giữ tiện ích khi ký IPA.")
             }
             Section("Dữ liệu trên iPhone") {
-                NavigationLink("Sao lưu nhật ký và Studio"){PrivateVault()}
+                NavigationLink("Sao lưu Studio"){PrivateVault()}
                 NavigationLink("Đối chiếu lịch · iCloud Drive"){CalendarExchange()}
                 if !b.events.isEmpty { ShareLink(item:b.path){ArtRow(art:"Backup",title:"Sao lưu sự kiện")} }
                 Button {importing = true} label:{ArtRow(art:"Archive",title:"Nhập bản sao JSON")}
