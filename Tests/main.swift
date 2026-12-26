@@ -100,3 +100,19 @@ let savedCare=try! JSONEncoder().encode(careTest)
 let restoredCare=try! JSONDecoder().decode(TreeCare.self,from:savedCare)
 precondition(restoredCare==careTest && restoredCare.species==6 && restoredCare.blooms==19)
 print("Tree care visits, daily tasks, rewards, unlocks and persistence passed")
+
+for kind in 0..<3 {
+    var buddy=ViePet(kind:kind)
+    let t=buddy.touched
+    precondition(buddy.care(0,t) && !buddy.care(0,t))
+    precondition(buddy.care(1,t) && buddy.art=="VieBuddy"+String(kind*3+1))
+    precondition(buddy.care(2,t) && !buddy.care(1,t))
+    precondition(buddy.asleep && buddy.at(t.addingTimeInterval(1800)).energy==100)
+    precondition(buddy.at(t.addingTimeInterval(86400)).food==0)
+    let data=try! JSONEncoder().encode(buddy)
+    let copy=try! JSONDecoder().decode(ViePet.self,from:data)
+    precondition(copy==buddy && copy.points==3 && copy.art=="VieBuddy"+String(kind*3+2))
+    for i in 1...7 {precondition(buddy.care(0,t.addingTimeInterval(Double(i)*1800)))}
+    precondition(buddy.level==2)
+}
+print("Pet care, cooldowns, naps, poses, levels and saved state passed")

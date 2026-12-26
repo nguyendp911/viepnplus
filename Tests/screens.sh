@@ -40,11 +40,11 @@ test -s "$data/Documents/AlbumReady"
 echo "Album timeline import, edit, thumbnail, reload and removal passed"
 sleep 6
 xcrun simctl io "$UDID" screenshot "Screens/AlbumTimeline.png"
-for tab in 18 0 1 2 3 4 5 6 7 8 9; do
+for tab in 19 18 0 1 2 3 4 5 6 7 8 9; do
   SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
   if [ "$tab" = 5 ]; then sleep 42; elif [ "$tab" = 9 ]; then sleep 15; else sleep 5; fi
   xcrun simctl io "$UDID" screenshot "Screens/$tab.png"
-  if [ "$tab" != 9 ] && [ "$tab" != 18 ]; then continue; fi
+  if [ "$tab" != 9 ] && [ "$tab" != 18 ] && [ "$tab" != 19 ]; then continue; fi
   sips -Z 810 -s format jpeg -s formatOptions 70 "Screens/$tab.png" --out "$RUNNER_TEMP/frame.jpg" >/dev/null
   echo "SHOT$tab"
   base64 -i "$RUNNER_TEMP/frame.jpg" -b 240

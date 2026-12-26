@@ -1,0 +1,189 @@
+import ActivityKit
+import SwiftUI
+
+struct PetRoom:View {
+    @Environment(\.scenePhase) private var phase
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    @State private var pet=PetHome.read(PetHome.selected)
+    @State private var draft=""
+    @State private var message=""
+    @State private var busy=false
+    @State private var until:Date?
+    @State private var bounce=false
+    @AppStorage("pet.walkMinutes") private var minutes=60
+    private var embedded:Bool {
+        guard let path=Bundle.main.builtInPlugInsURL else{return false}
+        return FileManager.default.fileExists(atPath:path.appendingPathComponent("LichViet.appex").path)
+    }
+    private func refresh() {
+        pet=PetHome.read(PetHome.selected)
+        until=Activity<PetWalk>.activities.first(where:{$0.attributes.end>Date()})?.attributes.end
+    }
+    private func save(_ p:ViePet,select:Bool=false){
+        guard !busy else{return}
+        busy=true
+        message=""
+        Task {
+            await PetHome.save(p,select:select)
+            refresh()
+            draft=pet.name
+            busy=false
+        }
+    }
+    private func tend(_ i:Int){
+        var p=PetHome.read(pet.kind)
+        guard p.care(i,Date()) else{return}
+        save(p)
+        if !reduced {
+            withAnimation(.spring(duration:0.3)){bounce=true}
+            Task {
+                try? await Task.sleep(for:.milliseconds(360))
+                withAnimation(.spring(duration:0.45)){bounce=false}
+            }
+        }
+    }
+    private func session(_ start:Bool){
+        guard !busy else{return}
+        busy=true
+        message=""
+        Task {
+            defer{refresh();busy=false}
+            for live in Activity<PetWalk>.activities {
+                if !start || live.attributes.end<=Date() {
+                    await live.end(nil,dismissalPolicy:.immediate)
+                } else {return}
+            }
+            guard start else{return}
+            guard embedded else{message="Cần cài bản ViePNPlus.ipa có tiện ích.";return}
+            guard ActivityAuthorizationInfo().areActivitiesEnabled else{
+                message="Hãy cho phép Hoạt động trực tiếp của ViePN Plus trong Cài đặt."
+                return
+            }
+            let now=Date()
+            let end=now.addingTimeInterval(Double(minutes)*60)
+            let p=pet.at(now)
+            let attrs=PetWalk(start:now,end:end)
+            do {
+                _ = try Activity<PetWalk>.request(attributes:attrs,content:ActivityContent(state:PetWalk.ContentState(pet:p),staleDate:PetHome.nextRefresh(p,end:end)),pushType:nil)
+            } catch {message="Không thể bắt đầu phiên. "+error.localizedDescription}
+        }
+    }
+    private func stat(_ title:String,_ score:Int,_ tint:Color)->some View {
+        VStack(alignment:.leading,spacing:5){
+            Text(title).font(.caption)
+            Text(String(score)).bold().monospacedDigit()
+            ProgressView(value:Double(score),total:100).tint(tint)
+        }.frame(maxWidth:.infinity)
+    }
+    private func portrait(_ p:ViePet)->some View {
+        VStack(spacing:8) {
+            HStack {
+                Text(p.name).font(titleFace(25)).lineLimit(1)
+                Spacer()
+                Label("Cấp \(p.level)",systemImage:"heart.fill").font(.subheadline.bold()).foregroundStyle(wheat)
+            }
+            PetPortrait(pet:p,side:135).offset(y:bounce ? -12:0)
+                .rotationEffect(.degrees(bounce ? 7:0))
+            Text(p.message).font(.headline)
+            if let end=p.nap {
+                HStack {Text("Thức dậy sau");Text(end,style:.timer).monospacedDigit()}.font(.caption)
+            }
+            HStack(spacing:18) {
+                stat("Độ no",p.food,.orange)
+                stat("Niềm vui",p.joy,.pink)
+                stat("Năng lượng",p.energy,.mint)
+            }
+        }.foregroundStyle(.white).padding(16).background {
+            Image("Harbor").resizable().scaledToFill().overlay(pine.opacity(0.67))
+        }.clipShape(RoundedRectangle(cornerRadius:24))
+    }
+    private func actions(_ p:ViePet,_ now:Date)->some View {
+        HStack {
+            ForEach(0..<3,id:\.self){i in
+                Button {tend(i)}label:{
+                    VStack(spacing:5){
+                        Image(systemName:ViePet.icons[i]).font(.title3)
+                        Text(ViePet.verbs[i]).font(.footnote.bold())
+                        if let last=p.last[i],last.addingTimeInterval(1800)>now {
+                            Text(last.addingTimeInterval(1800),style:.timer).monospacedDigit().font(.caption2)
+                        }
+                    }.frame(maxWidth:.infinity,minHeight:65).background(pine.opacity(0.09),in:RoundedRectangle(cornerRadius:15))
+                }.accessibilityIdentifier("pet.action.\(i)").disabled(!p.allowed(i,now) || busy)
+            }
+        }.buttonStyle(.borderless).tint(pine)
+    }
+    private var choices:some View {
+        HStack {
+            ForEach(0..<3,id:\.self){i in
+                Button {save(PetHome.read(i),select:true)} label:{
+                    HStack(spacing:3){
+                        PetPortrait(pet:ViePet(kind:i),side:30)
+                        Text(ViePet.species[i]).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.7)
+                    }.frame(maxWidth:.infinity,minHeight:44)
+                        .background(pet.kind==i ? wheat.opacity(0.7):pine.opacity(0.06),in:Capsule())
+                }.accessibilityIdentifier("pet.kind.\(i)").disabled(busy)
+            }
+        }.buttonStyle(.plain)
+    }
+    private func walk(_ now:Date)->some View {
+        VStack(alignment:.leading,spacing:10) {
+            Label("Dynamic Island & màn hình khóa",systemImage:"pawprint.fill").font(.headline)
+            if let until=until,until>now {
+                Text("Đồng hành đến "+until.formatted(date:.omitted,time:.shortened))
+                Button("Kết thúc phiên",role:.destructive){session(false)}.buttonStyle(.bordered)
+            } else {
+                Picker("Thời lượng",selection:$minutes){
+                    ForEach([15,30,60,120,240,480],id:\.self){i in
+                        Text(i<60 ? "\(i) phút":"\(i/60) giờ").tag(i)
+                    }
+                }.pickerStyle(.menu)
+                Button {session(true)}label:{
+                    Label("Bắt đầu đồng hành",systemImage:"play.fill").frame(maxWidth:.infinity)
+                }.buttonStyle(.borderedProminent).tint(pine).accessibilityIdentifier("pet.start")
+            }
+            if !message.isEmpty {Text(message).font(.footnote).foregroundStyle(vermilion)}
+            Text("Nhấn giữ Dynamic Island để chăm bé. Chạm ảnh bé để mở ViePN. Tên bé sẽ hiện trên màn hình khóa.").font(.caption)
+            if !embedded {Text("Bản Core chỉ hỗ trợ chăm bé trong app.").font(.caption.bold())}
+            else if PetHome.shared==nil {
+                Text("Để đồng bộ widget, app và tiện ích cần ký cùng App Group.").font(.caption.bold())
+            } else {
+                Text("Thêm widget “Thú cưng ViePN” trên màn hình chính hoặc màn hình khóa để gặp bé ngoài phiên.").font(.caption)
+            }
+        }.disabled(busy).tile()
+    }
+    var body:some View {
+        ScrollView {
+            TimelineView(.periodic(from:.now,by:15)){tick in
+                let p=pet.at(max(tick.date,pet.touched))
+                VStack(spacing:13) {
+                    choices
+                    portrait(p)
+                    actions(p,tick.date)
+                    HStack {
+                        TextField("Tên thú cưng",text:$draft).textFieldStyle(.roundedBorder)
+                            .onChange(of:draft){_,v in if v.count>14 {draft=String(v.prefix(14))}}
+                        Button("Đổi tên"){
+                            var copy=pet
+                            copy.nickname=draft.trimmingCharacters(in:.whitespacesAndNewlines)
+                            save(copy)
+                        }.disabled(busy || draft==pet.name)
+                    }
+                    walk(tick.date)
+                    Text("\(p.points%10)/10 tim để lên cấp tiếp theo. Mỗi lần chăm được 1 tim. Mỗi hoạt động cách nhau 30 phút. Bé ngủ 30 phút để hồi đầy năng lượng. Chơi cần 10 điểm no và 15 năng lượng.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }.padding()
+            }
+        }.paper().navigationTitle("Thú cưng").navigationBarTitleDisplayMode(.inline)
+        .onAppear {refresh();draft=pet.name}
+        .onChange(of:phase){_,value in if value == .active {refresh()}}
+        .onReceive(NotificationCenter.default.publisher(for:UserDefaults.didChangeNotification)){_ in
+            let p=PetHome.read(PetHome.selected)
+            if p != pet {pet=p}
+        }
+        .task(id:until) {
+            guard let target=until else{return}
+            do {try await Task.sleep(for:.seconds(max(0,target.timeIntervalSinceNow)))} catch{return}
+            if !Task.isCancelled && until==target {session(false)}
+        }
+    }
+}

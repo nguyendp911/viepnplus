@@ -96,6 +96,7 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
 struct Home:View {
     @EnvironmentObject var b:Book
     @Environment(\.scenePhase) var phase
+    @State private var showPet=false
     @State var last = Day.today
     var body:some View {
         TabView(selection:$b.tab) {
@@ -112,6 +113,7 @@ struct Home:View {
                 case "6": RiteReader(r:Rite.all[3],x:.today)
                 case "7": SeasonGuide(x:.today)
                 case "8": ShortcutExchange()
+                case "19": PetRoom()
                 case "18": TodayCardProof()
                 case "17": AlbumTimeline(showcase:true)
                 case "16": LayerStudio().task{checkVersionTwo()}
@@ -124,10 +126,16 @@ struct Home:View {
             if let tab = ProcessInfo.processInfo.environment["PREVIEW_TAB"].flatMap(Int.init), tab<5 { b.tab = tab }
         }
         #endif
+        .sheet(isPresented:$showPet) {
+            NavigationStack {PetRoom().toolbar{
+                ToolbarItem(placement:.cancellationAction){Button("Đóng"){showPet=false}}
+            }}
+        }
         .sheet(item:$b.edit) { Editor(item:$0) }
         .alert("ViePN Plus",isPresented:Binding(get:{!b.error.isEmpty},set:{_ in b.error = ""})) { Button("Đóng"){} } message:{Text(b.error)}
         .onOpenURL { url in
             guard url.scheme == "viepn" else { return }
+            if url.host == "pet" {showPet=true;return}
             if url.host == "agenda" {
                 b.tab = 2
                 b.day = .today

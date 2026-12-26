@@ -58,6 +58,22 @@ final class TodayButtons:XCTestCase {
         app.buttons["Xem toàn màn hình"].firstMatch.tap()
         XCTAssertTrue(app.buttons["album.closeLarge"].firstMatch.waitForExistence(timeout:20))
     }
+    @MainActor func testPet() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="19"
+        app.launch()
+        let rabbit=app.buttons["pet.kind.2"]
+        XCTAssertTrue(rabbit.waitForExistence(timeout:45))
+        rabbit.tap()
+        XCTAssertTrue(app.staticTexts["Bông · Cấp 1"].exists || app.staticTexts["Bông"].waitForExistence(timeout:20))
+        for i in 0..<3 {
+            let button=app.buttons["pet.action.\(i)"]
+            XCTAssertTrue(button.waitForExistence(timeout:20))
+            button.tap()
+            XCTAssertFalse(button.isEnabled)
+        }
+        XCTAssertTrue(app.staticTexts["Đang ngủ ngon"].waitForExistence(timeout:15))
+    }
     @MainActor func testPhotos() {
         let app = open("home.photos")
         XCTAssertTrue(app.buttons["Đổi tranh"].waitForExistence(timeout:15))

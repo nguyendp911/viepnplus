@@ -141,6 +141,13 @@ struct Today:View {
                 MorningBrief(day:x).riseIntoView(0.04).zIndex(2)
                 HStack {
                     NavigationLink {VietHelper().toolbar(.visible,for:.navigationBar)} label:{Label("Hỏi ViePN",systemImage:"sparkles")}
+                    Spacer()
+                    NavigationLink {PetRoom().toolbar(.visible,for:.navigationBar)} label:{
+                        HStack(spacing:5) {
+                            Image("VieBuddy0").resizable().scaledToFit().frame(width:34,height:34)
+                            Text("Thú cưng")
+                        }.padding(.horizontal,12).frame(minHeight:44).background(wheat.opacity(0.42),in:Capsule())
+                    }.accessibilityIdentifier("home.pet")
 
                 }.font(.subheadline.bold()).buttonStyle(.plain).padding(.vertical,7)
                 NavigationLink {AlbumTimeline().toolbar(.visible,for:.navigationBar)} label:{

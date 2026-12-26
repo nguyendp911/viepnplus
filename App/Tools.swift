@@ -260,6 +260,9 @@ struct Tools:View {
                         }.buttonStyle(PressDepth())
                     }
                 }
+                NavigationLink {PetRoom()} label:{
+                    ArtRow(art:"VieBuddy1",title:"Thú cưng",subtitle:"Dynamic Island · Màn hình khóa").tile()
+                }.buttonStyle(.plain)
                 NavigationLink {WidgetGallery(day:x)} label:{
                     HStack {
                         ArtRow(art:"Tiles",title:"Kho widget",subtitle:"Xem thử màn hình chính và màn hình khóa")
@@ -322,6 +325,7 @@ struct Settings:View {
                 if !wall.isEmpty {Button("Bỏ ảnh cá nhân"){wall = Data()}}
             }
             Section {
+                NavigationLink {PetRoom()} label:{Label("Thú cưng",systemImage:"pawprint.fill")}
                 NavigationLink("Widget & trực tiếp"){IslandPanel()}
                 NavigationLink {WidgetGallery(day:b.day)} label:{ ArtRow(art:"Tiles",title:"Kho widget",subtitle:"Lịch Việt · Xem mẫu và cách cài") }
                 Text("Nhấn giữ màn hình chính, chọn thêm tiện ích rồi tìm ViePN Plus. Nhấn giữ widget để chọn kiểu lịch. Bản có widget cần giữ tiện ích khi ký IPA.")

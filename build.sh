@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 python3 Tests/generate.py
-swiftc -O Shared/Day.swift Shared/Planning.swift App/TreeCare.swift Tests/main.swift -o /tmp/viepn-tests
+swiftc -O Shared/Day.swift Shared/Planning.swift App/TreeCare.swift Shared/PetModel.swift Tests/main.swift -o /tmp/viepn-tests
 /tmp/viepn-tests
 sips -z 1024 1024 Icon.png --out App/Assets.xcassets/AppIcon.appiconset/Icon.png
 swift Tests/Artwork.swift
