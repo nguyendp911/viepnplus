@@ -5,7 +5,6 @@ struct MemoryCanopy:View {
     let today:Int
     let motion:Bool
     let action:(Int)->Void
-    @State private var recent:Int?
     @State private var rules=false
     private static let positions:[(CGFloat,CGFloat)]=[
         (0.49,0.19),(0.22,0.36),(0.76,0.32),(0.37,0.4),(0.88,0.46),(0.62,0.1),
@@ -14,32 +13,111 @@ struct MemoryCanopy:View {
         (0.14,0.35),(0.54,0.07),(0.31,0.32),(0.69,0.34),(0.39,0.15),(0.19,0.48),
         (0.92,0.39),(0.64,0.28),(0.47,0.36),(0.81,0.27),(0.07,0.4),(0.69,0.14)
     ]
+    @Environment(\.scenePhase) private var phase
+    @State private var gust=Date.distantPast
+    @State private var reward=Date.distantPast
+    @State private var starts=[Date.distantPast,Date.distantPast,Date.distantPast]
+    @State private var onScreen=true
+    private var running:Bool {motion && phase == .active && onScreen}
     private var tree:some View {
-        ZStack {
-            Image("MemoryTree").resizable().scaledToFit()
-            ForEach(0..<min(care.blooms,Self.positions.count),id:\.self){ i in
-                let p=Self.positions[i]
-                Image(TreeCare.flowers[i%care.species]).resizable().scaledToFit()
-                    .frame(width:i<10 ? 20:14,height:i<10 ? 20:14)
-                    .rotationEffect(.degrees(Double(i*47)))
-                    .position(x:p.0*164,y:p.1*164)
-                    .transition(motion ? .scale.combined(with:.opacity):.identity)
+        Button {
+            if motion {gust=Date()} else {rules=true}
+        } label:{
+            ZStack {
+                Image("MemoryTree").resizable().scaledToFit()
+                TimelineView(.animation(minimumInterval:1.0/24.0,paused:!running)){ tick in
+                    Canvas { context,_ in
+                        render(context,tick.date)
+                    }
+                }
+            }.frame(width:164,height:164).contentShape(Rectangle())
+        }.buttonStyle(.plain)
+        .accessibilityLabel(motion ? "Chạm cây để tung cánh hoa":"Thông tin cây")
+        .accessibilityIdentifier("tree.canopy")
+        .onAppear{onScreen=true}
+        .onDisappear{onScreen=false}
+        .onChange(of:care.blooms){a,b in if b>a && motion {reward=Date()}}
+    }
+    // Draw only transparent image sprites. Each twig pivots at its own stem.
+    private func render(_ ctx:GraphicsContext,_ now:Date) {
+        func sprite(_ name:String,_ x:Double,_ y:Double,_ size:Double,_ angle:Double=0,_ alpha:Double=1,_ pivot:Double=0.5) {
+            guard alpha>0 && size>0 else{return}
+            var layer=ctx
+            layer.opacity=min(1,alpha)
+            layer.translateBy(x:x,y:y)
+            layer.rotate(by:.degrees(angle))
+            layer.draw(Image(name),in:CGRect(x:-size/2,y:-size*pivot,width:size,height:size))
+        }
+        let time=running ? now.timeIntervalSinceReferenceDate:0
+        let tap=running ? now.timeIntervalSince(gust):100
+        let bloom=running ? now.timeIntervalSince(reward):100
+        let breeze=running ? sin(time*1.9)+0.35*sin(time*3.7):0
+        let shake=tap<1.8 ? 24*sin(12*tap)*exp(-2*tap):0
+        let tips:[(Double,Double,Double)]=[(22,70,-52),(38,45,-29),(62,31,-20),(87,24,6),(107,38,33),(130,55,46),(145,78,50),(97,64,25),(53,79,-34)]
+        for (i,p) in tips.enumerated() {
+            let local=running ? 7*sin(time*2.6+Double(i)):0
+            sprite("TreeTip"+String(i%3+1),p.0,p.1,31,p.2+local+9*breeze+shake,1,0.92)
+        }
+        let n=min(care.blooms,Self.positions.count)
+        for i in 0..<n {
+            let p=Self.positions[i]
+            let x=Double(p.0)*164 + breeze + shake*0.15
+            let y=Double(p.1)*164
+            let size:Double=i<10 ? 22:15
+            let fresh=i==n-1 && bloom<1.8
+            if fresh {sprite("PeachBud",x,y,22,0,1-bloom*1.7)}
+            let growth=fresh ? max(0,1-exp(-3*bloom)*cos(7*bloom)):1
+            sprite(TreeCare.flowers[i%care.species],x,y,size*growth,Double(i*47)+breeze*6+shake)
+        }
+        if running {
+            for i in 0..<4 {
+                let u=(time/5.2+Double(i)*0.25).truncatingRemainder(dividingBy:1)
+                let x=28+Double(i)*32+14*sin(7*u+Double(i))
+                sprite(i%2==0 ? "PinkPetal":"SunPetal",x,42+118*u,11,u*345,sin(u * .pi))
             }
-            if !care.done(2,on:today) {
-                Image("FallenLeaves").resizable().scaledToFit().frame(width:36).offset(x:42,y:65)
+            let burst=min(tap,bloom)
+            if burst<1.9 {
+                for i in 0..<16 {
+                    let u=max(0,(burst-Double(i%4)*0.06)/1.7)
+                    let a=Double(i)*2.4
+                    let x=82+cos(a)*(18+62*u)
+                    let y=51+sin(a)*(15+46*u)+96*u*u-39*u
+                    sprite(i%2==0 ? "PinkPetal":"SunPetal",x,y,14,a*90+u*380,4*u*(1-u))
+                }
             }
-            if let recent=recent,recent != 2 {
-                Image(TreeCare.tools[recent]).resizable().scaledToFit().frame(width:50)
-                    .rotationEffect(.degrees(recent==0 ? 28:0)).offset(x:-50,y:42)
-                    .transition(motion ? .scale.combined(with:.opacity):.identity)
+        }
+        if !care.done(2,on:today) {sprite("FallenLeaves",124,147,36)}
+        guard running else{return}
+        for task in 0..<3 {
+            let t=now.timeIntervalSince(starts[task])
+            guard t>=0 && t<2.2 else{continue}
+            if task==2 {
+                for j in 0..<5 {
+                    let u=max(0,(t-Double(j)*0.09)/1.7)
+                    let x=125-110*u+Double(j*4)+10*sin(8*u)
+                    let y=148-88*sin(u * .pi)-Double(j)*7*u
+                    sprite("GoldLeaf",x,y,22,u*440+Double(j*35),1-u*u)
+                }
+            } else {
+                let water=task==0
+                let fade=min(t*6,(2.2-t)*3)
+                sprite(TreeCare.tools[task],water ? 24:132,96,48,water ? 27:-32,fade)
+                for j in 0..<18 {
+                    let u=(t-Double(j)*0.077)/0.68
+                    guard u>0 && u<1 else{continue}
+                    let spread=Double(j%5)*5
+                    let x=water ? 45+(9+spread)*u:117-(8+spread)*u
+                    let y=water ? 98+49*u*u:89+58*u*u
+                    sprite(water ? "BlueDrop":"SoilGrain",x,y,water ? 11:8,water ? -20:0,1-u*u*u)
+                }
             }
-        }.frame(width:164,height:164).accessibilityHidden(true)
+        }
     }
     private func taskButton(_ i:Int)->some View {
         let done=care.done(i,on:today)
         return Button {
             withAnimation(motion ? .spring(duration:0.5):nil){
-                recent=i
+                starts[i]=Date()
                 action(i)
             }
         } label:{
@@ -62,6 +140,7 @@ struct MemoryCanopy:View {
                     Button {rules=true} label:{Label("Cây kỷ niệm",systemImage:"info.circle").font(.subheadline.bold())}
                     Text("\(care.blooms) hoa").font(.system(.title2,design:.serif).bold())
                     Text("\(care.days) ngày ghé thăm").font(.caption)
+                    if motion {Text("Chạm cây để tung hoa").font(.caption2.italic())}
                     ProgressView(value:Double(care.completed(today)),total:3).tint(pine)
                     Text(care.completed(today)==3 ? "Đã nhận hoa thưởng" : "Chăm cây \(care.completed(today))/3 · +1 hoa").font(.caption.bold())
                 }.frame(maxWidth:.infinity,alignment:.leading)
@@ -69,11 +148,6 @@ struct MemoryCanopy:View {
             HStack { ForEach(0..<3,id:\.self){i in taskButton(i)} }
         }.padding(10).foregroundStyle(pine)
         .background(LinearGradient(colors:[Color(red:0.98,green:0.95,blue:0.83),Color(red:0.82,green:0.92,blue:0.82)],startPoint:.topLeading,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:22))
-        .task(id:recent){
-            guard recent != nil else{return}
-            do {try await Task.sleep(for:.seconds(1.6))} catch{return}
-            withAnimation(motion ? .easeOut:nil){recent=nil}
-        }
         .alert("Cây kỷ niệm",isPresented:$rules){
             Button("Đã hiểu"){}
         }message:{

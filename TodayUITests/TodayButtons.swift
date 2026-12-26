@@ -18,6 +18,7 @@ final class TodayButtons:XCTestCase {
         let play=app.buttons["album.play"]
         XCTAssertTrue(play.waitForExistence(timeout:60))
         XCTAssertTrue(app.buttons["album.past"].exists)
+        app.buttons["tree.canopy"].tap()
         for i in 0..<3 {
             let task=app.buttons["tree.task.\(i)"]
             XCTAssertTrue(task.waitForExistence(timeout:20))

@@ -21,6 +21,7 @@ import SwiftUI
     package.studio[0].layers[0].art=99999
     precondition(!package.valid())
     for name in TreeCare.flowers+TreeCare.tools+["MemoryTree"] {precondition(UIImage(named:name) != nil)}
+    for name in ["TreeTip1","TreeTip2","TreeTip3","PinkPetal","SunPetal","GoldLeaf","BlueDrop","SoilGrain","PeachBud"] {precondition(UIImage(named:name) != nil)}
     for i in [0,59,119] {
         autoreleasepool {
             var model=presets[i]
