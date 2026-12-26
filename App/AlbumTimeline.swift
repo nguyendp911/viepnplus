@@ -545,7 +545,11 @@ private struct MemoryShow:View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scene
     @State private var index=0
+    #if targetEnvironment(simulator)
+    @State private var paused=ProcessInfo.processInfo.environment["TEST_PAUSED_REEL"]=="1"
+    #else
     @State private var paused=false
+    #endif
     @State private var ended=false
     @AppStorage("timelineSeconds") private var seconds=5
     private var current:TreePhoto {reel.photos[index]}

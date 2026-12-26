@@ -14,6 +14,7 @@ final class TodayButtons:XCTestCase {
     @MainActor func testAlbum() {
         let app=XCUIApplication()
         app.launchEnvironment["PREVIEW_TAB"]="17"
+        app.launchEnvironment["TEST_PAUSED_REEL"]="1"
         app.launch()
         let play=app.buttons["album.play"]
         XCTAssertTrue(play.waitForExistence(timeout:60))
@@ -30,9 +31,14 @@ final class TodayButtons:XCTestCase {
         play.tap()
         let pause=app.buttons["reel.play"]
         XCTAssertTrue(pause.waitForExistence(timeout:25))
-        pause.tap()
+        XCTAssertTrue(app.staticTexts["Mùa vàng trên núi"].waitForExistence(timeout:20))
+        XCTAssertEqual(pause.label,"Tiếp tục")
         app.buttons["reel.next"].tap()
         XCTAssertTrue(app.staticTexts["Bến đêm"].waitForExistence(timeout:15))
+        pause.tap()
+        XCTAssertEqual(pause.label,"Tạm dừng")
+        pause.tap()
+        XCTAssertEqual(pause.label,"Tiếp tục")
         app.buttons["reel.close"].tap()
         let card=app.buttons.matching(identifier:"album.group").firstMatch
         for _ in 0..<3 {
