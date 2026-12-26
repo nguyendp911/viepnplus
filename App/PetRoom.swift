@@ -90,7 +90,7 @@ struct PetRoom:View {
                 stat("Năng lượng",p.energy,.mint)
             }
         }.foregroundStyle(.white).padding(16).background {
-            Image("Harbor").resizable().scaledToFill().overlay(pine.opacity(0.67))
+            Image("Harbor").resizable().scaledToFill().overlay(pine.opacity(0.67)).allowsHitTesting(false).accessibilityHidden(true)
         }.clipShape(RoundedRectangle(cornerRadius:24))
     }
     private func actions(_ p:ViePet,_ now:Date)->some View {
@@ -111,12 +111,16 @@ struct PetRoom:View {
     private var choices:some View {
         HStack {
             ForEach(0..<3,id:\.self){i in
-                Button {save(PetHome.read(i),select:true)} label:{
+                Button {
+                    let next=PetHome.read(i)
+                    PetHome.persist(next,select:true)
+                    save(next,select:true)
+                } label:{
                     HStack(spacing:3){
                         PetPortrait(pet:ViePet(kind:i),side:30)
                         Text(ViePet.species[i]).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.7)
                     }.frame(maxWidth:.infinity,minHeight:44)
-                        .background(pet.kind==i ? wheat.opacity(0.7):pine.opacity(0.06),in:Capsule())
+                        .background(pet.kind==i ? wheat.opacity(0.7):pine.opacity(0.06),in:Capsule()).contentShape(Rectangle())
                 }.accessibilityIdentifier("pet.kind.\(i)").disabled(busy)
             }
         }.buttonStyle(.plain)
@@ -149,10 +153,11 @@ struct PetRoom:View {
     }
     var body:some View {
         ScrollView {
-            TimelineView(.periodic(from:.now,by:15)){tick in
+            VStack(spacing:13) {
+                choices.zIndex(2)
+                TimelineView(.periodic(from:.now,by:15)){tick in
                 let p=pet.at(max(tick.date,pet.touched))
                 VStack(spacing:13) {
-                    choices
                     portrait(p)
                     actions(p,tick.date)
                     HStack {
@@ -167,10 +172,15 @@ struct PetRoom:View {
                     walk(tick.date)
                     Text("\(p.points%10)/10 tim để lên cấp tiếp theo. Mỗi lần chăm được 1 tim. Có thể vuốt ve và ném bóng nhiều lần. Mỗi hoạt động nhận thưởng cách nhau 30 phút. Bé ngủ 30 phút để hồi đầy năng lượng. Chơi cần 10 điểm no và 15 năng lượng.")
                         .font(.footnote).foregroundStyle(.secondary)
-                }.padding()
-            }
+                }
+                }
+            }.padding()
         }.paper().navigationTitle("Thú cưng").navigationBarTitleDisplayMode(.inline)
-        .onAppear {refresh();draft=pet.name}
+        .onAppear {
+            refresh()
+            draft=pet.name
+            if PetHome.store.data(forKey:"pet.v1.\(pet.kind)")==nil {PetHome.persist(pet)}
+        }
         .onChange(of:phase){_,value in if value == .active {refresh()}}
         .onReceive(NotificationCenter.default.publisher(for:UserDefaults.didChangeNotification)){_ in
             guard !busy else{return}

@@ -112,12 +112,11 @@ struct BuddyStage:View {
     }
     var body:some View {
         VStack(spacing:4) {
-            TimelineView(.animation(minimumInterval:1.0/30,paused:!moving)){ tick in
-                VStack(spacing:4) {
-                    Button {stroke()} label:{
-                        Canvas { c,size in render(c,size,tick.date) }
-                            .frame(height:166).contentShape(Rectangle())
-                    }.buttonStyle(.plain)
+            Button {stroke()} label:{
+                TimelineView(.animation(minimumInterval:1.0/30,paused:!moving)){ tick in
+                    Canvas { c,size in render(c,size,tick.date) }
+                }.frame(height:166).contentShape(Rectangle())
+            }.buttonStyle(.plain)
                         .simultaneousGesture(DragGesture(minimumDistance:12).onChanged{v in
                             let dx=v.translation.width
                             guard abs(dx)>abs(v.translation.height) else{return}
@@ -126,12 +125,11 @@ struct BuddyStage:View {
                         }.onEnded{v in
                             if abs(v.translation.width)>abs(v.translation.height){stroke()}
                         })
-                        .accessibilityElement(children:.ignore)
                         .accessibilityLabel("Vuốt ve "+pet.name)
                         .accessibilityIdentifier("pet.stroke")
 
-                    Text(caption(tick.date.timeIntervalSince(reaction))).font(.headline).lineLimit(1).minimumScaleFactor(0.78)
-                }
+            TimelineView(.periodic(from:.now,by:0.5)){tick in
+                Text(caption(tick.date.timeIntervalSince(reaction))).font(.headline).lineLimit(1).minimumScaleFactor(0.78)
             }
             if !pet.asleep {
                 HStack {

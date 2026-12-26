@@ -14,10 +14,10 @@ struct PetWalk:ActivityAttributes {
 enum PetHome {
     static let group="group.vn.nguyendp911.viepnplus"
     static let widget="ViePetWidget"
-    static var shared:UserDefaults? {
+    static let shared:UserDefaults? = {
         guard FileManager.default.containerURL(forSecurityApplicationGroupIdentifier:group) != nil else{return nil}
         return UserDefaults(suiteName:group)
-    }
+    }()
     static func nextRefresh(_ p:ViePet,end:Date)->Date {
         let now=Date()
         let times=p.last.values.map{$0.addingTimeInterval(1800)}.filter{$0>now}
@@ -33,10 +33,13 @@ enum PetHome {
         if let bytes=store.data(forKey:"pet.v1.\(kind)"),let pet=try? JSONDecoder().decode(ViePet.self,from:bytes),pet.kind==kind {return pet}
         return ViePet(kind:kind)
     }
-    @MainActor static func save(_ pet:ViePet,select:Bool=false) async {
+    @MainActor static func persist(_ pet:ViePet,select:Bool=false) {
         let db=store
         if select {db.set(pet.kind,forKey:"pet.selected")}
         if let data=try? JSONEncoder().encode(pet) {db.set(data,forKey:"pet.v1.\(pet.kind)")}
+    }
+    @MainActor static func save(_ pet:ViePet,select:Bool=false) async {
+        persist(pet,select:select)
         WidgetCenter.shared.reloadTimelines(ofKind:widget)
         for live in Activity<PetWalk>.activities where live.attributes.end>Date() {
             let current=read(selected)

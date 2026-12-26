@@ -68,9 +68,12 @@ final class TodayButtons:XCTestCase {
         app.launch()
         let rabbit=app.buttons["pet.kind.2"]
         XCTAssertTrue(rabbit.waitForExistence(timeout:45))
+        XCTAssertTrue(rabbit.isHittable)
         rabbit.tap()
         expectLabel(app.staticTexts["pet.nickname"],"Bông")
-        app.buttons["pet.stroke"].tap()
+        let stroke=app.descendants(matching:.any).matching(identifier:"pet.stroke").firstMatch
+        XCTAssertTrue(stroke.waitForExistence(timeout:15))
+        stroke.tap()
         XCTAssertTrue(app.staticTexts["73"].waitForExistence(timeout:15))
         for i in 0..<3 {
             let button=app.buttons["pet.action.\(i)"]
