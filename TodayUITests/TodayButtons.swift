@@ -11,6 +11,10 @@ final class TodayButtons:XCTestCase {
         button.tap()
         return app
     }
+    @MainActor private func expectLabel(_ element:XCUIElement,_ label:String) {
+        let check=XCTNSPredicateExpectation(predicate:NSPredicate(format:"label == %@",label),object:element)
+        XCTAssertEqual(XCTWaiter.wait(for:[check],timeout:30),.completed,"Expected "+label+" but saw "+element.label)
+    }
     @MainActor func testAlbum() {
         let app=XCUIApplication()
         app.launchEnvironment["PREVIEW_TAB"]="17"
@@ -32,13 +36,13 @@ final class TodayButtons:XCTestCase {
         let pause=app.buttons["reel.play"]
         XCTAssertTrue(pause.waitForExistence(timeout:25))
         XCTAssertTrue(app.staticTexts["Mùa vàng trên núi"].waitForExistence(timeout:20))
-        XCTAssertEqual(pause.label,"Tiếp tục")
+        expectLabel(pause,"Tiếp tục")
         app.buttons["reel.next"].tap()
         XCTAssertTrue(app.staticTexts["Bến đêm"].waitForExistence(timeout:15))
         pause.tap()
-        XCTAssertEqual(pause.label,"Tạm dừng")
+        expectLabel(pause,"Tạm dừng")
         pause.tap()
-        XCTAssertEqual(pause.label,"Tiếp tục")
+        expectLabel(pause,"Tiếp tục")
         app.buttons["reel.close"].tap()
         let card=app.buttons.matching(identifier:"album.group").firstMatch
         for _ in 0..<3 {
@@ -65,7 +69,7 @@ final class TodayButtons:XCTestCase {
         let rabbit=app.buttons["pet.kind.2"]
         XCTAssertTrue(rabbit.waitForExistence(timeout:45))
         rabbit.tap()
-        XCTAssertTrue(app.staticTexts["Bông · Cấp 1"].exists || app.staticTexts["Bông"].waitForExistence(timeout:20))
+        expectLabel(app.staticTexts["pet.nickname"],"Bông")
         for i in 0..<3 {
             let button=app.buttons["pet.action.\(i)"]
             XCTAssertTrue(button.waitForExistence(timeout:20))

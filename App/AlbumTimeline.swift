@@ -607,7 +607,11 @@ private struct MemoryShow:View {
         .background(LinearGradient(colors:[pine,.black,.black,pine.opacity(0.85)],startPoint:.top,endPoint:.bottom).background(.black).ignoresSafeArea())
         .task(id:"\(index)-\(paused)-\(ended)-\(seconds)-\(scene == .active)") {
             guard !paused,!ended,scene == .active else{return}
-            do {try await Task.sleep(for:.seconds(max(1,seconds)))} catch {return}
+            var interval=max(1,seconds)
+            #if targetEnvironment(simulator)
+            if ProcessInfo.processInfo.environment["TEST_PAUSED_REEL"]=="1" {interval=300}
+            #endif
+            do {try await Task.sleep(for:.seconds(interval))} catch {return}
             guard !Task.isCancelled else{return}
             if index+1<reel.photos.count {step(1)} else {ended=true}
         }

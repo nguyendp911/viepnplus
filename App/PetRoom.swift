@@ -23,6 +23,8 @@ struct PetRoom:View {
         guard !busy else{return}
         busy=true
         message=""
+        pet=p
+        draft=p.name
         Task {
             await PetHome.save(p,select:select)
             refresh()
@@ -78,7 +80,7 @@ struct PetRoom:View {
     private func portrait(_ p:ViePet)->some View {
         VStack(spacing:8) {
             HStack {
-                Text(p.name).font(titleFace(25)).lineLimit(1)
+                Text(p.name).font(titleFace(25)).lineLimit(1).accessibilityIdentifier("pet.nickname")
                 Spacer()
                 Label("Cấp \(p.level)",systemImage:"heart.fill").font(.subheadline.bold()).foregroundStyle(wheat)
             }
@@ -177,6 +179,7 @@ struct PetRoom:View {
         .onAppear {refresh();draft=pet.name}
         .onChange(of:phase){_,value in if value == .active {refresh()}}
         .onReceive(NotificationCenter.default.publisher(for:UserDefaults.didChangeNotification)){_ in
+            guard !busy else{return}
             let p=PetHome.read(PetHome.selected)
             if p != pet {pet=p}
         }
