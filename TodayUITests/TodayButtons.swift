@@ -29,6 +29,12 @@ final class TodayButtons:XCTestCase {
         XCTAssertTrue(card.waitForExistence(timeout:60))
         if !card.isHittable {app.swipeUp()}
         card.tap()
+        let photos=app.buttons.matching(identifier:"album.dayPhoto")
+        XCTAssertTrue(photos.firstMatch.waitForExistence(timeout:20))
+        XCTAssertEqual(photos.count,2)
+        XCTAssertTrue(app.buttons["album.dayPlay"].exists)
+        if !photos.firstMatch.isHittable {app.swipeUp()}
+        photos.firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Kỷ niệm"].waitForExistence(timeout:25))
         app.buttons["Xem toàn màn hình"].firstMatch.tap()
         XCTAssertTrue(app.buttons["album.closeLarge"].firstMatch.waitForExistence(timeout:20))

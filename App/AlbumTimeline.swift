@@ -114,7 +114,24 @@ private struct MemoryImage:View {
     }
 }
 
+private struct MemoryDay:Identifiable {
+    let id:Int
+    let cover:TreePhoto
+    let photos:[TreePhoto]
+    // Keep the order already chosen by the album filters.
+    static func groups(_ sorted:[TreePhoto])->[Self] {
+        var seen=Set<Int>()
+        let grouped=Dictionary(grouping:sorted,by:\.day)
+        return sorted.compactMap { photo -> Self? in
+            guard seen.insert(photo.day).inserted,let day=grouped[photo.day] else{return nil}
+            return Self(id:photo.day,cover:day.first(where:{$0.favorite}) ?? photo,photos:day)
+        }
+    }
+}
+
 private struct MemoryBranch:View {
+    let count:Int
+    let expanded:Bool
     let item:TreePhoto
     let left:Bool
     let files:AlbumFiles
@@ -123,7 +140,19 @@ private struct MemoryBranch:View {
         Color.clear.frame(maxWidth:.infinity).frame(height:166)
             .overlay{MemoryImage(photo:item,files:files)}
             .clipShape(RoundedRectangle(cornerRadius:15))
+            .overlay(alignment:.bottomTrailing){
+                if count>1 {
+                    Label("\(count) ảnh",systemImage:"photo.stack.fill")
+                        .font(.caption.bold()).foregroundStyle(.white).padding(7)
+                        .background(.black.opacity(0.68),in:Capsule()).padding(7)
+                }
+            }
             .padding(5).background(.white,in:RoundedRectangle(cornerRadius:20))
+            .background {
+                if count>1 {
+                    RoundedRectangle(cornerRadius:20).fill(wheat).rotationEffect(.degrees(left ? 7:-7))
+                }
+            }
             .shadow(color:.black.opacity(0.14),radius:6,y:4)
             .rotationEffect(.degrees(left ? -3:3))
             .scrollTransition(.interactive,axis:.vertical){ view,phase in
@@ -138,6 +167,7 @@ private struct MemoryBranch:View {
             Text(weekdays[d.week]).font(.caption.bold()).foregroundStyle(.secondary)
             Text("\(d.d) tháng \(d.m)").font(.system(.title3,design:.serif).bold()).foregroundStyle(pine)
             if !item.caption.isEmpty {Text(item.caption).font(.subheadline).lineLimit(3)}
+            if count>1 {Label(expanded ? "Thu gọn":"Xem cả ngày",systemImage:expanded ? "chevron.up":"chevron.down").font(.caption.bold()).foregroundStyle(pine)}
             if item.journal {Label("Nhật ký",systemImage:"book.closed").font(.caption)}
             if item.favorite {Image(systemName:"heart.fill").foregroundStyle(vermilion)}
         }.multilineTextAlignment(left ? .leading:.trailing).frame(maxWidth:.infinity,alignment:left ? .leading:.trailing)
@@ -237,6 +267,7 @@ struct AlbumTimeline:View {
     @State private var warning=""
     @State private var progress=""
     @State private var query=""
+    @State private var expandedDay:Int?
     @State private var reel:MemoryReel?
     @Environment(\.accessibilityReduceMotion) private var reduced
     @AppStorage("albumBranchEffect") private var effect=1
@@ -345,21 +376,64 @@ struct AlbumTimeline:View {
             }
         }.buttonStyle(.plain).disabled(busy)
     }
+    private func dayGrid(_ group:MemoryDay)->some View {
+        VStack(spacing:12) {
+            Button {
+                reel=MemoryReel(title:Day(group.id).label,photos:group.photos)
+            } label:{Label("Trình chiếu \(group.photos.count) ảnh",systemImage:"play.circle.fill")}
+            .buttonStyle(.borderedProminent).tint(pine).accessibilityIdentifier("album.dayPlay")
+            LazyVGrid(columns:[GridItem(.adaptive(minimum:88),spacing:8)],spacing:8){
+                ForEach(group.photos){ photo in
+                    Button {selected=photo} label:{
+                        Color.clear.aspectRatio(1,contentMode:.fit)
+                            .overlay{MemoryImage(photo:photo,files:files)}
+                            .clipShape(RoundedRectangle(cornerRadius:12))
+                            .overlay(alignment:.bottomTrailing){
+                                if photo.favorite || photo.journal {
+                                    Image(systemName:photo.favorite ? "heart.fill":"book.closed.fill")
+                                        .foregroundStyle(.white).font(.caption).padding(6)
+                                        .background(.black.opacity(0.55),in:Circle()).padding(4)
+                                }
+                            }
+                    }.buttonStyle(.plain)
+                    .accessibilityLabel(photo.caption.isEmpty ? "Ảnh "+Day(photo.day).label:photo.caption)
+                    .accessibilityIdentifier("album.dayPhoto")
+                }
+            }
+        }.padding(12).background(pine.opacity(0.08),in:RoundedRectangle(cornerRadius:18))
+        .disabled(busy)
+    }
+    private func branch(_ group:MemoryDay,left:Bool)->some View {
+        let open=group.photos.count>1 && expandedDay==group.id
+        return VStack(spacing:0) {
+            Button {
+                if group.photos.count==1 {selected=group.cover}
+                else {
+                    withAnimation(activeEffect==0 ? nil:.easeInOut(duration:0.25)) {
+                        expandedDay=open ? nil:group.id
+                    }
+                }
+            } label:{
+                MemoryBranch(count:group.photos.count,expanded:open,item:group.cover,left:left,files:files,effect:activeEffect)
+            }.buttonStyle(.plain).disabled(busy)
+            .accessibilityLabel(Day(group.id).label+" · \(group.photos.count) ảnh · "+group.cover.caption)
+            .accessibilityHint(group.photos.count==1 ? "Xem ảnh":(open ? "Thu gọn":"Mở nhóm ảnh"))
+            .accessibilityIdentifier("album.photo")
+            if open {dayGrid(group)}
+        }
+    }
     private func tree(_ list:[TreePhoto])->some View {
-        let grouped=Dictionary(grouping:list,by:{$0.month})
+        let days=MemoryDay.groups(list)
+        let grouped=Dictionary(grouping:days,by:{$0.cover.month})
         let months=grouped.keys.sorted(by:{descending ? $0>$1:$0<$1})
         return LazyVStack(spacing:0) {
             Image(systemName:"tree.fill").font(.largeTitle).foregroundStyle(pine)
-            Text("\(list.count) khoảnh khắc").font(.caption.bold()).padding(.bottom,8)
+            Text("\(list.count) ảnh · \(days.count) ngày").font(.caption.bold()).padding(.bottom,8)
             ForEach(months,id:\.self){ month in
                 Text("Tháng \(month%100) · "+String(month/100)).font(.headline)
                     .padding(.horizontal,18).padding(.vertical,7).foregroundStyle(.white).background(pine,in:Capsule())
-                ForEach(Array((grouped[month] ?? []).enumerated()),id:\.element.id){ i,p in
-                    Button {selected=p} label:{
-                        MemoryBranch(item:p,left:i.isMultiple(of:2),files:files,effect:activeEffect)
-                    }.buttonStyle(.plain).disabled(busy)
-                    .accessibilityLabel(Day(p.day).label+" "+p.caption)
-                    .accessibilityIdentifier("album.photo")
+                ForEach(Array((grouped[month] ?? []).enumerated()),id:\.element.id){ i,group in
+                    branch(group,left:i.isMultiple(of:2))
                 }
             }
             Image(systemName:"heart.fill").foregroundStyle(vermilion)
@@ -412,7 +486,13 @@ extension AlbumTimeline {
             try await temp.remove(discarded)
             let after=try await temp.list(journals:false)
             precondition(after.0.count==1 && after.0.first==a)
-            try await temp.add(sea,day:Day.today.id-1,caption:"Bến đêm")
+            var evening=try await temp.add(sea,day:Day.today.id,caption:"Bến đêm")
+            evening.stamp=a.stamp.addingTimeInterval(-60)
+            try await temp.update(evening)
+            let pairs=MemoryDay.groups([evening,a])
+            precondition(pairs.count==1 && pairs.first?.cover.id==a.id && pairs.first?.photos==[evening,a])
+            evening.day-=1
+            precondition(MemoryDay.groups([evening,a]).count==2)
             try await temp.add(rice,day:Day.today.id-40,caption:"Đường về bản")
             let last=Day(vn.date(byAdding:.year,value:-4,to:Day.today.date)!)
             let old=try await temp.add(sea,day:last.id,caption:"Chuyến đi ngày ấy")
@@ -420,6 +500,7 @@ extension AlbumTimeline {
             precondition(MemoryReel.anniversary([a],on:.today).isEmpty)
             let result=try await temp.list(journals:false)
             precondition(result.0.count==4 && result.1==0)
+            precondition(MemoryDay.groups(result.0).count==3)
             try Data("ok".utf8).write(to:URL.documentsDirectory.appendingPathComponent("AlbumReady"))
         } catch {fatalError("Album test failed \(error)")}
     }
