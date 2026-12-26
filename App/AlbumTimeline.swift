@@ -118,6 +118,7 @@ private struct MemoryBranch:View {
     let item:TreePhoto
     let left:Bool
     let files:AlbumFiles
+    let effect:Int
     private var picture:some View {
         Color.clear.frame(maxWidth:.infinity).frame(height:166)
             .overlay{MemoryImage(photo:item,files:files)}
@@ -125,6 +126,11 @@ private struct MemoryBranch:View {
             .padding(5).background(.white,in:RoundedRectangle(cornerRadius:20))
             .shadow(color:.black.opacity(0.14),radius:6,y:4)
             .rotationEffect(.degrees(left ? -3:3))
+            .scrollTransition(.interactive,axis:.vertical){ view,phase in
+                view.scaleEffect(effect==0 || phase.isIdentity ? 1:0.86)
+                    .opacity(effect==0 || phase.isIdentity ? 1:0.66)
+                    .offset(x:effect==0 || phase.isIdentity ? 0:(left ? -14:14))
+            }
     }
     private var label:some View {
         let d=Day(item.day)
@@ -147,6 +153,7 @@ private struct MemoryBranch:View {
                 }.stroke(pine,lineWidth:2.5).frame(width:48,height:64)
                 Image(systemName:"leaf.fill").foregroundStyle(pine).rotationEffect(.degrees(left ? 100:0)).offset(x:left ? 10:-10,y:1)
                 Circle().fill(wheat).frame(width:12,height:12).overlay(Circle().stroke(pine,lineWidth:2)).offset(y:12)
+                if effect != 0 {BranchBloom(effect:effect,left:left).id(effect)}
             }.frame(width:48)
             if left {label} else {picture.padding(.vertical,12)}
         }.fixedSize(horizontal:false,vertical:true).contentShape(Rectangle())
@@ -230,6 +237,10 @@ struct AlbumTimeline:View {
     @State private var warning=""
     @State private var progress=""
     @State private var query=""
+    @State private var reel:MemoryReel?
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    @AppStorage("albumBranchEffect") private var effect=1
+    private var activeEffect:Int {reduced || reel != nil || selected != nil ? 0:effect}
     var showcase=false
     init(showcase:Bool=false){self.showcase=showcase}
     private var visible:[TreePhoto] {
@@ -296,6 +307,44 @@ struct AlbumTimeline:View {
             }
         }
     }
+    private func highlights(_ list:[TreePhoto])->some View {
+        let past=MemoryReel.anniversary(list,on:.today)
+        return VStack(spacing:10) {
+            HStack {
+                Button {
+                    reel=MemoryReel(title:"Dòng kỷ niệm",photos:list)
+                } label:{Label("Trình chiếu",systemImage:"play.circle.fill").font(.headline)}
+                .accessibilityIdentifier("album.play")
+                Spacer()
+                Button {
+                    reel=MemoryReel(title:"Ngẫu nhiên",photos:Array(list.shuffled().prefix(12)))
+                } label:{Image(systemName:"shuffle").frame(width:42,height:44)}
+                .accessibilityLabel("Xem ngẫu nhiên tối đa 12 ảnh")
+                Menu {
+                    Picker("Hiệu ứng cây",selection:$effect) {
+                        Text("Hoa nở").tag(1)
+                        Text("Đom đóm").tag(2)
+                        Text("Tắt").tag(0)
+                    }
+                    if reduced {Text("Giảm chuyển động đang bật trên iPhone.")}
+                } label:{Image(systemName:"wand.and.stars").frame(width:42,height:44)}
+                .accessibilityLabel("Hiệu ứng cây")
+            }.padding(.horizontal,14).padding(.vertical,4).foregroundStyle(.white).background(pine,in:RoundedRectangle(cornerRadius:18))
+            if let first=past.first {
+                Button {reel=MemoryReel(title:"Ngày này năm xưa",photos:past)} label:{
+                    HStack {
+                        Color.clear.frame(width:54,height:54).overlay{MemoryImage(photo:first,files:files)}.clipShape(RoundedRectangle(cornerRadius:10))
+                        VStack(alignment:.leading) {
+                            Text("Ngày này năm xưa").font(.headline)
+                            Text("\(past.count) ảnh · "+Day(first.day).label).font(.caption)
+                        }
+                        Spacer()
+                        Image(systemName:"clock.arrow.circlepath")
+                    }.padding(9).background(wheat.opacity(0.25),in:RoundedRectangle(cornerRadius:16))
+                }.accessibilityIdentifier("album.past")
+            }
+        }.buttonStyle(.plain).disabled(busy)
+    }
     private func tree(_ list:[TreePhoto])->some View {
         let grouped=Dictionary(grouping:list,by:{$0.month})
         let months=grouped.keys.sorted(by:{descending ? $0>$1:$0<$1})
@@ -307,7 +356,7 @@ struct AlbumTimeline:View {
                     .padding(.horizontal,18).padding(.vertical,7).foregroundStyle(.white).background(pine,in:Capsule())
                 ForEach(Array((grouped[month] ?? []).enumerated()),id:\.element.id){ i,p in
                     Button {selected=p} label:{
-                        MemoryBranch(item:p,left:i.isMultiple(of:2),files:files)
+                        MemoryBranch(item:p,left:i.isMultiple(of:2),files:files,effect:activeEffect)
                     }.buttonStyle(.plain).disabled(busy)
                     .accessibilityLabel(Day(p.day).label+" "+p.caption)
                     .accessibilityIdentifier("album.photo")
@@ -321,6 +370,7 @@ struct AlbumTimeline:View {
         ScrollView {
             VStack(spacing:16) {
                 controls
+                if !list.isEmpty {highlights(list)}
                 if list.isEmpty && !busy {
                     ContentUnavailableView(items.isEmpty ? "Cây kỷ niệm":"Không có ảnh phù hợp",systemImage:"tree.fill",description:Text(items.isEmpty ? "Chọn ảnh đầu tiên hoặc bật ảnh nhật ký trong bộ lọc.":"Thử đổi năm hoặc xóa bộ lọc."))
                 } else {tree(list)}
@@ -328,10 +378,11 @@ struct AlbumTimeline:View {
             }.padding()
         }.scrollDismissesKeyboard(.interactively).paper()
         .navigationTitle("Album Timeline").navigationBarTitleDisplayMode(.inline)
+        .fullScreenCover(item:$reel){show in MemoryShow(reel:show,files:files,motion:!reduced && effect != 0)}
         .sheet(item:$selected){p in MemoryDetail(item:p,files:files){Task{await refresh()}}}
         .task {
             #if targetEnvironment(simulator)
-            if showcase {await demo()}
+            if showcase && items.isEmpty {await demo()}
             #endif
             await refresh()
         }
@@ -363,10 +414,129 @@ extension AlbumTimeline {
             precondition(after.0.count==1 && after.0.first==a)
             try await temp.add(sea,day:Day.today.id-1,caption:"Bến đêm")
             try await temp.add(rice,day:Day.today.id-40,caption:"Đường về bản")
+            let last=Day(vn.date(byAdding:.year,value:-4,to:Day.today.date)!)
+            let old=try await temp.add(sea,day:last.id,caption:"Chuyến đi ngày ấy")
+            precondition(MemoryReel.anniversary([a,old],on:.today)==[old])
+            precondition(MemoryReel.anniversary([a],on:.today).isEmpty)
             let result=try await temp.list(journals:false)
-            precondition(result.0.count==3 && result.1==0)
+            precondition(result.0.count==4 && result.1==0)
             try Data("ok".utf8).write(to:URL.documentsDirectory.appendingPathComponent("AlbumReady"))
         } catch {fatalError("Album test failed \(error)")}
     }
 }
 #endif
+
+private struct MemoryReel:Identifiable {
+    let id=UUID()
+    let title:String
+    let photos:[TreePhoto]
+    static func anniversary(_ items:[TreePhoto],on today:Day)->[TreePhoto] {
+        items.filter {
+            let d=Day($0.day)
+            return d.y<today.y && d.m==today.m && d.d==today.d
+        }
+    }
+}
+
+private struct MemoryShow:View {
+    let reel:MemoryReel
+    let files:AlbumFiles
+    let motion:Bool
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scene
+    @State private var index=0
+    @State private var paused=false
+    @State private var ended=false
+    @AppStorage("timelineSeconds") private var seconds=5
+    private var current:TreePhoto {reel.photos[index]}
+    private func step(_ by:Int) {
+        let next=index+by
+        guard reel.photos.indices.contains(next) else{return}
+        ended=false
+        index=next
+    }
+    private var playback:some View {
+        HStack(spacing:28) {
+            Button("Ảnh trước",systemImage:"backward.fill"){step(-1)}.disabled(index==0)
+            Button {
+                if ended {index=0;ended=false;paused=false}
+                else {paused.toggle()}
+            } label:{
+                Image(systemName:ended ? "arrow.counterclockwise" : (paused ? "play.fill":"pause.fill"))
+                    .frame(width:58,height:58).background(.white.opacity(0.16),in:Circle())
+            }.accessibilityLabel(ended ? "Xem lại":(paused ? "Tiếp tục":"Tạm dừng"))
+            .accessibilityIdentifier("reel.play")
+            Button("Ảnh tiếp",systemImage:"forward.fill"){step(1)}
+                .disabled(index+1==reel.photos.count).accessibilityIdentifier("reel.next")
+        }.font(.title2).labelStyle(.iconOnly).buttonStyle(.plain)
+    }
+    var body:some View {
+        let day=Day(current.day)
+        VStack(spacing:14) {
+            HStack {
+                Button("Đóng",systemImage:"xmark.circle.fill"){dismiss()}.labelStyle(.iconOnly).font(.title2).accessibilityIdentifier("reel.close")
+                Spacer()
+                Text(reel.title).font(.headline)
+                Spacer()
+                Menu {
+                    Picker("Thời gian mỗi ảnh",selection:$seconds){
+                        ForEach([3,5,8,12],id:\.self){s in Text("\(s) giây").tag(s)}
+                    }
+                } label:{Text("\(seconds)s").bold().padding(10).background(.white.opacity(0.14),in:Capsule())}
+            }
+            ProgressView(value:Double(index+1),total:Double(reel.photos.count)).tint(wheat)
+            ZStack {
+                MemoryImage(photo:current,files:files,large:true)
+                    .id(current.id).transition(motion ? .opacity:.identity)
+            }.frame(maxWidth:.infinity,maxHeight:.infinity)
+            .animation(motion ? .easeInOut(duration:0.55):nil,value:index)
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance:30).onEnded{g in
+                if abs(g.translation.width)>abs(g.translation.height) {step(g.translation.width<0 ? 1:-1)}
+            })
+            VStack(spacing:6){
+                Text(day.label+"  ·  \(index+1)/\(reel.photos.count)").font(.subheadline.bold()).foregroundStyle(wheat)
+                if !current.caption.isEmpty {Text(current.caption).font(.system(.title3,design:.serif)).lineLimit(3).multilineTextAlignment(.center)}
+            }
+            playback
+        }.padding().foregroundStyle(.white)
+        .background(LinearGradient(colors:[pine,.black,.black,pine.opacity(0.85)],startPoint:.top,endPoint:.bottom).background(.black).ignoresSafeArea())
+        .task(id:"\(index)-\(paused)-\(ended)-\(seconds)-\(scene == .active)") {
+            guard !paused,!ended,scene == .active else{return}
+            do {try await Task.sleep(for:.seconds(max(1,seconds)))} catch {return}
+            guard !Task.isCancelled else{return}
+            if index+1<reel.photos.count {step(1)} else {ended=true}
+        }
+    }
+}
+
+private struct BranchBloom:View {
+    let effect:Int
+    let left:Bool
+    @State private var open=false
+    var body:some View {
+        ZStack {
+            if effect==1 {
+                ForEach(0..<6,id:\.self){ n in
+                    Ellipse().fill(n.isMultiple(of:2) ? Color.pink.opacity(0.82):Color(red:1,green:0.66,blue:0.65))
+                        .frame(width:8,height:12).offset(y:-7).rotationEffect(.degrees(Double(n)*60.0))
+                }
+                Circle().fill(wheat).frame(width:8,height:8)
+            } else {
+                ForEach(0..<4,id:\.self){ n in
+                    Circle().fill(.yellow).frame(width:5,height:5).shadow(color:.orange,radius:4)
+                        .offset(x:open ? CGFloat(n*10-15):0,y:open ? -CGFloat(15+n*14):0)
+                        .opacity(open ? 0.1:1)
+                }
+            }
+        }.frame(width:28,height:28)
+        .scaleEffect(effect==1 && !open ? 0.1:1)
+        .rotationEffect(.degrees(effect==1 && !open ? -80:0))
+        .onAppear {
+            let a=effect==1 ? Animation.spring(duration:0.8):Animation.easeInOut(duration:2.6).repeatForever(autoreverses:true)
+            withAnimation(a){open=true}
+        }.onDisappear{open=false}
+        .offset(x:left ? -6:6,y:effect==1 ? -14:5)
+        .allowsHitTesting(false).accessibilityHidden(true)
+    }
+}

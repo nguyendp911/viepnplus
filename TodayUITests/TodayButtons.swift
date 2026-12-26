@@ -15,8 +15,19 @@ final class TodayButtons:XCTestCase {
         let app=XCUIApplication()
         app.launchEnvironment["PREVIEW_TAB"]="17"
         app.launch()
+        let play=app.buttons["album.play"]
+        XCTAssertTrue(play.waitForExistence(timeout:60))
+        XCTAssertTrue(app.buttons["album.past"].exists)
+        play.tap()
+        let pause=app.buttons["reel.play"]
+        XCTAssertTrue(pause.waitForExistence(timeout:25))
+        pause.tap()
+        app.buttons["reel.next"].tap()
+        XCTAssertTrue(app.staticTexts["Bến đêm"].waitForExistence(timeout:15))
+        app.buttons["reel.close"].tap()
         let card=app.buttons.matching(identifier:"album.photo").firstMatch
         XCTAssertTrue(card.waitForExistence(timeout:60))
+        if !card.isHittable {app.swipeUp()}
         card.tap()
         XCTAssertTrue(app.navigationBars["Kỷ niệm"].waitForExistence(timeout:25))
         app.buttons["Xem toàn màn hình"].firstMatch.tap()
