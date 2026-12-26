@@ -221,38 +221,6 @@ struct Moments:View {
         }.tile()
     }
 }
-struct PersonalGuide:View {
-    @AppStorage("guideYear") private var year = 0
-    let day:Day
-    var body:some View {
-        VStack(alignment:.leading,spacing:9) {
-            HStack {
-                Text("Theo tuổi của bạn").font(titleFace(20))
-                Spacer()
-                Picker("Năm sinh âm lịch",selection:$year){
-                    Text("Năm sinh").tag(0)
-                    ForEach(1900...Day.today.y,id:\.self){i in Text(String(i)).tag(i)}
-                }.pickerStyle(.menu)
-            }
-            if (1900...2100).contains(year) {
-                let element = elements[(year-4)%60/2]
-                let name = String(element.split(separator:" ").last ?? "")
-                let hints = ["Kim":"Trắng, bạc · Tây, Tây Bắc","Mộc":"Xanh lá · Đông, Đông Nam","Thủy":"Xanh biển, đen · Bắc","Hỏa":"Đỏ, cam · Nam","Thổ":"Vàng, nâu · Tây Nam, Đông Bắc"]
-                HStack {
-                    PrintMark(zodiacArt[(year-4)%12],54)
-                    VStack(alignment:.leading) {
-                        Text(lunarYearName(year)+" · "+element).font(.headline)
-                        Text(hints[name] ?? "").font(.subheadline)
-                    }
-                }
-                Text("Giờ hoàng đạo đã bỏ giờ xung tuổi").font(.caption.bold())
-                Text(hourText(personalHours(day,year))).font(.subheadline)
-                Text("Màu và hướng xuất hành theo ngũ hành năm sinh âm lịch, chỉ để tham khảo.").font(.caption).foregroundStyle(.secondary)
-            } else {Text("Chọn năm sinh âm lịch để xem màu sắc, hướng xuất hành và giờ tham khảo.").font(.subheadline)}
-        }.tile()
-    }
-}
-
 struct FamilyBoard:View {
     @EnvironmentObject var b:Book
     @State private var member = ""

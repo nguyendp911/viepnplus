@@ -34,10 +34,13 @@ final class TodayButtons:XCTestCase {
         app.buttons["reel.next"].tap()
         XCTAssertTrue(app.staticTexts["Bến đêm"].waitForExistence(timeout:15))
         app.buttons["reel.close"].tap()
-        let card=app.buttons.matching(identifier:"album.photo").firstMatch
-        if !card.exists {app.swipeUp()}
+        let card=app.buttons.matching(identifier:"album.group").firstMatch
+        for _ in 0..<3 {
+            if card.exists && card.isHittable {break}
+            app.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.76)).press(forDuration:0.1,thenDragTo:app.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.48)),withVelocity:.slow,thenHoldForDuration:0.3)
+        }
         XCTAssertTrue(card.waitForExistence(timeout:30))
-        if !card.isHittable {app.swipeUp()}
+        XCTAssertTrue(card.isHittable)
         card.tap()
         let photos=app.buttons.matching(identifier:"album.dayPhoto")
         XCTAssertTrue(photos.firstMatch.waitForExistence(timeout:20))

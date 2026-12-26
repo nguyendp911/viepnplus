@@ -419,7 +419,7 @@ struct AlbumTimeline:View {
             }.buttonStyle(.plain).disabled(busy)
             .accessibilityLabel(Day(group.id).label+" · \(group.photos.count) ảnh · "+group.cover.caption)
             .accessibilityHint(group.photos.count==1 ? "Xem ảnh":(open ? "Thu gọn":"Mở nhóm ảnh"))
-            .accessibilityIdentifier("album.photo")
+            .accessibilityIdentifier(group.photos.count>1 ? "album.group":"album.photo")
             if open {dayGrid(group)}
         }
     }
@@ -437,7 +437,7 @@ struct AlbumTimeline:View {
                 ForEach(Array((grouped[month] ?? []).enumerated()),id:\.element.id){ i,group in
                     let rank=ranks[group.id] ?? 0
                     let quantity=total/days.count + (rank < total%days.count ? 1:0)
-                    branch(group,left:i.isMultiple(of:2),flowers:min(5,quantity))
+                    branch(group,left:i.isMultiple(of:2),flowers:min(5,quantity)).id(group.id)
                 }
             }
             Image(systemName:"heart.fill").foregroundStyle(vermilion)
@@ -445,6 +445,7 @@ struct AlbumTimeline:View {
     }
     var body:some View {
         let list=visible
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing:16) {
                 MemoryCanopy(care:care,today:careDay,motion:activeEffect != 0,action:{tend($0)})
@@ -455,7 +456,11 @@ struct AlbumTimeline:View {
                 } else {tree(list)}
                 Text("Bản sao ảnh lưu trên máy, tối đa 2.400 px. Nếu thiếu ngày chụp, ảnh được xếp theo ngày thêm. Chạm ảnh để xem hoặc sửa ngày.").font(.footnote).foregroundStyle(.secondary)
             }.padding()
-        }.scrollDismissesKeyboard(.interactively).paper()
+        }.scrollDismissesKeyboard(.interactively)
+        .onChange(of:expandedDay){_,id in
+            if let id=id {proxy.scrollTo(id,anchor:.top)}
+        }
+        }.paper()
         .navigationTitle("Album Timeline").navigationBarTitleDisplayMode(.inline)
         .fullScreenCover(item:$reel){show in MemoryShow(reel:show,files:files,motion:!reduced && effect != 0)}
         .sheet(item:$selected){p in MemoryDetail(item:p,files:files){Task{await refresh()}}}

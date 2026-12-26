@@ -102,14 +102,14 @@ struct Today:View {
         HStack(spacing:8) {
             Button { choosing = true } label:{
                 HStack(spacing:7) {
-                    Text("Lịch Việt").font(titleFace(30)).lineLimit(1).minimumScaleFactor(0.65)
+                    Text("Lịch Việt").font(titleFace(30)).foregroundStyle(pine).lineLimit(1).minimumScaleFactor(0.65)
                     Image(systemName:"chevron.down").font(.caption.bold())
                 }
             }.buttonStyle(.plain)
             Spacer()
             if x != Day.today {Button("Hôm nay"){b.day = .today}.font(.footnote.bold())}
             Button { showPictures = true } label:{
-                Image(systemName:"photo.stack").font(.title3).frame(width:42,height:42)
+                Image(systemName:"photo.stack").font(.title3).foregroundStyle(pine).frame(width:42,height:42)
                     .background(pine.opacity(0.12),in:Circle()).frame(width:46,height:46).contentShape(Rectangle())
             }.buttonStyle(.plain).accessibilityLabel("Hình nền và màn hình khóa").accessibilityIdentifier("home.photos")
             Button {b.edit = Reminder(start:x.id)} label:{ Image(systemName:"plus").bold().frame(width:42,height:42).background(vermilion,in:Circle()).foregroundStyle(.white).frame(width:46,height:46).contentShape(Rectangle()) }.buttonStyle(.plain).accessibilityLabel("Thêm sự kiện").accessibilityIdentifier("home.add")
@@ -130,37 +130,7 @@ struct Today:View {
         }.buttonStyle(.plain).foregroundStyle(.white).font(.subheadline.bold())
     }
     var cycleRow:some View {
-        NavigationLink {Detail(x:x)} label:{
-            HStack(spacing:10) {
-                PrintMark(x.sign,69)
-                VStack(alignment:.leading,spacing:5) {
-                    Text("Ngày "+x.name).font(titleFace(21))
-                    Text("Tháng "+x.monthName+" · "+x.duty).font(.subheadline).foregroundStyle(.secondary)
-                }
-                Spacer()
-                Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
-            }.tile()
-        }.buttonStyle(.plain)
-    }
-    var hours:some View {
-        VStack(alignment:.leading,spacing:14) {
-            HStack {
-                Text("Giờ hoàng đạo").font(titleFace(21))
-                Spacer()
-                Text(x.spirit).font(.caption.bold()).foregroundStyle(.secondary)
-            }
-            HStack(spacing:0) {
-                ForEach(x.hours,id:\.self){ h in
-                    let current = (vn.component(.hour,from:Date())+1)%24/2
-                    VStack(spacing:4) {
-                        PrintMark(zodiacArt[h],41)
-                        Text(animals[h]).font(.subheadline.bold())
-                        Text("\((2*h+23)%24)–\(2*h+1)h").font(.system(size:11)).foregroundStyle(.secondary)
-                        Capsule().fill(current==h && x==Day.today ? vermilion : Color.clear).frame(height:2)
-                    }.lineLimit(1).minimumScaleFactor(0.65).frame(maxWidth:.infinity)
-                }
-            }
-        }.tile()
+        NavigationLink {Detail(x:x)} label:{CycleSummary(day:x)}.buttonStyle(.plain)
     }
     var body:some View {
         VStack(spacing:0) {
@@ -198,12 +168,11 @@ struct Today:View {
                 Moments(day:x)
                 PersonalGuide(day:x)
                 if !paperView { cycleRow }
-                hours
+                LuckyClock(day:x)
                 Button { b.open(Day(x.id+x.tet)) } label:{
-                    ArtRow(art:"Tet",title:x.tet==0 ? "Chúc mừng năm mới" : "Còn \(x.tet) ngày đến Tết",subtitle:Day(x.id+x.tet).label).tile()
+                    TetCountdown(day:x)
                 }.buttonStyle(.plain).disabled(!Day.range.contains(x.id+x.tet))
-                PrintMark("Swallow",65).tile(5)
-                Text(proverbs[(x.id+70000)%proverbs.count]).font(.system(.title3,design:.serif)).italic().multilineTextAlignment(.center).padding(.bottom,22)
+                DailySaying(day:x)
             }.padding(.horizontal,17)
             }
         }.paper().toolbar(.hidden,for:.navigationBar)
