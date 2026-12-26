@@ -6,8 +6,8 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
-    CURRENT_PROJECT_VERSION: "29"
-    MARKETING_VERSION: "2.6"
+    CURRENT_PROJECT_VERSION: "30"
+    MARKETING_VERSION: "2.7"
     CODE_SIGNING_ALLOWED: NO
 targets:
   ViePNPlus:
@@ -24,8 +24,8 @@ targets:
       properties:
         NSSupportsLiveActivities: true
         CFBundleDisplayName: ViePN Plus
-        CFBundleShortVersionString: "2.6"
-        CFBundleVersion: "29"
+        CFBundleShortVersionString: "2.7"
+        CFBundleVersion: "30"
         UIRequiresFullScreen: true
         UILaunchScreen: {}
         UIApplicationSceneManifest:
@@ -55,8 +55,8 @@ targets:
       path: Widget.plist
       properties:
         CFBundleDisplayName: Lịch Việt
-        CFBundleShortVersionString: "2.6"
-        CFBundleVersion: "29"
+        CFBundleShortVersionString: "2.7"
+        CFBundleVersion: "30"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
   TodayUITests:

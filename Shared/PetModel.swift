@@ -6,6 +6,7 @@ struct ViePet:Codable,Hashable {
     static let verbs=["Cho ăn","Chơi","Ngủ"]
     static let icons=["fork.knife","tennisball.fill","moon.stars.fill"]
     let kind:Int
+    var greeting:Int?
     var nickname=""
     var food=72
     var joy=68
@@ -21,6 +22,26 @@ struct ViePet:Codable,Hashable {
         let pose=asleep ? 2:(joy>=82 && energy>20 && food>20 ? 1:0)
         return "VieBuddy"+String(kind*3+pose)
     }
+    var displayPose:String {
+        guard !asleep,let greeting=greeting else{return art}
+        if greeting==2 {return "VieBuddy"+String(kind*3+1)}
+        return "BuddyFace"+String(kind*3+greeting)
+    }
+    var reply:String {
+        guard !asleep,let greeting=greeting else{return message}
+        return ["Thích quá!","Chào bạn nhé!","Yêu bạn lắm!"][min(2,max(0,greeting))]
+    }
+    mutating func stroke(_ now:Date)->Bool {
+        guard !at(now).asleep else{return false}
+        if let prior=last[3],now.timeIntervalSince(prior)<1 {return false}
+        if last[4].map({now.timeIntervalSince($0)>=1800}) ?? true {
+            joy=min(100,joy+5)
+            last[4]=now
+        }
+        greeting=((greeting ?? 0)+1)%3
+        last[3]=now
+        return true
+    }
     var message:String {
         if asleep {return "Đang ngủ ngon"}
         if food<30 {return "Bụng đói rồi!"}
@@ -30,6 +51,7 @@ struct ViePet:Codable,Hashable {
     }
     func at(_ date:Date)->Self {
         var p=self
+        if let sent=last[3],date.timeIntervalSince(sent)>=1800 {p.greeting=nil}
         let hours=min(100,max(0,Int(date.timeIntervalSince(touched)/3600)))
         p.food=max(0,food-5*hours)
         p.joy=max(0,joy-3*hours)
@@ -56,6 +78,7 @@ struct ViePet:Codable,Hashable {
         case 1:p.joy=min(100,p.joy+32);p.food-=10;p.energy-=15
         default:p.nap=now.addingTimeInterval(1800)
         }
+        p.greeting=nil
         p.points+=1
         p.last[action]=now
         self=p

@@ -3,13 +3,11 @@ import SwiftUI
 
 struct PetRoom:View {
     @Environment(\.scenePhase) private var phase
-    @Environment(\.accessibilityReduceMotion) private var reduced
     @State private var pet=PetHome.read(PetHome.selected)
     @State private var draft=""
     @State private var message=""
     @State private var busy=false
     @State private var until:Date?
-    @State private var bounce=false
     @AppStorage("pet.walkMinutes") private var minutes=60
     private var embedded:Bool {
         guard let path=Bundle.main.builtInPlugInsURL else{return false}
@@ -24,11 +22,11 @@ struct PetRoom:View {
         busy=true
         message=""
         pet=p
-        draft=p.name
+        if select {draft=p.name}
         Task {
             await PetHome.save(p,select:select)
             refresh()
-            draft=pet.name
+            if select {draft=pet.name}
             busy=false
         }
     }
@@ -36,13 +34,11 @@ struct PetRoom:View {
         var p=PetHome.read(pet.kind)
         guard p.care(i,Date()) else{return}
         save(p)
-        if !reduced {
-            withAnimation(.spring(duration:0.3)){bounce=true}
-            Task {
-                try? await Task.sleep(for:.milliseconds(360))
-                withAnimation(.spring(duration:0.45)){bounce=false}
-            }
-        }
+    }
+    private func stroke() {
+        guard !busy else{return}
+        var p=PetHome.read(pet.kind)
+        if p.stroke(Date()) {save(p)}
     }
     private func session(_ start:Bool){
         guard !busy else{return}
@@ -84,9 +80,7 @@ struct PetRoom:View {
                 Spacer()
                 Label("Cấp \(p.level)",systemImage:"heart.fill").font(.subheadline.bold()).foregroundStyle(wheat)
             }
-            PetPortrait(pet:p,side:135).offset(y:bounce ? -12:0)
-                .rotationEffect(.degrees(bounce ? 7:0))
-            Text(p.message).font(.headline)
+            BuddyStage(pet:p,play:{tend(1)},greet:{stroke()}).id(p.kind)
             if let end=p.nap {
                 HStack {Text("Thức dậy sau");Text(end,style:.timer).monospacedDigit()}.font(.caption)
             }
@@ -144,7 +138,7 @@ struct PetRoom:View {
                 }.buttonStyle(.borderedProminent).tint(pine).accessibilityIdentifier("pet.start")
             }
             if !message.isEmpty {Text(message).font(.footnote).foregroundStyle(vermilion)}
-            Text("Nhấn giữ Dynamic Island để chăm bé. Chạm ảnh bé để mở ViePN. Tên bé sẽ hiện trên màn hình khóa.").font(.caption)
+            Text("Nhấn giữ Dynamic Island để chăm bé. Chạm bé để vuốt ve, chạm phần chữ để mở ViePN. Tên bé sẽ hiện trên màn hình khóa.").font(.caption)
             if !embedded {Text("Bản Core chỉ hỗ trợ chăm bé trong app.").font(.caption.bold())}
             else if PetHome.shared==nil {
                 Text("Để đồng bộ widget, app và tiện ích cần ký cùng App Group.").font(.caption.bold())
@@ -171,7 +165,7 @@ struct PetRoom:View {
                         }.disabled(busy || draft==pet.name)
                     }
                     walk(tick.date)
-                    Text("\(p.points%10)/10 tim để lên cấp tiếp theo. Mỗi lần chăm được 1 tim. Mỗi hoạt động cách nhau 30 phút. Bé ngủ 30 phút để hồi đầy năng lượng. Chơi cần 10 điểm no và 15 năng lượng.")
+                    Text("\(p.points%10)/10 tim để lên cấp tiếp theo. Mỗi lần chăm được 1 tim. Có thể vuốt ve và ném bóng nhiều lần. Mỗi hoạt động nhận thưởng cách nhau 30 phút. Bé ngủ 30 phút để hồi đầy năng lượng. Chơi cần 10 điểm no và 15 năng lượng.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }.padding()
             }

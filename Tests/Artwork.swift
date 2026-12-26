@@ -1,5 +1,6 @@
 import AppKit
 let packs = [
+    "BuddyFaces":"BuddyFace0 BuddyFace1 BuddyFace2 BuddyFace3 BuddyFace4 BuddyFace5 BuddyFace6 BuddyFace7 BuddyFace8",
     "Buddies":"VieBuddy0 VieBuddy1 VieBuddy2 VieBuddy3 VieBuddy4 VieBuddy5 VieBuddy6 VieBuddy7 VieBuddy8",
     "Wind":"TreeTip1 TreeTip2 TreeTip3 PinkPetal SunPetal GoldLeaf BlueDrop SoilGrain PeachBud",
     "Botanical":"PeachBloom MaiBloom WhiteBloom CamelliaBloom CosmosBloom LotusBloom WaterCan SoilFeed FallenLeaves",
@@ -19,7 +20,7 @@ for (pack,items) in packs {
     let columns = pack=="Zodiac" ? 4 : 3
     // Gutters measured per row on the original 1254-pixel transparent atlases.
     let horizontal:[String:[Int]] = [
-        "Buddies":[0,401,806,1254], "Botanical":[0,412,844,1254], "HeritageA":[0,410,818,1254], "Festivals":[0,414,813,1254], "Zodiac":[0,400,804,1254],
+        "BuddyFaces":[0,411,813,1254], "Buddies":[0,401,806,1254], "Botanical":[0,412,844,1254], "HeritageA":[0,410,818,1254], "Festivals":[0,414,813,1254], "Zodiac":[0,400,804,1254],
         "Instruments":[0,405,824,1254], "Occasions":[0,419,817,1254],
         "Solar":[0,415,819,1254], "Studio":[0,421,829,1254], "Stickers":[0,414,838,1254]
     ]

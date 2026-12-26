@@ -47,7 +47,8 @@ enum PetHome {
     @MainActor static func apply(_ action:Int,kind:Int) async {
         guard selected==kind else{return}
         var p=read(kind)
-        if p.care(action,Date()) {await save(p)}
+        let changed=action==3 ? p.stroke(Date()):p.care(action,Date())
+        if changed {await save(p)}
     }
 }
 
@@ -68,7 +69,10 @@ struct PetPortrait:View {
     let pet:ViePet
     let side:CGFloat
     var body:some View {
-        Image(pet.art).resizable().scaledToFit().frame(width:side,height:side)
+        Image(pet.displayPose).resizable().scaledToFit().frame(width:side,height:side)
+            .id(pet.displayPose+"-\(pet.points)")
+            .transition(.scale(scale:0.65).combined(with:.opacity))
+            .animation(.spring(duration:0.45),value:pet)
             .accessibilityLabel(pet.name)
     }
 }

@@ -116,3 +116,14 @@ for kind in 0..<3 {
     precondition(buddy.level==2)
 }
 print("Pet care, cooldowns, naps, poses, levels and saved state passed")
+
+var companion=ViePet(kind:2)
+let greeted=companion.touched
+precondition(companion.stroke(greeted))
+precondition(companion.displayPose=="BuddyFace7" && companion.joy==73)
+precondition(!companion.stroke(greeted))
+precondition(companion.stroke(greeted.addingTimeInterval(2)) && companion.joy==73)
+precondition(companion.at(greeted.addingTimeInterval(1802)).greeting==nil)
+precondition(companion.care(2,greeted.addingTimeInterval(10)))
+precondition(!companion.stroke(greeted.addingTimeInterval(20)))
+print("Pet care gestures and affection cooldown passed")

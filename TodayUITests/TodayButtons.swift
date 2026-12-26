@@ -70,11 +70,18 @@ final class TodayButtons:XCTestCase {
         XCTAssertTrue(rabbit.waitForExistence(timeout:45))
         rabbit.tap()
         expectLabel(app.staticTexts["pet.nickname"],"Bông")
+        app.buttons["pet.stroke"].tap()
+        XCTAssertTrue(app.staticTexts["73"].waitForExistence(timeout:15))
         for i in 0..<3 {
             let button=app.buttons["pet.action.\(i)"]
             XCTAssertTrue(button.waitForExistence(timeout:20))
             button.tap()
             XCTAssertFalse(button.isEnabled)
+            if i==1 {
+                let ball=app.buttons["pet.ball"]
+                ball.tap()
+                XCTAssertTrue(ball.label.contains("Ném tiếp"))
+            }
         }
         XCTAssertTrue(app.staticTexts["Đang ngủ ngon"].waitForExistence(timeout:15))
     }

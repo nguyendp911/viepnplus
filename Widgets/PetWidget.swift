@@ -4,6 +4,15 @@ import ActivityKit
 import AppIntents
 
 private let petURL=URL(string:"viepn://pet")
+private struct PetHello:View {
+    let pet:ViePet
+    let side:CGFloat
+    var body:some View {
+        Button(intent:PetCareIntent(3,pet.kind)) {
+            PetPortrait(pet:pet,side:side).contentShape(Rectangle())
+        }.buttonStyle(.plain).disabled(pet.asleep).accessibilityLabel("Vuốt ve "+pet.name)
+    }
+}
 private struct PetControls:View {
     let pet:ViePet
     let now:Date
@@ -27,10 +36,10 @@ private struct PetStrip:View {
     let end:Date
     var body:some View {
         HStack(spacing:8){
-            PetPortrait(pet:pet,side:54)
+            PetHello(pet:pet,side:54)
             VStack(alignment:.leading,spacing:3){
                 Text(pet.name+" · Cấp \(pet.level)").font(.headline)
-                Text(pet.message).font(.caption)
+                Text(pet.reply).font(.caption)
                 Text(timerInterval:now...max(now,end),countsDown:true).monospacedDigit().font(.caption.bold())
             }.lineLimit(1).minimumScaleFactor(0.72)
             Spacer(minLength:0)
@@ -55,11 +64,11 @@ struct PetLiveWidget:Widget {
             let pet=context.state.pet.at(now)
             let end=context.attributes.end
             return DynamicIsland {
-                DynamicIslandExpandedRegion(.leading){PetPortrait(pet:pet,side:46)}
+                DynamicIslandExpandedRegion(.leading){PetHello(pet:pet,side:46)}
                 DynamicIslandExpandedRegion(.center){
                     VStack(spacing:2){
                         Text(pet.name+" · Cấp \(pet.level)").font(.headline).lineLimit(1)
-                        Text(now<end ? pet.message:"Đã về nhà").font(.caption).lineLimit(1)
+                        Text(now<end ? pet.reply:"Đã về nhà").font(.caption).lineLimit(1)
                     }
                 }
                 DynamicIslandExpandedRegion(.trailing){
@@ -118,18 +127,18 @@ private struct BuddyTile:View {
                 ZStack {AccessoryWidgetBackground();PetPortrait(pet:p,side:44)}
             } else if family == .accessoryRectangular {
                 HStack {
-                    PetPortrait(pet:p,side:43)
+                    PetHello(pet:p,side:43)
                     VStack(alignment:.leading){
                         Text(p.name).bold()
                         Text("Cấp \(p.level)").font(.caption)
-                        Text(p.message).font(.caption2)
+                        Text(p.reply).font(.caption2)
                     }.lineLimit(1).minimumScaleFactor(0.72)
                 }
             } else {
                 VStack(spacing:2){
                     Text(p.name+" · Cấp \(p.level)").font(.caption.bold()).lineLimit(1)
-                    PetPortrait(pet:p,side:57)
-                    Text(p.message).font(.caption2).lineLimit(1)
+                    PetHello(pet:p,side:57)
+                    Text(p.reply).font(.caption2).lineLimit(1)
                     PetControls(pet:p,now:entry.date)
                 }
             }
