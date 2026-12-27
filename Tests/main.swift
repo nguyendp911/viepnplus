@@ -143,3 +143,13 @@ precondition(PlanEntry.rows(pool,today:reference,filter:2,query:"").first?.id==e
 precondition(PlanEntry.rows(pool,today:reference,filter:3,query:"Bố").first?.id==regular.id)
 precondition(regular.next(Day.range.upperBound+1)==nil)
 print("Planner: next unfinished date, filtering, ordering and end of calendar passed")
+
+let boundary=Day.range.upperBound
+let boundaryTask=Reminder(start:boundary,mode:6)
+precondition(boundaryTask.next(boundary)==boundary)
+precondition(boundaryTask.next(boundary+1)==nil)
+var finished=Reminder(start:reference.id,title:"Đã trả tiền",hour:8)
+finished.completed=[reference.id]
+precondition(PlanEntry.rows([finished],today:reference,filter:0,query:"").first?.due==nil)
+precondition(PlanEntry.rows([finished],today:reference,filter:1,query:"").first?.due==reference.id)
+print("Planner: completed one-off events and final supported date passed")
