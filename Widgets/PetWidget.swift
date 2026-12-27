@@ -20,7 +20,7 @@ struct PetLiveWidget:Widget {
             let pet=context.state.pet.at(now)
             let end=context.attributes.end
             return DynamicIsland {
-                DynamicIslandExpandedRegion(.leading){PetHello(pet:pet,side:46)}
+                DynamicIslandExpandedRegion(.leading){PetPortrait(pet:pet,side:46)}
                 DynamicIslandExpandedRegion(.center){
                     VStack(spacing:2){
                         Text(pet.name+" · Cấp \(pet.level)").font(.headline).lineLimit(1)
@@ -29,16 +29,6 @@ struct PetLiveWidget:Widget {
                 }
                 DynamicIslandExpandedRegion(.trailing){
                     Text(timerInterval:now...max(end,now),countsDown:true).monospacedDigit().font(.caption).frame(width:62)
-                }
-                DynamicIslandExpandedRegion(.bottom){
-                    if now<end {
-                        HStack {
-                            Label("\(pet.food)",systemImage:"fork.knife").foregroundStyle(.orange)
-                            Label("\(pet.energy)",systemImage:"bolt.fill").foregroundStyle(.mint)
-                            Spacer()
-                            PetControls(pet:pet,now:now,live:true,jump:true)
-                        }.font(.caption.bold()).padding(.horizontal,8)
-                    }
                 }
             } compactLeading:{PetPortrait(pet:pet,side:23)}
               compactTrailing:{Text(timerInterval:now...max(end,now),countsDown:true).font(.caption2.monospacedDigit()).frame(width:48).foregroundStyle(.mint)}
@@ -83,7 +73,7 @@ private struct BuddyTile:View {
                 ZStack {AccessoryWidgetBackground();PetPortrait(pet:p,side:44)}
             } else if family == .accessoryRectangular {
                 HStack {
-                    PetHello(pet:p,side:43)
+                    PetPortrait(pet:p,side:43)
                     VStack(alignment:.leading){
                         Text(p.name).bold()
                         Text("Cấp \(p.level)").font(.caption)

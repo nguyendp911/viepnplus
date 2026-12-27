@@ -148,7 +148,7 @@ struct PetRoom:View {
             PetStrip(pet:pet.at(now),now:now,end:until ?? now.addingTimeInterval(Double(minutes)*60))
                 .background(PetStrip.background,in:RoundedRectangle(cornerRadius:24))
                 .allowsHitTesting(false).accessibilityHidden(true)
-            Text("Xem trước · Trên thẻ đang hoạt động, bấm Nhảy mỗi giây khi bé thức. Hiệu ứng ngắn chỉ hiện khi màn hình sáng và iOS cho phép chuyển động.").font(.caption).foregroundStyle(.secondary)
+            Text("Chạm vào thẻ trên màn hình khóa để mở phòng thú cưng.").font(.caption).foregroundStyle(.secondary)
             if let until=until,until>now {
                 HStack {
                     Label("Đang đồng hành",systemImage:"waveform")
@@ -175,7 +175,6 @@ struct PetRoom:View {
                 Button {session(true)}label:{
                     Label("Bắt đầu đồng hành",systemImage:"play.fill").frame(maxWidth:.infinity,minHeight:34)
                 }.buttonStyle(.borderedProminent).tint(pine).accessibilityIdentifier("pet.start")
-                Text("Tên bé sẽ hiển thị trên màn hình khóa.").font(.caption)
             }
             if !message.isEmpty {Text(message).font(.footnote).foregroundStyle(vermilion)}
             Divider()
@@ -183,7 +182,7 @@ struct PetRoom:View {
             DisclosureGroup("Cách đưa bé ra màn hình khóa",isExpanded:$showHelp){
                 VStack(alignment:.leading,spacing:10){
                     Text("1. Chọn thời lượng rồi bấm Bắt đầu đồng hành. Khóa iPhone để gặp bé.")
-                    Text("2. Trên iPhone có Dynamic Island, nhấn giữ để mở rộng. Chạm bé để vuốt ve hoặc chọn nút chăm sóc.")
+                    Text("2. Chạm vào thẻ hoặc Dynamic Island để mở app và chăm bé.")
                     Text("3. Để hiện ngoài phiên, nhấn giữ màn hình khóa → Tùy chỉnh → Thêm tiện ích → Thú cưng ViePN.")
                     if PetHome.shared==nil {
                         Text("Widget chưa đồng bộ. Khi ký lại, giữ tiện ích LichViet và cấp cùng App Group cho cả app và tiện ích.").fontWeight(.semibold).foregroundStyle(vermilion)
