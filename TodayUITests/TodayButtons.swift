@@ -73,6 +73,7 @@ final class TodayButtons:XCTestCase {
         expectLabel(app.staticTexts["pet.nickname"],"Bông")
         let stroke=app.descendants(matching:.any).matching(identifier:"pet.stroke").firstMatch
         XCTAssertTrue(stroke.waitForExistence(timeout:15))
+        app.buttons["pet.jump"].tap()
         stroke.tap()
         XCTAssertTrue(app.staticTexts["73"].waitForExistence(timeout:15))
         for i in 0..<3 {
