@@ -37,7 +37,7 @@ for attempt in {1..90}; do
   sleep 1
 done
 test -s "$data/Documents/AlbumReady"
-echo "Album timeline import, edit, thumbnail, reload and removal passed"
+echo "Album timeline: mixed video and photo import, duplicate, thumbnail, reload and removal passed"
 sleep 6
 xcrun simctl io "$UDID" screenshot "Screens/AlbumTimeline.png"
 sips -Z 900 -s format jpeg -s formatOptions 80 "Screens/AlbumTimeline.png" --out "$RUNNER_TEMP/album.jpg" >/dev/null
@@ -60,7 +60,7 @@ for tab in 20 19 18 0 1 2 3 4 5 6 7 8 9; do
       echo ENDSHOT
       touch "$data/Documents/PawNext$n"
     done
-    echo 'Pet care: iOS loaded three Live Photo pairs and three panel states'
+    echo 'Pet care: iOS loaded three Live Photo pairs and captured three automatic pet clock samples'
     continue
   fi
   if [ "$tab" = 5 ]; then sleep 42; elif [ "$tab" = 1 ] || [ "$tab" = 8 ]; then sleep 14; elif [ "$tab" = 9 ]; then sleep 15; else sleep 5; fi

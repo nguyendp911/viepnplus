@@ -7,6 +7,9 @@ sips -z 1024 1024 Icon.png --out App/Assets.xcassets/AppIcon.appiconset/Icon.png
 swift Tests/Artwork.swift
 swiftc -O -parse-as-library App/PawMotion.swift App/CompanionRig.swift Tests/PetRender.swift -o /tmp/viepn-portraits
 /tmp/viepn-portraits
+python3 -m venv "$RUNNER_TEMP/paw-build"
+"$RUNNER_TEMP/paw-build/bin/python" -m pip install --disable-pip-version-check --quiet 'fonttools==4.61.1'
+"$RUNNER_TEMP/paw-build/bin/python" Tests/PawClock.py
 for art in TetNight WidgetVista; do
   sips -Z 1050 "Shared/Art.xcassets/$art.imageset/vista.png" >/dev/null
 done
@@ -35,9 +38,13 @@ for file in ['ViePNPlus.ipa','ViePNPlus-Core.ipa']:
   for k in range(3):
    for ext in ['jpg','mov']:
     assert z.getinfo(root+'PawWake'+str(k)+'.'+ext).file_size>10000
+  for i in range(3):
+   assert z.getinfo(root+'ViePaw'+str(i)+'.ttf').file_size>1000
   has_widget=any(s.endswith('.appex/Info.plist') for s in z.namelist())
   assert has_widget==(file=='ViePNPlus.ipa')
   if has_widget:
+   for i in range(3):
+    assert z.getinfo(root+'PlugIns/LichViet.appex/ViePaw'+str(i)+'.ttf').file_size>1000
    ext=plistlib.loads(z.read(root+'PlugIns/LichViet.appex/Info.plist'))
    assert ext['NSExtension']['NSExtensionPointIdentifier']=='com.apple.widgetkit-extension'
    assert ext['CFBundleIdentifier'].startswith(info['CFBundleIdentifier']+'.')

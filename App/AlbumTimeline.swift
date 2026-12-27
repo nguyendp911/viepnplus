@@ -1,6 +1,22 @@
 import SwiftUI
 import PhotosUI
 import ImageIO
+import AVKit
+import UniformTypeIdentifiers
+import CoreTransferable
+
+private struct PickedClip:Transferable {
+    let url:URL
+    static var transferRepresentation:some TransferRepresentation {
+        FileRepresentation(importedContentType:.movie){received in
+            let ext=received.file.pathExtension.lowercased()
+            let dest=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension(["mov","mp4","m4v"].contains(ext) ? ext:"mov")
+            try FileManager.default.copyItem(at:received.file,to:dest)
+            return PickedClip(url:dest)
+        }
+    }
+}
+
 
 struct TreePhoto:Identifiable,Codable,Equatable,Sendable {
     var id=UUID()
@@ -9,6 +25,13 @@ struct TreePhoto:Identifiable,Codable,Equatable,Sendable {
     var caption=""
     var favorite=false
     var journal=false
+    var movieExtension:String?
+    var duration:Double?
+    var isMovie:Bool {movieExtension != nil}
+    var lengthLabel:String {
+        let total=max(1,Int((duration ?? 0).rounded()))
+        return String(format:"%d:%02d",total/60,total%60)
+    }
     var month:Int {let d=Day(day); return d.y*100+d.m}
 }
 
@@ -24,9 +47,51 @@ actor AlbumFiles {
         guard !photo.journal,Day.range.contains(photo.day) else{throw CocoaError(.fileWriteUnknown)}
         try JSONEncoder().encode(photo).write(to:path(photo.id,"json"),options:[.atomic,.completeFileProtection])
     }
+    nonisolated func movieURL(_ photo:TreePhoto)->URL? {
+        guard let ext=photo.movieExtension,["mov","mp4","m4v"].contains(ext) else{return nil}
+        return root.appendingPathComponent(photo.id.uuidString+"."+ext)
+    }
+    @discardableResult func addMovie(_ url:URL,day:Int?=nil,checkAgainst:[TreePhoto]=[]) async throws ->TreePhoto {
+        let asset=AVURLAsset(url:url)
+        let playable=try await asset.load(.isPlayable)
+        let tracks=try await asset.loadTracks(withMediaType:.video)
+        let seconds=try await asset.load(.duration).seconds
+        guard playable,!tracks.isEmpty,seconds.isFinite,seconds>0 else{throw CocoaError(.fileReadCorruptFile)}
+        var stamp=Date()
+        if let creation=try? await asset.load(.creationDate),let captured=try? await creation.load(.dateValue) {stamp=captured}
+        var item=TreePhoto(day:day ?? min(Day.today.id,Day(stamp).safe.id),stamp:stamp)
+        item.duration=seconds
+        item.movieExtension=url.pathExtension.lowercased()
+        guard let dest=movieURL(item) else{throw CocoaError(.fileReadUnsupportedScheme)}
+        let fm=FileManager.default
+        for other in checkAgainst where other.isMovie && other.day==item.day {
+            if let existing=movieURL(other),fm.contentsEqual(atPath:existing.path,andPath:url.path) {throw AlbumImportIssue.duplicate}
+        }
+        let generator=AVAssetImageGenerator(asset:asset)
+        generator.appliesPreferredTrackTransform=true
+        generator.maximumSize=CGSize(width:1000,height:1000)
+        let time=CMTime(seconds:min(0.6,seconds*0.15),preferredTimescale:600)
+        let (frame,_)=try await generator.image(at:time)
+        guard let cover=UIImage(cgImage:frame).jpegData(compressionQuality:0.86) else{throw CocoaError(.fileReadCorruptFile)}
+        try Task.checkCancellation()
+        try fm.createDirectory(at:root,withIntermediateDirectories:true)
+        let pic=path(item.id,"jpg")
+        do {
+            try fm.copyItem(at:url,to:dest)
+            try fm.setAttributes([.protectionKey:FileProtectionType.complete],ofItemAtPath:dest.path)
+            try cover.write(to:pic,options:[.atomic,.completeFileProtection])
+            try update(item)
+        } catch {
+            try? fm.removeItem(at:dest)
+            try? fm.removeItem(at:pic)
+            throw error
+        }
+        return item
+    }
     func remove(_ photo:TreePhoto)throws {
         guard !photo.journal else{throw CocoaError(.fileWriteUnknown)}
         let fm=FileManager.default
+        if let video=movieURL(photo),fm.fileExists(atPath:video.path){try fm.removeItem(at:video)}
         let pic=path(photo.id,"jpg")
         if fm.fileExists(atPath:pic.path){try fm.removeItem(at:pic)}
         try fm.removeItem(at:path(photo.id,"json"))
@@ -40,6 +105,7 @@ actor AlbumFiles {
             guard let bytes=try? Data(contentsOf:file),let item=try? JSONDecoder().decode(TreePhoto.self,from:bytes),
                   Day.range.contains(item.day), !item.journal, file.lastPathComponent==item.id.uuidString+".json",
                   fm.fileExists(atPath:path(item.id,"jpg").path) else{skipped+=1;continue}
+            if item.isMovie && !(movieURL(item).map{fm.fileExists(atPath:$0.path)} ?? false) {skipped+=1;continue}
             items.append(item)
         }
         return (items,skipped)
@@ -73,7 +139,7 @@ actor AlbumFiles {
         let dest=path(item.id,"jpg")
         try FileManager.default.createDirectory(at:root,withIntermediateDirectories:true)
         let jpg=try resized(src,2400)
-        for other in checkAgainst where other.day==item.day {
+        for other in checkAgainst where !other.isMovie && other.day==item.day {
             let url=path(other.id,"jpg")
             if let old=try? Data(contentsOf:url,options:.mappedIfSafe),old==jpg {throw AlbumImportIssue.duplicate}
         }
@@ -95,6 +161,11 @@ private struct MemoryImage:View {
                 Image(uiImage:image).resizable().aspectRatio(contentMode:large ? .fit:.fill)
             } else if failed {Image(systemName:"photo.badge.exclamationmark")}
             else {ProgressView()}
+        }.overlay(alignment:.bottomLeading){
+            if photo.isMovie {
+                Label(photo.lengthLabel,systemImage:"play.fill").font(.caption2.bold()).foregroundStyle(.white)
+                    .padding(4).background(.black.opacity(0.72),in:Capsule()).padding(4)
+            }
         }.task(id:photo.id) {
             image=nil;failed=false
             let data=try? await files.display(photo,large:large)
@@ -135,7 +206,7 @@ private struct MemoryBranch:View {
             .clipShape(RoundedRectangle(cornerRadius:15))
             .overlay(alignment:.bottomTrailing){
                 if count>1 {
-                    Label("\(count) ảnh",systemImage:"photo.stack.fill")
+                    Label("\(count) mục",systemImage:"photo.stack.fill")
                         .font(.caption.bold()).foregroundStyle(.white).padding(7)
                         .background(.black.opacity(0.68),in:Capsule()).padding(7)
                 }
@@ -207,10 +278,14 @@ private struct MemoryDetail:View {
         NavigationStack {
             ScrollView {
                 VStack(alignment:.leading,spacing:16) {
+                    if let url=files.movieURL(item) {
+                        AlbumPlayer(url:url).frame(height:315).clipShape(RoundedRectangle(cornerRadius:16))
+                    } else {
                     Button {enlarged=true} label:{
                         MemoryImage(photo:item,files:files,large:true).frame(maxWidth:.infinity).frame(height:315)
                             .background(.black,in:RoundedRectangle(cornerRadius:16))
                     }.accessibilityLabel("Xem toàn màn hình")
+                    }
                     Group {
                         DatePicker("Ngày kỷ niệm",selection:Binding(get:{Day(item.day).date},set:{item.day=Day($0).safe.id}),in:Day(Day.range.lowerBound).date...Day.today.date,displayedComponents:.date).environment(\.timeZone,zone)
                         TextField("Viết vài dòng về khoảnh khắc này",text:$item.caption,axis:.vertical)
@@ -228,7 +303,7 @@ private struct MemoryDetail:View {
                     Button("Lưu"){finish(false)}.disabled(busy)
                 }
             }
-            .confirmationDialog("Chỉ xóa bản sao trong ViePN. Ảnh gốc trên iPhone vẫn được giữ.",isPresented:$deleting,titleVisibility:.visible){
+            .confirmationDialog("Chỉ xóa bản sao trong ViePN. Bản gốc trên iPhone vẫn được giữ.",isPresented:$deleting,titleVisibility:.visible){
                 Button("Xóa bản sao",role:.destructive){finish(true)}
             }
             .fullScreenCover(isPresented:$enlarged){
@@ -310,8 +385,15 @@ struct AlbumTimeline:View {
         for (i,p) in batch.enumerated() {
             progress="Đang thêm \(i+1)/\(batch.count)"
             do {
-                guard let bytes=try await p.loadTransferable(type:Data.self) else{continue}
-                let new=try await files.add(bytes,checkAgainst:existing)
+                let new:TreePhoto
+                if p.supportedContentTypes.contains(where:{$0.conforms(to:.movie)}) && !p.supportedContentTypes.contains(where:{$0.conforms(to:.image)}) {
+                    guard let clip=try await p.loadTransferable(type:PickedClip.self) else{continue}
+                    defer{try? FileManager.default.removeItem(at:clip.url)}
+                    new=try await files.addMovie(clip.url,checkAgainst:existing)
+                } else {
+                    guard let bytes=try await p.loadTransferable(type:Data.self) else{continue}
+                    new=try await files.add(bytes,checkAgainst:existing)
+                }
                 existing.append(new)
                 count+=1
             } catch AlbumImportIssue.duplicate {duplicates+=1}
@@ -319,9 +401,9 @@ struct AlbumTimeline:View {
         }
         picks=[]
         progress=""
-        message="Đã thêm \(count) ảnh."
-        if duplicates>0 {message+=" Đã bỏ qua \(duplicates) ảnh trùng cùng ngày."}
-        if count+duplicates<batch.count {message+=" Không đọc được \(batch.count-count-duplicates) ảnh."}
+        message="Đã thêm \(count) mục."
+        if duplicates>0 {message+=" Đã bỏ qua \(duplicates) mục trùng cùng ngày."}
+        if count+duplicates<batch.count {message+=" Không đọc được \(batch.count-count-duplicates) mục."}
         year=0;hearts=false;query="";descending=true
         await refresh()
     }
@@ -333,12 +415,12 @@ struct AlbumTimeline:View {
                         Text("Mọi năm").tag(0)
                         ForEach(Set(items.map{Day($0.day).y}).sorted(by:>),id:\.self){n in Text(String(n)).tag(n)}
                     }
-                    Toggle("Chỉ ảnh yêu thích",isOn:$hearts)
+                    Toggle("Chỉ mục yêu thích",isOn:$hearts)
                     Toggle("Mới nhất trước",isOn:$descending)
                 } label:{Label(year==0 ? "Mọi năm":String(year),systemImage:"slider.horizontal.3")}
                 Spacer()
-                PhotosPicker(selection:$picks,maxSelectionCount:20,matching:.images){
-                    Label("Thêm ảnh",systemImage:"plus")
+                PhotosPicker(selection:$picks,maxSelectionCount:20,matching:.any(of:[.images,.videos]),preferredItemEncoding:.current){
+                    Label("Thêm ảnh, video",systemImage:"plus")
                 }.buttonStyle(.borderedProminent).tint(pine)
             }.disabled(busy)
             if busy {ProgressView(progress)}
@@ -364,7 +446,7 @@ struct AlbumTimeline:View {
                 Button {
                     reel=MemoryReel(title:"Ngẫu nhiên",photos:Array(list.shuffled().prefix(12)))
                 } label:{Image(systemName:"shuffle").frame(width:42,height:44)}
-                .accessibilityLabel("Xem ngẫu nhiên tối đa 12 ảnh")
+                .accessibilityLabel("Xem ngẫu nhiên tối đa 12 mục")
                 Menu {
                     Picker("Hiệu ứng cây",selection:$effect) {
                         Text("Hoa nở").tag(1)
@@ -381,7 +463,7 @@ struct AlbumTimeline:View {
                         Color.clear.frame(width:54,height:54).overlay{MemoryImage(photo:first,files:files)}.clipShape(RoundedRectangle(cornerRadius:10))
                         VStack(alignment:.leading) {
                             Text("Ngày này năm xưa").font(.headline)
-                            Text("\(past.count) ảnh · "+Day(first.day).label).font(.caption)
+                            Text("\(past.count) mục · "+Day(first.day).label).font(.caption)
                         }
                         Spacer()
                         Image(systemName:"clock.arrow.circlepath")
@@ -394,7 +476,7 @@ struct AlbumTimeline:View {
         VStack(spacing:12) {
             Button {
                 reel=MemoryReel(title:Day(group.id).label,photos:group.photos)
-            } label:{Label("Trình chiếu \(group.photos.count) ảnh",systemImage:"play.circle.fill")}
+            } label:{Label("Trình chiếu \(group.photos.count) mục",systemImage:"play.circle.fill")}
             .buttonStyle(.borderedProminent).tint(pine).accessibilityIdentifier("album.dayPlay")
             LazyVGrid(columns:[GridItem(.adaptive(minimum:88),spacing:8)],spacing:8){
                 ForEach(group.photos){ photo in
@@ -410,7 +492,7 @@ struct AlbumTimeline:View {
                                 }
                             }
                     }.buttonStyle(.plain)
-                    .accessibilityLabel(photo.caption.isEmpty ? "Ảnh "+Day(photo.day).label:photo.caption)
+                    .accessibilityLabel(photo.caption.isEmpty ? "Kỷ niệm "+Day(photo.day).label:photo.caption)
                     .accessibilityIdentifier("album.dayPhoto")
                 }
             }
@@ -430,8 +512,8 @@ struct AlbumTimeline:View {
             } label:{
                 MemoryBranch(flowers:flowers,variety:care.species,count:group.photos.count,expanded:open,item:group.cover,left:left,files:files,effect:activeEffect)
             }.buttonStyle(.plain).disabled(busy)
-            .accessibilityLabel(Day(group.id).label+" · \(group.photos.count) ảnh · "+group.cover.caption)
-            .accessibilityHint(group.photos.count==1 ? "Xem ảnh":(open ? "Thu gọn":"Mở nhóm ảnh"))
+            .accessibilityLabel(Day(group.id).label+" · \(group.photos.count) mục · "+group.cover.caption)
+            .accessibilityHint(group.photos.count==1 ? "Xem kỷ niệm":(open ? "Thu gọn":"Mở nhóm kỷ niệm"))
             .accessibilityIdentifier(group.photos.count>1 ? "album.group":"album.photo")
             if open {dayGrid(group)}
         }
@@ -443,7 +525,7 @@ struct AlbumTimeline:View {
         let grouped=Dictionary(grouping:days,by:{$0.cover.month})
         let months=grouped.keys.sorted(by:{descending ? $0>$1:$0<$1})
         return LazyVStack(spacing:0) {
-            Text("\(list.count) ảnh · \(days.count) ngày").font(.caption.bold()).padding(.bottom,8)
+            Text("\(list.count) mục · \(days.count) ngày").font(.caption.bold()).padding(.bottom,8)
             ForEach(months,id:\.self){ month in
                 Text("Tháng \(month%100) · "+String(month/100)).font(.headline)
                     .padding(.horizontal,18).padding(.vertical,7).foregroundStyle(.white).background(pine,in:Capsule())
@@ -465,9 +547,9 @@ struct AlbumTimeline:View {
                 controls
                 if !list.isEmpty {highlights(list)}
                 if list.isEmpty && !busy {
-                    ContentUnavailableView(items.isEmpty ? "Cây kỷ niệm":"Không có ảnh phù hợp",systemImage:"tree.fill",description:Text(items.isEmpty ? "Thêm ảnh đầu tiên để cây có thêm nhánh kỷ niệm.":"Thử đổi năm hoặc xóa bộ lọc."))
+                    ContentUnavailableView(items.isEmpty ? "Cây kỷ niệm":"Không có ảnh phù hợp",systemImage:"tree.fill",description:Text(items.isEmpty ? "Thêm ảnh hoặc video để cây có thêm nhánh kỷ niệm.":"Thử đổi năm hoặc xóa bộ lọc."))
                 } else {tree(list)}
-                Text("Bản sao ảnh lưu trên máy, tối đa 2.400 px. Nếu thiếu ngày chụp, ảnh được xếp theo ngày thêm. Chạm ảnh để xem hoặc sửa ngày.").font(.footnote).foregroundStyle(.secondary)
+                Text("Ảnh (tối đa 2.400 px) và video được sao chép vào máy. Nếu thiếu ngày chụp, ứng dụng dùng ngày thêm. Chạm để xem hoặc sửa ngày.").font(.footnote).foregroundStyle(.secondary)
             }.padding()
         }.scrollDismissesKeyboard(.interactively)
         .onChange(of:expandedDay){_,id in
@@ -537,6 +619,21 @@ extension AlbumTimeline {
             let old=try await temp.add(sea,day:last.id,caption:"Chuyến đi ngày ấy")
             precondition(MemoryReel.anniversary([a,old],on:.today)==[old])
             precondition(MemoryReel.anniversary([a],on:.today).isEmpty)
+            let source=Bundle.main.url(forResource:"PawWake0",withExtension:"mov")!
+            var clip=try await temp.addMovie(source,day:a.day)
+            let stored=temp.movieURL(clip)!
+            let poster=try await temp.display(clip,large:false)
+            precondition(clip.isMovie && clip.duration!>1 && UIImage(data:poster) != nil)
+            clip.caption="Video thử"
+            try await temp.update(clip)
+            let mixed=try await temp.list()
+            precondition(mixed.0.contains(clip) && MemoryDay.groups(mixed.0).count==3)
+            do {
+                try await temp.addMovie(source,day:a.day,checkAgainst:mixed.0)
+                fatalError("Duplicate movie")
+            } catch AlbumImportIssue.duplicate {}
+            try await temp.remove(clip)
+            precondition(!FileManager.default.fileExists(atPath:stored.path) && FileManager.default.fileExists(atPath:source.path))
             let result=try await temp.list()
             precondition(result.0.count==4 && result.1==0)
             precondition(MemoryDay.groups(result.0).count==3)
@@ -558,6 +655,48 @@ private struct MemoryReel:Identifiable {
     }
 }
 
+private struct AlbumPlayer:View {
+    let url:URL
+    var slideshow=false
+    var playing=false
+    var finish:()->Void={}
+    @State private var player=AVPlayer()
+    @State private var failed=false
+    @Environment(\.scenePhase) private var scene
+    var body:some View {
+        ZStack {
+            Color.black
+            if failed {
+                Text("Không phát được video").foregroundStyle(.white)
+            } else {
+                VideoPlayer(player:player).allowsHitTesting(!slideshow)
+            }
+        }
+        .onAppear {
+            player.replaceCurrentItem(with:AVPlayerItem(url:url))
+            player.isMuted=slideshow
+            if slideshow && playing && scene == .active {player.play()}
+        }
+        .onChange(of:playing){_,value in
+            if value && scene == .active {player.play()} else {player.pause()}
+        }
+        .onChange(of:scene){_,value in
+            if value != .active {player.pause()}
+            else if slideshow && playing {player.play()}
+        }
+        .onReceive(NotificationCenter.default.publisher(for:.AVPlayerItemDidPlayToEndTime)){note in
+            guard let item=note.object as? AVPlayerItem,item===player.currentItem else{return}
+            if slideshow {finish()} else {player.seek(to:.zero)}
+        }
+        .onReceive(NotificationCenter.default.publisher(for:.AVPlayerItemFailedToPlayToEndTime)){note in
+            guard let item=note.object as? AVPlayerItem,item===player.currentItem else{return}
+            failed=true
+            if slideshow {finish()}
+        }
+        .onDisappear {player.pause();player.replaceCurrentItem(with:nil)}
+    }
+}
+
 private struct MemoryShow:View {
     let reel:MemoryReel
     let files:AlbumFiles
@@ -572,6 +711,7 @@ private struct MemoryShow:View {
     #endif
     @State private var ended=false
     @AppStorage("timelineSeconds") private var seconds=5
+    @State private var replay=0
     private var current:TreePhoto {reel.photos[index]}
     private func step(_ by:Int) {
         let next=index+by
@@ -581,16 +721,16 @@ private struct MemoryShow:View {
     }
     private var playback:some View {
         HStack(spacing:28) {
-            Button("Ảnh trước",systemImage:"backward.fill"){step(-1)}.disabled(index==0)
+            Button("Mục trước",systemImage:"backward.fill"){step(-1)}.disabled(index==0)
             Button {
-                if ended {index=0;ended=false;paused=false}
+                if ended {index=0;ended=false;paused=false;replay+=1}
                 else {paused.toggle()}
             } label:{
                 Image(systemName:ended ? "arrow.counterclockwise" : (paused ? "play.fill":"pause.fill"))
                     .frame(width:58,height:58).background(.white.opacity(0.16),in:Circle())
             }.accessibilityLabel(ended ? "Xem lại":(paused ? "Tiếp tục":"Tạm dừng"))
             .accessibilityIdentifier("reel.play")
-            Button("Ảnh tiếp",systemImage:"forward.fill"){step(1)}
+            Button("Mục tiếp",systemImage:"forward.fill"){step(1)}
                 .disabled(index+1==reel.photos.count).accessibilityIdentifier("reel.next")
         }.font(.title2).labelStyle(.iconOnly).buttonStyle(.plain)
     }
@@ -610,8 +750,16 @@ private struct MemoryShow:View {
             }
             ProgressView(value:Double(index+1),total:Double(reel.photos.count)).tint(wheat)
             ZStack {
-                MemoryImage(photo:current,files:files,large:true)
-                    .id(current.id).transition(motion ? .opacity:.identity)
+                if let url=files.movieURL(current) {
+                    let clipID=current.id
+                    AlbumPlayer(url:url,slideshow:true,playing:!paused && !ended){
+                        guard current.id==clipID else{return}
+                        if index+1<reel.photos.count {step(1)} else {ended=true}
+                    }.id(clipID.uuidString+String(replay))
+                } else {
+                    MemoryImage(photo:current,files:files,large:true)
+                        .id(current.id).transition(motion ? .opacity:.identity)
+                }
             }.frame(maxWidth:.infinity,maxHeight:.infinity)
             .animation(motion ? .easeInOut(duration:0.55):nil,value:index)
             .contentShape(Rectangle())
@@ -626,7 +774,7 @@ private struct MemoryShow:View {
         }.padding().foregroundStyle(.white)
         .background(LinearGradient(colors:[pine,.black,.black,pine.opacity(0.85)],startPoint:.top,endPoint:.bottom).background(.black).ignoresSafeArea())
         .task(id:"\(index)-\(paused)-\(ended)-\(seconds)-\(scene == .active)") {
-            guard !paused,!ended,scene == .active else{return}
+            guard !current.isMovie,!paused,!ended,scene == .active else{return}
             var interval=max(1,seconds)
             #if targetEnvironment(simulator)
             if ProcessInfo.processInfo.environment["TEST_PAUSED_REEL"]=="1" {interval=300}

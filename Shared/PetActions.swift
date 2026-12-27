@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import ActivityKit
 import WidgetKit
 import AppIntents
@@ -106,37 +107,31 @@ struct PetControls:View {
 }
 
 
-struct LockPetMotion:View {
+/// A clock face for the last seconds digit. The system supplies the timer
+/// text, so no app timer, background loop, push or repeated activity writes.
+struct PawSeconds:View {
     let pet:ViePet
+    let side:CGFloat
+    let now:Date
+    let end:Date
     @Environment(\.accessibilityReduceMotion) private var reduced
     @Environment(\.isLuminanceReduced) private var dim
     var body:some View {
-        let still=reduced || dim
-        let side:CGFloat=pet.leapRight==true ? 1:-1
-        let x:CGFloat=pet.leaping ? side*7:0
-        let lift:CGFloat=pet.leaping ? 5:0
-        let key=pet.lockAsset+String(describing:pet.leapRight)
-        let drop=AnyTransition.offset(x:0,y:-10).combined(with:.scale(scale:0.86))
-        let enter=AnyTransition.asymmetric(insertion:drop,removal:.opacity.animation(.linear(duration:0.12)))
-        ZStack {
-            Circle().fill(RadialGradient(colors:[.mint.opacity(0.42),.mint.opacity(0.03)],center:.center,startRadius:4,endRadius:32))
-            Ellipse().fill(.black.opacity(0.28)).frame(width:pet.leaping ? 22:34,height:5)
-                .offset(x:x,y:24)
-            ZStack {
-                Image(pet.lockAsset).renderingMode(.original).resizable().scaledToFit()
-                    .frame(width:pet.leaping ? 50:62,height:pet.leaping ? 50:62)
-                    .scaleEffect(x:pet.leaping ? side:1,y:1)
-                    .id(key).transition(still ? .opacity:enter)
-            }.offset(x:x,y:1-lift)
-            if pet.leaping || pet.greeting != nil {
-                Image(systemName:pet.leaping ? "sparkles":"heart.fill")
-                    .font(.caption.bold()).foregroundStyle(pet.leaping ? Color.yellow:Color.pink)
-                    .offset(x:pet.leaping ? -side*23:23,y:-17)
-                    .id(key+"spark").transition(still ? .opacity:.scale)
+        let face="ViePaw"+String(pet.kind)
+        Group {
+            if !dim && !reduced && !pet.asleep && end>now && UIFont(name:face,size:side) != nil {
+                Text(timerInterval:now...max(now,end),countsDown:true,showsHours:false)
+                    .font(.custom(face,fixedSize:side))
+                    .environment(\.locale,Locale(identifier:"en_US_POSIX"))
+                    .environment(\.layoutDirection,.leftToRight)
+                    .lineLimit(1).multilineTextAlignment(.trailing)
+                    .frame(width:side*9,height:side,alignment:.trailing)
+                    .frame(width:side,height:side,alignment:.trailing)
+                    .clipped()
+            } else {
+                PetPortrait(pet:pet,side:side)
             }
-        }.frame(width:62,height:62)
-         .animation(still ? nil:.spring(duration:0.94,bounce:0.48),value:key)
-         .accessibilityHidden(true)
+        }.accessibilityElement(children:.ignore).accessibilityLabel(pet.name)
     }
 }
 
@@ -147,7 +142,8 @@ struct PetStrip:View {
     static let background=Color(red:0.03,green:0.21,blue:0.20)
     var body:some View {
         HStack(spacing:10){
-            LockPetMotion(pet:pet)
+            PawSeconds(pet:pet,side:62,now:now,end:end)
+                .background(Circle().fill(.mint.opacity(0.12))).accessibilityHidden(true)
             VStack(alignment:.leading,spacing:3){
                 Text(pet.name).font(.headline)
                 Text(pet.reply).font(.subheadline).foregroundStyle(.white.opacity(0.83))

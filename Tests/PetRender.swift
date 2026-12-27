@@ -36,6 +36,7 @@ private struct Ellipsoid {
         for i in 0..<3 {
             let rig=CompanionRig(kind:i)
             try movie(rig,i)
+            try clockFrames(rig,i)
             for frame in 0..<6 {
                 var p=PawMotion()
                 p.elapsed=0.6
@@ -229,5 +230,35 @@ extension PetRender {
         writer.finishWriting {done.signal()}
         precondition(done.wait(timeout:.now()+60) == .success && writer.status == .completed)
         print("Pet care: 60 frames for \(k)")
+    }
+}
+
+extension PetRender {
+    // One complete traversal of the seconds dial. Evaluate the 3D joints at
+    // each beat, retaining the same camera so the movements stay visible.
+    private static func clockFrames(_ rig:CompanionRig,_ k:Int)throws {
+        for i in 0..<10 {
+            var paw=PawMotion()
+            paw.elapsed=Double(i)*0.42
+            paw.x=[0,0.36,0.63,0.77,0.54,0,-0.42,-0.74,-0.56,-0.28][i]
+            paw.yaw=[0.32,0.95,0.96,0.12,-0.68,-1,-1.08,-0.42,0.62,0.72][i]
+            paw.height=[0,0.14,0.06,0,0.1,0.54,0.12,0,0.15,0.05][i]
+            paw.speed=i==0 || i==3 || i==7 ? 0:0.98
+            paw.stridePhase=Double(i)*Double.pi+1.38
+            if i==3 || i==7 {paw.action=1;paw.age=0.75}
+            rig.pose(paw,sleep:false,still:false)
+            var parts=[Ellipsoid]()
+            for node in rig.portraitNodes {
+                node.enumerateChildNodes { n,_ in
+                    guard n.geometry is SCNSphere,let value=n.geometry?.firstMaterial?.name,let color=Int(value) else{return}
+                    var shape=Ellipsoid(n,color)
+                    shape.center.y-=0.24
+                    parts.append(shape)
+                }
+            }
+            let art=raster(parts,192,4.15)
+            let url=URL(fileURLWithPath:"/tmp/PawBeat\(k)-\(i).png")
+            try art.representation(using:.png,properties:[:])!.write(to:url)
+        }
     }
 }

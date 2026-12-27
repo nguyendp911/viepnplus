@@ -20,7 +20,7 @@ struct PetLiveWidget:Widget {
             let pet=context.state.pet.at(now)
             let end=context.attributes.end
             return DynamicIsland {
-                DynamicIslandExpandedRegion(.leading){PetPortrait(pet:pet,side:46)}
+                DynamicIslandExpandedRegion(.leading){PawSeconds(pet:pet,side:46,now:now,end:end)}
                 DynamicIslandExpandedRegion(.center){
                     VStack(spacing:2){
                         Text(pet.name+" · Cấp \(pet.level)").font(.headline).lineLimit(1)
@@ -30,9 +30,9 @@ struct PetLiveWidget:Widget {
                 DynamicIslandExpandedRegion(.trailing){
                     Text(timerInterval:now...max(end,now),countsDown:true).monospacedDigit().font(.caption).frame(width:62)
                 }
-            } compactLeading:{PetPortrait(pet:pet,side:23)}
+            } compactLeading:{PawSeconds(pet:pet,side:23,now:now,end:end)}
               compactTrailing:{Text(timerInterval:now...max(end,now),countsDown:true).font(.caption2.monospacedDigit()).frame(width:48).foregroundStyle(.mint)}
-              minimal:{PetPortrait(pet:pet,side:22)}
+              minimal:{PawSeconds(pet:pet,side:22,now:now,end:end)}
               .widgetURL(petURL).keylineTint(.mint)
         }
     }
@@ -70,10 +70,10 @@ private struct BuddyTile:View {
             if !entry.available {
                 Label("Mở ViePN",systemImage:"pawprint.fill").font(.caption)
             } else if family == .accessoryCircular {
-                ZStack {AccessoryWidgetBackground();PetPortrait(pet:p,side:44)}
+                ZStack {AccessoryWidgetBackground();PawSeconds(pet:p,side:44,now:entry.date,end:entry.date.addingTimeInterval(21600))}
             } else if family == .accessoryRectangular {
                 HStack {
-                    PetPortrait(pet:p,side:43)
+                    PawSeconds(pet:p,side:43,now:entry.date,end:entry.date.addingTimeInterval(21600))
                     VStack(alignment:.leading){
                         Text(p.name).bold()
                         Text("Cấp \(p.level)").font(.caption)
