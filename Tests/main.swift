@@ -153,3 +153,19 @@ finished.completed=[reference.id]
 precondition(PlanEntry.rows([finished],today:reference,filter:0,query:"").first?.due==nil)
 precondition(PlanEntry.rows([finished],today:reference,filter:1,query:"").first?.due==reference.id)
 print("Planner: completed one-off events and final supported date passed")
+
+var paws=PawMotion()
+paws.trigger(4,target:1,back:0.25)
+for _ in 0..<45 {paws.advance(1/30,asleep:false,still:false,rabbit:false)}
+precondition(abs(paws.x-paws.radius)<0.03 && abs(paws.z-0.25)<0.03)
+paws.trigger(5)
+var peakJump=0.0
+for _ in 0..<35 {paws.advance(1/30,asleep:false,still:false,rabbit:false);peakJump=max(peakJump,paws.height)}
+precondition(peakJump>0.6 && paws.height==0)
+paws.trigger(2)
+for _ in 0..<65 {paws.advance(1/30,asleep:false,still:false,rabbit:true)}
+precondition(abs(paws.x)<0.03 && paws.action==0)
+paws.trigger(5)
+paws.advance(0.03,asleep:true,still:false,rabbit:true)
+precondition(paws.height==0 && paws.action==0)
+print("Pet care 3D locomotion, jump, return and sleep passed")
