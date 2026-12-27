@@ -109,7 +109,9 @@ struct Reminder: Codable, Identifiable, Equatable {
     }
     func next(_ from:Int) -> Int? {
         let lower = max(start,from)
-        return (lower...lower+390).first { occurs(Day($0)) }
+        guard Day.range.contains(lower) else{return nil}
+        if mode==0 {return lower==start ? start:nil}
+        return (lower...min(Day.range.upperBound,lower+390)).first { occurs(Day($0)) }
     }
 }
 extension Day {

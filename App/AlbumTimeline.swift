@@ -12,6 +12,8 @@ struct TreePhoto:Identifiable,Codable,Equatable,Sendable {
     var month:Int {let d=Day(day); return d.y*100+d.m}
 }
 
+enum AlbumImportIssue:Error {case duplicate}
+
 actor AlbumFiles {
     let root:URL
     init(root:URL=URL.documentsDirectory.appendingPathComponent("AlbumTimeline",isDirectory:true)) {self.root=root}
@@ -54,7 +56,7 @@ actor AlbumFiles {
         guard let src=CGImageSourceCreateWithData(data as CFData,nil) else{throw CocoaError(.fileReadCorruptFile)}
         return try resized(src,480)
     }
-    @discardableResult func add(_ bytes:Data,day:Int?=nil,caption:String="")throws->TreePhoto {
+    @discardableResult func add(_ bytes:Data,day:Int?=nil,caption:String="",checkAgainst:[TreePhoto]=[])throws->TreePhoto {
         guard let src=CGImageSourceCreateWithData(bytes as CFData,nil) else{throw CocoaError(.fileReadCorruptFile)}
         var captured:Date?
         if let info=CGImageSourceCopyPropertiesAtIndex(src,0,nil) as? [CFString:Any],
@@ -70,7 +72,12 @@ actor AlbumFiles {
         let item=TreePhoto(day:day ?? min(Day.today.id,Day(stamp).safe.id),stamp:stamp,caption:caption)
         let dest=path(item.id,"jpg")
         try FileManager.default.createDirectory(at:root,withIntermediateDirectories:true)
-        try resized(src,2400).write(to:dest,options:[.atomic,.completeFileProtection])
+        let jpg=try resized(src,2400)
+        for other in checkAgainst where other.day==item.day {
+            let url=path(other.id,"jpg")
+            if let old=try? Data(contentsOf:url,options:.mappedIfSafe),old==jpg {throw AlbumImportIssue.duplicate}
+        }
+        try jpg.write(to:dest,options:[.atomic,.completeFileProtection])
         do {try update(item)} catch {try? FileManager.default.removeItem(at:dest);throw error}
         return item
     }
@@ -227,7 +234,7 @@ private struct MemoryDetail:View {
             .fullScreenCover(isPresented:$enlarged){
                 ZStack(alignment:.topTrailing){
                     Color.black.ignoresSafeArea()
-                    MemoryImage(photo:item,files:files,large:true).frame(maxWidth:.infinity,maxHeight:.infinity)
+                    MemoryZoom(photo:item,files:files)
                     Button("Đóng"){enlarged=false}.accessibilityIdentifier("album.closeLarge").buttonStyle(.borderedProminent).padding()
                 }
             }
@@ -298,17 +305,23 @@ struct AlbumTimeline:View {
     private func insert(_ batch:[PhotosPickerItem]) async {
         busy=true
         var count=0
+        var duplicates=0
+        var existing=items
         for (i,p) in batch.enumerated() {
             progress="Đang thêm \(i+1)/\(batch.count)"
             do {
                 guard let bytes=try await p.loadTransferable(type:Data.self) else{continue}
-                try await files.add(bytes)
+                let new=try await files.add(bytes,checkAgainst:existing)
+                existing.append(new)
                 count+=1
-            } catch {continue}
+            } catch AlbumImportIssue.duplicate {duplicates+=1}
+            catch {continue}
         }
         picks=[]
         progress=""
-        message="Đã thêm \(count)/\(batch.count) ảnh."+(count<batch.count ? " Hãy thử chọn lại ảnh chưa thêm được.":"")
+        message="Đã thêm \(count) ảnh."
+        if duplicates>0 {message+=" Đã bỏ qua \(duplicates) ảnh trùng cùng ngày."}
+        if count+duplicates<batch.count {message+=" Không đọc được \(batch.count-count-duplicates) ảnh."}
         year=0;hearts=false;query="";descending=true
         await refresh()
     }
@@ -499,6 +512,10 @@ extension AlbumTimeline {
             try await temp.update(a)
             let loaded=try await temp.list()
             precondition(loaded.0 == [a])
+            do {
+                _=try await temp.add(rice,day:a.day,checkAgainst:loaded.0)
+                fatalError("Duplicate photo accepted")
+            } catch AlbumImportIssue.duplicate {}
             let thumb=try await temp.display(a,large:false)
             precondition(UIImage(data:thumb) != nil)
             let discarded=try await temp.add(sea)
@@ -652,5 +669,37 @@ private struct BranchBloom:View {
             }
         }.onDisappear{open=false}
         .allowsHitTesting(false).accessibilityHidden(true)
+    }
+}
+
+private struct MemoryZoom:View {
+    let photo:TreePhoto
+    let files:AlbumFiles
+    @State private var scale:CGFloat=1
+    @State private var offset:CGSize = .zero
+    @GestureState private var pinch:CGFloat=1
+    @GestureState private var drag:CGSize = .zero
+    private func limit(_ point:CGSize,_ zoom:CGFloat,_ size:CGSize)->CGSize {
+        let x=size.width*(zoom-1)/2
+        let y=size.height*(zoom-1)/2
+        return CGSize(width:min(x,max(-x,point.width)),height:min(y,max(-y,point.height)))
+    }
+    var body:some View {
+        GeometryReader { g in
+            let factor=min(5,max(1,scale*pinch))
+            let shift=CGSize(width:offset.width+drag.width,height:offset.height+drag.height)
+            MemoryImage(photo:photo,files:files,large:true)
+                .frame(width:g.size.width,height:g.size.height)
+                .scaleEffect(factor).offset(limit(shift,factor,g.size))
+                .contentShape(Rectangle())
+                .gesture(MagnifyGesture().updating($pinch){v,s,_ in s=v.magnification}.onEnded{v in
+                    scale=min(5,max(1,scale*v.magnification))
+                    offset=limit(offset,scale,g.size)
+                })
+                .simultaneousGesture(DragGesture().updating($drag){v,s,_ in s=v.translation}.onEnded{v in
+                    offset=limit(CGSize(width:offset.width+v.translation.width,height:offset.height+v.translation.height),scale,g.size)
+                })
+                .onTapGesture(count:2){scale=scale>1 ? 1:2.5;offset = .zero}
+        }.clipped()
     }
 }

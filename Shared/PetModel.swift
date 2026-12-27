@@ -35,6 +35,9 @@ struct ViePet:Codable,Hashable {
         guard !at(now).asleep else{return false}
         if let prior=last[3],now.timeIntervalSince(prior)<1 {return false}
         if last[4].map({now.timeIntervalSince($0)>=1800}) ?? true {
+            let elapsed=max(0,now.timeIntervalSince(touched))
+            let fullHours=floor(elapsed/3600)
+            if fullHours>0 {self=at(touched.addingTimeInterval(fullHours*3600))}
             joy=min(100,joy+5)
             last[4]=now
         }

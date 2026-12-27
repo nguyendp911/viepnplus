@@ -6,6 +6,42 @@ import CoreImage
 
 struct LayerStudio:View {
     @State private var work=StudioWork.preset(0)
+    @State private var baseline:StudioWork?
+    @State private var draftBlocked=false
+    @State private var discard=false
+    @Environment(\.scenePhase) private var scene
+    private var draftURL:URL {URL.documentsDirectory.appendingPathComponent("StudioDraft.json")}
+    private func resumeDraft() {
+        guard baseline==nil else{return}
+        baseline=work
+        guard FileManager.default.fileExists(atPath:draftURL.path) else{return}
+        do {
+            let value=try JSONDecoder().decode(StudioWork.self,from:Data(contentsOf:draftURL))
+            guard PrivateArchive(studio:[value]).valid() else{throw CocoaError(.fileReadCorruptFile)}
+            work=value
+            baseline=value
+            color=value.backdrop<300 ? value.backdrop/15:0
+        } catch {
+            draftBlocked=true
+            result="Chưa mở được bản nháp. Tự lưu tạm dừng để giữ nguyên tệp cũ. Bạn vẫn có thể lưu mẫu bằng nút trái tim."
+        }
+    }
+    private func saveDraft(){
+        guard let old=baseline,!draftBlocked,work != old else{return}
+        do {
+            guard PrivateArchive(studio:[work]).valid() else{throw CocoaError(.fileWriteUnknown)}
+            try JSONEncoder().encode(work).write(to:draftURL,options:[.atomic,.completeFileProtection])
+            baseline=work
+        } catch {result="Chưa lưu được bản nháp. "+error.localizedDescription}
+    }
+    private func emptyDraft(){
+        do {
+            if FileManager.default.fileExists(atPath:draftURL.path){try FileManager.default.removeItem(at:draftURL)}
+            let blank=StudioWork.preset(0)
+            baseline=blank;work=blank;past=[];future=[];selected=nil;draftBlocked=false
+            color=0;caption="";tab=0
+        }catch{result=error.localizedDescription}
+    }
     @State private var selected:UUID?
     @State private var past:[StudioWork]=[]
     @State private var future:[StudioWork]=[]
@@ -88,7 +124,25 @@ struct LayerStudio:View {
                 }.padding(.vertical,8).frame(maxWidth:.infinity,alignment:.leading)
             }.id(tab).scrollDismissesKeyboard(.interactively)
         }.padding(.horizontal).paper().navigationTitle("Studio nhiều lớp").navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement:.topBarTrailing){
+                Menu {
+                    Text(draftBlocked ? "Tự lưu đã tạm dừng":"Tự lưu bản nháp trên máy")
+                    Button("Bỏ bản nháp",role:.destructive){discard=true}
+                } label:{Image(systemName:"ellipsis.circle").accessibilityLabel("Bản nháp")}
+            }
+        }
+        .confirmationDialog("Bỏ bản nháp hiện tại? Các mẫu trong Đã lưu vẫn được giữ.",isPresented:$discard,titleVisibility:.visible){
+            Button("Bỏ bản nháp",role:.destructive){emptyDraft()}
+        }
+        .task(id:work){
+            do {try await Task.sleep(for:.milliseconds(900))} catch{return}
+            if !Task.isCancelled {saveDraft()}
+        }
+        .onDisappear{saveDraft()}
+        .onChange(of:scene){_,p in if p != .active {saveDraft()}}
         .onAppear{
+            resumeDraft()
             if FileManager.default.fileExists(atPath:file.path) {
                 do {saved=try PrivateArchive.works()}
                 catch{result=error.localizedDescription}

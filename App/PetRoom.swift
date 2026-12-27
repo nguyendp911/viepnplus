@@ -8,14 +8,18 @@ struct PetRoom:View {
     @State private var message=""
     @State private var busy=false
     @State private var until:Date?
+    @State private var allowed=false
+    @State private var showHelp=false
+    @Environment(\.openURL) private var openURL
     @AppStorage("pet.walkMinutes") private var minutes=60
     private var embedded:Bool {
         guard let path=Bundle.main.builtInPlugInsURL else{return false}
         return FileManager.default.fileExists(atPath:path.appendingPathComponent("LichViet.appex").path)
     }
     private func refresh() {
+        allowed=ActivityAuthorizationInfo().areActivitiesEnabled
         pet=PetHome.read(PetHome.selected)
-        until=Activity<PetWalk>.activities.first(where:{$0.attributes.end>Date()})?.attributes.end
+        until=Activity<PetWalk>.activities.first(where:{$0.attributes.end>Date() && $0.activityState != .dismissed && $0.activityState != .ended})?.attributes.end
     }
     private func save(_ p:ViePet,select:Bool=false){
         guard !busy else{return}
@@ -84,6 +88,12 @@ struct PetRoom:View {
             if let end=p.nap {
                 HStack {Text("Thức dậy sau");Text(end,style:.timer).monospacedDigit()}.font(.caption)
             }
+            HStack(spacing:5) {
+                ForEach(0..<10,id:\.self){ i in
+                    Capsule().fill(i<p.points%10 ? wheat:Color.white.opacity(0.22)).frame(height:5)
+                }
+                Text("\(p.points%10)/10").font(.caption.bold()).foregroundStyle(wheat)
+            }.accessibilityElement(children:.ignore).accessibilityLabel("Còn \(10-p.points%10) tim để lên cấp")
             HStack(spacing:18) {
                 stat("Độ no",p.food,.orange)
                 stat("Niềm vui",p.joy,.pink)
@@ -117,7 +127,7 @@ struct PetRoom:View {
                     save(next,select:true)
                 } label:{
                     HStack(spacing:3){
-                        PetPortrait(pet:ViePet(kind:i),side:30)
+                        PetPortrait(pet:pet.kind==i ? pet:ViePet(kind:i),side:30)
                         Text(ViePet.species[i]).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.7)
                     }.frame(maxWidth:.infinity,minHeight:44)
                         .background(pet.kind==i ? wheat.opacity(0.7):pine.opacity(0.06),in:Capsule()).contentShape(Rectangle())
@@ -126,29 +136,55 @@ struct PetRoom:View {
         }.buttonStyle(.plain)
     }
     private func walk(_ now:Date)->some View {
-        VStack(alignment:.leading,spacing:10) {
-            Label("Dynamic Island & màn hình khóa",systemImage:"pawprint.fill").font(.headline)
+        VStack(alignment:.leading,spacing:12){
+            Label("Đồng hành cùng "+pet.name,systemImage:"pawprint.fill").font(titleFace(20))
+            HStack {
+                Label("Màn hình khóa",systemImage:"lock.fill")
+                Spacer()
+                Text(!embedded ? "Bản Core":(allowed ? "Sẵn sàng":"Chưa cấp quyền"))
+                    .font(.caption.bold()).foregroundStyle(embedded && allowed ? pine:vermilion)
+                    .padding(.horizontal,9).padding(.vertical,5).background(wheat.opacity(0.46),in:Capsule())
+            }.font(.subheadline)
             if let until=until,until>now {
-                Text("Đồng hành đến "+until.formatted(date:.omitted,time:.shortened))
+                HStack {
+                    Label("Đang đồng hành",systemImage:"waveform")
+                    Spacer()
+                    Text(timerInterval:now...until,countsDown:true).monospacedDigit().multilineTextAlignment(.trailing)
+                }.font(.subheadline.bold())
                 Button("Kết thúc phiên",role:.destructive){session(false)}.buttonStyle(.bordered)
+            } else if !embedded {
+                Text("Cài bản ViePNPlus.ipa đầy đủ để có Dynamic Island và widget. Bạn vẫn chăm được bé trong app.").font(.footnote)
+            } else if !allowed {
+                Button("Mở Cài đặt để bật Hoạt động trực tiếp"){
+                    if let url=URL(string:UIApplication.openSettingsURLString){openURL(url)}
+                }
             } else {
-                Picker("Thời lượng",selection:$minutes){
-                    ForEach([15,30,60,120,240,480],id:\.self){i in
-                        Text(i<60 ? "\(i) phút":"\(i/60) giờ").tag(i)
-                    }
-                }.pickerStyle(.menu)
+                HStack {
+                    Text("Thời lượng")
+                    Spacer()
+                    Picker("Thời lượng",selection:$minutes){
+                        ForEach([15,30,60,120,240,480],id:\.self){i in
+                            Text(i<60 ? "\(i) phút":"\(i/60) giờ").tag(i)
+                        }
+                    }.labelsHidden().pickerStyle(.menu)
+                }
                 Button {session(true)}label:{
-                    Label("Bắt đầu đồng hành",systemImage:"play.fill").frame(maxWidth:.infinity)
+                    Label("Bắt đầu đồng hành",systemImage:"play.fill").frame(maxWidth:.infinity,minHeight:34)
                 }.buttonStyle(.borderedProminent).tint(pine).accessibilityIdentifier("pet.start")
+                Text("Tên bé sẽ hiển thị trên màn hình khóa.").font(.caption)
             }
             if !message.isEmpty {Text(message).font(.footnote).foregroundStyle(vermilion)}
-            Text("Nhấn giữ Dynamic Island để chăm bé. Chạm bé để vuốt ve, chạm phần chữ để mở ViePN. Tên bé sẽ hiện trên màn hình khóa.").font(.caption)
-            if !embedded {Text("Bản Core chỉ hỗ trợ chăm bé trong app.").font(.caption.bold())}
-            else if PetHome.shared==nil {
-                Text("Để đồng bộ widget, app và tiện ích cần ký cùng App Group.").font(.caption.bold())
-            } else {
-                Text("Thêm widget “Thú cưng ViePN” trên màn hình chính hoặc màn hình khóa để gặp bé ngoài phiên.").font(.caption)
-            }
+            Divider()
+            DisclosureGroup("Cách đưa bé ra màn hình khóa",isExpanded:$showHelp){
+                VStack(alignment:.leading,spacing:10){
+                    Text("1. Chọn thời lượng rồi bấm Bắt đầu đồng hành. Khóa iPhone để gặp bé.")
+                    Text("2. Trên iPhone có Dynamic Island, nhấn giữ để mở rộng. Chạm bé để vuốt ve hoặc chọn nút chăm sóc.")
+                    Text("3. Để hiện ngoài phiên, nhấn giữ màn hình khóa → Tùy chỉnh → Thêm tiện ích → Thú cưng ViePN.")
+                    if PetHome.shared==nil {
+                        Text("Widget chưa đồng bộ. Khi ký lại, giữ tiện ích LichViet và cấp cùng App Group cho cả app và tiện ích.").fontWeight(.semibold).foregroundStyle(vermilion)
+                    }
+                }.font(.footnote).padding(.top,8)
+            }.font(.subheadline.bold())
         }.disabled(busy).tile()
     }
     var body:some View {
@@ -159,15 +195,16 @@ struct PetRoom:View {
                 let p=pet.at(max(tick.date,pet.touched))
                 VStack(spacing:13) {
                     portrait(p)
-                    actions(p,tick.date)
+                    actions(p,max(tick.date,pet.touched))
                     HStack {
                         TextField("Tên thú cưng",text:$draft).textFieldStyle(.roundedBorder)
                             .onChange(of:draft){_,v in if v.count>14 {draft=String(v.prefix(14))}}
                         Button("Đổi tên"){
                             var copy=pet
                             copy.nickname=draft.trimmingCharacters(in:.whitespacesAndNewlines)
+                            draft=copy.name
                             save(copy)
-                        }.disabled(busy || draft==pet.name)
+                        }.disabled(busy || draft.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty || draft==pet.name)
                     }
                     walk(tick.date)
                     Text("\(p.points%10)/10 tim để lên cấp tiếp theo. Mỗi lần chăm được 1 tim. Có thể vuốt ve và ném bóng nhiều lần. Mỗi hoạt động nhận thưởng cách nhau 30 phút. Bé ngủ 30 phút để hồi đầy năng lượng. Chơi cần 10 điểm no và 15 năng lượng.")
@@ -186,6 +223,9 @@ struct PetRoom:View {
             guard !busy else{return}
             let p=PetHome.read(PetHome.selected)
             if p != pet {pet=p}
+        }
+        .onReceive(Timer.publish(every:15,on:.main,in:.common).autoconnect()){_ in
+            if phase == .active && !busy && until != nil {refresh()}
         }
         .task(id:until) {
             guard let target=until else{return}

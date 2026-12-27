@@ -1,3 +1,4 @@
+import ActivityKit
 import SwiftUI
 import PhotosUI
 import UserNotifications
@@ -14,7 +15,7 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
         WindowGroup {
             Home().environmentObject(book)
                 .environment(\.locale,Locale(identifier:"vi_VN")).environment(\.timeZone,zone)
-                .environment(\.calendar,vn).tint(inks[ink])
+                .environment(\.calendar,vn).tint(inks[inks.indices.contains(ink) ? ink:0])
                 .preferredColorScheme(style == 0 ? nil : (style == 1 ? .light : .dark))
         }
     }
@@ -26,10 +27,11 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
     @Published var edit:Reminder?
     @Published var error = ""
     let path = URL.documentsDirectory.appendingPathComponent("ViePN.json")
+    private var readable=true
     var task:Task<Void,Never>?
     init() {
         if FileManager.default.fileExists(atPath:path.path) {
-            do { events = try decode(Data(contentsOf:path)) } catch { self.error = error.localizedDescription }
+            do { events = try decode(Data(contentsOf:path)) } catch { readable=false; self.error = "Chưa đọc được lịch. Dữ liệu gốc vẫn được giữ. Hãy mở lại ứng dụng sau khi mở khóa máy." }
         }
     }
     func decode(_ data:Data) throws -> [Reminder] {
@@ -37,21 +39,27 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
         guard Set(a.map(\.id)).count==a.count, a.allSatisfy({ Day.range.contains($0.start) && Reminder.modes.indices.contains($0.mode) && inks.indices.contains($0.color) && (0..<24).contains($0.hour) && (0..<60).contains($0.minute) && [0,5,15,30,60].contains($0.leadMinutes ?? 0) && $0.alerts.allSatisfy{ (0...30).contains($0) } }) else { throw CocoaError(.fileReadCorruptFile) }
         return a
     }
-    func save(_ a:[Reminder]) {
+    @discardableResult func save(_ a:[Reminder])->Bool {
+        guard readable else {error="Không thể ghi đè khi chưa đọc được lịch cũ.";return false}
         do {
             try JSONEncoder().encode(a).write(to:path,options:.atomic)
             events = a
             refresh()
-        } catch { self.error = error.localizedDescription }
+            return true
+        } catch { self.error = error.localizedDescription;return false }
     }
     func refresh() {
-        task?.cancel()
+        guard readable else{return}
+        let previous=task
+        previous?.cancel()
         task = Task {
+            await previous?.value
+            guard !Task.isCancelled else{return}
             let center = UNUserNotificationCenter.current()
             do {
                 if events.contains(where:{ !$0.alerts.isEmpty || ($0.leadMinutes ?? 0) > 0 }) {
                     let ok = try await center.requestAuthorization(options:[.alert,.sound])
-                    if !ok { self.error = "Hãy bật thông báo cho ViePN Plus trong Cài đặt iOS." }
+                    if !ok { return }
                 }
                 guard !Task.isCancelled else { return }
                 let hide = UserDefaults.standard.bool(forKey:"hideReminderTitles")
@@ -75,7 +83,11 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
                         n = day+1
                     }
                 }
-                center.removeAllPendingNotificationRequests()
+                guard !Task.isCancelled else{return}
+                let pending=await center.pendingNotificationRequests()
+                guard !Task.isCancelled else{return}
+                let old=pending.map(\.identifier).filter{$0.hasPrefix("vp-")}
+                center.removePendingNotificationRequests(withIdentifiers:old)
                 for (i,pair) in queue.sorted(by:{$0.0<$1.0}).prefix(60).enumerated() {
                     guard !Task.isCancelled else { return }
                     let content = UNMutableNotificationContent()
@@ -150,9 +162,14 @@ struct Home:View {
             } else if let i = Int(url.lastPathComponent), Day.range.contains(i) { b.open(Day(i)) }
         }
         .onChange(of:phase,initial:true) { _,p in
-            if p == .active { roll(); b.refresh() }
+            if p == .active { roll(); b.refresh(); finishWalks() }
         }
-        .onReceive(Timer.publish(every:60,on:.main,in:.common).autoconnect()) { _ in roll() }
+        .onReceive(Timer.publish(every:60,on:.main,in:.common).autoconnect()) { _ in roll();finishWalks() }
+    }
+    private func finishWalks() {
+        for live in Activity<PetWalk>.activities where live.attributes.end<=Date() {
+            Task {await live.end(nil,dismissalPolicy:.immediate)}
+        }
     }
     func roll() { if last != Day.today { if b.day == last { b.day = .today }; last = .today } }
 }
@@ -161,9 +178,10 @@ struct Events:View {
     @State var query = ""
     var body:some View {
         List {
+            AgendaProgress(events:b.events).listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
             NavigationLink { SentenceEntry() } label: { Label("Nhập lịch bằng câu tiếng Việt",systemImage:"text.bubble") }
             NavigationLink {IslandPanel()} label:{ Label("Đếm ngược trực tiếp",systemImage:"timer") }
-            ReminderSettings()
+            SavedAgenda(query:query)
             Section("Tạo nhanh") {
                 OccasionGrid(selected:nil){i in
                     var event = Reminder(start:b.day.id)
@@ -177,17 +195,7 @@ struct Events:View {
                     b.edit = event
                 }
             }
-            Section("Sắp tới và đã lưu") {
-                ForEach(b.events.filter { query.isEmpty || ($0.title+" "+$0.note).localizedCaseInsensitiveContains(query) }.sorted { ($0.next(Day.today.id) ?? Int.max) < ($1.next(Day.today.id) ?? Int.max) }) { e in
-                    Button { b.edit = e } label:{
-                        let next = e.next(Day.today.id)
-                        ArtRow(art:e.art,title:e.title,subtitle:(next.map {Day($0).label} ?? "Đã qua")+" · "+Reminder.modes[e.mode])
-                            .overlay(alignment:.trailing){ Circle().fill(inks[e.color]).frame(width:7,height:7) }
-                    }.buttonStyle(.plain).swipeActions { Button("Xóa",role:.destructive){ b.save(b.events.filter{$0.id != e.id}) } }
-                }
-                if b.events.isEmpty { ArtRow(art:"Bridge",title:"Chưa có sự kiện",subtitle:"Chọn một hình ở trên để tạo lời nhắc đầu tiên.") }
-            }
-            Text("Lịch nhắc theo giờ Việt Nam. Mỗi lần mở ứng dụng sẽ cập nhật 60 thông báo gần nhất.").font(.footnote)
+            ReminderSettings()
         }.paper().navigationTitle("Kế hoạch").searchable(text:$query)
         .toolbar { Button("Thêm",systemImage:"plus"){ b.edit = Reminder(start:b.day.id) } }
     }
@@ -216,12 +224,14 @@ struct Editor:View {
     @State var item:Reminder
     @State var picture:PhotosPickerItem?
     @State var result = ""
+    @State private var saveIssue = ""
     var body:some View {
         NavigationStack {
             Form {
                 Section("Hình đại diện") {
                     OccasionGrid(selected:item.badge){i in item.category = i}
                 }
+                if !result.isEmpty {Text(result).font(.callout)}
                 TextField("Tên sự kiện",text:$item.title)
                 TextField("Ghi chú",text:$item.note,axis:.vertical)
                 DatePicker("Ngày",selection:Binding(get:{Day(item.start).date},set:{item.start = Day($0).safe.id}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
@@ -255,10 +265,11 @@ struct Editor:View {
                     Button("Bỏ ảnh"){item.photo = nil}
                 }
                 Button("Chép lần đầu sang Lịch Apple"){ Task { await export() } }.disabled(item.title.isEmpty)
-                Text(result)
-            }.paper().navigationTitle("Chi tiết").toolbar {
+            }.paper().navigationTitle("Chi tiết")
+            .alert("Chưa lưu được sự kiện",isPresented:Binding(get:{!saveIssue.isEmpty},set:{_ in saveIssue=""})){Button("Đóng") {}} message:{Text(saveIssue)}
+            .toolbar {
                 ToolbarItem(placement:.cancellationAction){ Button("Hủy"){ dismiss() } }
-                ToolbarItem(placement:.confirmationAction){ Button("Lưu"){ b.save(b.events.filter{$0.id != item.id}+[item]); dismiss() }.disabled(item.title.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty) }
+                ToolbarItem(placement:.confirmationAction){ Button("Lưu"){ if b.save(b.events.filter{$0.id != item.id}+[item]) {dismiss()} else {saveIssue=b.error;b.error=""} }.disabled(item.title.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty) }
             }
         }
     }

@@ -12,6 +12,11 @@ import SwiftUI
     for i in 0..<50 { _ = Wordshelf.font(i,24) }
     let glyphs=GlyphShelf.groups.flatMap{$0}
     precondition(glyphs.count==628 && Set(glyphs).count==628)
+    let draftFile=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString+".json")
+    defer{try? FileManager.default.removeItem(at:draftFile)}
+    try! JSONEncoder().encode(presets[36]).write(to:draftFile,options:[.atomic,.completeFileProtection])
+    let draft=try! JSONDecoder().decode(StudioWork.self,from:Data(contentsOf:draftFile))
+    precondition(draft==presets[36] && PrivateArchive(studio:[draft]).valid())
     var package=PrivateArchive()
 
     package.studio=presets

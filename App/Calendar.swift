@@ -263,6 +263,13 @@ struct CalendarPage:View {
                      .tile(9).animation(glide,value:x.id).animation(glide,value:mode)
 
     }
+    private var heading:String {
+        if mode==0 {
+            let first=Day(start).safe,last=Day(start+6).safe
+            return "\(first.d)/\(first.m) – "+last.label
+        }
+        return (mode==2 ? "Năm " : "Tháng \(x.m) · ")+String(x.y)
+    }
     var start:Int { mode==0 ? x.id-x.week : x.first-Day(x.first).week }
     var body:some View {
         ScrollView {
@@ -270,21 +277,35 @@ struct CalendarPage:View {
                 PlanHub(day:x).riseIntoView(0.04)
                 Picker("Kiểu lịch",selection:$mode){Text("Tuần").tag(0);Text("Tháng").tag(1);Text("Năm").tag(2)}.pickerStyle(.segmented)
                 HStack {
-                    Button("Trước",systemImage:"chevron.left"){move(-1)}.labelStyle(.iconOnly).frame(width:35,height:50)
+                    Button {move(-1)} label:{Image(systemName:"chevron.left").frame(width:44,height:44).background(pine.opacity(0.09),in:Circle()).contentShape(Circle())}.accessibilityLabel("Trước")
                     Spacer()
-                    Text((mode==2 ? "Năm " : "Tháng \(x.m) · ")+String(x.y)).font(titleFace(24)).contentTransition(.numericText()).animation(glide,value:x.id)
+                    Text(heading).font(titleFace(23)).lineLimit(1).minimumScaleFactor(0.68).contentTransition(.numericText()).animation(glide,value:x.id)
                     Spacer()
-                    Button("Sau",systemImage:"chevron.right"){move(1)}.labelStyle(.iconOnly).frame(width:35,height:50)
+                    Button {move(1)} label:{Image(systemName:"chevron.right").frame(width:44,height:44).background(pine.opacity(0.09),in:Circle()).contentShape(Circle())}.accessibilityLabel("Sau")
                 }
                 if mode==2 {
                     ActivityYear(day:x,mode:$mode)
                 } else {
                     dayGrid
-                    Text("\(weekdays[x.week]), \(x.label)").font(.title3.bold())
-                    Text("Âm \(x.lunar) · \(x.name) · \(x.term)")
-                    ArtRow(art:x.festival ?? x.sign,title:x.holiday.isEmpty ? x.spirit : x.holiday,subtitle:"Trực "+x.duty).tile()
+                    NavigationLink {Detail(x:x)} label:{
+                        VStack(alignment:.leading,spacing:10) {
+                            HStack(spacing:12) {
+                                PrintMark(x.festival ?? x.sign,58)
+                                VStack(alignment:.leading,spacing:5) {
+                                    Text(weekdays[x.week]+" · "+x.label).font(titleFace(20))
+                                    Text("Âm "+x.lunar+" · "+x.name).font(.subheadline)
+                                }
+                                Spacer(minLength:0)
+                                Image(systemName:"chevron.right").font(.caption.bold())
+                            }
+                            Divider()
+                            Text([x.holiday.isEmpty ? x.spirit:x.holiday,x.term,"Trực "+x.duty].joined(separator:"  ·  ")).font(.footnote.bold()).foregroundStyle(.secondary)
+                        }.tile().contentShape(Rectangle())
+                    }.buttonStyle(.plain)
                     Workday(day:x)
-                    HStack { Button("Chi tiết"){b.open(x)};Button("Thêm sự kiện"){b.edit = Reminder(start:x.id)} }.buttonStyle(.bordered)
+                    Button {b.edit=Reminder(start:x.id)} label:{
+                        Label("Thêm sự kiện ngày "+x.label,systemImage:"plus.circle.fill").frame(maxWidth:.infinity,minHeight:36)
+                    }.buttonStyle(.borderedProminent).tint(pine)
                 }
             }.padding()
         }.paper().navigationTitle("Lịch").navigationBarTitleDisplayMode(.inline).toolbar { Button("Hôm nay"){ b.day = .today } }

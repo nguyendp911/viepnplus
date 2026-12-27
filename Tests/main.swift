@@ -127,3 +127,19 @@ precondition(companion.at(greeted.addingTimeInterval(1802)).greeting==nil)
 precondition(companion.care(2,greeted.addingTimeInterval(10)))
 precondition(!companion.stroke(greeted.addingTimeInterval(20)))
 print("Pet care gestures and affection cooldown passed")
+
+var regular=Reminder(start:reference.id,title:"Đón bé",mode:1,hour:7)
+regular.completed=[reference.id]
+regular.member="Bố"
+var early=Reminder(start:reference.id,title:"Đặt xe",hour:6)
+early.priority=true
+let archive=Reminder(start:reference.id-1,title:"Hôm qua")
+let pool=[archive,regular,early]
+let planRows=PlanEntry.rows(pool,today:reference,filter:0,query:"")
+precondition(planRows.map{$0.id}==[early.id,regular.id,archive.id])
+precondition(planRows[1].due==reference.id+1 && planRows[2].due==nil)
+precondition(PlanEntry.rows(pool,today:reference,filter:1,query:"").count==2)
+precondition(PlanEntry.rows(pool,today:reference,filter:2,query:"").first?.id==early.id)
+precondition(PlanEntry.rows(pool,today:reference,filter:3,query:"Bố").first?.id==regular.id)
+precondition(regular.next(Day.range.upperBound+1)==nil)
+print("Planner: next unfinished date, filtering, ordering and end of calendar passed")

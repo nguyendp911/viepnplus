@@ -222,3 +222,29 @@ struct ScheduleAdvice {
         alternatives=Array(available.sorted{ abs($0-draft.clock)<abs($1-draft.clock) }.prefix(3)).sorted()
     }
 }
+
+
+struct PlanEntry:Identifiable {
+    var id:UUID {event.id}
+    let event:Reminder
+    let due:Int?
+    static func rows(_ events:[Reminder],today:Day,filter:Int,query:String)->[Self] {
+        let text=query.trimmingCharacters(in:.whitespacesAndNewlines)
+        return events.compactMap { e -> Self? in
+            if filter==1 && !e.occurs(today) {return nil}
+            if filter==2 && e.priority != true {return nil}
+            if filter==3 && e.familyName.isEmpty {return nil}
+            let next=filter==1 ? today.id:e.nextOpen(today)
+            if !text.isEmpty {
+                let keys=[e.title,e.note,e.familyName,Day(e.start).label,Day(next ?? e.start).label]
+                guard keys.contains(where:{$0.localizedStandardContains(text)}) else{return nil}
+            }
+            return Self(event:e,due:next)
+        }.sorted { lhs,rhs in
+            if lhs.due != rhs.due {return (lhs.due ?? Int.max)<(rhs.due ?? Int.max)}
+            if lhs.due==nil && lhs.event.start != rhs.event.start {return lhs.event.start>rhs.event.start}
+            if lhs.event.clock != rhs.event.clock {return lhs.event.clock<rhs.event.clock}
+            return lhs.event.title.localizedStandardCompare(rhs.event.title) == .orderedAscending
+        }
+    }
+}
