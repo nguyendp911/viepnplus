@@ -247,3 +247,24 @@ func verifyFamily() throws {
     print("Kin: legacy data, dual parents, sibling, spouse, generations, route, portrait, cycle, unlink and removal passed")
 }
 try verifyFamily()
+
+func dailyLearningChecks(){
+    let sentences=KoreanPhrase.all
+    precondition(sentences.count==380 && Set(sentences.map(\.id)).count==380)
+    precondition(Set(sentences.map(\.topic)).count==19)
+    precondition(sentences.allSatisfy{!$0.reading.isEmpty && !$0.translation.isEmpty && $0.hangul.unicodeScalars.contains{(0xAC00...0xD7A3).contains(Int($0.value))}})
+    for start in [Day.range.lowerBound,-1000,0,20814,Day.range.upperBound-380] {
+        precondition(Set((0..<380).map{KoreanPhrase.forDay(Day(start+$0)).id}).count==380)
+    }
+    let local=Day(20814)
+    let next=Day(local.date.addingTimeInterval(86400))
+    precondition(KoreanPhrase.forDay(local).matches("힘내세요"))
+    precondition(KoreanPhrase.forDay(local).matches("co len"))
+    precondition(KoreanPhrase.forDay(local) != KoreanPhrase.forDay(next))
+    precondition(KoreanPhrase.forDay(local)==KoreanPhrase.forDay(Day(local.date.addingTimeInterval(86399))))
+    print("Korean: 380 distinct daily sentences, 19 topics, rollover and search passed")
+    let stages:[(Int,LeafAge)]=[(-1,.spring),(0,.spring),(29,.spring),(30,.green),(179,.green),(180,.gold),(364,.gold),(365,.amber),(1094,.amber),(1095,.copper),(8000,.copper)]
+    for (n,expected) in stages {precondition(LeafAge.at(20814-n,on:20814)==expected)}
+    print("Leaf age: all five palettes and aging boundaries passed")
+}
+dailyLearningChecks()

@@ -15,6 +15,30 @@ final class TodayButtons:XCTestCase {
         let check=XCTNSPredicateExpectation(predicate:NSPredicate(format:"label == %@",label),object:element)
         XCTAssertEqual(XCTWaiter.wait(for:[check],timeout:30),.completed,"Expected "+label+" but saw "+element.label)
     }
+    @MainActor func testDailyKorean() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="0"
+        app.launch()
+        let save=app.buttons["korean.bookmark"]
+        XCTAssertTrue(save.waitForExistence(timeout:45))
+        if !save.isHittable {app.swipeUp()}
+        let speed=app.buttons["korean.speed"]
+        XCTAssertTrue(app.buttons["korean.play"].exists)
+        speed.tap()
+        expectLabel(speed,"Nghe chậm")
+        speed.tap()
+        expectLabel(speed,"Tốc độ thường")
+        save.tap()
+        expectLabel(save,"Bỏ lưu câu")
+        app.buttons["korean.library"].tap()
+        XCTAssertTrue(app.navigationBars["Tiếng Hàn mỗi ngày"].waitForExistence(timeout:20))
+        app.buttons["Đã lưu"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["korean.play"].firstMatch.waitForExistence(timeout:15))
+        app.buttons["Đóng"].firstMatch.tap()
+        XCTAssertTrue(save.waitForExistence(timeout:15))
+        save.tap()
+        expectLabel(save,"Lưu câu")
+    }
     @MainActor func testAlbum() {
         let app=XCUIApplication()
         app.launchEnvironment["PREVIEW_TAB"]="17"
@@ -23,6 +47,9 @@ final class TodayButtons:XCTestCase {
         let play=app.buttons["album.play"]
         XCTAssertTrue(play.waitForExistence(timeout:60))
         XCTAssertTrue(app.buttons["album.past"].exists)
+        app.buttons["tree.leafGuide"].tap()
+        XCTAssertTrue(app.staticTexts["Lá nâu đỏ"].waitForExistence(timeout:20))
+        app.buttons["Đóng"].firstMatch.tap()
         app.buttons["tree.canopy"].tap()
         for i in 0..<3 {
             let task=app.buttons["tree.task.\(i)"]

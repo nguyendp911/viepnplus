@@ -20,3 +20,36 @@ struct TreeCare:Codable,Equatable {
         visits[day,default:0] |= 1<<task
     }
 }
+
+// TreePhoto.day is initialized from the capture date and can be corrected
+// by the owner for scans or media with no original timestamp.
+enum LeafAge:Int,CaseIterable {
+    case spring,green,gold,amber,copper
+    static func at(_ capture:Int,on today:Int)->Self {
+        switch max(0,today-capture) {
+        case 0..<30:return .spring
+        case 30..<180:return .green
+        case 180..<365:return .gold
+        case 365..<1095:return .amber
+        default:return .copper
+        }
+    }
+    var label:String {
+        switch self {
+        case .spring:return "Lá non"
+        case .green:return "Lá xanh"
+        case .gold:return "Lá vàng"
+        case .amber:return "Lá cam"
+        case .copper:return "Lá nâu đỏ"
+        }
+    }
+    var range:String {
+        switch self {
+        case .spring:return "Dưới 30 ngày"
+        case .green:return "30 đến 179 ngày"
+        case .gold:return "180 đến 364 ngày"
+        case .amber:return "1 đến dưới 3 năm"
+        case .copper:return "Từ 3 năm"
+        }
+    }
+}

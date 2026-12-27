@@ -96,6 +96,7 @@ struct MorningBrief:View {
                     }
                     Link("Open-Meteo",destination:URL(string:"https://open-meteo.com/")!).font(.caption2)
                 }
+                KoreanDaily(day:day)
 
             }.foregroundStyle(.white).padding(17).background(LinearGradient(colors:[pine,Color(red:0.05,green:0.36,blue:0.34)],startPoint:.topLeading,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:23))
         }.task(id:"\(city)-\(day.id)") {

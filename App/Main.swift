@@ -127,6 +127,7 @@ struct Home:View {
                 case "8": ShortcutExchange()
                 case "19": PetRoom()
                 case "20": PetProof()
+                case "25": LeafGuide(photo:UIImage(named:"Brocade"))
                 case "23": Lineage(showcase:true)
                 case "24": Lineage()
                 case "18": TodayCardProof()

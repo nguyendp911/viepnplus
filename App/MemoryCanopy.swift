@@ -3,9 +3,12 @@ import SwiftUI
 struct MemoryCanopy:View {
     let photos:[TreePhoto]
     let files:AlbumFiles
-    @State private var prints:[UIImage]=[]
+    @State private var prints:[MemoryLeaf]=[]
+    @State private var leafGuide=false
     private struct PrintKey:Equatable {
         let ids:[UUID]
+        let days:[Int]
+        let day:Int
         let running:Bool
     }
     private func loadPrints() async {
@@ -13,13 +16,13 @@ struct MemoryCanopy:View {
         guard !photos.isEmpty else{return}
         var index=0
         while !Task.isCancelled {
-            var batch=[UIImage]()
+            var batch=[MemoryLeaf]()
             for _ in 0..<min(12,photos.count) {
                 guard !Task.isCancelled else{return}
                 let photo=photos[index]
                 index=(index+1)%photos.count
-                if let data=try? await files.display(photo,large:false,pixels:128),
-                   let image=UIImage(data:data){batch.append(image)}
+                if let data=try? await files.display(photo,large:false,pixels:176),
+                   let image=UIImage(data:data){batch.append(MemoryLeaf(photo:image,age:LeafAge.at(photo.day,on:today)))}
             }
             guard !Task.isCancelled else{return}
             prints=batch
@@ -44,7 +47,7 @@ struct MemoryCanopy:View {
     @State private var reward=Date.distantPast
     @State private var starts=[Date.distantPast,Date.distantPast,Date.distantPast]
     @State private var onScreen=true
-    private var running:Bool {motion && phase == .active && onScreen}
+    private var running:Bool {motion && phase == .active && onScreen && !leafGuide}
     private var tree:some View {
         Button {
             if motion {gust=Date()} else {rules=true}
@@ -58,9 +61,9 @@ struct MemoryCanopy:View {
                 }
             }.frame(width:164,height:164).contentShape(Rectangle())
         }.buttonStyle(.plain)
-        .accessibilityLabel(motion ? (prints.isEmpty ? "Chạm cây để tung cánh hoa":"Chạm cây để tung ảnh"):"Thông tin cây")
+        .accessibilityLabel(motion ? (prints.isEmpty ? "Chạm cây để tung cánh hoa":"Chạm cây để tung lá ảnh"):"Thông tin cây")
         .accessibilityIdentifier("tree.canopy")
-        .task(id:PrintKey(ids:photos.map(\.id),running:running)) {await loadPrints()}
+        .task(id:PrintKey(ids:photos.map(\.id),days:photos.map(\.day),day:today,running:running)) {await loadPrints()}
         .onAppear{onScreen=true}
         .onDisappear{onScreen=false}
         .onChange(of:care.blooms){a,b in if b>a && motion {reward=Date()}}
@@ -75,21 +78,10 @@ struct MemoryCanopy:View {
             layer.rotate(by:.degrees(angle))
             layer.draw(Image(name),in:CGRect(x:-size/2,y:-size*pivot,width:size,height:size))
         }
-        func snapshot(_ index:Int,_ x:Double,_ y:Double,_ size:Double,_ angle:Double,_ alpha:Double) {
+        func snapshot(_ index:Int,_ x:Double,_ y:Double,_ size:Double,_ angle:Double,_ alpha:Double,_ tilt:Double=1) {
             guard !prints.isEmpty,alpha>0 else{return}
-            let photo=prints[index % prints.count]
-            var layer=ctx
-            layer.opacity=min(1,alpha)
-            layer.translateBy(x:x,y:y)
-            layer.rotate(by:.degrees(angle))
-            let border=CGRect(x:-size/2,y:-size/2,width:size,height:size)
-            let rim=Path(roundedRect:border,cornerRadius:3)
-            layer.fill(rim,with:.color(.white))
-            let area=border.insetBy(dx:1.6,dy:1.6)
-            layer.clip(to:Path(roundedRect:area,cornerRadius:2))
-            let scale=max(area.width/photo.size.width,area.height/photo.size.height)
-            let w=photo.size.width*scale,h=photo.size.height*scale
-            layer.draw(Image(uiImage:photo),in:CGRect(x:-w/2,y:-h/2,width:w,height:h))
+            let i=(index % prints.count + prints.count) % prints.count
+            prints[i].draw(ctx,x:x,y:y,size:size,angle:angle,alpha:alpha,tilt:tilt)
         }
         let time=running ? now.timeIntervalSinceReferenceDate:0
         let tap=running ? now.timeIntervalSince(gust):100
@@ -113,18 +105,21 @@ struct MemoryCanopy:View {
             sprite(TreeCare.flowers[i%care.species],x,y,size*growth,Double(i*47)+breeze*6+shake)
         }
         if !running && !prints.isEmpty {
-            snapshot(0,34,88,32,-10,1)
-            if prints.count>1 {snapshot(1,129,80,29,11,1)}
+            snapshot(0,32,91,50,-10,1)
+            if prints.count>1 {snapshot(1,129,80,47,11,1)}
         }
         if running {
             let lanes=min(3,prints.count)
             for i in 0..<lanes {
-                let t=time/7.4-Double(i)/Double(lanes)
+                let t=time/8.4-Double(i)/Double(lanes)
                 let u=t-floor(t)
-                let column=[32.0,130.0,81.0][i]
-                let dx=12*sin(6.28*u+Double(i)*1.8)
+                let column=[36.0,128.0,82.0][i]
+                let wave=2*Double.pi*u+Double(i)*1.8
+                let dx=11*sin(wave)+3*sin(2*wave)
                 let index=Int(floor(t))*lanes+i
-                snapshot(index,column+dx,34+112*u,31+3*sin(.pi*u),dx*1.3,min(u,1-u)*6)
+                let fall=33+108*u-3*sin(2*wave)
+                let tilt=0.94+0.06*cos(3*wave)
+                snapshot(index,column+dx,fall,46+5*sin(.pi*u),dx*1.6+7*cos(wave),min(u,1-u)*7,tilt)
             }
             let burst=min(tap,bloom)
             if burst<1.9 {
@@ -137,7 +132,7 @@ struct MemoryCanopy:View {
                     if prints.isEmpty {
                         sprite(i%2==0 ? "PinkPetal":"SunPetal",x,y,14,a*90+u*380,4*u*(1-u))
                     } else {
-                        snapshot(i,x,y,34,23*sin(a+u*5),4*u*(1-u))
+                        snapshot(i,x,y,45,32*sin(a+u*5),4*u*(1-u))
                     }
                 }
             }
@@ -153,7 +148,7 @@ struct MemoryCanopy:View {
                     let x=125-110*u+Double(j*4)+10*sin(8*u)
                     let y=148-88*sin(u * .pi)-Double(j)*7*u
                     if prints.isEmpty {sprite("GoldLeaf",x,y,22,u*440+Double(j*35),1-u*u)}
-                    else if j<prints.count {snapshot(j,x,y,26,u*38-19,1-u*u)}
+                    else if j<prints.count {snapshot(j,x,y,36,u*38-19,1-u*u)}
                 }
             } else {
                 let water=task==0
@@ -197,14 +192,28 @@ struct MemoryCanopy:View {
                     Button {rules=true} label:{Label("Cây kỷ niệm",systemImage:"info.circle").font(.subheadline.bold())}
                     Text("\(care.blooms) hoa").font(.system(.title2,design:.serif).bold())
                     Text("\(care.days) ngày ghé thăm").font(.caption)
-                    if motion {Text(prints.isEmpty ? "Chạm cây để tung hoa":"Chạm cây để tung ảnh").font(.caption2.italic())}
+                    if motion {Text(prints.isEmpty ? "Chạm cây để tung hoa":"Chạm cây để tung lá ảnh").font(.caption2.italic())}
                     ProgressView(value:Double(care.completed(today)),total:3).tint(pine)
                     Text(care.completed(today)==3 ? "Đã nhận hoa thưởng" : "Chăm cây \(care.completed(today))/3 · +1 hoa").font(.caption.bold())
                 }.frame(maxWidth:.infinity,alignment:.leading)
             }
+            if !photos.isEmpty {
+                Button {leafGuide=true} label:{
+                    HStack(spacing:5){
+                        ForEach([0xa6d32b,0x159458,0xf5bd20,0xf57b28,0x92381c],id:\.self){n in
+                            Image(systemName:"leaf.fill").font(.caption2)
+                                .foregroundStyle(Color(red:Double(n>>16)/255,green:Double((n>>8)&255)/255,blue:Double(n&255)/255))
+                        }
+                        Spacer()
+                        Text("Màu lá theo tuổi ảnh").font(.caption.bold())
+                        Image(systemName:"chevron.right").font(.caption2.bold())
+                    }.padding(.horizontal,7).frame(minHeight:34).contentShape(Rectangle())
+                }.buttonStyle(.plain).accessibilityIdentifier("tree.leafGuide")
+            }
             HStack { ForEach(0..<3,id:\.self){i in taskButton(i)} }
         }.padding(10).foregroundStyle(pine)
         .background(LinearGradient(colors:[Color(red:0.98,green:0.95,blue:0.83),Color(red:0.82,green:0.92,blue:0.82)],startPoint:.topLeading,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:22))
+        .sheet(isPresented:$leafGuide){LeafGuide(photo:prints.first?.photo)}
         .alert("Cây kỷ niệm",isPresented:$rules){
             Button("Đã hiểu"){}
         }message:{
