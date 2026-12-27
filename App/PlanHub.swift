@@ -2,22 +2,22 @@ import SwiftUI
 
 struct PlanHub:View {
     let day:Day
+    private func tool(_ name:String,_ icon:String,_ color:Color)->some View {
+        VStack(spacing:5){
+            Image(systemName:icon).font(.system(size:17,weight:.semibold))
+                .foregroundStyle(color).frame(width:38,height:38)
+                .background(color.opacity(0.10),in:Circle())
+            Text(name).font(.caption2.weight(.medium)).lineLimit(1).minimumScaleFactor(0.72)
+        }.frame(maxWidth:.infinity).contentShape(Rectangle())
+    }
     var body:some View {
-        VStack(spacing:12) {
-            HStack {
-                NavigationLink { DayFinder(start:day) } label:{ Label("Tìm ngày",systemImage:"sparkles") }
-                Spacer()
-                NavigationLink { CompareDates(start:day) } label:{ Label("So sánh",systemImage:"rectangle.split.3x1") }
-                Spacer()
-                NavigationLink { LeaveFinder(start:day) } label:{ Label("Kỳ nghỉ",systemImage:"airplane") }
-            }.font(.subheadline.bold()).foregroundStyle(wheat)
-            Divider().overlay(.white.opacity(0.4))
-            HStack {
-                NavigationLink { SentenceEntry() } label:{ Label("Nhập lịch nhanh",systemImage:"text.bubble") }
-                Spacer()
-                NavigationLink { FamilyBoard() } label:{ Label("Lịch gia đình",systemImage:"person.2") }
-            }.font(.subheadline).foregroundStyle(.white)
-        }.padding(15).background(pine,in:RoundedRectangle(cornerRadius:18))
+        HStack(spacing:2){
+            NavigationLink {DayFinder(start:day)} label:{tool("Tìm ngày","sparkles",.orange)}
+            NavigationLink {CompareDates(start:day)} label:{tool("So sánh","rectangle.split.2x1",.teal)}
+            NavigationLink {SentenceEntry()} label:{tool("Nhập nhanh","text.bubble.fill",vermilion)}
+            NavigationLink {LeaveFinder(start:day)} label:{tool("Kỳ nghỉ","airplane",.blue)}
+            NavigationLink {FamilyBoard()} label:{tool("Gia đình","person.2.fill",.purple)}
+        }.buttonStyle(.plain)
     }
 }
 private struct RankedDay:Identifiable {

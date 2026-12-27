@@ -1,6 +1,32 @@
 import SwiftUI
 
 struct MemoryCanopy:View {
+    let photos:[TreePhoto]
+    let files:AlbumFiles
+    @State private var prints:[UIImage]=[]
+    private struct PrintKey:Equatable {
+        let ids:[UUID]
+        let running:Bool
+    }
+    private func loadPrints() async {
+        prints=[]
+        guard !photos.isEmpty else{return}
+        var index=0
+        while !Task.isCancelled {
+            var batch=[UIImage]()
+            for _ in 0..<min(12,photos.count) {
+                guard !Task.isCancelled else{return}
+                let photo=photos[index]
+                index=(index+1)%photos.count
+                if let data=try? await files.display(photo,large:false,pixels:128),
+                   let image=UIImage(data:data){batch.append(image)}
+            }
+            guard !Task.isCancelled else{return}
+            prints=batch
+            if photos.count<=12 || !running {return}
+            do {try await Task.sleep(for:.seconds(36))}catch{return}
+        }
+    }
     let care:TreeCare
     let today:Int
     let motion:Bool
@@ -32,8 +58,9 @@ struct MemoryCanopy:View {
                 }
             }.frame(width:164,height:164).contentShape(Rectangle())
         }.buttonStyle(.plain)
-        .accessibilityLabel(motion ? "Chạm cây để tung cánh hoa":"Thông tin cây")
+        .accessibilityLabel(motion ? (prints.isEmpty ? "Chạm cây để tung cánh hoa":"Chạm cây để tung ảnh"):"Thông tin cây")
         .accessibilityIdentifier("tree.canopy")
+        .task(id:PrintKey(ids:photos.map(\.id),running:running)) {await loadPrints()}
         .onAppear{onScreen=true}
         .onDisappear{onScreen=false}
         .onChange(of:care.blooms){a,b in if b>a && motion {reward=Date()}}
@@ -47,6 +74,22 @@ struct MemoryCanopy:View {
             layer.translateBy(x:x,y:y)
             layer.rotate(by:.degrees(angle))
             layer.draw(Image(name),in:CGRect(x:-size/2,y:-size*pivot,width:size,height:size))
+        }
+        func snapshot(_ index:Int,_ x:Double,_ y:Double,_ size:Double,_ angle:Double,_ alpha:Double) {
+            guard !prints.isEmpty,alpha>0 else{return}
+            let photo=prints[index % prints.count]
+            var layer=ctx
+            layer.opacity=min(1,alpha)
+            layer.translateBy(x:x,y:y)
+            layer.rotate(by:.degrees(angle))
+            let border=CGRect(x:-size/2,y:-size/2,width:size,height:size)
+            let rim=Path(roundedRect:border,cornerRadius:3)
+            layer.fill(rim,with:.color(.white))
+            let area=border.insetBy(dx:1.6,dy:1.6)
+            layer.clip(to:Path(roundedRect:area,cornerRadius:2))
+            let scale=max(area.width/photo.size.width,area.height/photo.size.height)
+            let w=photo.size.width*scale,h=photo.size.height*scale
+            layer.draw(Image(uiImage:photo),in:CGRect(x:-w/2,y:-h/2,width:w,height:h))
         }
         let time=running ? now.timeIntervalSinceReferenceDate:0
         let tap=running ? now.timeIntervalSince(gust):100
@@ -69,20 +112,33 @@ struct MemoryCanopy:View {
             let growth=fresh ? max(0,1-exp(-3*bloom)*cos(7*bloom)):1
             sprite(TreeCare.flowers[i%care.species],x,y,size*growth,Double(i*47)+breeze*6+shake)
         }
+        if !running && !prints.isEmpty {
+            snapshot(0,34,88,32,-10,1)
+            if prints.count>1 {snapshot(1,129,80,29,11,1)}
+        }
         if running {
-            for i in 0..<4 {
-                let u=(time/5.2+Double(i)*0.25).truncatingRemainder(dividingBy:1)
-                let x=28+Double(i)*32+14*sin(7*u+Double(i))
-                sprite(i%2==0 ? "PinkPetal":"SunPetal",x,42+118*u,11,u*345,sin(u * .pi))
+            let lanes=min(3,prints.count)
+            for i in 0..<lanes {
+                let t=time/7.4-Double(i)/Double(lanes)
+                let u=t-floor(t)
+                let column=[32.0,130.0,81.0][i]
+                let dx=12*sin(6.28*u+Double(i)*1.8)
+                let index=Int(floor(t))*lanes+i
+                snapshot(index,column+dx,34+112*u,31+3*sin(.pi*u),dx*1.3,min(u,1-u)*6)
             }
             let burst=min(tap,bloom)
             if burst<1.9 {
-                for i in 0..<16 {
+                let count=prints.isEmpty ? 12:min(6,prints.count)
+                for i in 0..<count {
                     let u=max(0,(burst-Double(i%4)*0.06)/1.7)
                     let a=Double(i)*2.4
-                    let x=82+cos(a)*(18+62*u)
-                    let y=51+sin(a)*(15+46*u)+96*u*u-39*u
-                    sprite(i%2==0 ? "PinkPetal":"SunPetal",x,y,14,a*90+u*380,4*u*(1-u))
+                    let x=82+cos(a)*(12+53*u)
+                    let y=51+sin(a)*(12+34*u)+88*u*u-33*u
+                    if prints.isEmpty {
+                        sprite(i%2==0 ? "PinkPetal":"SunPetal",x,y,14,a*90+u*380,4*u*(1-u))
+                    } else {
+                        snapshot(i,x,y,34,23*sin(a+u*5),4*u*(1-u))
+                    }
                 }
             }
         }
@@ -96,7 +152,8 @@ struct MemoryCanopy:View {
                     let u=max(0,(t-Double(j)*0.09)/1.7)
                     let x=125-110*u+Double(j*4)+10*sin(8*u)
                     let y=148-88*sin(u * .pi)-Double(j)*7*u
-                    sprite("GoldLeaf",x,y,22,u*440+Double(j*35),1-u*u)
+                    if prints.isEmpty {sprite("GoldLeaf",x,y,22,u*440+Double(j*35),1-u*u)}
+                    else if j<prints.count {snapshot(j,x,y,26,u*38-19,1-u*u)}
                 }
             } else {
                 let water=task==0
@@ -140,7 +197,7 @@ struct MemoryCanopy:View {
                     Button {rules=true} label:{Label("Cây kỷ niệm",systemImage:"info.circle").font(.subheadline.bold())}
                     Text("\(care.blooms) hoa").font(.system(.title2,design:.serif).bold())
                     Text("\(care.days) ngày ghé thăm").font(.caption)
-                    if motion {Text("Chạm cây để tung hoa").font(.caption2.italic())}
+                    if motion {Text(prints.isEmpty ? "Chạm cây để tung hoa":"Chạm cây để tung ảnh").font(.caption2.italic())}
                     ProgressView(value:Double(care.completed(today)),total:3).tint(pine)
                     Text(care.completed(today)==3 ? "Đã nhận hoa thưởng" : "Chăm cây \(care.completed(today))/3 · +1 hoa").font(.caption.bold())
                 }.frame(maxWidth:.infinity,alignment:.leading)

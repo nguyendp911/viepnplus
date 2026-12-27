@@ -229,39 +229,92 @@ struct CalendarPage:View {
     func move(_ n:Int){b.day = mode==0 ? Day(x.id+7*n).safe : x.shift(mode==1 ? n : 12*n)}
     private var cellCount:Int { if mode==0 {return 7};let n=x.count+Day(x.first).week;return ((n+6)/7)*7 }
     private func dayCell(_ i:Int)->some View {
-                            let a = Day(i)
-                            return Button { b.day = a } label:{
-                                VStack(spacing:3) {
-                                    Text("\(a.d)").font(.headline)
-                                    Text(a.ld==1 ? a.lunar : String(a.ld)).font(.caption2).lineLimit(1).minimumScaleFactor(0.45)
-                                    PlanDots(items:b.events.filter{$0.occurs(a)},selected:a==x)
-                                }.frame(maxWidth:.infinity,minHeight:54)
-                                .foregroundStyle(a==x ? Color.white : a.week==6 || !a.holiday.isEmpty ? Color.red : Color.primary)
-                                .background {
-                                    if a == x {
-                                        RoundedRectangle(cornerRadius:12)
-                                            .fill(LinearGradient(colors:[vermilion,.orange],startPoint:.topLeading,endPoint:.bottomTrailing))
-                                            .matchedGeometryEffect(id:"selected-day",in:focus)
-                                            .shadow(color:vermilion.opacity(0.24),radius:5,y:3)
-                                            .allowsHitTesting(false)
-                                    }
-                                }
-                                .overlay(RoundedRectangle(cornerRadius:12).stroke(a==Day.today ? Color.orange : .clear))
-                            }.contextMenu {
-                                Button("Thêm lịch hẹn"){b.edit = Reminder(start:a.id,category:3)}
-                                Button("Nhắc việc"){b.edit = Reminder(start:a.id,category:7)}
-                                Button("Ngày giỗ"){b.edit = Reminder(start:a.id,mode:6,category:0)}
-                            }.disabled(!Day.range.contains(i)).opacity(mode==1 && a.m != x.m ? 0.35 : 1)
+        let a=Day(i)
+        let selected=a==x
+        let accent=a.week==6 || !a.holiday.isEmpty
+        let lunarMark=a.ld==1 || a.ld==15
+        let items=b.events.filter{$0.occurs(a)}
+        return Button {b.day=a} label:{
+            VStack(spacing:2){
+                Text(String(a.d)).font(.system(.body,design:.rounded).weight(.semibold))
+                    .foregroundStyle(selected ? Color.white:(accent ? vermilion:Color.primary))
+                Text(a.ld==1 ? a.lunar:String(a.ld)).font(.caption2.weight(lunarMark ? .bold:.regular))
+                    .foregroundStyle(selected ? Color.white.opacity(0.94):(lunarMark ? Color.orange:Color.secondary))
+                    .lineLimit(1).minimumScaleFactor(0.52)
+                PlanDots(items:items,selected:selected)
+            }.frame(maxWidth:.infinity,minHeight:49)
+            .background {
+                if selected {
+                    RoundedRectangle(cornerRadius:13)
+                        .fill(LinearGradient(colors:[Color(red:0.93,green:0.35,blue:0.16),vermilion],startPoint:.topLeading,endPoint:.bottomTrailing))
+                        .matchedGeometryEffect(id:"selected-day",in:focus)
+                        .shadow(color:vermilion.opacity(0.25),radius:4,y:3)
+                } else if a.week>=5 || !a.holiday.isEmpty {
+                    RoundedRectangle(cornerRadius:11).fill(vermilion.opacity(0.055))
+                }
+            }.overlay(RoundedRectangle(cornerRadius:13).stroke(a == .today && !selected ? vermilion:.clear,lineWidth:1.4))
+            .contentShape(Rectangle())
+        }.buttonStyle(.plain).contextMenu {
+            Button("Thêm lịch hẹn"){b.edit=Reminder(start:a.id,category:3)}
+            Button("Nhắc việc"){b.edit=Reminder(start:a.id,category:7)}
+            Button("Ngày giỗ"){b.edit=Reminder(start:a.id,mode:6,category:0)}
+        }.disabled(!Day.range.contains(i)).opacity(mode==1 && a.m != x.m ? 0.35:1)
+        .accessibilityLabel(weekdays[a.week]+" "+a.label+", âm lịch "+a.lunar)
+        .accessibilityValue("\(items.count) sự kiện")
+        .accessibilityAddTraits(selected ? .isSelected:[])
     }
     private var dayGrid:some View {
-                    LazyVGrid(columns:cols,spacing:6) {
-                        ForEach(["T2","T3","T4","T5","T6","T7","CN"],id:\.self){Text($0).font(.caption.bold())}
-                        ForEach(start..<(start+cellCount),id:\.self) { i in
-                            dayCell(i)
-                        }
-                    }
-                     .tile(9).animation(glide,value:x.id).animation(glide,value:mode)
-
+        VStack(spacing:8){
+            HStack(spacing:3){
+                ForEach(0..<7,id:\.self){i in
+                    Text(i==6 ? "CN":"T\(i+2)").font(.caption.bold())
+                        .foregroundStyle(i==6 ? vermilion:Color.secondary).frame(maxWidth:.infinity)
+                }
+            }.padding(.top,5)
+            Divider()
+            LazyVGrid(columns:cols,spacing:4){
+                ForEach(start..<(start+cellCount),id:\.self){i in dayCell(i)}
+            }
+        }.tile(10).animation(glide,value:x.id).animation(glide,value:mode)
+    }
+    private func arrow(_ n:Int)->some View {
+        Button {move(n)} label:{
+            Image(systemName:n<0 ? "chevron.left":"chevron.right").font(.subheadline.bold())
+                .frame(width:34,height:34).background(.black.opacity(0.28),in:Circle())
+                .overlay(Circle().stroke(.white.opacity(0.35)))
+                .frame(width:44,height:44).contentShape(Rectangle())
+        }.buttonStyle(.plain).accessibilityLabel(n<0 ? "Trước":"Sau")
+    }
+    private var masthead:some View {
+        VStack(alignment:.leading,spacing:13){
+            HStack(spacing:0){
+                VStack(alignment:.leading,spacing:4){
+                    Text(heading).font(titleFace(26)).contentTransition(.numericText())
+                    Text(x.term+"  ·  "+x.yearName).font(.subheadline.weight(.medium)).foregroundStyle(wheat)
+                }.lineLimit(1).minimumScaleFactor(0.62)
+                Spacer(minLength:4)
+                arrow(-1)
+                arrow(1)
+            }
+            HStack(spacing:3){
+                ForEach(0..<3,id:\.self){i in
+                    Button {withAnimation(glide){mode=i}} label:{
+                        Text(["Tuần","Tháng","Năm"][i]).font(.subheadline.bold())
+                            .frame(maxWidth:.infinity,minHeight:34)
+                            .foregroundStyle(mode==i ? pine:Color.white)
+                            .background(mode==i ? Color.white:.clear,in:Capsule())
+                            .contentShape(Capsule())
+                    }.accessibilityAddTraits(mode==i ? .isSelected:[])
+                }
+            }.buttonStyle(.plain).padding(3).background(.black.opacity(0.32),in:Capsule())
+        }.padding(15).foregroundStyle(.white)
+        .background {
+            GeometryReader {g in
+                Image(landscapes[(x.m-1)%3]).resizable().scaledToFill()
+                    .frame(width:g.size.width,height:g.size.height).clipped()
+                    .overlay(LinearGradient(colors:[pine.opacity(0.94),pine.opacity(0.65),pine.opacity(0.2)],startPoint:.leading,endPoint:.trailing))
+            }
+        }.clipShape(RoundedRectangle(cornerRadius:22,style:.continuous))
     }
     private var heading:String {
         if mode==0 {
@@ -274,15 +327,8 @@ struct CalendarPage:View {
     var body:some View {
         ScrollView {
             VStack(spacing:12) {
-                PlanHub(day:x).riseIntoView(0.04)
-                Picker("Kiểu lịch",selection:$mode){Text("Tuần").tag(0);Text("Tháng").tag(1);Text("Năm").tag(2)}.pickerStyle(.segmented)
-                HStack {
-                    Button {move(-1)} label:{Image(systemName:"chevron.left").frame(width:44,height:44).background(pine.opacity(0.09),in:Circle()).contentShape(Circle())}.accessibilityLabel("Trước")
-                    Spacer()
-                    Text(heading).font(titleFace(23)).lineLimit(1).minimumScaleFactor(0.68).contentTransition(.numericText()).animation(glide,value:x.id)
-                    Spacer()
-                    Button {move(1)} label:{Image(systemName:"chevron.right").frame(width:44,height:44).background(pine.opacity(0.09),in:Circle()).contentShape(Circle())}.accessibilityLabel("Sau")
-                }
+                masthead
+                PlanHub(day:x)
                 if mode==2 {
                     ActivityYear(day:x,mode:$mode)
                 } else {
@@ -290,9 +336,9 @@ struct CalendarPage:View {
                     NavigationLink {Detail(x:x)} label:{
                         VStack(alignment:.leading,spacing:10) {
                             HStack(spacing:12) {
-                                PrintMark(x.festival ?? x.sign,58)
+                                PrintMark(x.festival ?? x.sign,54).padding(4).background(wheat.opacity(0.26),in:Circle())
                                 VStack(alignment:.leading,spacing:5) {
-                                    Text(weekdays[x.week]+" · "+x.label).font(titleFace(20))
+                                    Text(weekdays[x.week]+" · "+x.label).font(titleFace(19)).lineLimit(1).minimumScaleFactor(0.72)
                                     Text("Âm "+x.lunar+" · "+x.name).font(.subheadline)
                                 }
                                 Spacer(minLength:0)
@@ -307,7 +353,7 @@ struct CalendarPage:View {
                         Label("Thêm sự kiện ngày "+x.label,systemImage:"plus.circle.fill").frame(maxWidth:.infinity,minHeight:36)
                     }.buttonStyle(.borderedProminent).tint(pine)
                 }
-            }.padding()
+            }.padding(.horizontal,14).padding(.vertical,8)
         }.paper().navigationTitle("Lịch").navigationBarTitleDisplayMode(.inline).toolbar { Button("Hôm nay"){ b.day = .today } }
         .simultaneousGesture(DragGesture(minimumDistance:45).onEnded{ v in
             if abs(v.translation.width)>abs(v.translation.height)*2 {
@@ -325,7 +371,7 @@ private struct PlanDots:View {
             ForEach(items.prefix(3)){ e in
                 Circle().fill(selected ? Color.white : inks[e.color]).frame(width:5,height:5)
             }
-            if items.count>3 {Text("+").font(.system(size:9,weight:.heavy))}
+            if items.count>3 {Text("+").font(.system(size:9,weight:.heavy)).foregroundStyle(selected ? Color.white:Color.primary)}
         }.frame(height:6)
     }
 }

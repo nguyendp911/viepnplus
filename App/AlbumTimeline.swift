@@ -50,11 +50,11 @@ actor AlbumFiles {
               let data=UIImage(cgImage:image).jpegData(compressionQuality:0.88) else{throw CocoaError(.fileReadCorruptFile)}
         return data
     }
-    func display(_ photo:TreePhoto,large:Bool)throws->Data {
+    func display(_ photo:TreePhoto,large:Bool,pixels:Int=480)throws->Data {
         let data=try Data(contentsOf:path(photo.id,"jpg"),options:.mappedIfSafe)
         if large{return data}
         guard let src=CGImageSourceCreateWithData(data as CFData,nil) else{throw CocoaError(.fileReadCorruptFile)}
-        return try resized(src,480)
+        return try resized(src,pixels)
     }
     @discardableResult func add(_ bytes:Data,day:Int?=nil,caption:String="",checkAgainst:[TreePhoto]=[])throws->TreePhoto {
         guard let src=CGImageSourceCreateWithData(bytes as CFData,nil) else{throw CocoaError(.fileReadCorruptFile)}
@@ -461,7 +461,7 @@ struct AlbumTimeline:View {
         ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing:16) {
-                MemoryCanopy(care:care,today:careDay,motion:activeEffect != 0,action:{tend($0)})
+                MemoryCanopy(photos:list,files:files,care:care,today:careDay,motion:activeEffect != 0,action:{tend($0)})
                 controls
                 if !list.isEmpty {highlights(list)}
                 if list.isEmpty && !busy {
@@ -518,6 +518,9 @@ extension AlbumTimeline {
             } catch AlbumImportIssue.duplicate {}
             let thumb=try await temp.display(a,large:false)
             precondition(UIImage(data:thumb) != nil)
+            let small=try await temp.display(a,large:false,pixels:128)
+            let image=UIImage(data:small)!
+            precondition(max(image.size.width,image.size.height)<=128)
             let discarded=try await temp.add(sea)
             try await temp.remove(discarded)
             let after=try await temp.list()
