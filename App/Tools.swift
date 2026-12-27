@@ -260,6 +260,9 @@ struct Tools:View {
                         }.buttonStyle(PressDepth())
                     }
                 }
+                NavigationLink {ShortcutExchange()} label:{
+                    ArtRow(art:icons[11],title:"ViePN Lịch khóa",subtitle:"Mở trên iCloud hoặc chia sẻ phím tắt").tile()
+                }.buttonStyle(.plain)
                 NavigationLink {PetRoom()} label:{
                     ArtRow(art:"VieBuddy1",title:"Thú cưng",subtitle:"Dynamic Island · Màn hình khóa").tile()
                 }.buttonStyle(.plain)

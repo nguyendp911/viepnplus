@@ -2,6 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ShortcutExchange: View {
+    private static let viepn=URL(string:"https://www.icloud.com/shortcuts/b7b29564d66c4c2fbf6bbd73abb1fa46")!
     @AppStorage("sharedShortcutLink") private var link = ""
     @State private var picker = false
     @State private var file:URL?
@@ -20,9 +21,8 @@ struct ShortcutExchange: View {
         return URL(string:"https://www.icloud.com/shortcuts/"+u.lastPathComponent)
     }
     var recipe:String {
-        var lines = ["ViePN Plus • Lịch màn hình khóa"]
-        if let url { lines.append(url.absoluteString) }
-        else { lines.append("Dùng phím tắt ViePN Lịch khóa. Nếu chưa có, tạo với hai tác vụ Tạo hình nền Lịch Việt → Đặt ảnh hình nền.") }
+        let target=url ?? Self.viepn
+        var lines = [target==Self.viepn ? "ViePN Lịch khóa":"Phím tắt cá nhân",target.absoluteString]
         lines.append("Kiểm tra các tác vụ trước khi nhập. Chọn lại màn hình khóa ảnh trên iPhone của bạn và chạy thử.")
         lines.append("Mở Phím tắt → Tự động hóa → +. Tạo riêng từng lịch sau, chọn Chạy ngay lập tức và chọn phím tắt vừa thêm.")
         if daily { lines.append("• Hằng ngày lúc "+time.formatted(date:.omitted,time:.shortened)+" theo giờ máy.") }
@@ -31,12 +31,21 @@ struct ShortcutExchange: View {
     }
     var body:some View {
         Form {
-            Section("Liên kết phím tắt") {
+            Section("ViePN Lịch khóa") {
+                Link(destination:Self.viepn) {
+                    Label("Mở phím tắt trên iCloud",systemImage:"icloud.and.arrow.down")
+                }.accessibilityIdentifier("shortcut.icloud")
+                ShareLink(item:Self.viepn) {
+                    Label("Chia sẻ ViePN Lịch khóa",systemImage:"square.and.arrow.up")
+                }.accessibilityIdentifier("shortcut.share")
+                Text("Kiểm tra các tác vụ trước khi thêm. Chọn màn hình khóa muốn cập nhật rồi chạy thử.").font(.footnote).foregroundStyle(.secondary)
+            }
+            Section("Liên kết cá nhân (tùy chọn)") {
                 Link("Mở ViePN Lịch khóa trong Phím tắt",destination:URL(string:"shortcuts://open-shortcut?name=ViePN%20L%E1%BB%8Bch%20kh%C3%B3a")!)
-                Text("Mở phím tắt đã tạo, chọn Chia sẻ → Sao chép liên kết iCloud rồi dán một lần bên dưới.").font(.footnote)
+                Text("Dán liên kết khác nếu muốn gửi phím tắt riêng kèm lịch chạy.").font(.footnote)
                 TextField("https://www.icloud.com/shortcuts/…",text:$link).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                 if let url {
-                    ShareLink(item:url) { Label("Chia sẻ phím tắt",systemImage:"square.and.arrow.up") }
+                    ShareLink(item:url) { Label("Chia sẻ liên kết cá nhân",systemImage:"square.and.arrow.up") }
                     Button("Quên liên kết trên máy",role:.destructive) { link = "" }
                 } else if !link.isEmpty { Text("Hãy dán liên kết chia sẻ iCloud của Phím tắt.").foregroundStyle(.red) }
             }
@@ -54,10 +63,10 @@ struct ShortcutExchange: View {
                 Toggle("Khi đóng ứng dụng",isOn:$closed)
                 if closed { TextField("Tên ứng dụng",text:$apps) }
                 Text(recipe).font(.footnote).foregroundStyle(.secondary)
-                ShareLink(item:recipe) { Label(url == nil ? "Gửi hướng dẫn" : "Gửi liên kết kèm lịch chạy",systemImage:"paperplane") }
-                    .disabled((!daily && !closed) || (closed && apps.trimmingCharacters(in:.whitespaces).isEmpty))
+                ShareLink(item:recipe) { Label("Gửi liên kết kèm lịch chạy",systemImage:"paperplane") }
+                    .disabled((!link.isEmpty && url==nil) || (!daily && !closed) || (closed && apps.trimmingCharacters(in:.whitespaces).isEmpty))
             }
-        }.navigationTitle("Chia sẻ").navigationBarTitleDisplayMode(.inline)
+        }.navigationTitle("Chia sẻ phím tắt").navigationBarTitleDisplayMode(.inline)
         .fileImporter(isPresented:$picker,allowedContentTypes:[UTType(filenameExtension:"shortcut") ?? .data]) { result in
             do {
                 let source = try result.get()
