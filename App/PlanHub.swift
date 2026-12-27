@@ -16,7 +16,7 @@ struct PlanHub:View {
             NavigationLink {CompareDates(start:day)} label:{tool("So sánh","rectangle.split.2x1",.teal)}
             NavigationLink {SentenceEntry()} label:{tool("Nhập nhanh","text.bubble.fill",vermilion)}
             NavigationLink {LeaveFinder(start:day)} label:{tool("Kỳ nghỉ","airplane",.blue)}
-            NavigationLink {FamilyBoard()} label:{tool("Gia đình","person.2.fill",.purple)}
+            NavigationLink {FamilyBoard().toolbar {ToolbarItem(placement:.topBarTrailing){NavigationLink {Lineage()} label:{Label("Gia phả",systemImage:"tree.fill")}.accessibilityIdentifier("family.lineage")}}} label:{tool("Gia đình","person.2.fill",.purple)}
         }.buttonStyle(.plain)
     }
 }

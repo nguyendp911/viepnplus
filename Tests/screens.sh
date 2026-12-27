@@ -44,7 +44,7 @@ sips -Z 900 -s format jpeg -s formatOptions 80 "Screens/AlbumTimeline.png" --out
 echo SHOT17
 base64 -i "$RUNNER_TEMP/album.jpg" -b 240
 echo ENDSHOT
-for tab in 20 19 18 0 1 2 3 4 5 6 7 8 9; do
+for tab in 23 24 20 19 18 0 1 2 3 4 5 6 7 8 9; do
   SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
   if [ "$tab" = 20 ]; then
     for n in 0 1 2; do
@@ -63,9 +63,9 @@ for tab in 20 19 18 0 1 2 3 4 5 6 7 8 9; do
     echo 'Pet care: iOS loaded three Live Photo pairs and captured three automatic pet clock samples'
     continue
   fi
-  if [ "$tab" = 5 ]; then sleep 42; elif [ "$tab" = 1 ] || [ "$tab" = 8 ]; then sleep 14; elif [ "$tab" = 9 ]; then sleep 15; else sleep 5; fi
+  if [ "$tab" = 5 ]; then sleep 42; elif [ "$tab" = 1 ] || [ "$tab" = 8 ] || [ "$tab" = 23 ] || [ "$tab" = 24 ]; then sleep 14; elif [ "$tab" = 9 ]; then sleep 15; else sleep 5; fi
   xcrun simctl io "$UDID" screenshot "Screens/$tab.png"
-  if [ "$tab" != 1 ] && [ "$tab" != 2 ] && [ "$tab" != 8 ] && [ "$tab" != 9 ] && [ "$tab" != 18 ] && [ "$tab" != 19 ] && [ "$tab" != 20 ]; then continue; fi
+  if [ "$tab" != 1 ] && [ "$tab" != 2 ] && [ "$tab" != 8 ] && [ "$tab" != 9 ] && [ "$tab" != 18 ] && [ "$tab" != 19 ] && [ "$tab" != 20 ] && [ "$tab" != 23 ] && [ "$tab" != 24 ]; then continue; fi
   sips -Z 810 -s format jpeg -s formatOptions 70 "Screens/$tab.png" --out "$RUNNER_TEMP/frame.jpg" >/dev/null
   echo "SHOT$tab"
   base64 -i "$RUNNER_TEMP/frame.jpg" -b 240

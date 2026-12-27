@@ -123,7 +123,7 @@ struct Today:View {
                 Label("Nhập nhanh",systemImage:"text.bubble.fill").frame(maxWidth:.infinity,minHeight:48).background(pine,in:RoundedRectangle(cornerRadius:15)).contentShape(Rectangle())
             }.accessibilityIdentifier("home.sentence")
             NavigationLink {
-                FamilyBoard().toolbar(.visible,for:.navigationBar)
+                FamilyBoard().toolbar {ToolbarItem(placement:.topBarTrailing){NavigationLink {Lineage()} label:{Label("Gia phả",systemImage:"tree.fill")}.accessibilityIdentifier("family.lineage")}}.toolbar(.visible,for:.navigationBar)
             } label:{
                 Label("Gia đình",systemImage:"person.2.fill").frame(maxWidth:.infinity,minHeight:48).background(vermilion,in:RoundedRectangle(cornerRadius:15)).contentShape(Rectangle())
             }.accessibilityIdentifier("home.family")

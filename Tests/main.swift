@@ -198,3 +198,52 @@ for k in 0..<3 {
     precondition(pal.leap(now.addingTimeInterval(1820)) && !pal.asleep)
 }
 print("Pet care: repeat hops, cooldowns, rest and waking passed")
+
+func verifyFamily() throws {
+    let dad=Kin(name:"Sơn",sex:.male)
+    let mom=Kin(name:"Hà",sex:.female)
+    let old=Data(#"[{"id":"31935123-BFB3-4714-BF17-A78662E4810E","name":"Lan","parent":"\#(mom.id.uuidString)"}]"#.utf8)
+    let lan=try JSONDecoder().decode([Kin].self,from:old)[0]
+    var g=try KinGraph([lan,dad,mom])
+    precondition(g.relation(from:lan,to:mom)=="Mẹ")
+    g=try KinGraph(g.joining(lan,dad,.father))
+    g=try KinGraph(g.joining(dad,mom,.partner))
+    let son=Kin(name:"Con",birthday:300,sex:.male)
+    var daughter=Kin(name:"Diệp",birthday:900,sex:.female)
+    daughter.portrait=Data([1,2,3,4])
+    g=try KinGraph(g.joining(lan,son,.child))
+    g=try KinGraph(g.joining(lan,daughter,.child))
+    var edited=g.byID[lan.id]!
+    edited.sex = .female
+    g=try KinGraph(g.changing(edited))
+    let first=g.byID[son.id]!,second=g.byID[daughter.id]!
+    precondition(g.levels[son.id]==3 && g.siblings(of:first).count==1)
+    precondition(g.summary(g.route(first,g.byID[dad.id]!))=="Ông ngoại")
+    precondition(g.summary(g.route(first,second))=="Em gái")
+    precondition(g.byID[mom.id]?.spouse==dad.id)
+    let roundtrip=try JSONDecoder().decode([Kin].self,from:JSONEncoder().encode(g.people))
+    precondition(roundtrip==g.people)
+    var blank=second;blank.portrait=nil
+    let merged=try g.merging([blank])
+    precondition(merged.byID[second.id]?.portrait==daughter.portrait)
+    func invalid(_ operation:()throws->[Kin]) {
+        do { _=try KinGraph(operation());fatalError("Invalid kin accepted") } catch {}
+    }
+    invalid {try g.joining(mom,first,.parent)}
+    invalid {try g.joining(lan,lan,.partner)}
+    invalid {try g.joining(lan,dad,.father)}
+    invalid {try g.joining(first,second,.partner)}
+    invalid {try g.joining(first,g.byID[lan.id]!,.sibling)}
+    invalid {[lan]}
+    invalid {[dad,dad]}
+    let unlinked=try KinGraph(g.unlink(g.byID[dad.id]!,g.byID[mom.id]!))
+    precondition(unlinked.byID[mom.id]?.spouse==nil && unlinked.byID[dad.id]?.spouse==nil)
+    let after=try KinGraph(g.removing(mom.id))
+    precondition(after.byID[lan.id]?.parent==dad.id && after.byID[lan.id]?.firstRole == .father)
+    precondition(after.byID[dad.id]?.spouse==nil)
+    let sibling=Kin(name:"Hùng")
+    let joined=try KinGraph(g.joining(edited,sibling,.sibling))
+    precondition(joined.byID[sibling.id]?.siblings?.contains(lan.id)==true)
+    print("Kin: legacy data, dual parents, sibling, spouse, generations, route, portrait, cycle, unlink and removal passed")
+}
+try verifyFamily()

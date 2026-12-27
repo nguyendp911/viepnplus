@@ -101,6 +101,23 @@ final class TodayButtons:XCTestCase {
         let app = open("home.sentence")
         XCTAssertTrue(app.navigationBars["Nhập lịch nhanh"].waitForExistence(timeout:15))
     }
+    @MainActor func testLineage() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="23"
+        app.launch()
+        let center=app.buttons["kin.focus"]
+        XCTAssertTrue(center.waitForExistence(timeout:50))
+        XCTAssertTrue(center.label.contains("Trần Minh An"))
+        let next=app.buttons.matching(identifier:"kin.relative").firstMatch
+        XCTAssertTrue(next.waitForExistence(timeout:15))
+        next.tap()
+        let changed=XCTNSPredicateExpectation(predicate:NSPredicate(format:"label CONTAINS %@", "Trần Văn Sơn"),object:center)
+        XCTAssertEqual(XCTWaiter.wait(for:[changed],timeout:20),.completed)
+        app.buttons["kin.addRelative"].tap()
+        XCTAssertTrue(app.navigationBars["Thêm người thân"].waitForExistence(timeout:20))
+        app.buttons["Hủy"].tap()
+        XCTAssertTrue(center.waitForExistence(timeout:20))
+    }
     @MainActor func testFamily() {
         let app = open("home.family")
         XCTAssertTrue(app.navigationBars["Lịch gia đình"].waitForExistence(timeout:15))

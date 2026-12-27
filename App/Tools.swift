@@ -312,7 +312,7 @@ struct Settings:View {
             Section {
                 NavigationLink {LayerStudio()} label:{ArtRow(art:"Palette",title:"Studio nhiều lớp",subtitle:"Tách nền, ghép chữ, sticker và 12 con giáp")}
                 NavigationLink {LockStudio(selected:b.day,events:b.events)} label:{ArtRow(art:"Tiles",title:"Màn hình khóa",subtitle:"Hình nền toàn màn hình và widget")}
-                NavigationLink("Gia phả"){Lineage()}
+                NavigationLink {Lineage()} label:{ArtRow(art:"MemoryTree",title:"Gia phả",subtitle:"Chân dung, các thế hệ và quan hệ họ hàng")}
 
                 NavigationLink {AlbumTimeline()} label:{Label("Album Timeline",systemImage:"tree.fill")}
 
