@@ -4,50 +4,6 @@ import ActivityKit
 import AppIntents
 
 private let petURL=URL(string:"viepn://pet")
-private struct PetHello:View {
-    let pet:ViePet
-    let side:CGFloat
-    var body:some View {
-        Button(intent:PetCareIntent(3,pet.kind)) {
-            PetPortrait(pet:pet,side:side).contentShape(Rectangle())
-        }.buttonStyle(.plain).disabled(pet.asleep).accessibilityLabel("Vuốt ve "+pet.name)
-    }
-}
-private struct PetControls:View {
-    let pet:ViePet
-    let now:Date
-    var live=false
-    var body:some View {
-        HStack(spacing:7) {
-            ForEach(0..<3,id:\.self){i in
-                Button(intent:PetCareIntent(i,pet.kind)){
-                    Image(systemName:ViePet.icons[i]).font(.body.bold()).frame(width:32,height:32)
-                        .background(.primary.opacity(0.12),in:Circle())
-                }.buttonStyle(.plain).disabled(!live && !pet.allowed(i,now))
-                .accessibilityLabel(ViePet.verbs[i])
-            }
-        }
-    }
-}
-
-private struct PetStrip:View {
-    let pet:ViePet
-    let now:Date
-    let end:Date
-    var body:some View {
-        HStack(spacing:8){
-            PetHello(pet:pet,side:54)
-            VStack(alignment:.leading,spacing:3){
-                Text(pet.name+" · Cấp \(pet.level)").font(.headline)
-                Text(pet.reply).font(.caption)
-                Text(timerInterval:now...max(now,end),countsDown:true).monospacedDigit().font(.caption.bold())
-            }.lineLimit(1).minimumScaleFactor(0.72)
-            Spacer(minLength:0)
-            PetControls(pet:pet,now:now,live:true)
-        }.padding(12)
-    }
-}
-
 struct PetLiveWidget:Widget {
     var body:some WidgetConfiguration {
         ActivityConfiguration(for:PetWalk.self){context in
@@ -56,7 +12,7 @@ struct PetLiveWidget:Widget {
                 Label("Đã kết thúc chuyến đi",systemImage:"pawprint.fill").padding().widgetURL(petURL)
             } else {
                 PetStrip(pet:context.state.pet.at(now),now:now,end:context.attributes.end)
-                    .widgetURL(petURL).activityBackgroundTint(Color(red:0.03,green:0.21,blue:0.20))
+                    .widgetURL(petURL).activityBackgroundTint(PetStrip.background)
                     .activitySystemActionForegroundColor(.white).foregroundStyle(.white)
             }
         } dynamicIsland:{context in

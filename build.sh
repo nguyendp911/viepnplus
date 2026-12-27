@@ -5,6 +5,8 @@ swiftc -O Shared/Day.swift Shared/Planning.swift App/TreeCare.swift App/PawMotio
 /tmp/viepn-tests
 sips -z 1024 1024 Icon.png --out App/Assets.xcassets/AppIcon.appiconset/Icon.png
 swift Tests/Artwork.swift
+swiftc -O -parse-as-library App/PawMotion.swift App/CompanionRig.swift Tests/PetRender.swift -o /tmp/viepn-portraits
+/tmp/viepn-portraits
 for art in TetNight WidgetVista; do
   sips -Z 1050 "Shared/Art.xcassets/$art.imageset/vista.png" >/dev/null
 done

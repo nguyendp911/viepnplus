@@ -27,6 +27,17 @@ struct ViePet:Codable,Hashable {
         if greeting==2 {return "VieBuddy"+String(kind*3+1)}
         return "BuddyFace"+String(kind*3+greeting)
     }
+    var lockAsset:String {
+        var frame=0
+        if asleep {frame=4}
+        else if let greeting=greeting {frame=greeting==2 ? 5:(greeting==1 ? 1:0)}
+        else {
+            let foodTime=last[0] ?? .distantPast
+            let playTime=last[1] ?? .distantPast
+            if touched.timeIntervalSince(max(foodTime,playTime))<1800 {frame=playTime>=foodTime ? 3:2}
+        }
+        return "Pal3D\(kind)_\(frame)"
+    }
     var reply:String {
         guard !asleep,let greeting=greeting else{return message}
         return ["Thích quá!","Chào bạn nhé!","Yêu bạn lắm!"][min(2,max(0,greeting))]

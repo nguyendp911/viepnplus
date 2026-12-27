@@ -126,6 +126,7 @@ struct Home:View {
                 case "7": SeasonGuide(x:.today)
                 case "8": ShortcutExchange()
                 case "19": PetRoom()
+                case "20": PetProof()
                 case "18": TodayCardProof()
                 case "17": AlbumTimeline(showcase:true)
                 case "16": LayerStudio().task{checkVersionTwo()}

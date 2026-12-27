@@ -169,3 +169,16 @@ paws.trigger(5)
 paws.advance(0.03,asleep:true,still:false,rabbit:true)
 precondition(paws.height==0 && paws.action==0)
 print("Pet care 3D locomotion, jump, return and sleep passed")
+
+for k in 0..<3 {
+    let now=Date()
+    var sample=ViePet(kind:k)
+    let prefix="Pal3D\(k)_"
+    precondition(sample.lockAsset==prefix+"0")
+    precondition(sample.stroke(now) && sample.lockAsset==prefix+"1")
+    precondition(sample.stroke(now.addingTimeInterval(2)) && sample.lockAsset==prefix+"5")
+    precondition(sample.care(0,now.addingTimeInterval(3)) && sample.lockAsset==prefix+"2")
+    precondition(sample.care(1,now.addingTimeInterval(4)) && sample.lockAsset==prefix+"3")
+    precondition(sample.at(now.addingTimeInterval(1804)).lockAsset==prefix+"0")
+    precondition(sample.care(2,now.addingTimeInterval(5)) && sample.lockAsset==prefix+"4")
+}

@@ -72,10 +72,63 @@ struct PetPortrait:View {
     let pet:ViePet
     let side:CGFloat
     var body:some View {
-        Image(pet.displayPose).resizable().scaledToFit().frame(width:side,height:side)
-            .id(pet.displayPose+"-\(pet.points)")
+        Image(pet.lockAsset).renderingMode(.original).resizable().scaledToFit().frame(width:side,height:side)
+            .id(pet.lockAsset+"-\(pet.points)")
             .transition(.scale(scale:0.65).combined(with:.opacity))
             .animation(.spring(duration:0.45),value:pet)
             .accessibilityLabel(pet.name)
+    }
+}
+
+struct PetHello:View {
+    let pet:ViePet
+    let side:CGFloat
+    var body:some View {
+        Button(intent:PetCareIntent(3,pet.kind)) {
+            PetPortrait(pet:pet,side:side).contentShape(Rectangle())
+        }.buttonStyle(.plain).disabled(pet.asleep).accessibilityLabel("Vuốt ve "+pet.name)
+    }
+}
+struct PetControls:View {
+    let pet:ViePet
+    let now:Date
+    var live=false
+    var body:some View {
+        HStack(spacing:7) {
+            ForEach(0..<3,id:\.self){i in
+                Button(intent:PetCareIntent(i,pet.kind)){
+                    Image(systemName:ViePet.icons[i]).font(.body.bold()).frame(width:32,height:32)
+                        .background(.primary.opacity(0.12),in:Circle())
+                }.buttonStyle(.plain).disabled(!live && !pet.allowed(i,now))
+                .accessibilityLabel(ViePet.verbs[i])
+            }
+        }
+    }
+}
+
+
+struct PetStrip:View {
+    let pet:ViePet
+    let now:Date
+    let end:Date
+    static let background=Color(red:0.03,green:0.21,blue:0.20)
+    var body:some View {
+        HStack(spacing:12){
+            ZStack {
+                Circle().fill(RadialGradient(colors:[.mint.opacity(0.42),.mint.opacity(0.03)],center:.center,startRadius:4,endRadius:49))
+                Ellipse().fill(.black.opacity(0.25)).frame(width:53,height:9).offset(y:36)
+                PetHello(pet:pet,side:94).offset(y:pet.lockAsset.hasSuffix("_5") ? -7:-2)
+            }.frame(width:94,height:94)
+            VStack(alignment:.leading,spacing:4){
+                HStack {
+                    Text(pet.name).font(.headline)
+                    Spacer(minLength:0)
+                    Text(timerInterval:now...max(now,end),countsDown:true).monospacedDigit().font(.caption.bold())
+                        .frame(width:64).multilineTextAlignment(.trailing).foregroundStyle(.mint)
+                }
+                Text("Cấp \(pet.level) · "+pet.reply).font(.caption)
+                PetControls(pet:pet,now:now,live:true).padding(.top,3)
+            }.lineLimit(1).minimumScaleFactor(0.7)
+        }.padding(12).foregroundStyle(.white)
     }
 }

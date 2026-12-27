@@ -27,6 +27,7 @@ import SwiftUI
     precondition(!package.valid())
     for name in TreeCare.flowers+TreeCare.tools+["MemoryTree"] {precondition(UIImage(named:name) != nil)}
     for name in ["TreeTip1","TreeTip2","TreeTip3","PinkPetal","SunPetal","GoldLeaf","BlueDrop","SoilGrain","PeachBud"] {precondition(UIImage(named:name) != nil)}
+    for i in 0..<3 {for j in 0..<6 {precondition(UIImage(named:"Pal3D\(i)_\(j)") != nil)}}
     for i in 0...8 {precondition(UIImage(named:"BuddyFace"+String(i)) != nil)}
     for i in 0...8 {precondition(UIImage(named:"VieBuddy"+String(i)) != nil)}
     for i in [0,59,119] {

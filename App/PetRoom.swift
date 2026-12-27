@@ -145,6 +145,10 @@ struct PetRoom:View {
                     .font(.caption.bold()).foregroundStyle(embedded && allowed ? pine:vermilion)
                     .padding(.horizontal,9).padding(.vertical,5).background(wheat.opacity(0.46),in:Capsule())
             }.font(.subheadline)
+            PetStrip(pet:pet.at(now),now:now,end:until ?? now.addingTimeInterval(Double(minutes)*60))
+                .background(PetStrip.background,in:RoundedRectangle(cornerRadius:24))
+                .allowsHitTesting(false).accessibilityHidden(true)
+            Text("Xem trước màn hình khóa · Chạm vào bé trong Hoạt động trực tiếp để đổi tư thế.").font(.caption).foregroundStyle(.secondary)
             if let until=until,until>now {
                 HStack {
                     Label("Đang đồng hành",systemImage:"waveform")
@@ -234,3 +238,22 @@ struct PetRoom:View {
         }
     }
 }
+
+#if targetEnvironment(simulator)
+struct PetProof:View {
+    let now=Date()
+    var body:some View {
+        VStack(spacing:12){
+            ForEach(0..<3,id:\.self){i in
+                PetStrip(pet:ViePet(kind:i),now:now,end:now.addingTimeInterval(3600))
+                    .background(PetStrip.background,in:RoundedRectangle(cornerRadius:24))
+                HStack(spacing:2) {
+                    ForEach(0..<6,id:\.self){j in
+                        Image("Pal3D\(i)_\(j)").resizable().scaledToFit()
+                    }
+                }
+            }
+        }.padding()
+    }
+}
+#endif

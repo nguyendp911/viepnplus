@@ -1,8 +1,18 @@
 import SceneKit
+#if os(macOS)
+import AppKit
+private typealias UIColor=NSColor
+private typealias UIFont=NSFont
+#else
 import UIKit
+#endif
 
 private func xyz(_ x:Double,_ y:Double,_ z:Double)->SCNVector3 {
-    SCNVector3(Float(x),Float(y),Float(z))
+    #if os(macOS)
+    return SCNVector3(CGFloat(x),CGFloat(y),CGFloat(z))
+    #else
+    return SCNVector3(Float(x),Float(y),Float(z))
+    #endif
 }
 
 final class CompanionRig {
@@ -18,6 +28,7 @@ final class CompanionRig {
     private func surface(_ rgb:Int)->SCNMaterial {
         if let m=materials[rgb] {return m}
         let m=SCNMaterial()
+        m.name=String(rgb)
         m.diffuse.contents=UIColor(red:CGFloat(rgb>>16)/255,green:CGFloat((rgb>>8)&255)/255,blue:CGFloat(rgb&255)/255,alpha:1)
         m.lightingModel = .blinn
         m.specular.contents=UIColor(white:rgb==coffee ? 0.52:0.055,alpha:1)
@@ -36,6 +47,13 @@ final class CompanionRig {
         return node
     }
     private func earTip(_ ear:SCNNode,_ color:Int,_ size:Double,_ z:Double){
+        #if os(macOS)
+        // Rounded ear cross-sections for the offline orthographic renderer.
+        for i in 0..<9 {
+            let u=Double(i)/8
+            oval(ear,color,0,0.53*u*size,z,0.33*size*(1-0.78*u),0.105*size,0.104*size)
+        }
+        #else
         let shape=UIBezierPath()
         shape.move(to:CGPoint(x:-0.34,y:0))
         shape.addQuadCurve(to:CGPoint(x:-0.07,y:0.52),controlPoint:CGPoint(x:-0.30,y:0.35))
@@ -49,6 +67,7 @@ final class CompanionRig {
         node.scale=xyz(size,size,size)
         node.position=xyz(0,0,z)
         ear.addChildNode(node)
+        #endif
     }
     init(kind:Int) {
         self.kind=kind
@@ -104,13 +123,13 @@ final class CompanionRig {
             oval(head,pink,sign*0.535,-0.146,0.55,0.113,0.056,0.034)
             let eye=SCNNode()
             eye.position=xyz(sign*0.342,0.052,0.641)
-            eye.eulerAngles.y=Float(sign*0.28)
+            eye.simdEulerAngles.y=Float(sign*0.28)
             head.addChildNode(eye);eyes.append(eye)
             oval(eye,coffee,0,0,0,0.138,0.163,0.07)
             oval(eye,0x100e17,0,0.019,0.028,0.12,0.127,0.058)
             oval(eye,0xffffff,-0.035,0.062,0.085,0.046,0.046,0.016)
             oval(eye,0xffebbe,0.045,-0.055,0.078,0.018,0.018,0.01)
-            oval(head,dark,sign*0.365,0.305,0.586,0.088,0.028,0.027).eulerAngles.z=Float(-sign*0.25)
+            oval(head,dark,sign*0.365,0.305,0.586,0.088,0.028,0.027).simdEulerAngles.z=Float(-sign*0.25)
             for front in [true,false] {
                 let joint=SCNNode()
                 joint.position=xyz(sign*0.365,0.72,front ? 0.36:-0.63)
@@ -163,6 +182,9 @@ final class CompanionRig {
             if power != 450 {node.look(at:xyz(0,0,0))}
         }
     }
+    #if os(macOS)
+    var portraitNodes:[SCNNode] {[root,ball,dish].filter{!$0.isHidden}}
+    #endif
     func pose(_ p:PawMotion,sleep:Bool,still:Bool) {
         let t=p.elapsed
         let eating=p.action==3 && !sleep
@@ -197,7 +219,7 @@ final class CompanionRig {
             else if p.height>0.22 {angle=front ? -0.92:0.81}
             else if wave && i==2 {angle = -1.88+0.28*sin(t*14)}
             leg.eulerAngles=xyz(angle,0,0)
-            leg.position.y=Float(0.72+(sleep ? 0:0.13*max(0,cos(phase))*p.speed))
+            leg.simdPosition.y=Float(0.72+(sleep ? 0:0.13*max(0,cos(phase))*p.speed))
         }
         for (i,part) in tail.enumerated(){
             let wag=still || sleep ? 0:sin(t*(cuddle ? 11:5)-Double(i)*0.37)
