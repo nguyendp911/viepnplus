@@ -7,6 +7,17 @@ struct ViePet:Codable,Hashable {
     static let icons=["fork.knife","tennisball.fill","moon.stars.fill"]
     let kind:Int
     var greeting:Int?
+    var leapRight:Bool?
+    var leaping:Bool {leapRight != nil && !asleep}
+    mutating func leap(_ now:Date)->Bool {
+        guard !at(now).asleep else{return false}
+        if let previous=last[5],now.timeIntervalSince(previous)<1 {return false}
+        if nap != nil {self=at(now)}
+        leapRight = !(leapRight ?? false)
+        last[5]=now
+        greeting=nil
+        return true
+    }
     var nickname=""
     var food=72
     var joy=68
@@ -30,6 +41,7 @@ struct ViePet:Codable,Hashable {
     var lockAsset:String {
         var frame=0
         if asleep {frame=4}
+        else if leaping {frame=5}
         else if let greeting=greeting {frame=greeting==2 ? 5:(greeting==1 ? 1:0)}
         else {
             let foodTime=last[0] ?? .distantPast
@@ -39,11 +51,14 @@ struct ViePet:Codable,Hashable {
         return "Pal3D\(kind)_\(frame)"
     }
     var reply:String {
+        if leaping {return "Nhảy cùng mình!"}
         guard !asleep,let greeting=greeting else{return message}
         return ["Thích quá!","Chào bạn nhé!","Yêu bạn lắm!"][min(2,max(0,greeting))]
     }
     mutating func stroke(_ now:Date)->Bool {
         guard !at(now).asleep else{return false}
+        if nap != nil {self=at(now)}
+        leapRight=nil
         if let prior=last[3],now.timeIntervalSince(prior)<1 {return false}
         if last[4].map({now.timeIntervalSince($0)>=1800}) ?? true {
             let elapsed=max(0,now.timeIntervalSince(touched))
@@ -65,6 +80,7 @@ struct ViePet:Codable,Hashable {
     }
     func at(_ date:Date)->Self {
         var p=self
+        if let jump=last[5],date.timeIntervalSince(jump)>=1800 {p.leapRight=nil}
         if let sent=last[3],date.timeIntervalSince(sent)>=1800 {p.greeting=nil}
         let hours=min(100,max(0,Int(date.timeIntervalSince(touched)/3600)))
         p.food=max(0,food-5*hours)
@@ -93,6 +109,7 @@ struct ViePet:Codable,Hashable {
         default:p.nap=now.addingTimeInterval(1800)
         }
         p.greeting=nil
+        p.leapRight=nil
         p.points+=1
         p.last[action]=now
         self=p

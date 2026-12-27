@@ -36,7 +36,7 @@ struct PetLiveWidget:Widget {
                             Label("\(pet.food)",systemImage:"fork.knife").foregroundStyle(.orange)
                             Label("\(pet.energy)",systemImage:"bolt.fill").foregroundStyle(.mint)
                             Spacer()
-                            PetControls(pet:pet,now:now,live:true)
+                            PetControls(pet:pet,now:now,live:true,jump:true)
                         }.font(.caption.bold()).padding(.horizontal,8)
                     }
                 }

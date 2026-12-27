@@ -32,6 +32,9 @@ for file in ['ViePNPlus.ipa','ViePNPlus-Core.ipa']:
   root='Payload/ViePNPlus.app/'
   info=plistlib.loads(z.read(root+'Info.plist'))
   assert info['CFBundleIdentifier']=='vn.nguyendp911.viepnplus'
+  for k in range(3):
+   for ext in ['jpg','mov']:
+    assert z.getinfo(root+'PawWake'+str(k)+'.'+ext).file_size>10000
   has_widget=any(s.endswith('.appex/Info.plist') for s in z.namelist())
   assert has_widget==(file=='ViePNPlus.ipa')
   if has_widget:

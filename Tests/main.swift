@@ -182,3 +182,19 @@ for k in 0..<3 {
     precondition(sample.at(now.addingTimeInterval(1804)).lockAsset==prefix+"0")
     precondition(sample.care(2,now.addingTimeInterval(5)) && sample.lockAsset==prefix+"4")
 }
+
+for k in 0..<3 {
+    var pal=ViePet(kind:k)
+    let now=Date()
+    for j in 0..<8 {
+        let t=now.addingTimeInterval(Double(j)*2)
+        precondition(pal.leap(t) && pal.leapRight==(j%2==0))
+        precondition(!pal.leap(t) && pal.points==0 && pal.joy==68)
+        precondition(pal.lockAsset=="Pal3D"+String(k)+"_5")
+    }
+    precondition(!pal.at(now.addingTimeInterval(1814)).leaping)
+    precondition(pal.care(2,now.addingTimeInterval(20)) && !pal.leaping)
+    precondition(!pal.leap(now.addingTimeInterval(25)))
+    precondition(pal.leap(now.addingTimeInterval(1820)) && !pal.asleep)
+}
+print("Pet care: repeat hops, cooldowns, rest and waking passed")

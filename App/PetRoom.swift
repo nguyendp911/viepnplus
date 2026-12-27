@@ -148,7 +148,7 @@ struct PetRoom:View {
             PetStrip(pet:pet.at(now),now:now,end:until ?? now.addingTimeInterval(Double(minutes)*60))
                 .background(PetStrip.background,in:RoundedRectangle(cornerRadius:24))
                 .allowsHitTesting(false).accessibilityHidden(true)
-            Text("Xem trước màn hình khóa · Chạm vào bé trong Hoạt động trực tiếp để đổi tư thế.").font(.caption).foregroundStyle(.secondary)
+            Text("Xem trước · Trên thẻ đang hoạt động, bấm Nhảy mỗi giây khi bé thức. Hiệu ứng ngắn chỉ hiện khi màn hình sáng và iOS cho phép chuyển động.").font(.caption).foregroundStyle(.secondary)
             if let until=until,until>now {
                 HStack {
                     Label("Đang đồng hành",systemImage:"waveform")
@@ -179,6 +179,7 @@ struct PetRoom:View {
             }
             if !message.isEmpty {Text(message).font(.footnote).foregroundStyle(vermilion)}
             Divider()
+            DisclosureGroup("Live Photo của "+pet.name) {PawWallpaperPanel(kind:pet.kind).id(pet.kind).padding(.vertical,8)}
             DisclosureGroup("Cách đưa bé ra màn hình khóa",isExpanded:$showHelp){
                 VStack(alignment:.leading,spacing:10){
                     Text("1. Chọn thời lượng rồi bấm Bắt đầu đồng hành. Khóa iPhone để gặp bé.")
@@ -241,11 +242,12 @@ struct PetRoom:View {
 
 #if targetEnvironment(simulator)
 struct PetProof:View {
+    @State private var step=0
     let now=Date()
     var body:some View {
         VStack(spacing:12){
             ForEach(0..<3,id:\.self){i in
-                PetStrip(pet:ViePet(kind:i),now:now,end:now.addingTimeInterval(3600))
+                PetStrip(pet:sample(i),now:now,end:now.addingTimeInterval(3600))
                     .background(PetStrip.background,in:RoundedRectangle(cornerRadius:24))
                 HStack(spacing:2) {
                     ForEach(0..<6,id:\.self){j in
@@ -253,7 +255,27 @@ struct PetProof:View {
                     }
                 }
             }
-        }.padding()
+        }.padding().task {
+            for i in 0..<3 {
+                guard await PawWallpaper.read(i) != nil else{return}
+            }
+            let directory=URL.documentsDirectory
+            for n in 0...2 {
+                step=n
+                try? await Task.sleep(for:.seconds(2))
+                try? Data([1]).write(to:directory.appendingPathComponent("PawReady"+String(n)))
+                for _ in 0..<120 {
+                    if FileManager.default.fileExists(atPath:directory.appendingPathComponent("PawNext"+String(n)).path){break}
+                    try? await Task.sleep(for:.milliseconds(250))
+                }
+            }
+        }
+    }
+    private func sample(_ kind:Int)->ViePet {
+        var p=ViePet(kind:kind)
+        if step>0 {_ = p.leap(now)}
+        if step>1 {_ = p.leap(now.addingTimeInterval(2))}
+        return p
     }
 }
 #endif

@@ -42,6 +42,23 @@ sleep 6
 xcrun simctl io "$UDID" screenshot "Screens/AlbumTimeline.png"
 for tab in 20 19 18 0 1 2 3 4 5 6 7 8 9; do
   SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
+  if [ "$tab" = 20 ]; then
+    for n in 0 1 2; do
+      for attempt in {1..80}; do
+        if [ -s "$data/Documents/PawReady$n" ]; then break; fi
+        sleep 1
+      done
+      test -s "$data/Documents/PawReady$n"
+      xcrun simctl io "$UDID" screenshot "Screens/Paw$n.png"
+      sips -Z 810 -s format jpeg -s formatOptions 77 "Screens/Paw$n.png" --out "$RUNNER_TEMP/paw.jpg" >/dev/null
+      echo "SHOT$((20+n))"
+      base64 -i "$RUNNER_TEMP/paw.jpg" -b 240
+      echo ENDSHOT
+      touch "$data/Documents/PawNext$n"
+    done
+    echo 'Pet care: iOS loaded three Live Photo pairs and three panel states'
+    continue
+  fi
   if [ "$tab" = 5 ]; then sleep 42; elif [ "$tab" = 9 ]; then sleep 15; else sleep 5; fi
   xcrun simctl io "$UDID" screenshot "Screens/$tab.png"
   if [ "$tab" != 1 ] && [ "$tab" != 2 ] && [ "$tab" != 9 ] && [ "$tab" != 18 ] && [ "$tab" != 19 ] && [ "$tab" != 20 ]; then continue; fi
