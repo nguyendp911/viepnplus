@@ -104,7 +104,7 @@ struct PlanCard:View {
     }
     private func compact(_ h:CGFloat)->some View {
         VStack(alignment:.leading,spacing:0) {
-            HStack(alignment:.firstTextBaseline,spacing:h*0.04) {
+            HStack(alignment:.center,spacing:h*0.045) {
                 Text(String(day.d)).font(.system(size:h*0.23,weight:.bold,design:.serif)).foregroundStyle(red).widgetAccentable()
                 VStack(alignment:.leading,spacing:0) {
                     Text(weekdays[day.week]).font(.system(size:h*0.082,weight:.bold))

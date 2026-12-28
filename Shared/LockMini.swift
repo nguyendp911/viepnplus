@@ -252,7 +252,13 @@ struct LockMini:View {
             }
         case .tet:
             HStack(spacing:10*u) {
-                BlossomShape().fill(.primary).frame(width:48*u,height:48*u).opacity(0.92)
+                ZStack {
+                    BlossomShape().fill(.primary)
+                    Circle().frame(width:11*u,height:11*u).blendMode(.destinationOut)
+                    ForEach(0..<5,id:\.self) {i in
+                        Capsule().frame(width:1.6*u,height:8*u).offset(y:-10.5*u).rotationEffect(.degrees(Double(i)*72)).blendMode(.destinationOut)
+                    }
+                }.compositingGroup().frame(width:48*u,height:48*u)
                 column(u) {
                     Text("Tết "+x.tetDay.yearName).font(.system(size:12*u,weight:.semibold))
                     title(x.tet==0 ? "Mừng xuân mới":"\(x.tet) ngày",x.tet==0 ? 16*u:20*u).widgetAccentable()

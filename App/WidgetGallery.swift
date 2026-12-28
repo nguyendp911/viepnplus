@@ -41,9 +41,6 @@ private struct PlanShelf:View {
         VStack(alignment:.leading,spacing:16) {
             card(.systemMedium).aspectRatio(2.13,contentMode:.fit)
             Text(own ? "Chạm vòng tròn trên widget để đánh dấu xong. Lịch trong app cập nhật khi bạn mở lại.":"Đây là lịch minh họa. Khi bạn thêm lịch, widget sẽ hiện lịch của bạn.").font(.footnote).foregroundStyle(.secondary)
-            if PetHome.shared==nil {
-                Text("Bản cài hiện tại chưa kết nối App Group nên widget chưa đọc được lịch. Cần ký ứng dụng và tiện ích cùng nhóm.").font(.footnote).foregroundStyle(.orange)
-            }
             AtelierPrivacy()
             HStack(alignment:.top,spacing:13) {
                 card(.systemSmall).aspectRatio(1,contentMode:.fit).frame(maxWidth:.infinity)
