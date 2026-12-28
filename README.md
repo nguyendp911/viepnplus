@@ -46,6 +46,10 @@ Trong **Khám phá → Kho widget**, chọn nội dung để xem thử các cỡ
 |---|---|
 | ![Âm lịch](Preview/Almanac.jpg) | ![Khóa](Preview/Lock.jpg) |
 
+| Lịch & việc | Hình nền Vòng trăng |
+|---|---|
+| ![Lịch và việc](Preview/Plan.jpg) | ![Vòng trăng](Preview/Moon.jpg) |
+
 1. Ký **ViePNPlus.ipa** và giữ phần mở rộng LichViet. Mở ViePN Plus một lần trên iPhone.
 2. Thêm tiện ích trên màn hình chính. Chọn **Lịch Việt** và kích thước, sau đó nhấn giữ widget → **Sửa tiện ích**. Chọn mục **Hiển thị** và **Phong cách**. Theo tranh dùng phong cảnh đã chọn, riêng mẫu Tết có tranh xuân. Tắt Hiện tranh để dùng giấy ngà khi chọn Theo tranh.
 3. Ngoài Lịch Việt còn có các mẫu riêng **Âm lịch chi tiết**, **Nhị thập tứ tiết khí**, **Hẹn sóc vọng**, **Con giáp mỗi ngày**, **Sáu giờ hoàng đạo** với màu cố định. Nút chuyển tháng ở mẫu Lịch tháng cỡ vừa và lớn. Chạm vào tên tháng để về hiện tại.
