@@ -146,7 +146,7 @@ for tab in 40 41 42 43 44 45 29 30 31 32 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7
     fi
     echo 'Vie3: island roof is visible on screen'
   fi
-  if [ "$tab" -lt 40 ] && [ "$tab" != 29 ] && [ "$tab" != 19 ]; then continue; fi
+  :
   sips -Z 810 -s format jpeg -s formatOptions 70 "Screens/$tab.png" --out "$RUNNER_TEMP/frame.jpg" >/dev/null
   echo "SHOT$tab"
   base64 -i "$RUNNER_TEMP/frame.jpg" -b 240
