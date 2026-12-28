@@ -76,6 +76,15 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
     func refresh() {
         if !readable {load()}
         guard readable else{return}
+        let taps=PlanStore.taps
+        if !taps.isEmpty {
+            PlanStore.taps=[:]
+            let merged=PlanBoard.apply(taps,to:events)
+            if merged != events {
+                if !save(merged) {PlanStore.taps=taps}
+                return
+            }
+        }
         AtelierSync.agenda(events)
         let previous=task
         previous?.cancel()
@@ -216,35 +225,41 @@ struct Home:View {
         }
         .sheet(item:$b.edit) { Editor(item:$0) }
         .alert("ViePN Plus",isPresented:Binding(get:{!b.error.isEmpty},set:{_ in b.error = ""})) { Button("Đóng"){} } message:{Text(b.error)}
-        .onOpenURL { url in
-            guard url.scheme == "viepn" else { return }
-            if url.host == "atelier",let kind=AtelierKind(rawValue:url.lastPathComponent) {
-                atelier=kind
-                return
-            }
-            if url.host == "korean",let id=Int(url.lastPathComponent),Day.range.contains(id) {
-                koreanLesson=Day(id)
-                return
-            }
-            if url.host == "pet" {showPet=true;return}
-            if url.host == "agenda" {
-                b.tab = 2
-                b.day = .today
-                if b.edit == nil && ["task","event"].contains(url.lastPathComponent) {
-                    let next = Date().addingTimeInterval(3600)
-                    var draft = Reminder(start:Day(next).safe.id)
-                    draft.category = url.lastPathComponent == "task" ? 7 : 3
-                    draft.hour = vn.component(.hour,from:next)
-                    draft.minute = vn.component(.minute,from:next)
-                    b.edit = draft
-                }
-            } else if let i = Int(url.lastPathComponent), Day.range.contains(i) { b.open(Day(i)) }
-        }
+        .onOpenURL { open($0) }
+        .onReceive(NotificationCenter.default.publisher(for:OpenViePN.knock)) { _ in answer() }
         .onChange(of:phase,initial:true) { _,p in
-            if p == .active { roll(); b.refresh(); finishWalks() }
+            if p == .active { roll(); b.refresh(); finishWalks(); answer() }
             if p == .background {b.askForRefresh()}
         }
         .onReceive(Timer.publish(every:60,on:.main,in:.common).autoconnect()) { _ in roll();finishWalks() }
+    }
+    private func answer() {
+        if let url=OpenViePN.take() {open(url)}
+    }
+    private func open(_ url:URL) {
+        guard url.scheme == "viepn" else { return }
+        if url.host == "atelier",let kind=AtelierKind(rawValue:url.lastPathComponent) {
+            atelier=kind
+            return
+        }
+        if url.host == "korean",let id=Int(url.lastPathComponent),Day.range.contains(id) {
+            koreanLesson=Day(id)
+            return
+        }
+        if url.host == "today" {b.tab = 0;b.day = .today;return}
+        if url.host == "pet" {showPet=true;return}
+        if url.host == "agenda" {
+            b.tab = 2
+            b.day = .today
+            if b.edit == nil && ["task","event"].contains(url.lastPathComponent) {
+                let next = Date().addingTimeInterval(3600)
+                var draft = Reminder(start:Day(next).safe.id)
+                draft.category = url.lastPathComponent == "task" ? 7 : 3
+                draft.hour = vn.component(.hour,from:next)
+                draft.minute = vn.component(.minute,from:next)
+                b.edit = draft
+            }
+        } else if let i = Int(url.lastPathComponent), Day.range.contains(i) { b.open(Day(i)) }
     }
     private func finishWalks() {
         for live in Activity<PetWalk>.activities where live.attributes.end<=Date() {

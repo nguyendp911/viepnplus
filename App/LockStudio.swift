@@ -48,17 +48,8 @@ struct Poster:View {
                     LunarPaper(x:x,w:w,h:h,theme:spec.binding,shade:spec.shade,mode:spec.mode)
                         .padding(.bottom,size.height*min(spec.bottom,0.72-spec.height))
                 } else {
-                VStack(spacing:h*0.035) {
-                    if spec.mode == 9 {
-                        PaperAgenda(day:x,events:spec.agenda,hidden:spec.hideTitles,w:w,h:h)
-                    } else {
-                        FolkPanel(x:x,mode:spec.mode,w:w,h:h)
-                    }
-                }.frame(width:w,height:h)
-                .background((spec.mode == 5 ? Color(red:0.38,green:0.045,blue:0.025) : ink).opacity(spec.shade),in:RoundedRectangle(cornerRadius:w*0.08))
-                .overlay(RoundedRectangle(cornerRadius:w*0.08).stroke(wheat.opacity(0.53),lineWidth:0.8))
-                .padding(.bottom,size.height*min(spec.bottom,0.72-spec.height))
-                .foregroundStyle(.white).minimumScaleFactor(0.6).lineLimit(1)
+                    FolkPanel(x:x,mode:spec.mode,w:w,h:h,shade:spec.shade,events:spec.agenda,hidden:spec.hideTitles)
+                        .padding(.bottom,size.height*min(spec.bottom,0.72-spec.height))
                 }
             }
         }.frame(width:size.width,height:size.height).overlay {
@@ -130,21 +121,35 @@ struct LockStudio:View {
                 VStack(spacing:4) {
                     Text(weekdays[selected.week]+", "+selected.label).font(.system(size:22,weight:.semibold))
                     Text("09:41").font(.system(size:100,weight:.semibold,design:.rounded))
+                    HStack(spacing:14) {
+                        LockMini(x:selected,kind:.week,family:.accessoryRectangular).frame(width:172,height:72)
+                        LockMini(x:selected,kind:.hours,family:.accessoryCircular).frame(width:72,height:72)
+                        LockMini(x:selected,kind:.tet,family:.accessoryCircular).frame(width:72,height:72)
+                    }.padding(.top,6)
                 }.foregroundStyle(spec.backgroundIndex(selected) >= 2 ? Color.white : pine).padding(.top,78)
+                HStack {
+                    corner("checklist")
+                    Spacer()
+                    corner("moon.stars.fill")
+                }.padding(.horizontal,46).padding(.bottom,48).frame(height:h,alignment:.bottom)
             }
         }.frame(width:430,height:h).clipShape(RoundedRectangle(cornerRadius:53))
         .scaleEffect(scale).frame(width:430*scale,height:h*scale)
         .shadow(color:.black.opacity(0.18),radius:12,y:6)
+    }
+    private func corner(_ icon:String)->some View {
+        Image(systemName:icon).font(.system(size:21,weight:.medium)).foregroundStyle(.white).frame(width:52,height:52).background(.black.opacity(0.38),in:Circle())
     }
     var body:some View {
         VStack(spacing:10) {
             preview
             if !typing { ScrollView(.horizontal,showsIndicators:false) {
                 LazyHStack(spacing:10) {
-                    ForEach([1,9,8,3,4,5,6,7,2,0],id:\.self) { i in
+                    ForEach(LockDesign.order,id:\.self) { i in
                         Button {
                             mode = i
                             if i == 9 { section = 3 }
+                            if i == 10 && height < 0.4 { height = 0.41; bottom = min(bottom,0.13) }
                         } label: {
                             VStack(spacing:4) {
                                 Image(LockDesign.icons[i]).resizable().scaledToFit().frame(width:40,height:40).shadow(color:.black.opacity(0.18),radius:2,y:1)
@@ -204,11 +209,12 @@ struct LockStudio:View {
                 let initial = spec
                 mode = 8
                 height = 0.38
-                for i in 0..<11 {
+                for i in 0..<13 {
                     autoreleasepool {
                     var preset = initial
                     preset.art = i % 3
-                    preset.mode = [1,3,5,4,6,7,2,0,8,8,8][i]
+                    preset.mode = [1,3,5,4,6,7,2,0,8,8,8,10,11][i]
+                    if i == 11 { preset.height = 0.41; preset.bottom = 0.13; preset.art = 2 }
                     if i == 8 {
                         preset.sticker = 6
                         preset.height = 0.38
@@ -251,10 +257,15 @@ struct LockStudio:View {
                 control([1,2,3,8].contains(mode) ? "Nét tranh" : "Nền tối",$shade,0.4...0.95)
                 DatePicker("Ngày hiển thị",selection:Binding(get:{selected.date},set:{selected = Day($0).safe}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
             }
-            Toggle("Xem thử đồng hồ iOS",isOn:$showTime)
-            Text("Đồng hồ chỉ để xem thử. Hình đã lưu là ảnh tĩnh. Trong Ảnh, chọn Chia sẻ → Dùng làm hình nền.").font(.footnote)
+            Toggle("Xem thử đồng hồ và widget",isOn:$showTime)
+            Text("Đồng hồ, widget và hai nút góc chỉ để xem thử. Hình đã lưu là ảnh tĩnh. Trong Ảnh, chọn Chia sẻ → Dùng làm hình nền.").font(.footnote)
             DisclosureGroup("Thêm hai widget cạnh nhau") {
-                Text("Nhấn giữ màn hình khóa → Tùy chỉnh → chạm vùng tiện ích dưới đồng hồ. Tìm ViePN Plus, chọn hai ô chữ nhật Lịch Việt và Tiết khí & ngày lễ. Cần bản IPA giữ widget.").font(.footnote)
+                Text("Nhấn giữ màn hình khóa → Tùy chỉnh → chạm vùng tiện ích dưới đồng hồ. Tìm ViePN Plus, chọn Lịch & việc, Lịch Việt, Giờ hoàng đạo hoặc Hẹn sóc vọng. Cần bản IPA giữ widget.").font(.footnote)
+            }
+            if #available(iOS 18.0,*) {
+                DisclosureGroup("Đổi hai nút ở góc màn hình khóa") {
+                    Text("Nhấn giữ màn hình khóa → Tùy chỉnh → Màn hình khóa. Chạm dấu trừ trên nút đèn pin hoặc máy ảnh, chạm dấu cộng rồi tìm ViePN Plus để chọn Thêm việc, Thêm lịch hẹn, Âm lịch hôm nay hoặc Thăm thú cưng.").font(.footnote)
+                }
             }
 
         }
@@ -291,44 +302,5 @@ private struct ScenePicker: View {
                 }
             }.padding(3)
         }.frame(height:160)
-    }
-}
-
-private struct PaperAgenda:View {
-    let day:Day
-    let events:[Reminder]
-    let hidden:Bool
-    let w,h:CGFloat
-    private var rows:[(time:Date,item:Reminder)] {
-        let now = day.id == Day.today.id ? Date() : day.date
-        var list:[(time:Date,item:Reminder)] = []
-        for event in events {
-            var start = day.id
-            for _ in 0..<4 {
-                guard Day.range.contains(start), let id = event.nextOpen(Day(start)), Day.range.contains(id) else { break }
-                let time = Day(id).date.addingTimeInterval(Double(event.hour*3600+event.minute*60))
-                if time >= now { list.append((time,event)) }
-                if event.mode == 0 { break }
-                start = id+1
-            }
-        }
-        return Array(list.sorted { $0.time < $1.time }.prefix(3))
-    }
-    var body:some View {
-        let items = rows
-        VStack(alignment:.leading,spacing:h*0.053) {
-            Label("Sắp tới · "+day.label,systemImage:"calendar").font(.system(size:min(w*0.06,h*0.14),weight:.bold)).foregroundStyle(wheat)
-            if items.isEmpty { Text("Chưa có lịch sắp tới") }
-            ForEach(items.indices,id:\.self) { i in
-                let entry = items[i]
-                let date = Day(entry.time)
-                let task = entry.item.category == 7
-                HStack {
-                    Text(String(format:"%02d/%02d  %02d:%02d",date.d,date.m,entry.item.hour,entry.item.minute)).monospacedDigit()
-                    Image(systemName:task ? "checkmark.circle" : "calendar")
-                    Text(hidden ? (task ? "Nhắc việc" : "Sự kiện") : entry.item.title).lineLimit(1)
-                }.font(.system(size:min(w*0.045,h*0.105),weight:.medium))
-            }
-        }.padding(.horizontal,w*0.06).frame(maxWidth:.infinity,alignment:.leading)
     }
 }

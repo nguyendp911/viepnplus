@@ -28,6 +28,12 @@ Giữ LichViet.appex trong bản IPA đầy đủ. Thêm **Góc riêng**, nhấn
 
 [Apple ActivityKit](https://developer.apple.com/documentation/activitykit/displaying-live-data-with-live-activities) · [Dữ liệu dùng chung](https://developer.apple.com/documentation/technologyoverviews/shared-data) · [Lịch sử Việt Nam](https://congbao.chinhphu.vn/tai-ve-van-ban-so-145-2013-nd-cp-5206-5333?format=pdf) · [Hội Gióng](https://ich.unesco.org/en/RL/giong-festival-of-phu-djong-and-soc-temples-00443) · [Vía Bà Chúa Xứ](https://ich.unesco.org/en/RL/festival-of-ba-chua-x-goddess-at-sam-mountain-01999) · [Tết Việt](https://vietnam.travel/things-to-do/tet-tradition-reunion-taste/)
 
+## Widget Lịch & việc
+
+Hiện lịch hẹn và việc của bạn trên màn hình chính (nhỏ, vừa, lớn) và dưới đồng hồ màn hình khóa. Chạm vòng tròn để đánh dấu xong ngay trên widget, lịch trong app cập nhật khi bạn mở lại. Widget giữ sẵn 14 ngày tới. Tên lịch chỉ hiện khi bạn bật quyền trong **Khám phá → Kho widget → Lịch & việc**, nếu không sẽ ghi “Nhắc việc” hoặc “Lịch cá nhân”. Cần ký ứng dụng và tiện ích cùng App Group.
+
+**iOS 18 trở lên:** nhấn giữ màn hình khóa → Tùy chỉnh, bỏ nút đèn pin hoặc máy ảnh rồi thêm **Thêm việc**, **Thêm lịch hẹn**, **Âm lịch hôm nay** hoặc **Thăm thú cưng**. Các nút này cũng có trong Trung tâm điều khiển.
+
 ## Widget lịch Việt
 
 Trong **Khám phá → Kho widget**, chọn nội dung để xem thử các cỡ nhỏ, vừa, lớn và hai dạng màn hình khóa. Đây là các bản xem trước từ cùng mã SwiftUI với widget. Ảnh minh họa sự kiện và thời tiết dùng dữ liệu mẫu. Màu của widget thực tế phụ thuộc cách hiển thị của iOS.
@@ -40,10 +46,14 @@ Trong **Khám phá → Kho widget**, chọn nội dung để xem thử các cỡ
 |---|---|
 | ![Âm lịch](Preview/Almanac.jpg) | ![Khóa](Preview/Lock.jpg) |
 
+| Lịch & việc | Hình nền Vòng trăng |
+|---|---|
+| ![Lịch và việc](Preview/Plan.jpg) | ![Vòng trăng](Preview/Moon.jpg) |
+
 1. Ký **ViePNPlus.ipa** và giữ phần mở rộng LichViet. Mở ViePN Plus một lần trên iPhone.
 2. Thêm tiện ích trên màn hình chính. Chọn **Lịch Việt** và kích thước, sau đó nhấn giữ widget → **Sửa tiện ích**. Chọn mục **Hiển thị** và **Phong cách**. Theo tranh dùng phong cảnh đã chọn, riêng mẫu Tết có tranh xuân. Tắt Hiện tranh để dùng giấy ngà khi chọn Theo tranh.
 3. Ngoài Lịch Việt còn có các mẫu riêng **Âm lịch chi tiết**, **Nhị thập tứ tiết khí**, **Hẹn sóc vọng**, **Con giáp mỗi ngày**, **Sáu giờ hoàng đạo** với màu cố định. Nút chuyển tháng ở mẫu Lịch tháng cỡ vừa và lớn. Chạm vào tên tháng để về hiện tại.
-4. Ở màn hình khóa, chọn Tùy chỉnh → thêm tiện ích dưới đồng hồ. Mẫu chữ nhật hiển thị nhiều thông tin hơn mẫu tròn. Có thể đặt lịch một dòng ở vị trí ngày phía trên đồng hồ.
+4. Ở màn hình khóa, chọn Tùy chỉnh → thêm tiện ích dưới đồng hồ. Mỗi nội dung có hình riêng: pha trăng, dải bảy ngày, 12 khung giờ, tiến độ tiết khí, hoa đếm ngày Tết. Giờ hoàng đạo tự chuyển theo từng canh giờ. Mẫu chữ nhật hiển thị nhiều thông tin hơn mẫu tròn. Có thể đặt lịch một dòng ở vị trí ngày phía trên đồng hồ.
 
 ## Tờ lịch và hình nền
 
@@ -53,7 +63,7 @@ Trong **Khám phá → Kho widget**, chọn nội dung để xem thử các cỡ
 
 Trên trang **Hôm nay**, chạm tờ lịch để xem ngày chi tiết. Vuốt ngang để chuyển ngày. Trong menu ảnh, chọn **Hiện lịch phong cảnh** nếu muốn quay lại mẫu cũ.
 
-Mở **Khám phá → Màn hình khóa**. Chọn Âm lịch chi tiết, Lịch ngày, Lịch bloc hoặc Lịch tháng, sau đó chọn gáy Ngọc bích, Son đỏ hoặc Chàm. Màu này cũng áp dụng cho tờ lịch trong app. Để dễ đọc trên ảnh dọc, thử chiều rộng 90% và chiều cao 38%. Mục Nét tranh chỉnh độ đậm của tranh Tràng An trên giấy.
+Mở **Khám phá → Màn hình khóa**. **Vòng trăng** vẽ đủ các pha trăng của tháng âm quanh ngày đang chọn, **Chữ lớn** để ngày âm cỡ lớn không khung. Hoặc chọn Âm lịch chi tiết, Lịch ngày, Lịch bloc hoặc Lịch tháng, sau đó chọn gáy Ngọc bích, Son đỏ hoặc Chàm. Màu này cũng áp dụng cho tờ lịch trong app. Để dễ đọc trên ảnh dọc, thử chiều rộng 90% và chiều cao 38%. Mục Nét tranh chỉnh độ đậm của tranh Tràng An trên giấy.
 
 | Thiết lập | Mùng một Tết | Rằm tháng nhuận |
 |---|---|---|

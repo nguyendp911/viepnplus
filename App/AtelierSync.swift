@@ -12,6 +12,7 @@ import WidgetKit
         let flowers=care.blooms
         let points=ViePet.species.indices.map{PetHome.read($0).points}.reduce(0,+)
         let done=events.map{Set($0.completed ?? []).count}.reduce(0,+)
+        PlanStore.publish(events,names:AtelierStore.read().personal && !UserDefaults.standard.bool(forKey:"hideReminderTitles"))
         AtelierStore.edit([.today,.family,.sand,.reward,.tree]){data in
             let readable=data.personal && !UserDefaults.standard.bool(forKey:"hideReminderTitles")
             let moments=AtelierMoment.agenda(events,on:now,privateNames:readable)
