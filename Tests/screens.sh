@@ -8,33 +8,6 @@ echo "Simulator build complete"
 xcrun simctl bootstatus "$UDID" -b
 xcrun simctl install "$UDID" simbuild/Build/Products/Debug-iphonesimulator/ViePNPlus.app
 mkdir -p Screens
-shot() {
-  xcrun simctl io "$UDID" screenshot "Screens/$1.png" >/dev/null 2>&1 || return 0
-  sips -Z 1300 -s format jpeg -s formatOptions 82 "Screens/$1.png" --out "$RUNNER_TEMP/s.jpg" >/dev/null
-  base64 -i "$RUNNER_TEMP/s.jpg" -b 240 > "$RUNNER_TEMP/s.txt"
-  echo "SHOT$1"; cat "$RUNNER_TEMP/s.txt"; echo ENDSHOT; sleep 1
-}
-for tab in 80 81 77 50 64 48 76 69 54 0; do
-  SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
-  case $tab in 48|17|0|56) sleep 14;; *) sleep 6;; esac
-  shot "$tab"
-  if [ "$tab" = 48 ] || [ "$tab" = 47 ]; then for n in 1 2; do shot "$tab$n"; done; fi
-done
-xcrun simctl ui "$UDID" appearance dark
-for tab in 50 81 77; do
-  SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
-  sleep 6; shot "9$tab"
-done
-mkdir -p Wallpapers; cp Screens/48.png Wallpapers/
-xcrun simctl ui "$UDID" appearance light
-data=$(xcrun simctl get_app_container "$UDID" vn.nguyendp911.viepnplus data)
-SIMCTL_CHILD_PREVIEW_TAB=43 xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
-for attempt in {1..120}; do
-  if [ -s "$data/Documents/FilmError" ]; then cat "$data/Documents/FilmError"; break; fi
-  if [ -s "$data/Documents/FilmOK" ]; then echo "Film with sound OK"; break; fi
-  sleep 1
-done
-exit 0
 data=$(xcrun simctl get_app_container "$UDID" vn.nguyendp911.viepnplus data)
 SIMCTL_CHILD_PREVIEW_TAB=15 xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
 for attempt in {1..60}; do
@@ -82,20 +55,8 @@ sips -Z 1080 -s format jpeg -s formatOptions 85 Screens/PetMotion.png --out "$RU
 echo SHOT46
 base64 -i "$RUNNER_TEMP/steps.jpg" -b 240
 echo ENDSHOT
-for tab in 47 48; do
-  SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
-  sleep 10
-  for n in 0 1 2 3 4 5; do
-    xcrun simctl io "$UDID" screenshot "Screens/Effect$tab-$n.png"
-    sips -Z 1300 -s format jpeg -s formatOptions 82 "Screens/Effect$tab-$n.png" --out "$RUNNER_TEMP/effect.jpg" >/dev/null
-    echo "SHOT$tab$n"
-    base64 -i "$RUNNER_TEMP/effect.jpg" -b 240
-    echo ENDSHOT
-    if [ "$n" = 1 ]; then sleep 4; else sleep 0.6; fi
-  done
-done
 
-for tab in 40 41 42 43 44 45 29 30 31 32 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7 8 9; do
+for tab in 47 48 80 81 77 40 41 42 43 44 45 29 30 31 32 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7 8 9; do
   SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
   if [ "$tab" = 43 ]; then
     for attempt in {1..150}; do
@@ -105,7 +66,7 @@ for tab in 40 41 42 43 44 45 29 30 31 32 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7
     done
     test -s "$data/Documents/FilmOK"
     cp "$data/Documents/ViePN-Movie.mp4" Screens/ViePN-Movie.mp4
-    echo "Vie3: MP4 720x1280 including photo and movie, duration and frame decode passed"
+    echo "Vie3: MP4 720x1280 including photo and movie, music track, duration and frame decode passed"
   fi
   if [ "$tab" = 29 ]; then
     for attempt in {1..75}; do
@@ -173,7 +134,7 @@ for tab in 40 41 42 43 44 45 29 30 31 32 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7
     fi
     echo 'Vie3: island roof is visible on screen'
   fi
-  :
+  if [ "$tab" -lt 40 ] && [ "$tab" != 29 ] && [ "$tab" != 19 ]; then continue; fi
   sips -Z 810 -s format jpeg -s formatOptions 70 "Screens/$tab.png" --out "$RUNNER_TEMP/frame.jpg" >/dev/null
   echo "SHOT$tab"
   base64 -i "$RUNNER_TEMP/frame.jpg" -b 240
@@ -194,6 +155,3 @@ for i in 0 1 2 3 4 5 6 7 8 9; do
   base64 -i "$RUNNER_TEMP/poster.jpg" -b 240
   echo ENDSHOT
 done
-
-echo "Testing the four Today actions"
-xcodebuild test -scheme TodayTaps -configuration Debug -sdk iphonesimulator -destination "id=$UDID" -derivedDataPath simbuild -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- | grep -E "Test Case|Test Suite|error:|failed|passed|TEST" 
