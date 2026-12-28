@@ -356,3 +356,26 @@ func checkLife() {
     print("Vie3: agenda, midnight shifts, priority, text extraction, Korea and iCloud reconciliation passed")
 }
 checkLife()
+
+for species in 0..<3 {
+    for fps in [15,30,60] {
+        var walk=PawMotion()
+        var minX=0.0,maxX=0.0,peak=0.0
+        var seen=Set<Int>()
+        for frame in 0..<(fps*16) {
+            walk.advance(1.0/Double(fps),asleep:false,still:false,rabbit:species==2,dog:species==1)
+            if frame==fps/2 {precondition(abs(walk.x)>0.45)}
+            minX=min(minX,walk.x);maxX=max(maxX,walk.x);peak=max(peak,walk.height)
+            seen.insert(walk.beat.rawValue)
+            precondition(abs(walk.x)<=walk.radius+0.001 && walk.height>=0 && walk.height<1)
+        }
+        precondition(minX < -1 && maxX>1 && peak>0.48 && seen.count==PawMotion.Beat.allCases.count)
+        walk.trigger(6)
+        precondition(walk.dancing)
+        walk.advance(0.05,asleep:true,still:false,rabbit:species==2)
+        precondition(walk.x==0 && walk.height==0 && !walk.dancing)
+        for _ in 0..<180 {walk.advance(1.0/30,asleep:false,still:true,rabbit:species==2)}
+        precondition(walk.x==0 && walk.height==0 && walk.speed==0)
+    }
+}
+print("Autoplay: 3 species at 15, 30 and 60 Hz, sleep and reduced motion passed")

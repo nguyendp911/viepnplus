@@ -5,8 +5,6 @@ struct PetRoom:View {
     @Environment(\.scenePhase) private var phase
     @State private var pet=PetHome.read(PetHome.selected)
     @State private var draft=""
-    @AppStorage("pet.trick") private var petTrick=0
-    @AppStorage("atelier.costume") private var outfit=0
     @State private var message=""
     @State private var busy=false
     @State private var until:Date?
@@ -86,7 +84,7 @@ struct PetRoom:View {
                 Spacer()
                 Label("Cấp \(p.level)",systemImage:"heart.fill").font(.subheadline.bold()).foregroundStyle(wheat)
             }
-            BuddyStage(pet:p,play:{tend(1)},greet:{stroke()}).id("\(p.kind)-\(outfit)-\(petTrick)-\(p.points/5)")
+            BuddyStage(pet:p,play:{tend(1)},greet:{stroke()}).id(p.kind)
             if let end=p.nap {
                 HStack {Text("Thức dậy sau");Text(end,style:.timer).monospacedDigit()}.font(.caption)
             }
@@ -151,7 +149,7 @@ struct PetRoom:View {
             PetStrip(pet:pet.at(now),now:now,end:until ?? now.addingTimeInterval(Double(minutes)*60))
                 .background(PetStrip.background,in:RoundedRectangle(cornerRadius:24))
                 .allowsHitTesting(false).accessibilityHidden(true)
-            Text("Bé đổi dáng theo nhịp giây khi iOS cập nhật đồng hồ. Khi ngủ, bật Giảm chuyển động hoặc màn hình tối, bé đứng yên.").font(.caption).foregroundStyle(.secondary)
+            Text("Ngoài màn hình khóa và trên Dynamic Island, bé đổi dáng theo đồng hồ khi iOS cho phép. Mở phòng chơi để xem bé chạy nhảy liên tục.").font(.caption).foregroundStyle(.secondary)
             if let until=until,until>now {
                 HStack {
                     Label("Đang đồng hành",systemImage:"waveform")

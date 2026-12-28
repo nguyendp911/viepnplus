@@ -257,6 +257,7 @@ extension PetRender {
                 }
             }
             let art=raster(parts,192,4.15)
+            try save(art,"PawStep\(k)_\(i)")
             let url=URL(fileURLWithPath:"/tmp/PawBeat\(k)-\(i).png")
             try art.representation(using:.png,properties:[:])!.write(to:url)
         }

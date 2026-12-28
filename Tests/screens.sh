@@ -44,6 +44,18 @@ sips -Z 900 -s format jpeg -s formatOptions 80 "Screens/AlbumTimeline.png" --out
 echo SHOT17
 base64 -i "$RUNNER_TEMP/album.jpg" -b 240
 echo ENDSHOT
+SIMCTL_CHILD_PREVIEW_TAB=46 xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
+for attempt in {1..140}; do
+  if [ -s "$data/Documents/Stride-0-3.png" ] && [ -s "$data/Documents/Stride-1-3.png" ] && [ -s "$data/Documents/Stride-2-3.png" ]; then break; fi
+  sleep 1
+done
+xcrun simctl io "$UDID" screenshot Screens/PetShowcase.png
+swift Tests/StrideProof.swift "$data/Documents"
+sips -Z 1080 -s format jpeg -s formatOptions 85 Screens/PetMotion.png --out "$RUNNER_TEMP/steps.jpg" >/dev/null
+echo SHOT46
+base64 -i "$RUNNER_TEMP/steps.jpg" -b 240
+echo ENDSHOT
+
 for tab in 40 41 42 43 44 45 29 30 31 32 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7 8 9; do
   SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
   if [ "$tab" = 43 ]; then
@@ -122,7 +134,7 @@ for tab in 40 41 42 43 44 45 29 30 31 32 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7
     fi
     echo 'Vie3: island roof is visible on screen'
   fi
-  if [ "$tab" -lt 40 ] && [ "$tab" != 29 ]; then continue; fi
+  if [ "$tab" -lt 40 ] && [ "$tab" != 29 ] && [ "$tab" != 19 ]; then continue; fi
   sips -Z 810 -s format jpeg -s formatOptions 70 "Screens/$tab.png" --out "$RUNNER_TEMP/frame.jpg" >/dev/null
   echo "SHOT$tab"
   base64 -i "$RUNNER_TEMP/frame.jpg" -b 240

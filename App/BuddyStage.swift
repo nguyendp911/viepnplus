@@ -12,7 +12,9 @@ struct BuddyStage:View {
     @State private var target=CGPoint.zero
     @State private var round=0
     @State private var feedback=0
-    private var moving:Bool {visible && !reduced && scene == .active}
+    @AppStorage("pet.trick") private var trick=0
+    @AppStorage("atelier.costume") private var outfit=0
+    private var rank:Int {pet.points>=30 ? 3:pet.points>=15 ? 2:pet.points>=5 ? 1:0}
     private func respond(_ action:Int) {
         reaction=Date()
         mode=action
@@ -37,6 +39,7 @@ struct BuddyStage:View {
         case 3:return "Măm măm, ngon quá!"
         case 4:return "Mình tới đây!"
         case 5:return "Nhảy cao nào!"
+        case 6:return ["Xoay một vòng nào!","Vẫy chân chào bạn!","Bật nhảy hai lần!"][pet.kind]
         default:return pet.message
         }
     }
@@ -47,19 +50,23 @@ struct BuddyStage:View {
     }
     var body:some View {
         VStack(spacing:6) {
-            GeometryReader { g in
-                PetPlayground(kind:pet.kind,sleep:pet.asleep,active:visible && scene == .active,still:reduced,serial:feedback,command:mode,target:target)
-                    .allowsHitTesting(false)
-                    .overlay {
-                        Color.clear.contentShape(Rectangle())
-                            .onTapGesture { position in
-                                if abs(position.x-g.size.width/2)<52 && position.y<g.size.height*0.75 {stroke()}
-                                else {run(position,g.size)}
-                            }
-                            .simultaneousGesture(DragGesture(minimumDistance:14).onEnded{v in
-                                if abs(v.translation.width)>abs(v.translation.height) {stroke()}
-                            })
-                    }
+            ZStack(alignment:.topTrailing) {
+                PetPlayground(kind:pet.kind,sleep:pet.asleep,active:visible && scene == .active,still:reduced,serial:feedback,command:mode,target:target){hit,point,size in
+                    guard !pet.asleep else{return}
+                    if hit {stroke()} else {run(point,size)}
+                }
+                .frame(maxWidth:.infinity,maxHeight:.infinity)
+                .id("\(outfit)-\(trick)-\(rank)")
+                .simultaneousGesture(DragGesture(minimumDistance:14).onEnded{v in
+                    if !pet.asleep && abs(v.translation.width)>abs(v.translation.height) {stroke()}
+                })
+                if !pet.asleep && !reduced {
+                    Button {respond(6)}label:{
+                        Label("Biểu diễn",systemImage:"sparkles").font(.caption.bold()).foregroundStyle(wheat)
+                            .padding(.horizontal,11).padding(.vertical,7)
+                            .background(.black.opacity(0.29),in:Capsule()).frame(minHeight:44)
+                    }.buttonStyle(.plain).accessibilityIdentifier("pet.perform")
+                }
             }.frame(height:222).clipShape(RoundedRectangle(cornerRadius:17))
             TimelineView(.periodic(from:.now,by:0.5)){tick in
                 Text(caption(tick.date.timeIntervalSince(reaction))).font(.headline).lineLimit(1).minimumScaleFactor(0.78)
@@ -70,7 +77,7 @@ struct BuddyStage:View {
                     Button("Nhảy"){respond(5)}.accessibilityIdentifier("pet.jump")
                     Button(round==0 ? "Ném bóng":"Ném tiếp · \(round)"){fetchBall()}.accessibilityIdentifier("pet.ball")
                 }.buttonStyle(.bordered).tint(.white).font(.subheadline.bold())
-                Text(reduced ? "Đang bật Giảm chuyển động":"Chạm hai bên sân để gọi bé chạy tới").font(.caption)
+                Text(reduced ? "Đang bật Giảm chuyển động":"Chạm bé để vuốt ve · Chạm sân để gọi bé").font(.caption)
             }
         }
         .sensoryFeedback(.selection,trigger:feedback)
@@ -85,4 +92,36 @@ struct BuddyStage:View {
             mode=0
         }
     }
+}
+
+struct TodayCompanion:View {
+    let animated:Bool
+    @Environment(\.scenePhase) private var phase
+    @State private var pet=PetHome.read(PetHome.selected)
+    @State private var visible=false
+    private var run:Bool {animated && phase == .active && visible}
+    var body:some View {
+        TimelineView(.animation(minimumInterval:0.10,paused:!run || pet.asleep)){tick in
+            let index=Int(tick.date.timeIntervalSinceReferenceDate*10)%24
+            let frame=index<20 ? index%10:0
+            let name=run && !pet.asleep ? "PawStep\(pet.kind)_\(frame)":pet.lockAsset
+            Image(name).renderingMode(.original).resizable().scaledToFit()
+                .frame(width:40,height:40).accessibilityHidden(true)
+        }
+        .onAppear {visible=true;refresh()}
+        .onDisappear{visible=false}
+        .onChange(of:phase){_,state in if state == .active {refresh()}}
+        .onReceive(NotificationCenter.default.publisher(for:UserDefaults.didChangeNotification)){_ in
+            if visible {
+                let fresh=PetHome.read(PetHome.selected)
+                if fresh.kind != pet.kind || fresh.nap != pet.nap {refresh()}
+            }
+        }
+        .task(id:pet.nap){
+            guard let end=pet.nap else{return}
+            do{try await Task.sleep(for:.seconds(max(0,end.timeIntervalSinceNow)))}catch{return}
+            refresh()
+        }
+    }
+    private func refresh(){pet=PetHome.read(PetHome.selected).at(Date())}
 }

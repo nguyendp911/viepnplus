@@ -91,7 +91,7 @@ struct PetHello:View {
     let side:CGFloat
     var body:some View {
         Button(intent:PetCareIntent(3,pet.kind)) {
-            PetPortrait(pet:pet,side:side).contentShape(Rectangle())
+            PawSeconds(pet:pet,side:side,now:pet.touched,end:pet.touched.addingTimeInterval(21600)).contentShape(Rectangle())
         }.buttonStyle(.plain).disabled(pet.asleep).accessibilityLabel("Vuốt ve "+pet.name)
     }
 }
@@ -123,6 +123,8 @@ struct PawSeconds:View {
     @Environment(\.isLuminanceReduced) private var dim
     var body:some View {
         let face="ViePaw"+String(pet.kind)
+        let stamp=pet.last.values.max()?.timeIntervalSinceReferenceDate ?? 0
+        let pose="\(pet.kind)-\(pet.asleep)-\(stamp)"
         Group {
             if !dim && !reduced && !pet.asleep && end>now && UIFont(name:face,size:side) != nil {
                 Text(timerInterval:now...max(now,end),countsDown:true,showsHours:false)
@@ -136,7 +138,11 @@ struct PawSeconds:View {
             } else {
                 PetPortrait(pet:pet,side:side)
             }
-        }.accessibilityElement(children:.ignore).accessibilityLabel(pet.name)
+        }
+        .id(pose)
+        .transition(.asymmetric(insertion:.scale(scale:0.54,anchor:.bottom).combined(with:.opacity),removal:.opacity))
+        .animation(dim || reduced ? nil:.spring(duration:0.65,bounce:0.42),value:pose)
+        .accessibilityElement(children:.ignore).accessibilityLabel(pet.name)
     }
 }
 

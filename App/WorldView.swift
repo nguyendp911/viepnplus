@@ -85,7 +85,7 @@ struct LivingWorld:View {
     private var scene:some View {
         ZStack(alignment:.bottom){
             VillageScene(house:house,people:current,night:night,wet:(weather?.weather_code ?? 0)>=51,
-                         festival:festive,score:data.rewards.tasks,flowers:data.flowers,pet:data.pet.kind,art:gift,
+                         festival:festive,score:data.rewards.tasks,flowers:data.flowers,pet:PetHome.selected,art:gift,
                          running:motion && !reduce && phase == .active && selected==nil,walk:walk,choose:{selected=$0})
                 .id(reset)
             HStack {
@@ -102,7 +102,7 @@ struct LivingWorld:View {
             VStack(alignment:.leading,spacing:12) {
                 Text(house ? "Nhà của \(people.count) người":(festive ? "Đón Tết trên đảo":"Đảo của bạn")).font(titleFace(25))
                 scene
-                Text("Kéo để xoay · Chụm để thu phóng").font(.caption).foregroundStyle(.secondary)
+                Text(house ? "Kéo để xoay · Chụm để thu phóng":"Chạm bé để biểu diễn · Kéo để xoay · Chụm để thu phóng").font(.caption).foregroundStyle(.secondary)
                 if house {
                     if !current.isEmpty {
                         Button(walk ? "Về phòng riêng":"Quây quần bên bàn"){walk.toggle()}.buttonStyle(.borderedProminent)
@@ -168,7 +168,8 @@ struct VillageScene:UIViewRepresentable {
     let running:Bool
     let walk:Bool
     let choose:(AtelierPerson)->Void
-    final class Coordinator:NSObject {
+    @MainActor final class Coordinator:NSObject {
+        var companion:PetAnimator?
         var key=""
         var model:VillageScene
         var gathering=false
@@ -179,7 +180,7 @@ struct VillageScene:UIViewRepresentable {
             while let n=node {
                 if let p=model.people.first(where:{$0.id.uuidString==n.name}) {model.choose(p);return}
                 if n.name=="pal" && model.running {
-                    n.runAction(.sequence([.moveBy(x:0,y:0.6,z:0,duration:0.21),.moveBy(x:0,y:-0.6,z:0,duration:0.21)]));return
+                    companion?.command(6);return
                 }
                 node=n.parent
             }
@@ -203,7 +204,15 @@ struct VillageScene:UIViewRepresentable {
         if rebuild {
             c.key=tag
             let kit=VillageBuilder()
+            c.companion?.detach()
+            c.companion=nil
             kit.build(self)
+            if !house,let anchor=kit.root.childNode(withName:"pal",recursively:false) {
+                let driver=PetAnimator(kind:pet,island:true)
+                driver.rig.place(on:anchor)
+                driver.attach(v)
+                c.companion=driver
+            }
             v.scene=kit.scene;v.pointOfView=kit.camera
             v.defaultCameraController.target=SCNVector3(0,0.55,0)
         }
@@ -219,10 +228,14 @@ struct VillageScene:UIViewRepresentable {
             }
             c.gathering=walk
         }
+        if let companion=c.companion {
+            let asleep=PetHome.read(pet).at(Date()).asleep
+            companion.configure(active:running,asleep:asleep,reduced:false)
+        }
         v.scene?.isPaused = !running
         v.isPlaying=running
     }
-    static func dismantleUIView(_ v:SCNView,coordinator:Coordinator){v.isPlaying=false;v.scene=nil}
+    static func dismantleUIView(_ v:SCNView,coordinator:Coordinator){coordinator.companion?.detach();coordinator.companion=nil;v.isPlaying=false;v.scene=nil}
 }
 private final class VillageBuilder {
     let scene=SCNScene()
@@ -393,17 +406,11 @@ private final class VillageBuilder {
             }
             ball(.systemYellow,x,0.18,z,0.052)
         }
-        let pal=SCNNode();pal.name="pal";pal.position=SCNVector3(0,0.35,1.13);root.addChildNode(pal)
-        let fur=[UIColor.orange,UIColor.systemBrown,UIColor.white][state.pet]
-        ball(fur,0,0,0,0.25,pal);ball(fur,0,0.30,0.04,0.29,pal)
-        for s:Float in [-1,1] {
-            let ear=ball(fur,s*0.17,0.54,0,0.09,pal)
-            ear.scale.y=state.pet==2 ? 2.8:1.45
-            ball(.black,s*0.106,0.32,0.318,0.036,pal)
-            ball(.white,s*0.124,-0.18,0.08,0.096,pal)
-        }
-        ball(.systemPink,0,0.23,0.337,0.042,pal)
-        pal.runAction(.repeatForever(.sequence([.moveBy(x:0.75,y:0,z:0,duration:2),.moveBy(x:-0.75,y:0,z:0,duration:2)])))
+        let pal=SCNNode()
+        pal.name="pal"
+        pal.position=SCNVector3(0.28,0.085,1.03)
+        pal.scale=SCNVector3(0.39,0.39,0.39)
+        root.addChildNode(pal)
         if let art=state.art {
             let piece=shape(SCNPlane(width:1.05,height:1.05),.white,1.42,0.62,0.4)
             piece.geometry?.firstMaterial?.diffuse.contents=UIImage(named:art)
