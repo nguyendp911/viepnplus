@@ -14,11 +14,16 @@ shot() {
   base64 -i "$RUNNER_TEMP/s.jpg" -b 240 > "$RUNNER_TEMP/s.txt"
   echo "SHOT$1"; cat "$RUNNER_TEMP/s.txt"; echo ENDSHOT; sleep 1
 }
-for tab in 48 47 17 42 41 45 19 40 0 1 2 3 4 30 31 23 18; do
+for tab in 48 47 $(seq 50 79) 0 17; do
   SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
-  case $tab in 48|17|0|41) sleep 16;; *) sleep 9;; esac
+  case $tab in 48|17|0|56) sleep 14;; *) sleep 6;; esac
   shot "$tab"
-  if [ "$tab" = 48 ]; then for n in 1 2 3 4; do shot "48$n"; done; fi
+  if [ "$tab" = 48 ] || [ "$tab" = 47 ]; then for n in 1 2; do shot "$tab$n"; done; fi
+done
+xcrun simctl ui "$UDID" appearance dark
+for tab in 50 51 53 63 65 71; do
+  SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
+  sleep 6; shot "9$tab"
 done
 mkdir -p Wallpapers; cp Screens/48.png Wallpapers/
 exit 0
