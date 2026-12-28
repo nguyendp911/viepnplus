@@ -43,7 +43,7 @@ final class PalModel {
         eyeYaw=head.eyeYaw
         rest=head.bones.map{PawVec($0.rest[0],$0.rest[1],$0.rest[2])}
         parents=head.bones.map(\.parent)
-        parts=head.meshes.map{Self.part($0,data,8+size)}
+        parts=head.meshes.map{PalModel.part($0,data,8+size)}
     }
     private static func part(_ mesh:Header.Mesh,_ data:Data,_ base:Int)->Part {
         let n=mesh.vertices,start=base+mesh.offset

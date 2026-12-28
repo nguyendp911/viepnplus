@@ -51,11 +51,11 @@ import SceneKit
 
     // MARK: Fingers
     func listen(_ v:SCNView) {
-        let tap=UITapGestureRecognizer(target:self,action:#selector(tap(_:)))
-        let pan=UIPanGestureRecognizer(target:self,action:#selector(pan(_:)))
+        let tap=UITapGestureRecognizer(target:self,action:#selector(PetAnimator.tap(_:)))
+        let pan=UIPanGestureRecognizer(target:self,action:#selector(PetAnimator.pan(_:)))
         pan.maximumNumberOfTouches=1
-        let pinch=UIPinchGestureRecognizer(target:self,action:#selector(pinch(_:)))
-        let follow=UILongPressGestureRecognizer(target:self,action:#selector(follow(_:)))
+        let pinch=UIPinchGestureRecognizer(target:self,action:#selector(PetAnimator.pinch(_:)))
+        let follow=UILongPressGestureRecognizer(target:self,action:#selector(PetAnimator.follow(_:)))
         follow.minimumPressDuration=0.04
         follow.allowableMovement = .greatestFiniteMagnitude
         follow.cancelsTouchesInView=false
