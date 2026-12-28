@@ -42,6 +42,11 @@ enum PetHome {
     @MainActor static func save(_ pet:ViePet,select:Bool=false) async {
         persist(pet,select:select)
         WidgetCenter.shared.reloadTimelines(ofKind:widget)
+        WidgetCenter.shared.reloadTimelines(ofKind:AtelierKind.pet.key)
+        AtelierStore.edit([.reward]){data in
+            let total=ViePet.species.indices.map{read($0).points}.reduce(0,+)
+            data.rewards.points=max(data.rewards.points,total)
+        }
         for live in Activity<PetWalk>.activities where live.attributes.end>Date() {
             let current=read(selected)
             let stale=nextRefresh(current,end:live.attributes.end)

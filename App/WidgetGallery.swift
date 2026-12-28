@@ -148,9 +148,12 @@ struct WidgetProof:View {
 @MainActor func exportWidgetProofs() {
     let required=DeskKind.allCases.map(\.art)+["DeskBrass"]
     for name in required {precondition(UIImage(named:name) != nil,"Missing "+name)}
-    for i in 0..<7 {
+    for name in AtelierStyle.art + (0..<9).map({"Folk"+String($0)}) + ["AtGift","AtBloom","AtSand"] {
+        precondition(UIImage(named:name) != nil,"Missing "+name)
+    }
+    for i in 0..<10 {
         autoreleasepool {
-            let sample=i<4 ? AnyView(WidgetProof(day:.today,index:i)) : AnyView(DeskSheet(index:i,day:.today))
+            let sample=i<4 ? AnyView(WidgetProof(day:.today,index:i)) : i<7 ? AnyView(DeskSheet(index:i,day:.today)) : AnyView(AtelierProof(sheet:i))
             let renderer = ImageRenderer(content:sample.environment(\.locale,Locale(identifier:"vi_VN")))
             renderer.scale = 2
             let out = URL.documentsDirectory.appendingPathComponent("Widget-\(i).png")

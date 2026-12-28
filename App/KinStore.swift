@@ -89,6 +89,7 @@ enum KinStorage {
             return checked
         }.value
         graph=updated
+        if persist {AtelierSync.family(updated)}
         if let id=id,updated.byID[id] != nil {select(id)}
         else if let first=updated.people.first {select(first.id)}
         else {focus=nil}

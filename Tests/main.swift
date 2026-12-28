@@ -301,3 +301,34 @@ func deskDates() {
     print("Desk: dates, midnight, leap birthday, weekend, holidays and 9360 hourly slots passed")
 }
 deskDates()
+
+func atelierChecks(){
+    let day=Day(20814)
+    var gifts=AtelierRewards()
+    for i in 0..<12 {
+        let d=day.id+i
+        gifts.visit(d,done:i,flowers:i,hearts:i)
+        gifts.visit(d,done:0,flowers:0,hearts:0)
+        precondition(gifts.claim(d)==i && gifts.claim(d)==nil && gifts.claim(d-1)==nil)
+    }
+    precondition(gifts.earned.count==8 && gifts.streak==12 && gifts.visits==12)
+    gifts.visit(day.id+13,done:0,flowers:0,hearts:0)
+    precondition(gifts.streak==1 && gifts.longest==12 && gifts.claim(day.id+13)==0)
+    precondition(AtelierKind.allCases.count==9 && AtelierStyle.art.count==AtelierStyle.objects.count)
+    var d=AtelierData()
+    let morning=day.date.addingTimeInterval(7*3600)
+    let test=Reminder(start:day.id,title:"Birthday",mode:1,hour:8,member:"Test")
+    let hidden=AtelierMoment.agenda([test],on:morning,privateNames:false)
+    precondition(hidden.allSatisfy{$0.member.isEmpty && $0.label != test.title})
+    d.agenda=AtelierMoment.agenda([test],on:morning,privateNames:true)
+    precondition(d.upcoming(morning)?.day==day && d.upcoming(day.date.addingTimeInterval(20*3600))?.day==Day(day.id+1))
+    d.style.started=morning;d.style.destination=morning.addingTimeInterval(100)
+    precondition(d.clock(morning).2==1 && d.clock(morning.addingTimeInterval(50)).2==0.5 && d.clock(morning.addingTimeInterval(120)).2==0)
+    precondition(Set((0...365).map{AtelierData.season(Day(day.id+$0))})==Set([0,1,2,3]))
+    for kind in AtelierKind.allCases {
+        let dates=d.dates(kind,now:morning)
+        precondition(dates.first==morning && dates==dates.sorted() && Set(dates).count==dates.count)
+    }
+    print("Atelier: 9 kinds, 12 gifts, 8 medals, privacy, timing and seasons passed")
+}
+atelierChecks()

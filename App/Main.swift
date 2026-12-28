@@ -50,6 +50,7 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
     }
     func refresh() {
         guard readable else{return}
+        AtelierSync.agenda(events)
         let previous=task
         previous?.cancel()
         task = Task {
@@ -109,6 +110,7 @@ struct Home:View {
     @EnvironmentObject var b:Book
     @Environment(\.scenePhase) var phase
     @State private var showPet=false
+    @State private var atelier:AtelierKind?
     @State private var koreanLesson:Day?
     @AppStorage("korean.slow") private var slowKorean=false
     @AppStorage("korean.favorites") private var koreanFavorites=""
@@ -136,6 +138,10 @@ struct Home:View {
                 case "18": TodayCardProof()
                 case "17","26","27": AlbumTimeline(showcase:true)
                 case "16": LayerStudio().task{checkVersionTwo()}
+                case "29":OrbitProof()
+                case "30":AtelierHub()
+                case "31":AtelierGifts()
+                case "32":AtelierDetail(kind:.studio)
                 case "9": WidgetGallery(day:.today).task { exportWidgetProofs() }
                 default: LockStudio(selected:.today)
                 }
@@ -150,6 +156,12 @@ struct Home:View {
                 ToolbarItem(placement:.cancellationAction){Button("Đóng"){showPet=false}}
             }}
         }
+        .sheet(item:$atelier){kind in
+            NavigationStack {
+                AtelierDetail(kind:kind)
+                    .toolbar{ToolbarItem(placement:.cancellationAction){Button("Đóng"){atelier=nil}}}
+            }
+        }
         .sheet(item:$koreanLesson){day in
             KoreanReview(day:day,raw:$koreanFavorites,slow:$slowKorean)
         }
@@ -157,6 +169,10 @@ struct Home:View {
         .alert("ViePN Plus",isPresented:Binding(get:{!b.error.isEmpty},set:{_ in b.error = ""})) { Button("Đóng"){} } message:{Text(b.error)}
         .onOpenURL { url in
             guard url.scheme == "viepn" else { return }
+            if url.host == "atelier",let kind=AtelierKind(rawValue:url.lastPathComponent) {
+                atelier=kind
+                return
+            }
             if url.host == "korean",let id=Int(url.lastPathComponent),Day.range.contains(id) {
                 koreanLesson=Day(id)
                 return
@@ -185,7 +201,7 @@ struct Home:View {
             Task {await live.end(nil,dismissalPolicy:.immediate)}
         }
     }
-    func roll() { if last != Day.today { if b.day == last { b.day = .today }; last = .today } }
+    func roll() { if last != Day.today { if b.day == last { b.day = .today }; last = .today; AtelierSync.agenda(b.events) } }
 }
 struct Events:View {
     @EnvironmentObject var b:Book

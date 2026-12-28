@@ -1,5 +1,7 @@
 import AppKit
 let packs = [
+    "FourSeasons":"AtSpring AtSummer AtAutumn AtWinter AtHouse AtSand AtGift AtMedal AtPet",
+    "Household":"Folk0 Folk1 Folk2 Folk3 Folk4 Folk5 Folk6 Folk7 Folk8",
     "DeskScenes":"DeskKarst DeskMoon DeskCoast DeskTet DeskKorean DeskBirthday DeskLanterns DeskSundial DeskBonsai",
     "BuddyFaces":"BuddyFace0 BuddyFace1 BuddyFace2 BuddyFace3 BuddyFace4 BuddyFace5 BuddyFace6 BuddyFace7 BuddyFace8",
     "Buddies":"VieBuddy0 VieBuddy1 VieBuddy2 VieBuddy3 VieBuddy4 VieBuddy5 VieBuddy6 VieBuddy7 VieBuddy8",
@@ -21,12 +23,14 @@ for (pack,items) in packs {
     let columns = pack=="Zodiac" ? 4 : 3
     // Gutters measured per row on the original 1254-pixel transparent atlases.
     let horizontal:[String:[Int]] = [
+        "FourSeasons":[0,391,804,1254],"Household":[0,425,845,1254],
         "DeskScenes":[0,409,807,1254],
         "BuddyFaces":[0,411,813,1254], "Buddies":[0,401,806,1254], "Botanical":[0,412,844,1254], "HeritageA":[0,410,818,1254], "Festivals":[0,414,813,1254], "Zodiac":[0,400,804,1254],
         "Instruments":[0,405,824,1254], "Occasions":[0,419,817,1254],
         "Solar":[0,415,819,1254], "Studio":[0,421,829,1254], "Stickers":[0,414,838,1254]
     ]
     let vertical:[String:[[Int]]] = [
+        "FourSeasons":[[0,402,835,1254],[0,412,850,1254],[0,414,829,1254]],"Household":[[0,422,830,1254],[0,424,832,1254],[0,434,826,1254]],
         "DeskScenes":[[0,423,835,1254],[0,403,836,1254],[0,420,823,1254]],
         "Buddies":[[0,418,807,1254],[0,411,790,1254],[0,392,791,1254]],
         "Botanical":[[0,424,832,1254],[0,415,821,1254],[0,427,816,1254]],
@@ -112,3 +116,12 @@ func makeDeskRing() throws {
 }
 try makeDeskRing()
 print("Desk: nine miniatures and brass progress ring ready")
+
+// The widget only needs one small flower from the app's full botanical atlas.
+let appFlower=URL(fileURLWithPath:"App/Assets.xcassets/PeachBloom.imageset")
+let widgetFlower=root.appendingPathComponent("AtBloom.imageset")
+try FileManager.default.createDirectory(at:widgetFlower,withIntermediateDirectories:true)
+for file in ["print.png","Contents.json"] {
+    try Data(contentsOf:appFlower.appendingPathComponent(file)).write(to:widgetFlower.appendingPathComponent(file))
+}
+print("Atelier: family figures, dioramas and blossom ready")

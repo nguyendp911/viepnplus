@@ -24,6 +24,7 @@ struct DeskGallery:View {
     private var family:WidgetFamily {size==0 ? .systemSmall:size==1 ? .systemMedium:.systemLarge}
     var body:some View {
         VStack(alignment:.leading,spacing:14) {
+            AtelierLink()
             Text("Tiểu cảnh 3D").font(titleFace(26))
             Text("9 mẫu cho màn hình chính. Chạm vào một mẫu để xem cách cài.").font(.subheadline).foregroundStyle(.secondary)
             Picker("Kích thước",selection:$size) {

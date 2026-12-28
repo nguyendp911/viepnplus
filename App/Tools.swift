@@ -266,9 +266,10 @@ struct Tools:View {
                 NavigationLink {PetRoom()} label:{
                     ArtRow(art:"VieBuddy1",title:"Thú cưng",subtitle:"Dynamic Island · Màn hình khóa").tile()
                 }.buttonStyle(.plain)
+                AtelierLink()
                 NavigationLink {WidgetGallery(day:x)} label:{
                     HStack {
-                        ArtRow(art:"DeskKarst",title:"Kho widget",subtitle:"9 tiểu cảnh 3D · Widget cổ điển")
+                        ArtRow(art:"DeskKarst",title:"Kho widget",subtitle:"18 widget 3D · Bộ cổ điển")
                         Image(systemName:"chevron.right").font(.caption.bold())
                     }.tile()
                 }.buttonStyle(.plain)

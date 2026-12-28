@@ -161,6 +161,7 @@ struct Today:View {
                         Image(systemName:"chevron.right")
                     }.padding(14).foregroundStyle(.white).background(pine,in:RoundedRectangle(cornerRadius:18))
                 }.buttonStyle(.plain).accessibilityIdentifier("home.album")
+                AtelierLink()
                 if paperView {
                     NavigationLink { Detail(x:x) } label:{
                         TearSheet(day:x,theme:paperTheme,shade:paperShade)

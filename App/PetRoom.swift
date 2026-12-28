@@ -5,6 +5,7 @@ struct PetRoom:View {
     @Environment(\.scenePhase) private var phase
     @State private var pet=PetHome.read(PetHome.selected)
     @State private var draft=""
+    @AppStorage("atelier.costume") private var outfit=0
     @State private var message=""
     @State private var busy=false
     @State private var until:Date?
@@ -84,7 +85,7 @@ struct PetRoom:View {
                 Spacer()
                 Label("Cấp \(p.level)",systemImage:"heart.fill").font(.subheadline.bold()).foregroundStyle(wheat)
             }
-            BuddyStage(pet:p,play:{tend(1)},greet:{stroke()}).id(p.kind)
+            BuddyStage(pet:p,play:{tend(1)},greet:{stroke()}).id(p.kind*10+outfit)
             if let end=p.nap {
                 HStack {Text("Thức dậy sau");Text(end,style:.timer).monospacedDigit()}.font(.caption)
             }
@@ -100,7 +101,8 @@ struct PetRoom:View {
                 stat("Năng lượng",p.energy,.mint)
             }
         }.foregroundStyle(.white).padding(16).background {
-            Image("Harbor").resizable().scaledToFill().overlay(pine.opacity(0.67)).allowsHitTesting(false).accessibilityHidden(true)
+            let phase=AtelierData.phase(vn.component(.hour,from:Date()))
+            Image(["TrangAn","Rice","HoiAn","Harbor"][phase]).resizable().scaledToFill().overlay(pine.opacity(phase==3 ? 0.71:0.55)).allowsHitTesting(false).accessibilityHidden(true)
         }.clipShape(RoundedRectangle(cornerRadius:24))
     }
     private func actions(_ p:ViePet,_ now:Date)->some View {
@@ -200,6 +202,7 @@ struct PetRoom:View {
                 VStack(spacing:13) {
                     portrait(p)
                     actions(p,max(tick.date,pet.touched))
+                    AtelierWardrobe()
                     HStack {
                         TextField("Tên thú cưng",text:$draft).textFieldStyle(.roundedBorder)
                             .onChange(of:draft){_,v in if v.count>14 {draft=String(v.prefix(14))}}

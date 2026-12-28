@@ -337,6 +337,7 @@ struct AlbumTimeline:View {
         care=next
         if !showcase,let bytes=try? JSONEncoder().encode(next) {
             UserDefaults.standard.set(bytes,forKey:"timeline.care.v1")
+            AtelierSync.tree(next)
         }
     }
     @State private var hearts=false
@@ -376,6 +377,7 @@ struct AlbumTimeline:View {
         do {
             let (list,missing)=try await files.list()
             items=list
+            if !showcase {await AtelierSync.album(list,files:files)}
             if !list.contains(where:{Day($0.day).y==year}) {year=0}
             warning=missing==0 ? "":"Không đọc được \(missing) mục."
         } catch {warning=error.localizedDescription}
@@ -561,6 +563,12 @@ struct AlbumTimeline:View {
             VStack(spacing:16) {
                 if !vinePreview {
                 MemoryCanopy(photos:list,files:files,care:care,today:careDay,motion:activeEffect != 0,action:{tend($0)})
+                NavigationLink {
+                    OrbitTree(photos:list,files:files,care:care,motion:activeEffect != 0)
+                } label:{
+                    HStack {PrintMark("DeskBonsai",46);Text("Xoay cây kỷ niệm 3D").font(.headline);Spacer();Image(systemName:"rotate.3d")}
+                        .foregroundStyle(.white).padding(11).background(pine,in:RoundedRectangle(cornerRadius:17))
+                }.buttonStyle(.plain).accessibilityIdentifier("album.orbit")
                 controls
                 if !list.isEmpty {highlights(list)}
                 }
