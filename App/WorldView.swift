@@ -234,8 +234,7 @@ private final class VillageBuilder {
     let wood=UIColor(red:0.45,green:0.22,blue:0.12,alpha:1)
     @discardableResult func shape(_ mesh:SCNGeometry,_ color:UIColor,_ x:Float,_ y:Float,_ z:Float,_ parent:SCNNode?=nil)->SCNNode {
         let m=SCNMaterial()
-        m.diffuse.contents=color;m.lightingModel = .blinn
-        m.specular.contents=UIColor.white.withAlphaComponent(0.18)
+        m.diffuse.contents=color;m.lightingModel = .lambert
         mesh.materials=[m]
         let node=SCNNode(geometry:mesh)
         node.position=SCNVector3(x,y,z);(parent ?? root).addChildNode(node)
@@ -303,6 +302,32 @@ private final class VillageBuilder {
         ball(.systemTeal,0,0.61,0,0.13)
         for (i,person) in members.enumerated() {actor(person,i)}
     }
+    private func spring() {
+        let turquoise=UIColor(red:0.08,green:0.66,blue:0.67,alpha:1)
+        let foam=UIColor(red:0.70,green:0.98,blue:0.94,alpha:1)
+        ball(turquoise,-1.31,0.04,0.45,1).scale=SCNVector3(0.68,0.068,0.8)
+        ball(turquoise,-1.01,0.03,0.91,1).scale=SCNVector3(0.57,0.069,0.55)
+        let flow=ball(turquoise,-0.93,0.034,1.69,1)
+        flow.scale=SCNVector3(0.32,0.066,1.05)
+        flow.eulerAngles.y=0.09
+        for index in 0..<7 {
+            let x:Float = -1.08+0.08*Float(index)
+            let z:Float=2.53+Float(index)*0.04
+            let height:Float=1.60+Float(index%3)*0.18
+            let ribbon=ball(index%3==0 ? foam:turquoise,x,0.09-height/2,z,1)
+            ribbon.scale=SCNVector3(0.068,height/2,0.115)
+            ribbon.eulerAngles.x = -0.09
+            ribbon.opacity=0.77
+            let sparkle=ball(.white,x,0.075,z+0.052,0.034)
+            sparkle.scale.y=2.7
+            let fall=SCNAction.moveBy(x:0,y:-CGFloat(height),z:0.17,duration:0.93)
+            fall.timingMode = .easeIn
+            let start=SCNAction.move(to:SCNVector3(x,0.075,z+0.052),duration:0)
+            sparkle.runAction(.sequence([.wait(duration:Double(index)*0.13),.repeatForever(.sequence([fall,start]))]))
+            let mist=ball(foam,x,-height,z+0.16,0.12)
+            mist.opacity=0.39
+        }
+    }
     func island(_ state:VillageScene){
         // Keep the walkable centre level, and let the shoreline follow the rocks.
         let ridge=UIColor(red:0.20,green:0.31,blue:0.28,alpha:1)
@@ -315,36 +340,53 @@ private final class VillageBuilder {
             let depth:Float=0.44+Float((i*7)%5)*0.12
             let radius:Float=0.58+Float(i%4)*0.085
             let rock=ball(i%3==0 ? ridge:dark,x*0.87,-depth-0.07,z*0.87,1)
+            (rock.geometry as? SCNSphere)?.segmentCount=6
             rock.scale=SCNVector3(radius,depth,0.79)
             rock.eulerAngles=SCNVector3(0.16,-a,0.23)
             let bank=ball(i%4==0 ? grass:jade,x,-0.23,z,1)
             bank.scale=SCNVector3(radius,0.31,0.83)
             bank.eulerAngles.y = -a
+            let bud=ball(i%2==0 ? dark:grass,x*1.11,0.10,z*1.11,0.15)
+            bud.scale.y=0.85
         }
-        ball(.systemCyan,-1.31,0.04,0.45,1).scale=SCNVector3(0.68,0.068,0.8)
-        ball(.systemCyan,-1.01,0.03,0.91,1).scale=SCNVector3(0.57,0.069,0.55)
-        box(.systemYellow,0,0.66,-0.76,1.86,1.2,1.28)
+        spring()
+        let ochre=UIColor(red:0.93,green:0.71,blue:0.35,alpha:1)
+        let tileRed=UIColor(red:0.86,green:0.31,blue:0.15,alpha:1)
+        box(ochre,0,0.66,-0.76,1.86,1.2,1.28)
+        box(wood,0,1.25,-0.76,2.19,0.095,1.85)
+        box(roof,0,1.78,-0.76,2.50,0.11,0.14)
+        box(wood,0,0.12,0.02,1.98,0.10,0.41)
         box(wood,0,0.53,-0.10,0.54,0.90,0.12)
         for sign:Float in [-1,1] {
+            box(wood,sign*0.91,0.68,0.11,0.078,1.15,0.078)
+            box(wood,sign*0.59,0.72,-0.103,0.44,0.55,0.063)
+            box(wood,sign*0.60,0.72,-0.04,0.025,0.5,0.058)
+            box(wood,sign*0.60,0.72,-0.04,0.40,0.025,0.058)
+            let lantern=ball(roof,sign*1.055,1.01,0.107,0.117)
+            lantern.scale.y=1.27
+            lantern.geometry?.firstMaterial?.emission.contents=UIColor(red:0.32,green:0.03,blue:0,alpha:1)
+            box(ochre,sign*1.055,0.81,0.107,0.023,0.14,0.023)
             let window=box(.orange,sign*0.60,0.72,-0.09,0.32,0.46,0.06)
             window.geometry?.firstMaterial?.emission.contents=UIColor.orange
             box(roof,0,1.47,-0.76+sign*0.46,2.34,0.16,1.15).eulerAngles.x=sign*0.45
             for j in 0..<11 {
-                let tile=box(.systemRed,Float(j-5)*0.207,1.55,-0.76+sign*0.46,0.075,0.067,1.15)
+                let tile=box(tileRed,Float(j-5)*0.207,1.55,-0.76+sign*0.46,0.075,0.067,1.15)
                 tile.eulerAngles.x=sign*0.45
             }
         }
         for i in 0..<(3+min(12,state.score)) {
-            let a=Float(i)*2.39996
+            // Distribute trees from both sides of the stream, leaving the waterfall clear.
+            let a:Float=2.35+Float((i*7+1)%15)*0.35
             let x=cos(a)*2.25,z=sin(a)*2.25
             shape(SCNCylinder(radius:0.063,height:0.54),wood,x,0.31,z)
             let tone=state.festival ? UIColor.systemPink:(i%2==0 ? dark:jade)
-            ball(tone,x,0.75,z,0.31)
+            ball(tone,x,0.75,z,0.31).scale.y=1.31
+            ball(state.festival ? .systemPink:grass,x-0.14,0.79,z+0.14,0.225)
             ball(tone,x+0.14,0.60,z-0.13,0.23)
             if state.festival {ball(.systemYellow,x,0.91,z+0.24,0.094)}
         }
         for i in 0..<min(36,state.flowers) {
-            let a=Float(i)*2.40
+            let a:Float=2.49+Float((i*17)%36)*0.14
             let x=cos(a)*1.70,z=sin(a)*1.70
             for j in 0..<5 {
                 ball(i%2==0 ? .systemPink:.white,x+cos(Float(j)*1.257)*0.072,0.14,z+sin(Float(j)*1.257)*0.072,0.055)
@@ -380,8 +422,8 @@ private final class VillageBuilder {
     func build(_ s:VillageScene){
         if s.house {house(s.people)} else {island(s)}
         camera.camera=SCNCamera()
-        camera.camera?.usesOrthographicProjection=true;camera.camera?.orthographicScale=s.house ? 7.8:7.15
-        camera.position=SCNVector3(s.house ? 2:4,6.8,10);camera.look(at:SCNVector3(0,0.5,0));root.addChildNode(camera)
+        camera.camera?.usesOrthographicProjection=true;camera.camera?.orthographicScale=s.house ? 4.48:3.96
+        camera.position=SCNVector3(s.house ? 2:4,6.8,10);camera.look(at:SCNVector3(0,s.house ? 0.64:0.12,0));root.addChildNode(camera)
         light(.ambient,0,0,0,s.night ? 320:580,s.night ? UIColor.systemIndigo.withAlphaComponent(0.6):.white)
         light(.omni,-3,6,5,s.night ? 600:1030,.white)
         light(.omni,1,2,1,s.night ? 510:210,.orange)

@@ -18,9 +18,12 @@ struct OrbitTree:View {
     private var pageCount:Int {max(1,(photos.count+11)/12)}
     private var stage:some View {
             ZStack(alignment:.bottom){
-                TreeStage(prints:leaves,days:care.days,flowers:care.blooms,
+                GeometryReader { geo in
+                    TreeStage(prints:leaves,days:care.days,flowers:care.blooms,
+                          aspect:geo.size.height/max(1,geo.size.width),
                           rotate:motion && spinning && !reduce && phase == .active && opened == nil,
                           reset:reset,open:{opened=$0})
+                }
                 HStack {
                     Button {reset=UUID()} label:{Image(systemName:"arrow.counterclockwise").frame(width:44,height:44)}.accessibilityLabel("Đặt lại góc nhìn")
                     Spacer()
@@ -126,6 +129,7 @@ private struct TreeStage:UIViewRepresentable {
     let prints:[LeafPortrait]
     let days:Int
     let flowers:Int
+    let aspect:CGFloat
     let rotate:Bool
     let reset:UUID
     let open:(TreePhoto)->Void
@@ -136,6 +140,7 @@ private struct TreeStage:UIViewRepresentable {
         var key:UUID?
         var tree:SCNNode?
         var camera:SCNNode?
+        var ratio:CGFloat=0
         @objc func tap(_ gesture:UITapGestureRecognizer) {
             guard let view=gesture.view as? SCNView else{return}
             let result=view.hitTest(gesture.location(in:view),options:[.searchMode:SCNHitTestSearchMode.all.rawValue])
@@ -169,7 +174,7 @@ private struct TreeStage:UIViewRepresentable {
             let scene=SCNScene()
             let camera=SCNNode()
             camera.camera=SCNCamera()
-            camera.camera?.fieldOfView=39
+            c.ratio=0
             camera.position=SCNVector3(0,2.18,7.85)
             camera.look(at:SCNVector3(0,1.62,0))
             scene.rootNode.addChildNode(camera)
@@ -190,6 +195,13 @@ private struct TreeStage:UIViewRepresentable {
             view.pointOfView=camera
             view.defaultCameraController.target=SCNVector3(0,1.6,0)
         }
+        // Fit the outer leaf tips on the narrow axis. Only refit on resize or reset,
+        // so a pinch or a change in playback state never resets the user's zoom.
+        if aspect>0 && abs(c.ratio-aspect)>0.01 {
+            c.ratio=aspect
+            let halfHeight:CGFloat=2.29*max(1,aspect)
+            c.camera?.camera?.fieldOfView=2*atan(halfHeight/7.85)*180/CGFloat.pi
+        }
         if rotate,c.tree?.action(forKey:"orbit")==nil {
             c.tree?.runAction(.repeatForever(.rotateBy(x:0,y:2*CGFloat.pi,z:0,duration:54)),forKey:"orbit")
         } else if !rotate {c.tree?.removeAction(forKey:"orbit")}
@@ -205,8 +217,7 @@ private struct TreeStage:UIViewRepresentable {
         func add(_ mesh:SCNGeometry,_ color:UIColor,_ p:SIMD3<Float>)->SCNNode {
             let m=SCNMaterial()
             m.diffuse.contents=color
-            m.lightingModel = .blinn
-            m.specular.contents=UIColor.white.withAlphaComponent(0.18)
+            m.lightingModel = .lambert
             mesh.materials=[m]
             let n=SCNNode(geometry:mesh)
             n.simdPosition=p;root.addChildNode(n)
@@ -244,9 +255,9 @@ private struct TreeStage:UIViewRepresentable {
         ]
         for (i,stone) in stones.enumerated() {
             let mesh=SCNSphere(radius:1)
-            mesh.segmentCount=8
+            mesh.segmentCount=6
             let n=add(mesh,i%3==0 ? soil:slate,stone.0)
-            n.simdScale=stone.1
+            n.simdScale=stone.1*SIMD3<Float>(1,0.77,1)
             n.eulerAngles=SCNVector3(0.07,Float(i)*1.96,-0.14)
         }
         let knots:[SIMD3<Float>]=[[0,0.16,0],[-0.13,0.57,0.05],[0.09,1.13,0.06],[-0.12,1.59,-0.03],[0.01,2.1,0],[0.15,2.62,0]]
@@ -266,17 +277,20 @@ private struct TreeStage:UIViewRepresentable {
             let radius:Float=0.98+growth*0.26-Float(i%3)*0.14
             let end=ray*radius+SIMD3<Float>(0,1.79+Float(i%3)*0.50+growth*0.17,0)
             branch(base,mid,0.11,0.066);branch(mid,end,0.069,0.021)
-            for j in 0..<8 {
+            for j in 0..<6 {
                 let angle=Float(j)*2.40+a
                 let dx=cos(angle)*0.25,dz=sin(angle)*0.25
                 let pos=end+SIMD3<Float>(dx,Float(j%3)*0.105,dz)
-                let sphere=SCNSphere(radius:0.28)
+                let sphere=SCNSphere(radius:0.22)
                 sphere.segmentCount=9
                 let green=UIColor(hue:0.238+CGFloat(i%4)*0.023,saturation:0.71,brightness:0.46+CGFloat(j%4)*0.093,alpha:1)
                 let node=add(sphere,green,pos)
-                node.scale=SCNVector3(1.04,0.47,0.64)
+                node.scale=SCNVector3(1.12,0.42,0.72)
                 node.eulerAngles=SCNVector3(0.18,angle,0.14)
             }
+            let sprig=UIImage(named:"TreeTip"+String(i%3+1))
+            card(sprig,at:end+SIMD3<Float>(0.10,0.25,0),side:0.60)
+            card(sprig,at:end+SIMD3<Float>(-0.16,0.19,-0.08),side:0.46)
             if i<prints.count {
                 let leaf=prints[i]
                 card(leaf.texture(),at:end+ray*0.42+SIMD3<Float>(0,-0.09,0),side:0.72,id:leaf.id)
