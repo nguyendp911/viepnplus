@@ -79,8 +79,8 @@ final class CompanionRig {
         #if os(macOS)
         let costume=0
         #else
-        let hearts=PetHome.read(kind).points
-        growth=hearts>=30 ? 3:hearts>=15 ? 2:hearts>=5 ? 1:0
+        let heartCount=PetHome.read(kind).points
+        growth=heartCount>=30 ? 3:heartCount>=15 ? 2:heartCount>=5 ? 1:0
         trick=min(growth,UserDefaults.standard.integer(forKey:"pet.trick"))
         let scale=0.82+Double(growth)*0.062
         root.scale=xyz(scale,scale,scale)
