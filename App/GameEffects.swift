@@ -3,6 +3,12 @@ import SwiftUI
 // Effects redrawn from the game for the calendar. Everything is painted in code on a small Canvas,
 // stops when it is off screen, and falls back to one still frame when motion is turned off.
 
+/// Brand green for text and icons on cards. It turns pale in dark mode, where pine would vanish.
+var jadeText:Color {
+    let day=UIColor(pine)
+    return Color(uiColor:UIColor{$0.userInterfaceStyle == .dark ? UIColor(red:0.56,green:0.85,blue:0.74,alpha:1):day})
+}
+
 private let ember=Color(red:1,green:0.45,blue:0.12)
 private let blaze=Color(red:1,green:0.78,blue:0.30)
 private let gilt=Color(red:1,green:0.80,blue:0.36)

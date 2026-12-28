@@ -884,10 +884,10 @@ private struct AlbumDoor:View {
     let title:String
     let icon:String
     var body:some View {
-        Label(title,systemImage:icon).font(.subheadline.bold()).foregroundStyle(pine)
+        Label(title,systemImage:icon).font(.subheadline.bold()).foregroundStyle(jadeText)
             .frame(maxWidth:.infinity,minHeight:48)
-            .background(wheat.opacity(0.45),in:RoundedRectangle(cornerRadius:15))
-            .overlay(RoundedRectangle(cornerRadius:15).stroke(pine.opacity(0.16),lineWidth:0.8))
+            .background(wheat.opacity(0.28),in:RoundedRectangle(cornerRadius:15))
+            .overlay(RoundedRectangle(cornerRadius:15).stroke(jadeText.opacity(0.22),lineWidth:0.8))
             .contentShape(Rectangle())
     }
 }
