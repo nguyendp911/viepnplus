@@ -110,7 +110,7 @@ for tab in 47 48 80 81 77 40 41 42 43 44 45 29 30 31 32 26 27 25 23 24 20 19 18 
     echo 'Pet care: iOS loaded three Live Photo pairs and captured three automatic pet clock samples'
     continue
   fi
-  if [ "$tab" = 5 ]; then sleep 42; elif [ "$tab" = 0 ] || [ "$tab" = 25 ] || [ "$tab" = 1 ] || [ "$tab" = 8 ] || [ "$tab" = 23 ] || [ "$tab" = 24 ]; then sleep 14; elif [ "$tab" = 9 ]; then
+  if [ "$tab" = 5 ]; then sleep 42; elif [ "$tab" -ge 47 ]; then sleep 12; elif [ "$tab" = 0 ] || [ "$tab" = 25 ] || [ "$tab" = 1 ] || [ "$tab" = 8 ] || [ "$tab" = 23 ] || [ "$tab" = 24 ]; then sleep 14; elif [ "$tab" = 9 ]; then
     for attempt in {1..80}; do
       if [ -s "$data/Documents/Widget-9.png" ]; then break; fi
       sleep 1

@@ -124,7 +124,10 @@ struct FigureTile:View {
     var tone:Color?
     var body:some View {
         VStack(alignment:.leading,spacing:5) {
-            Label(caption,systemImage:icon).font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.82)).lineLimit(1).minimumScaleFactor(0.75)
+            HStack(spacing:5) {
+                Image(systemName:icon).accessibilityHidden(true)
+                Text(caption).lineLimit(1).minimumScaleFactor(0.75)
+            }.font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.82))
             Text(value).font(titleFace(value.count>9 ? 16:20)).monospacedDigit().foregroundStyle(tone ?? .white).lineLimit(1).minimumScaleFactor(0.7)
         }
         .padding(12).frame(maxWidth:.infinity,alignment:.leading)

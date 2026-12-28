@@ -177,7 +177,8 @@ struct WeatherPage:View {
                 Text("\(row.day.d)/\(row.day.m) · \(moon)").font(.caption).foregroundStyle(special ? vermilion:Color.secondary)
             }.frame(width:88,alignment:.leading)
             VStack(spacing:1) {
-                Image(systemName:WeekSky.symbol(row.code)).symbolRenderingMode(.multicolor).font(.title3).shadow(color:.black.opacity(0.18),radius:1)
+                Image(systemName:WeekSky.symbol(row.code)).symbolRenderingMode(.multicolor).font(.subheadline).frame(width:36,height:30)
+                    .background(LinearGradient(colors:[Color(red:0.24,green:0.52,blue:0.76),Color(red:0.46,green:0.70,blue:0.88)],startPoint:.top,endPoint:.bottom),in:RoundedRectangle(cornerRadius:9))
                 if row.rain>=20 {Text("\(row.rain)%").font(.caption2.bold()).foregroundStyle(.blue)}
             }.frame(width:40)
             Text("\(Int(row.low.rounded()))°").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary).frame(width:32,alignment:.trailing)
@@ -201,7 +202,7 @@ struct WeatherPage:View {
                     HStack(spacing:9) {
                         FigureTile(value:"\(Int(sky.current.apparent_temperature.rounded()))°",caption:"Cảm giác",icon:"thermometer.medium")
                         FigureTile(value:"\(Int(sky.current.relative_humidity_2m.rounded()))%",caption:"Độ ẩm",icon:"humidity.fill")
-                        FigureTile(value:"\(Int(sky.current.wind_speed_10m.rounded()))",caption:"Gió km/h",icon:"wind")
+                        FigureTile(value:"\(Int(sky.current.wind_speed_10m.rounded()))",caption:"Gió (km/h)",icon:"wind")
                     }
                 }.bareRow()
             } else {
@@ -215,14 +216,14 @@ struct WeatherPage:View {
                         Spacer()
                         if finder.busy {ProgressView()}
                     }
-                }.disabled(finder.busy)
+                }.foregroundStyle(jadeText).disabled(finder.busy)
                 Button {choosing=true} label:{
                     HStack {
                         Label("Chọn thành phố",systemImage:"mappin.and.ellipse")
                         Spacer()
-                        Text(here.name).foregroundStyle(.secondary)
+                        Text(here.name).foregroundStyle(Color.secondary)
                     }
-                }
+                }.foregroundStyle(jadeText)
                 if !finder.problem.isEmpty {Notice(finder.problem,warning:true)}
             } footer:{Text("Vị trí được làm tròn khoảng 1 km rồi gửi tới Open-Meteo để lấy dự báo. ViePN không lưu lịch sử di chuyển.")}
             if let sky=data?.sky {
