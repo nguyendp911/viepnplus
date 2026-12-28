@@ -219,7 +219,7 @@ final class CompanionRig {
             let pop=still ? 1:pawSmooth(p.age/0.22)*(1-pawSmooth((p.age-1.86)/0.14))
             let s=Float(max(0.01,1.22*pop))
             dish.scale=SCNVector3(s,s,s)
-            dish.position=SCNVector3(Float(p.x),0,Float(p.z+[1.50,1.74,1.40][kind]*size))
+            dish.position=SCNVector3(Float(p.x),0,Float(p.z+[1.50,1.74,1.34][kind]*size))
         }
         flair.update(p,asleep:sleep,still:still)
         aura.update(p,asleep:sleep,still:still)

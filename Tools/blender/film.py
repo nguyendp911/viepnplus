@@ -657,8 +657,8 @@ def props(out):
     pr = spline([(0, .004), (.33, .004), (.372, .022), (.350, .080), (.318, .150), (.312, .182), (.296, .192), (.280, .180), (.262, .110), (.20, .070), (0, .064)], 60)
     band = [v(1, .97, .90) if .060 < y < .098 and R > .33 else v(.96, .96, .96) if i < 40 else v(1, .95, .88) for i, (R, y) in enumerate(pr)]
     lathe(bowl, "hips", v(0, 0, 0), pr, band)
-    for i in range(46):
-        a = i * 2.39996; d = .235 * math.sqrt((i + .5) / 46); up = .125 + .070 * (1 - (d / .235) ** 2) + r.uniform(-.008, .008)
+    for i in range(60):
+        a = i * 2.39996; d = .262 * math.sqrt((i + .5) / 60); up = .125 + .070 * (1 - (d / .262) ** 2) + r.uniform(-.008, .008)
         T = rot("y", r.uniform(0, 6)) @ rot("x", r.uniform(-.7, .7)); c = rgb([0xB4703A, 0xC98645, 0x9C5A2C][i % 3])
         at = v(d * math.cos(a), up, d * math.sin(a))
         food.egg("hips", at, (.046, .026, .046), c, 18, 12, T)

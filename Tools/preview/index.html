@@ -26,7 +26,7 @@ button:focus-visible{outline:3px solid var(--on);outline-offset:2px}
 <div id="wait" role="status">Đang gọi các bé</div>
 <nav>
 <button id="belly" data-do="7">Gãi bụng</button><button id="paw" data-do="10">Bắt tay</button><button id="jump" data-do="5">Nhảy</button>
-<button id="dance" data-do="6">Biểu diễn</button><button id="eat" data-do="3">Cho ăn</button>
+<button id="dance" data-do="6">Biểu diễn</button><button id="ball" data-do="2">Ném bóng</button><button id="eat" data-do="3">Cho ăn</button>
 <button id="sleep" aria-pressed="false">Ngủ</button><button id="roam" aria-pressed="false">Tự đi dạo</button><button id="dress" aria-pressed="false">Nơ và vương miện</button>
 </nav>
 <script type="module">
@@ -43,9 +43,10 @@ try{
   const renderer=new THREE.WebGLRenderer({canvas:$('view'),antialias:true});
   renderer.setPixelRatio(Math.min(2,devicePixelRatio));
   const files=['cat','corgi','rabbit'],names=['Mướp','Bắp','Bông'];
-  const load=async k=>{const [d,m]=await Promise.all([bytes(files[k]+'.bin'),new THREE.TextureLoader().loadAsync(files[k]+'.jpg')]);return new FilmPet(d,m);};
+  let toys;
+  const load=async k=>{const [d,m]=await Promise.all([bytes(files[k]+'.bin'),new THREE.TextureLoader().loadAsync(files[k]+'.jpg')]);const p=new FilmPet(d,m);p.toys(await (toys??=bytes('props.bin')));return p;};
   const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.1,80);stage(renderer,scene);
-  const pets=[await load(0)];let pet=pets[0];scene.add(pet.root);
+  const pets=[await load(0)];let pet=pets[0];scene.add(pet.root,pet.yard);
   const floor=new THREE.Mesh(new THREE.CircleGeometry(40,64),new THREE.MeshStandardMaterial({roughness:1}));
   floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
   const dish=new THREE.Group();dish.visible=false;scene.add(dish);
@@ -78,7 +79,7 @@ try{
     if(touching&&moved>14&&!sleep){const want=spot===2?7:1;if(pet.motion.action!==want){pet.motion.trigger(want);say(words[want===7?2:1]);}else pet.motion.hold(want===7?1.6:1.1);}});
   addEventListener('pointerup',e=>{if(touching&&moved<=14)answer(spot);else if(e.target===c&&!touching&&moved<6&&!sleep){const h=ray.intersectObject(floor)[0];if(h&&h.point.length()<4){pet.motion.trigger(4,h.point.x/pet.motion.radius,h.point.z);say('Mình tới đây!');}}touching=false;orbit.enabled=true;last=performance.now();});
   addEventListener('pointercancel',()=>{touching=false;orbit.enabled=true;});
-  const lines={7:'Nhột quá!',10:'Bắt tay nào!',5:'Nhảy cao nào!',get 6(){return ['Xoay một vòng nào!','Vẫy chân chào bạn!','Bật nhảy hai lần!'][pet.kind];},3:'Măm măm, ngon quá!'};
+  const lines={2:'Để mình bắt bóng!',7:'Nhột quá!',10:'Bắt tay nào!',5:'Nhảy cao nào!',get 6(){return ['Xoay một vòng nào!','Vẫy chân chào bạn!','Bật nhảy hai lần!'][pet.kind];},3:'Măm măm, ngon quá!'};
   document.querySelectorAll('[data-do]').forEach(b=>b.addEventListener('click',()=>{if(sleep)nap(false);const n=+b.dataset.do;pet.motion.trigger(n);say(lines[n]);}));
   function nap(v){sleep=v;$('sleep').setAttribute('aria-pressed',v);$('sleep').textContent=v?'Đánh thức':'Ngủ';say(v?'Đang ngủ ngon':'Mình dậy rồi!');}
   $('sleep').addEventListener('click',()=>nap(!sleep));
@@ -88,7 +89,7 @@ try{
     $('name').textContent=names[k];for(let i=0;i<3;i++)$('p'+i).setAttribute('aria-pressed',i===k);
     if(!pets[k]){say('Bé đang chạy tới');pets[k]=await load(k);}
     if($('p'+k).getAttribute('aria-pressed')!=='true')return;
-    scene.remove(pet.root);pet=pets[k];scene.add(pet.root);pet.dress(fancy,fancy);window.pet=pet;size();say('Chào bạn, mình là '+names[k]+'!');
+    scene.remove(pet.root,pet.yard);pet=pets[k];scene.add(pet.root,pet.yard);pet.dress(fancy,fancy);window.pet=pet;size();say('Chào bạn, mình là '+names[k]+'!');
   }
   for(let i=0;i<3;i++)$('p'+i).addEventListener('click',()=>choose(i).catch(()=>say('Chưa tải được bé này, bạn bấm lại nhé.')));
   let before=performance.now();

@@ -237,7 +237,7 @@ final class PawPose {
         self.pitch.toward(pawClamp(-0.020*push,-0.22,0.22)-0.055*rise*self.air,dt)
         self.roll.toward(pawClamp(-0.030*yawRate*self.run,-0.20,0.20),dt)
         self.lift.toward(-0.03*self.boop,dt)
-        let down=[0.27,0.20,0.23][k]*sit+[0.43,0.36,0.37][k]*lie+0.12*self.eat+0.10*self.sniff
+        let down=[0.27,0.20,0.23][k]*sit+[0.43,0.36,0.37][k]*lie+[0.12,0.12,0.25][k]*self.eat+0.10*self.sniff
         let drum=self.dance*calm
         let sway=drum*(k==0 ? 0.05:0.13)*sin(p.danceTime*11)
         let hipsPitch = -[0.50,0.46,0.58][k]*sit+0.10*self.eat*0+self.pitch.value+0.09*gallop*bob*sin(ph+0.6)
@@ -278,11 +278,11 @@ final class PawPose {
         self.headPitch.toward(wantY*0.75*(1-busy)-0.20*nuzzle-0.26*self.boop*(1-sneeze)+0.60*sneeze+0.05*self.run,dt)
         self.headRoll.toward(0.20*nuzzle*sin(t*3.4)+0.17*self.wave*sin(t*2.6)+(self.trick==1 ? 0.30*max(self.wave,nuzzle)*side:0)-0.8*sway-0.10*pawClamp(yawRate,-5,5)*0.4+0.12*self.glanceX*calm*(1-busy)-0.18*hold*pawClamp(self.finger.x,-1,1)*0.6+0.30*shake*sin(t*31+1),dt)
         let chew=self.eat*calm*sin(t*12.5)
-        let nod=[0.46,0.42,0.62][k]*self.eat+0.05*chew+0.46*self.sniff+0.05*self.sniff*sin(t*10)*calm+[0.34,0.30,0.34][k]*lie
+        let nod=[0.46,0.42,0.16][k]*self.eat+0.05*chew+0.46*self.sniff+0.05*self.sniff*sin(t*10)*calm+[0.34,0.30,0.34][k]*lie
         // The neck undoes the trunk so the face stays level, then adds its own intention.
         let level=pawEuler(nod+self.headPitch.value+0.6*self.pitch.value-0.035*bob*sin(2*ph)*1.2,self.headYaw.value,self.headRoll.value+hipsRoll*0.35*(1-over)+side*(-0.85)*over+0.10*lie)
         let headTurn=level
-        let slide=PawVec(0,-[0.36,0.36,0.17][k]*self.eat-0.12*self.sniff-[0.18,0.15,0.16][k]*lie+0.6*breath+0.05*nuzzle-0.09*self.crouch-0.30*over*0,0.34*self.eat+0.16*self.sniff+[0.30,0.24,0.30][k]*lie+0.05*self.run-0.05*self.boop)
+        let slide=PawVec(0,-[0.36,0.36,0.40][k]*self.eat-0.12*self.sniff-[0.18,0.15,0.16][k]*lie+0.6*breath+0.05*nuzzle-0.09*self.crouch-0.30*over*0,0.34*self.eat+0.16*self.sniff+[0.30,0.24,0.30][k]*lie+0.05*self.run-0.05*self.boop)
         self.joints[2]=PawJoint(pawAdd(self.offset(2),pawSpin(pawBack(chestTurn),slide)),pawBoth(pawBack(chestTurn),headTurn),PawVec(1,1,1))
 
         // Eyes arrive before the head does.
@@ -294,10 +294,10 @@ final class PawPose {
         if t>self.blinkAt+0.20 {self.blinkAt=t+(self.random()<0.18 ? 0.10:1.4+3.4*self.random())}
         let b=(t-self.blinkAt)/0.19
         let blink=b>0 && b<1 && !still ? sin(Double.pi*b):0
-        let smile=max(nuzzle*pawSmooth((p.age-0.10)/0.2),max(over*0.95,max(self.eat*0.2,drum*0.55*(k==1 ? 1:0.4))))
+        let smile=max(nuzzle*pawSmooth((p.age-0.10)/0.2),max(over*0.95,max(self.eat*0.12,drum*0.55*(k==1 ? 1:0.4))))
         let squeeze=max(lie,max(self.boop*(1-shake)*0.95,sneeze))
         let shut=max(squeeze,blink)
-        let upper=1.36*shut*(1-smile)+0.96*smile+0.10*self.eat+0.12*(1-pawClamp(self.run*2+hold+self.wave,0,1))*(1-shut)
+        let upper=1.36*shut*(1-smile)+0.96*smile+[0.10,0.10,0][k]*self.eat+0.12*(1-pawClamp(self.run*2+hold+self.wave,0,1))*(1-shut)
         let lower=0.52*shut*(1-smile)+1.13*smile
         for i in 0..<2 {
             let s=i==0 ? -1.0:1.0

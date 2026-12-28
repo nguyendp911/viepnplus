@@ -51,7 +51,7 @@ export class FilmPet {
   play(){
     const p=this.motion,smooth=v=>{v=Math.min(1,Math.max(0,v));return v*v*(3-2*v);};
     this.dish.visible=p.action===3;this.dish.scale.setScalar(Math.max(.01,1.22*smooth(p.age/.22)*(1-smooth((p.age-1.86)/.14))));
-    this.dish.position.set(p.x,0,p.z+[1.50,1.74,1.40][this.kind]);
+    this.dish.position.set(p.x,0,p.z+[1.50,1.74,1.34][this.kind]);
     this.ball.visible=p.action===2;const l=this.pose.mouth();this.root.updateMatrixWorld();
     const held=this.root.localToWorld(new THREE.Vector3(l.x,l.y,l.z));if(this.yard.parent)this.yard.parent.worldToLocal(held);
     this.ball.position.set(p.ballX,p.ballY,p.z+.75).lerp(held,smooth((p.age-.62)/.18));this.ball.rotation.set(.4,0,Math.min(.8,p.age)*14);
