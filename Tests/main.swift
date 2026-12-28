@@ -489,3 +489,44 @@ do {
     precondition(FilmMusic.pace(scenes:10,voice:nil)==2 && FilmMusic.pace(scenes:10,voice:35)==4 && FilmMusic.pace(scenes:3,voice:400)==6 && FilmMusic.pace(scenes:0,voice:9)==2)
     print("Film music: length, loudness, ending and pacing passed")
 }
+
+do {
+    let today=Day.from(2026,11,20,false)!
+    precondition(today.label=="28/12/2026" && today.monthDays==30 && today.nextMoon.lunar=="1/12" && today.nextMoon.id-today.id==11)
+    precondition(today.tet==40 && today.tetDay.lunar=="1/1" && today.name=="Bính Tý")
+    precondition(Day.chi(23)==0 && Day.chi(0)==0 && Day.chi(1)==1 && Day.chi(9)==5 && Day.chi(12)==6 && Day.span(0)=="23–1h" && Day.span(6)=="11–13h")
+    precondition(today.hours==[0,1,3,6,8,9])
+    precondition(today.luckyAfter(9)==(6,false) && today.luckyAfter(11)==(8,false))
+    let late=today.luckyAfter(20)
+    precondition(late.tomorrow && late.chi==Day(today.id+1).hours[0] && today.luckyAfter(23).tomorrow)
+    for i in 0..<400 {
+        let d=Day(today.id+i)
+        precondition(d.ld<=d.monthDays && (29...30).contains(d.monthDays) && [1,15].contains(d.nextMoon.ld))
+    }
+    let task=Reminder(start:today.id-7,title:"Tưới cây",mode:1,hour:8,category:7)
+    var meeting=Reminder(start:today.id,title:"Họp nhóm",hour:10,minute:30)
+    meeting.completed=[today.id]
+    let far=Reminder(start:today.id+3,title:"Khám răng",hour:9)
+    let events=[far,meeting,task]
+    var board=PlanBoard.make(events,from:today,names:true)
+    let now=today.date.addingTimeInterval(9*3600)
+    precondition(board.on(today).map(\.title)==["Tưới cây","Họp nhóm"] && board.on(today).map(\.done)==[false,true])
+    precondition(board.until==today.id+13 && board.rows.count==16 && board.on(today)[1].clock=="10:30")
+    precondition(board.upcoming(now).first?.day==today.id+1)
+    precondition(board.upcoming(now).filter{!$0.task}.map(\.title)==["Khám răng"])
+    let hidden=PlanBoard.make(events,from:today,names:false)
+    precondition(Set(hidden.rows.map(\.title))==["Nhắc việc","Lịch cá nhân"])
+    let first=board.on(today)[0].id
+    precondition(board.flip(first)==true && board.on(today)[0].done && board.flip("không có")==nil)
+    let merged=PlanBoard.apply([first:true,board.on(today)[1].id:false,"rác|1":true,far.id.uuidString+"|\(today.id)":true],to:events)
+    precondition(merged[2].completed==[today.id] && merged[1].completed==[] && merged[0]==far)
+    precondition(PlanBoard.make(merged,from:today,names:true).on(today).map(\.done)==[true,false])
+    precondition(PlanBoard.apply([:],to:events)==events && PlanBoard.apply([first:false],to:events)==events)
+    let crowd=(0..<30).map{Reminder(start:today.id,title:"Việc \($0)",mode:1,hour:$0%24)}
+    let full=PlanBoard.make(crowd,from:today,names:true)
+    precondition(full.rows.count==150 && full.until==today.id+4)
+    precondition(full.today(now,3).count==3 && full.ticks(now).count<=40 && full.ticks(now)==full.ticks(now).sorted())
+    let coded=try! JSONDecoder().decode(PlanBoard.self,from:JSONEncoder().encode(board))
+    precondition(coded==board)
+    print("Widgets: lucky hours, moon days, plan rows, privacy, ticks and merge passed")
+}

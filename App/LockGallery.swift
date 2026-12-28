@@ -1,9 +1,10 @@
 import SwiftUI
 
 enum LockDesign {
-    static let titles = ["Chỉ tranh","Lịch tháng","Lịch ngày","Lịch bloc","Con giáp","Đón Tết","Vạn niên","Phong thủy","Âm lịch chi tiết","Lịch hẹn & việc"]
-    static let icons = ["Frame","Tiles","SolarDay","Scroll","Dragon","Tet","Bronze","Compass","FullMoon","Bell"]
-    static let zodiac = ["Rat","Buffalo","Tiger","Cat","Dragon","Snake","Horse","Goat","Monkey","Rooster","Dog","Pig"]
+    static let titles = ["Chỉ tranh","Lịch tháng","Lịch ngày","Lịch bloc","Con giáp","Đón Tết","Vạn niên","Phong thủy","Âm lịch chi tiết","Lịch hẹn & việc","Vòng trăng","Chữ lớn"]
+    static let icons = ["Frame","Tiles","SolarDay","Scroll","Dragon","Tet","Bronze","Compass","FullMoon","Bell","Crescent","Fan"]
+    /// Order in the studio, newest first.
+    static let order = [10,11,1,8,9,5,4,6,7,3,2,0]
 }
 
 extension PosterSpec {
@@ -11,73 +12,6 @@ extension PosterSpec {
         let ids = PaperScene.ids
         if art == 3 { return ids[((day.id % ids.count) + ids.count) % ids.count] }
         return ids.contains(art) ? art : 0
-    }
-}
-
-struct FolkPanel: View {
-    let x: Day
-    let mode: Int
-    let w, h: CGFloat
-    private var u: CGFloat { min(w,h) }
-    private var gold: Color { Color(red:1, green:0.87, blue:0.58) }
-    private var hours: String { x.hours.map { animals[$0] }.joined(separator:"  ·  ") }
-    private var icon: String { mode == 4 ? LockDesign.zodiac[x.branch] : LockDesign.icons[mode] }
-
-    var body: some View {
-        VStack(spacing:0) {
-            HStack {
-                Text(weekdays[x.week].uppercased()).tracking(1)
-                Spacer()
-                Text(mode == 3 ? "THÁNG \(x.m)  /  "+String(x.y) : x.label)
-            }.font(.system(size:u*0.054,weight:.bold)).foregroundStyle(gold)
-            Rectangle().fill(gold.opacity(0.5)).frame(height:1).padding(.vertical,h*0.035)
-            if mode == 3 {
-                HStack(spacing:0) {
-                    Text(String(x.d)).font(titleFace(u*0.42)).foregroundStyle(vermilion)
-                        .frame(width:w*0.42,height:h*0.51)
-                        .background(Color(red:1,green:0.96,blue:0.86),in:RoundedRectangle(cornerRadius:u*0.05))
-                    Spacer()
-                    VStack(spacing:u*0.025) {
-                        Text("ÂM LỊCH").font(.system(size:u*0.05,weight:.bold)).tracking(2)
-                        Text(x.lunar).font(titleFace(u*0.13)).foregroundStyle(gold)
-                        Text(x.name).font(titleFace(u*0.083))
-                    }.frame(width:w*0.43)
-                }
-            } else {
-                HStack(spacing:w*0.04) {
-                    Image(icon).resizable().scaledToFit().frame(width:u*0.38,height:u*0.38)
-                        .shadow(color:.black.opacity(0.38),radius:6,y:5)
-                    VStack(alignment:.leading,spacing:u*0.018) {
-                        switch mode {
-                        case 4:
-                            Text("CON GIÁP TRONG NGÀY").font(.system(size:u*0.044,weight:.bold))
-                            Text(x.name).font(titleFace(u*0.131)).foregroundStyle(gold)
-                            Text("Âm lịch  ·  "+x.lunar)
-                        case 5:
-                            let next = Day(x.id+x.tet)
-                            Text("TẾT "+next.yearName.uppercased()).bold()
-                            Text(x.tet == 0 ? "Mùng Một" : "\(x.tet) ngày").font(titleFace(u*0.126)).foregroundStyle(gold)
-                            Text(x.tet == 0 ? "Chúc mừng năm mới" : "Mùng Một  ·  "+next.label)
-                        case 6:
-                            Text("ÂM LỊCH  ·  "+x.yearName.uppercased()).bold()
-                            Text(x.lunar).font(titleFace(u*0.14)).foregroundStyle(gold)
-                            Text("Tháng "+x.monthName)
-                        default:
-                            Text("NGÀY "+x.name.uppercased()).bold()
-                            Text(x.lucky ? "Hoàng đạo" : "Hắc đạo").font(titleFace(u*0.10)).foregroundStyle(gold)
-                            Text("Tiết "+x.term)
-                        }
-                    }.font(.system(size:u*0.058,weight:.medium)).frame(maxWidth:.infinity,alignment:.leading)
-                }.frame(height:h*0.51)
-            }
-            Rectangle().fill(gold.opacity(0.5)).frame(height:1).padding(.vertical,h*0.035)
-            if mode == 7 {
-                Text("Giờ tốt  ·  "+hours).font(.system(size:u*0.058,weight:.semibold))
-            } else {
-                Text(x.holiday.isEmpty ? (mode == 6 ? "Ngày "+x.name : "Năm "+x.yearName)+"   •   "+x.term : x.holiday)
-                    .font(titleFace(u*0.067))
-            }
-        }.frame(width:w*0.88)
     }
 }
 

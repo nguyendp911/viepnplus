@@ -110,12 +110,12 @@ for tab in 47 48 80 81 77 40 41 42 43 44 45 29 30 31 32 26 27 25 23 24 20 19 18 
     echo 'Pet care: iOS loaded three Live Photo pairs and captured three automatic pet clock samples'
     continue
   fi
-  if [ "$tab" = 5 ]; then sleep 42; elif [ "$tab" -ge 47 ]; then sleep 12; elif [ "$tab" = 0 ] || [ "$tab" = 25 ] || [ "$tab" = 1 ] || [ "$tab" = 8 ] || [ "$tab" = 23 ] || [ "$tab" = 24 ]; then sleep 14; elif [ "$tab" = 9 ]; then
+  if [ "$tab" = 5 ]; then sleep 48; elif [ "$tab" -ge 47 ]; then sleep 12; elif [ "$tab" = 0 ] || [ "$tab" = 25 ] || [ "$tab" = 1 ] || [ "$tab" = 8 ] || [ "$tab" = 23 ] || [ "$tab" = 24 ]; then sleep 14; elif [ "$tab" = 9 ]; then
     for attempt in {1..80}; do
-      if [ -s "$data/Documents/Widget-9.png" ]; then break; fi
+      if [ -s "$data/Documents/Widget-10.png" ]; then break; fi
       sleep 1
     done
-    test -s "$data/Documents/Widget-9.png"
+    test -s "$data/Documents/Widget-10.png"
     echo 'Atelier: 54 widget previews rendered'
     sleep 3
   else sleep 5; fi
@@ -143,15 +143,15 @@ done
 
 data=$(xcrun simctl get_app_container "$UDID" vn.nguyendp911.viepnplus data)
 mkdir -p Wallpapers
-for i in 0 1 2 3 4 5 6 7 8 9 10; do
+for i in 0 1 2 3 4 5 6 7 8 9 10 11 12; do
   cp "$data/Documents/Wallpaper-$i.png" "Wallpapers/$i.png"
   sips -g pixelWidth -g pixelHeight "Wallpapers/$i.png"
 done
-for i in 0 1 2 3 4 5 6 7 8 9; do
+for i in 0 1 2 3 4 5 6 7 8 9 10; do
   cp "$data/Documents/Widget-$i.png" "Screens/Widget-$i.png"
-  if [ "$i" != 4 ] && [ "$i" != 7 ]; then continue; fi
+  case "$i" in 3|4|7|10) ;; *) continue ;; esac
   sips -Z 1200 -s format jpeg -s formatOptions 84 "Screens/Widget-$i.png" --out "$RUNNER_TEMP/poster.jpg" >/dev/null
-  echo "SHOT$((30+i))"
+  echo "SHOT$((130+i))"
   base64 -i "$RUNNER_TEMP/poster.jpg" -b 240
   echo ENDSHOT
 done

@@ -31,8 +31,8 @@ struct HoursDeskWidget: AlmanacWidget { let style = DeskStyle.hours }
 protocol AlmanacWidget: Widget { var style:DeskStyle { get } }
 extension AlmanacWidget {
     var body:some WidgetConfiguration {
-        StaticConfiguration(kind:"ViePN."+style.rawValue,provider:FestivalProvider()) { entry in
-            DeskView(x:Day(entry.date),style:style)
+        StaticConfiguration(kind:"ViePN."+style.rawValue,provider:FestivalProvider(hourly:style == .hours)) { entry in
+            DeskView(x:Day(entry.date),style:style,hour:vn.component(.hour,from:entry.date))
         }.contentMarginsDisabled().configurationDisplayName(Text(style.title)).description(Text(style.summary))
         .supportedFamilies([.systemSmall,.systemMedium,.systemLarge,.accessoryRectangular,.accessoryInline,.accessoryCircular])
     }
@@ -41,17 +41,18 @@ extension AlmanacWidget {
 struct DeskView:View {
     let x:Day
     let style:DeskStyle
+    var hour = 9
     @Environment(\.widgetFamily) var family
     @Environment(\.widgetRenderingMode) var rendering
     @Environment(\.showsWidgetContainerBackground) var showsBackground
     var kind:CardKind {CardKind(rawValue:style.rawValue) ?? .lunar}
     var body:some View {
         let theme = style == .hours ? 4 : kind.defaultTheme
-        let tile = WidgetCard(kind:kind,x:x,family:family,theme:theme,today:x,mono:rendering != .fullColor || !showsBackground)
+        let tile = WidgetCard(kind:kind,x:x,family:family,theme:theme,hour:hour,today:x,mono:rendering != .fullColor || !showsBackground)
         Group {
             switch family {
             case .accessoryInline,.accessoryCircular,.accessoryRectangular:
-                LockMini(x:x,kind:kind,family:family).containerBackground(.clear,for:.widget)
+                LockMini(x:x,kind:kind,family:family,hour:hour).containerBackground(.clear,for:.widget)
             default:
                 tile.containerBackground(for:.widget) {tile.canvas}
             }

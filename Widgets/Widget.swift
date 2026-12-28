@@ -68,17 +68,35 @@ struct FlipMonth: AppIntent {
 struct Entry:TimelineEntry {
     let date:Date
     let options:Options
-    var weather:String? = nil
+    var sky:SkyNow? = nil
+}
+/// Now, then every change of the two-hour period and every midnight for the next two days.
+func hourTicks(_ now:Date)->[Date] {
+    let first = Day(now).id
+    var list = [now]
+    for d in 0...2 {
+        for h in [0]+Array(stride(from:1,through:23,by:2)) {
+            let time = Day(first+d).date.addingTimeInterval(Double(h)*3600)
+            if time > now {list.append(time)}
+        }
+    }
+    return Array(list.prefix(28))
 }
 struct Provider:AppIntentTimelineProvider {
     func placeholder(in context:Context)->Entry { Entry(date:Date(),options:Options()) }
-    func snapshot(for configuration:Options,in context:Context) async ->Entry {Entry(date:Date(),options:configuration)}
+    func snapshot(for configuration:Options,in context:Context) async ->Entry {
+        let now = Date()
+        return Entry(date:now,options:configuration,sky:configuration.mode == .weather ? (context.isPreview ? .sample(now) : await Forecast.sky(configuration.city.index)) : nil)
+    }
     func timeline(for configuration:Options,in context:Context) async ->Timeline<Entry> {
         let now = Date()
         if configuration.mode == .weather {
-            let summary = await Forecast.summary(configuration.city.index)
-            let entry = Entry(date:now,options:configuration,weather:summary)
-            return Timeline(entries:[entry],policy:.after(min(now.addingTimeInterval(3600),Day(Day(now).id+1).date)))
+            let sky = await Forecast.sky(configuration.city.index)
+            let entry = Entry(date:now,options:configuration,sky:sky)
+            return Timeline(entries:[entry],policy:.after(min(now.addingTimeInterval(sky == nil ? 900 : 3600),Day(Day(now).id+1).date)))
+        }
+        if configuration.mode == .hours {
+            return Timeline(entries:hourTicks(now).map{Entry(date:$0,options:configuration)},policy:.atEnd)
         }
         let entries = (0..<14).map{Entry(date:$0==0 ? now : Day(Day(now).id+$0).date,options:configuration)}
         return Timeline(entries:entries,policy:.atEnd)
@@ -107,18 +125,19 @@ struct Face:View {
             Button(intent:FlipMonth(1)){Image(systemName:"chevron.right").frame(width:34,height:28)}
         }.buttonStyle(.plain).font(.system(size:family == .systemLarge ? 19 : 15,weight:.bold,design:.rounded)))
     }
+    var hour:Int {vn.component(.hour,from:entry.date)}
     var card:WidgetCard {
         let o = entry.options
         return WidgetCard(kind:kind,x:x,family:family,theme:o.appearance.index(o.painting),landscape:o.backdrop.art(x),serif:o.serif,
                           target:o.eventDate.map{Day($0)},event:o.eventName ?? "Sự kiện",location:cities[o.city.index],
-                          forecast:entry.weather,navigation:kind == .month ? titleBar : nil,today:Day(entry.date),
+                          sky:entry.sky,hour:hour,navigation:kind == .month ? titleBar : nil,today:Day(entry.date),
                           mono:rendering != .fullColor || !showsBackground)
     }
     var body:some View {
         Group {
             switch family {
             case .accessoryInline,.accessoryCircular,.accessoryRectangular:
-                LockMini(x:x,kind:kind,family:family,target:entry.options.eventDate.map{Day($0)},event:entry.options.eventName ?? "",weather:entry.weather)
+                LockMini(x:x,kind:kind,family:family,target:entry.options.eventDate.map{Day($0)},event:entry.options.eventName ?? "",sky:entry.sky,hour:hour)
                     .containerBackground(.clear,for:.widget)
             default:
                 let tile = card
@@ -137,45 +156,34 @@ struct VietWidget:Widget {
 }
 struct FestivalEntry:TimelineEntry {let date:Date}
 struct FestivalProvider:TimelineProvider {
+    var hourly = false
     func placeholder(in context:Context)->FestivalEntry { FestivalEntry(date:Date()) }
     func getSnapshot(in context:Context,completion:@escaping(FestivalEntry)->Void){completion(FestivalEntry(date:Date()))}
     func getTimeline(in context:Context,completion:@escaping(Timeline<FestivalEntry>)->Void){
         let now = Date()
-        let entries = (0..<14).map{FestivalEntry(date:$0==0 ? now : Day(Day(now).id+$0).date)}
+        let entries = hourly ? hourTicks(now).map{FestivalEntry(date:$0)} : (0..<14).map{FestivalEntry(date:$0==0 ? now : Day(Day(now).id+$0).date)}
         completion(Timeline(entries:entries,policy:.atEnd))
     }
 }
 struct NextFestival:View {
     let x:Day
-    var next:Day { (x.id...x.id+35).map{Day($0)}.first{$0.festival != nil} ?? x }
     var body:some View {
-        let a = next
-        HStack(spacing:7) {
-            VStack(spacing:0) {
-                Image(systemName:"sparkles").font(.caption2.bold())
-                Text(String(a.d)).font(.system(size:22,weight:.bold,design:.serif))
-                Text("TH. \(a.m)").font(.system(size:9,weight:.heavy))
-            }.frame(width:41,height:48).overlay(RoundedRectangle(cornerRadius:10).strokeBorder(lineWidth:1.2))
-            VStack(alignment:.leading,spacing:1) {
-                Text(x.term.uppercased()).font(.system(size:10,weight:.bold)).tracking(0.45)
-                Text(a.holiday.components(separatedBy:" · ").first ?? a.holiday).font(.system(size:15,weight:.bold))
-                Text(a.id==x.id ? "Hôm nay" : "Còn \(a.id-x.id) ngày").font(.caption)
-            }
-        }.lineLimit(1).frame(maxWidth:.infinity,alignment:.leading)
-        .containerBackground(.clear,for:.widget)
-        .widgetURL(URL(string:"viepn://date/\(a.id)"))
+        let strip = FestivalStrip(x:x)
+        strip.containerBackground(.clear,for:.widget)
+            .widgetURL(URL(string:"viepn://date/\(strip.rows.first?.day.id ?? x.id)"))
     }
 }
 struct FestivalWidget:Widget {
     var body:some WidgetConfiguration {
         StaticConfiguration(kind:"VietFestival",provider:FestivalProvider()){ NextFestival(x:Day($0.date)) }
             .configurationDisplayName("Tiết khí & ngày lễ")
-            .description("Đặt bên cạnh Lịch Việt dưới đồng hồ để xem ngày lễ tiếp theo.")
+            .description("Ba ngày lễ hoặc tiết khí sắp tới, đặt dưới đồng hồ.")
             .supportedFamilies([.accessoryRectangular])
     }
 }
 @main struct VieWidgets:WidgetBundle {
     var body:some Widget {VietWidget()
+        PlanWidget()
         FestivalWidget()
         TaskLauncher()
         AppointmentLauncher()
@@ -186,7 +194,7 @@ struct FestivalWidget:Widget {
         ExtraCorners().body}
 }
 struct ExtraCorners:WidgetBundle {
-    var body:some Widget {HoursDeskWidget();PersonalCorner();IslandClock();PetLiveWidget();PetDeskWidget();DeskCollection().body;AtelierWidgets().body}
+    var body:some Widget {HoursDeskWidget();PersonalCorner();IslandClock();PetLiveWidget();PetDeskWidget();DeskCollection().body;AtelierWidgets().body;QuickControls().body}
 }
 
 struct TaskLauncher:Widget {

@@ -41,7 +41,8 @@ struct WidgetCard:View {
     var target:Day?
     var event = "Sự kiện"
     var location = ""
-    var forecast:String?
+    var sky:SkyNow?
+    var hour=9
     var navigation:AnyView?
     var today:Day = .today
     var mono = false
@@ -54,7 +55,15 @@ struct WidgetCard:View {
     var ink:Color {Color(red:0.02,green:0.12,blue:0.14)}
     var paper:Color {Color(red:1,green:0.976,blue:0.90)}
     var design:Font.Design {serif ? .serif : .rounded}
-    var moon:Day { (0...16).map{Day(x.id+$0)}.first{$0.ld==1 || $0.ld==15} ?? x }
+    var moon:Day {x.nextMoon}
+    private var chi:Int {Day.chi(hour)}
+    private var night:Bool {SkyWords.night(hour)}
+    private var daylight:[Color] {
+        let wet=(sky?.code ?? 0)>=45
+        if night {return [Color(red:0.09,green:0.13,blue:0.33),Color(red:0.27,green:0.31,blue:0.53)]}
+        if wet {return [Color(red:0.23,green:0.35,blue:0.45),Color(red:0.42,green:0.54,blue:0.61)]}
+        return [Color(red:0.09,green:0.38,blue:0.62),Color(red:0.36,green:0.61,blue:0.74)]
+    }
     var festival:String { x.holiday.isEmpty ? x.term : x.holiday }
     var beginning:Int {x.first-Day(x.first).week}
     var rows:Int {(x.count+Day(x.first).week+6)/7}
@@ -79,6 +88,9 @@ struct WidgetCard:View {
                 if light {
                     LinearGradient(colors:[paper,.white,paper],startPoint:.topLeading,endPoint:.bottomTrailing)
                     Image("WidgetVista").resizable().scaledToFit().opacity(kind == .month ? 0.10 : 0.26)
+                } else if theme == 0 && kind == .weather {
+                    LinearGradient(colors:daylight,startPoint:.top,endPoint:.bottom)
+                    Circle().fill(.white.opacity(night ? 0.05:0.10)).frame(width:h*1.1,height:h*1.1).offset(x:w*0.42,y:-h*0.52)
                 } else if theme == 0 {
                     let tet = kind == .tet
                     Image(tet ? "TetNight" : landscape).resizable().scaledToFill()
@@ -131,6 +143,8 @@ struct WidgetCard:View {
         switch kind {
         case .day,.lunar: dateFace(w,h)
         case .hours: hourFace(w,h)
+        case .moon: moonFace(w,h)
+        case .weather: skyFace(w,h)
         case .proverb:
             VStack(alignment:.leading,spacing:4) {
                 HStack {
@@ -191,7 +205,7 @@ struct WidgetCard:View {
             let d = Day(x.id+x.tet)
             return ("TẾT "+d.yearName.uppercased(),x.tet == 0 ? "Mừng xuân" : "\(x.tet) ngày","Mùng một Tết",d.label)
         case .weather:
-            return (location.uppercased(),forecast ?? "Chưa có dữ liệu",x.label+" · "+x.term,"Open-Meteo")
+            return (location.uppercased(),sky.map{"\($0.temp)°"} ?? "Chưa có dữ liệu",x.label+" · "+x.term,"Open-Meteo")
         default:
             return ("ĐẾM NGƯỢC",target.map { distance($0) } ?? "Chọn ngày",event,target?.label ?? "Sửa widget để đặt ngày")
         }
@@ -230,25 +244,118 @@ struct WidgetCard:View {
         }.frame(width:w,height:h)
     }
     func hourFace(_ w:CGFloat,_ h:CGFloat)->some View {
-        VStack(spacing:0) {
+        let live=x.id==today.id
+        let next=x.luckyAfter(hour)
+        let current=live && x.hours.contains(chi)
+        let focus=live ? (current ? chi:(next.tomorrow ? -1:next.chi)) : -1
+        let status=current ? "Đang giờ \(animals[chi])":"Kế tiếp: \(animals[next.chi]), \((next.chi*2+23)%24) giờ"
+        return VStack(spacing:0) {
             HStack {
                 Text("GIỜ HOÀNG ĐẠO").tracking(0.6).foregroundStyle(gold)
-                if !small {Spacer();Text(x.name+" · "+x.label)}
+                if !small {Spacer();Text(live ? status:x.name+" · "+x.label)}
             }.font(.system(size:h*0.089,weight:.bold))
             Spacer(minLength:0)
             ForEach(0..<(small ? 2 : 1),id:\.self) { r in
                 HStack(spacing:0) {
                     ForEach(0..<(small ? 3 : 6),id:\.self) { c in
                         let i = x.hours[r*3+c]
+                        let past=live && focus>=0 && i<focus
                         VStack(spacing:2) {
-                            PrintMark(zodiacArt[i],small ? h*0.235 : min(w*0.145,h*0.40))
+                            PrintMark(zodiacArt[i],small ? h*0.235 : min(w*0.138,h*0.38))
                             if !small {Text(animals[i]).font(.system(size:h*0.10,weight:.bold))}
-                            Text("\((i*2+23)%24)–\(i*2+1)h").font(.system(size:h*(small ? 0.081 : 0.087),weight:.medium,design:.rounded))
-                        }.frame(maxWidth:.infinity)
+                            Text(Day.span(i)).font(.system(size:h*(small ? 0.081 : 0.087),weight:i==focus ? .bold:.medium,design:.rounded))
+                        }.frame(maxWidth:.infinity,maxHeight:.infinity)
+                        .background {
+                            if i==focus {
+                                RoundedRectangle(cornerRadius:h*0.09,style:.continuous).fill(gold.opacity(0.16))
+                                    .overlay {RoundedRectangle(cornerRadius:h*0.09,style:.continuous).strokeBorder(gold.opacity(0.9),lineWidth:1.2)}
+                            }
+                        }.opacity(past ? 0.5:1)
                     }
-                }.frame(height:h*(small ? 0.41 : 0.76))
+                }.frame(height:h*(small ? 0.42 : 0.79))
             }
         }.frame(width:w,height:h)
+    }
+    private var moonWait:String {moon.id==x.id ? "Hôm nay":"\(moon.id-x.id) ngày nữa"}
+    private var moonGoal:String {moon.ld==1 ? "Mùng một":"Ngày rằm"}
+    private func orb(_ day:Day,_ size:CGFloat)->some View {
+        MoonFace(phase:day.phase,size:size,dim:0.13).foregroundStyle(mono ? Color.primary:(light ? gold:Sheen.moon))
+    }
+    @ViewBuilder func moonFace(_ w:CGFloat,_ h:CGFloat)->some View {
+        if small {
+            VStack(spacing:0) {
+                Spacer(minLength:0)
+                orb(x,h*0.50).padding(h*0.05).background {Circle().fill(base.opacity(0.06))}
+                Spacer(minLength:0)
+                Text(x.moonName).font(.system(size:h*0.115,weight:.bold,design:design))
+                Text(moon.id==x.id ? moonGoal+" hôm nay":moonGoal+" sau \(moon.id-x.id) ngày").font(.system(size:h*0.09,weight:.medium)).foregroundStyle(secondary).padding(.top,h*0.02)
+            }.frame(width:w,height:h)
+        } else {
+            VStack(spacing:0) {
+                HStack(spacing:h*0.11) {
+                    orb(x,h*0.46)
+                    VStack(alignment:.leading,spacing:h*0.018) {
+                        Text("ÂM LỊCH \(x.lunar)".uppercased()).tracking(0.6).font(.system(size:h*0.085,weight:.bold)).foregroundStyle(gold)
+                        Text(x.moonName).font(.system(size:h*0.165,weight:.bold,design:design)).widgetAccentable()
+                        Text(moonGoal+" \(moon.d)/\(moon.m) · "+moonWait).font(.system(size:h*0.098,weight:.medium)).foregroundStyle(secondary)
+                    }
+                    Spacer(minLength:0)
+                }
+                Spacer(minLength:h*0.05)
+                HStack(spacing:0) {
+                    ForEach(1..<8,id:\.self) {i in
+                        let d=Day(x.id+i)
+                        VStack(spacing:h*0.03) {
+                            orb(d,h*0.17)
+                            Text(d.ld==1 ? d.lunar:String(d.ld)).font(.system(size:h*0.088,weight:.bold,design:.rounded)).foregroundStyle(d.id==moon.id ? gold:secondary)
+                        }.frame(maxWidth:.infinity)
+                    }
+                }
+            }.frame(width:w,height:h)
+        }
+    }
+    @ViewBuilder func skyFace(_ w:CGFloat,_ h:CGFloat)->some View {
+        if let sky {
+            VStack(alignment:.leading,spacing:0) {
+                HStack(alignment:.top,spacing:0) {
+                    VStack(alignment:.leading,spacing:0) {
+                        Text(sky.place).font(.system(size:h*0.105,weight:.bold))
+                        Text("\(sky.temp)°").font(.system(size:h*(small ? 0.32:0.34),weight:.semibold,design:.rounded)).widgetAccentable()
+                    }
+                    Spacer(minLength:0)
+                    if small {weatherMark(sky.symbol,h*0.17)}
+                    else {
+                        VStack(alignment:.trailing,spacing:h*0.025) {
+                            weatherMark(sky.symbol,h*0.20)
+                            Text(sky.words).font(.system(size:h*0.10,weight:.bold))
+                            Text("Ẩm \(sky.humidity)%").font(.system(size:h*0.09,weight:.medium)).foregroundStyle(secondary)
+                        }
+                    }
+                }
+                Text(small ? "\(sky.words) · \(sky.low)° đến \(sky.high)°":"\(sky.low)° đến \(sky.high)° · Cập nhật \(sky.clock)").font(.system(size:h*0.092,weight:.semibold)).foregroundStyle(secondary)
+                Spacer(minLength:h*0.03)
+                HStack(spacing:0) {
+                    ForEach(Array(sky.hours.prefix(small ? 4:5).enumerated()),id:\.offset) {_,item in
+                        VStack(spacing:h*0.012) {
+                            Text("\(item.hour)h").font(.system(size:h*0.08,weight:.semibold,design:.rounded)).foregroundStyle(secondary)
+                            if !small {weatherMark(SkyWords.symbol(item.code,night:SkyWords.night(item.hour)),h*0.105)}
+                            Text("\(item.temp)°").font(.system(size:h*0.10,weight:.bold,design:.rounded))
+                        }.frame(maxWidth:.infinity)
+                    }
+                }
+            }.frame(width:w,height:h)
+        } else {
+            VStack(alignment:.leading,spacing:h*0.03) {
+                Text(location.isEmpty ? "Thời tiết":location).font(.system(size:h*0.105,weight:.bold))
+                Spacer(minLength:0)
+                Image(systemName:"wifi.slash").font(.system(size:h*0.17,weight:.semibold))
+                Text("Chưa có thời tiết").font(.system(size:h*0.115,weight:.bold))
+                Text("Sẽ thử lại khi có mạng").font(.system(size:h*0.092)).foregroundStyle(secondary)
+            }.frame(width:w,height:h,alignment:.leading)
+        }
+    }
+    private func weatherMark(_ name:String,_ size:CGFloat)->some View {
+        Image(systemName:name).symbolRenderingMode(mono || light ? .hierarchical:.multicolor).font(.system(size:size)).frame(height:size*1.2)
     }
 
     func month(_ w:CGFloat,_ h:CGFloat)->some View {
@@ -333,88 +440,5 @@ struct WidgetCard:View {
             Spacer(minLength:1)
             Text(festival).font(.system(size:h*0.10,weight:.semibold))
         }.frame(width:w,height:h)
-    }
-}
-
-struct LockMini:View {
-    let x:Day
-    let kind:CardKind
-    let family:WidgetFamily
-    var target:Day?
-    var event = ""
-    var weather:String?
-    var moon:Day {(0...16).map{Day(x.id+$0)}.first{$0.ld==1 || $0.ld==15} ?? x}
-    var info:(String,String,String,String,String) {
-        switch kind {
-        case .lunar:return (String(x.ld),"T\(x.lm)"+(x.leap ? " N" : ""),x.name,"Th. "+x.monthName,x.yearName)
-        case .month,.week:return (String(x.d),"T\(x.m)",weekdays[x.week],"Âm "+x.lunar,x.term)
-        case .season:return (String(x.followingTerm.id-x.id),"NGÀY",x.term,x.followingTerm.term,"≈ "+x.followingTerm.crossing+" · \(x.followingTerm.d)/\(x.followingTerm.m)")
-        case .animal:return (animals[x.branch],"CHI",x.name,"Xung "+animals[(x.branch+6)%12],x.yearName)
-        case .moon:return (String(moon.id-x.id),"NGÀY",moon.ld == 1 ? "Mùng một" : "Ngày rằm",moon.label,"Âm "+moon.lunar)
-        case .tet:return (String(x.tet),"NGÀY","Tết "+Day(x.id+x.tet).yearName,Day(x.id+x.tet).label,x.tet == 0 ? "Chúc mừng năm mới" : "Đón xuân")
-        case .target:return (target.map{String(abs($0.id-x.id))} ?? "–","NGÀY",event.isEmpty ? "Sự kiện" : event,target?.label ?? "Chọn ngày",target.map{$0.id < x.id ? "Đã qua" : ($0.id == x.id ? "Hôm nay" : "Sắp tới")} ?? "Sửa widget")
-        case .weather:return (String(x.d),"T\(x.m)",weather ?? "Thời tiết",x.term,"Open-Meteo")
-        case .hours:return ("6","GIỜ","Giờ tốt",x.name,x.lunar)
-        case .proverb:return (String(x.d),"T\(x.m)","Lời xưa",proverbs[(x.id+70000)%proverbs.count],x.name)
-        default:return (String(x.ld),"T\(x.lm)"+(x.leap ? " N" : ""),weekdays[x.week],x.name,x.yearName)
-        }
-    }
-    var body:some View {
-        let (value,unit,title,detail,tail) = info
-        Group {
-            switch family {
-            case .accessoryInline:
-                if kind == .hours { Text("Giờ tốt · "+x.hourNames) }
-                else if kind == .day || kind == .lunar { Text("Âm "+x.lunar+"  ·  "+x.name) }
-                else if kind == .season {Text(x.term+" → "+detail+" · "+value+" ngày")}
-                else {Text(title+" · "+detail)}
-            case .accessoryCircular:
-                ZStack {
-                    Circle().strokeBorder(.primary.opacity(0.25),lineWidth:2)
-                    Circle().trim(from:0,to:progress).stroke(style:StrokeStyle(lineWidth:2.5,lineCap:.round))
-                        .rotationEffect(.degrees(-90)).padding(1.5)
-                    VStack(spacing:0) {
-                        Text(value).font(.system(size:value.count > 2 ? 16 : 20,weight:.bold,design:.rounded))
-                        Text(unit).font(.system(size:9,weight:.heavy))
-                    }.padding(5)
-                }.widgetLabel {Text(title)}
-            default:
-                HStack(spacing:7) {
-                    VStack(spacing:0) {
-                        HStack(spacing:16) {
-                            Capsule().frame(width:3,height:7)
-                            Capsule().frame(width:3,height:7)
-                        }
-                        Rectangle().frame(height:1)
-                        Text(value).font(.system(size:value.count > 2 ? 17 : 22,weight:.bold,design:.serif)).frame(width:35)
-                        Text(unit).font(.system(size:9,weight:.heavy)).tracking(0.4)
-                    }.padding(.bottom,4).frame(width:43)
-                    .overlay(RoundedRectangle(cornerRadius:8).strokeBorder(lineWidth:1.25).padding(.top,3))
-                    VStack(alignment:.leading,spacing:1) {
-                        if kind == .hours {
-                            ForEach(0..<3,id:\.self) { row in
-                                Text(x.hours[(row*2)...(row*2+1)].map{animals[$0]+" \(($0*2+23)%24)–\($0*2+1)"}.joined(separator:"  ")).font(.caption.bold())
-                            }
-                        } else {
-                            Text(title).font(.system(size:15,weight:.bold,design:.rounded))
-                            Text(detail).font(.system(size:12,weight:.semibold)).lineLimit(kind == .proverb ? 2 : 1)
-                            if kind != .proverb {Text(tail).font(.system(size:11,weight:.medium)).opacity(0.84)}
-                        }
-                    }
-                }.frame(maxWidth:.infinity,alignment:.leading)
-            }
-        }.lineLimit(1).minimumScaleFactor(0.61)
-    }
-    var progress:Double {
-        switch kind {
-        case .season:return Double(x.id-x.termStart.id+1)/Double(x.followingTerm.id-x.termStart.id)
-        case .moon:return 1-Double(moon.id-x.id)/16
-        case .tet:return 1-Double(x.tet)/385
-        case .animal:return Double(x.branch+1)/12
-        case .month,.week:return Double(x.d)/Double(x.count)
-        case .target:return target.map{ 1-min(1,Double(abs($0.id-x.id))/365) } ?? 0
-        case .hours:return 1
-        default:return Double(x.ld)/Double(Almanac.shared.months[x.row+1][0]-x.month[0])
-        }
     }
 }

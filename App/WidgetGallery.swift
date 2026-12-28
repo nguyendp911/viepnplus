@@ -10,7 +10,7 @@ struct WidgetSample:View {
     var body:some View {
         let tile = WidgetCard(kind:kind,x:day,family:family,theme:theme,landscape:scene,
                               target:Day(day.id+12),event:"Sinh nhật mẹ",location:"Hà Nội",
-                              forecast:"24°C · Nắng nhẹ",navigation:kind == .month ? header : nil,today:day)
+                              sky:.sample(day.date.addingTimeInterval(33000)),navigation:kind == .month ? header : nil,today:day)
         tile.background {tile.canvas}
             .clipShape(RoundedRectangle(cornerRadius:23,style:.continuous))
             .shadow(color:.black.opacity(0.13),radius:5,y:3)
@@ -27,10 +27,41 @@ struct WidgetSample:View {
     }
 }
 
+/// The user's own calendar as it will look on the home and lock screen.
+private struct PlanShelf:View {
+    @State private var board:PlanBoard?
+    private var own:Bool {board?.rows.isEmpty == false}
+    private var shown:PlanBoard {own ? (board ?? .sample(Date())) : .sample(Date())}
+    private func card(_ family:WidgetFamily)->some View {
+        let tile=PlanCard(board:shown,now:Date(),family:family)
+        return tile.background {tile.canvas}.clipShape(RoundedRectangle(cornerRadius:23,style:.continuous))
+            .shadow(color:.black.opacity(0.13),radius:5,y:3).allowsHitTesting(false)
+    }
+    var body:some View {
+        VStack(alignment:.leading,spacing:16) {
+            card(.systemMedium).aspectRatio(2.13,contentMode:.fit)
+            Text(own ? "Chạm vòng tròn trên widget để đánh dấu xong. Lịch trong app cập nhật khi bạn mở lại.":"Đây là lịch minh họa. Khi bạn thêm lịch, widget sẽ hiện lịch của bạn.").font(.footnote).foregroundStyle(.secondary)
+            if PetHome.shared==nil {
+                Text("Bản cài hiện tại chưa kết nối App Group nên widget chưa đọc được lịch. Cần ký ứng dụng và tiện ích cùng nhóm.").font(.footnote).foregroundStyle(.orange)
+            }
+            AtelierPrivacy()
+            HStack(alignment:.top,spacing:13) {
+                card(.systemSmall).aspectRatio(1,contentMode:.fit).frame(maxWidth:.infinity)
+                VStack(spacing:13) {
+                    PlanMini(board:shown,now:Date(),family:.accessoryRectangular).frame(maxWidth:.infinity).frame(height:68)
+                    PlanMini(board:shown,now:Date(),family:.accessoryCircular).frame(width:62,height:62)
+                }.foregroundStyle(.white).padding(13).frame(maxWidth:.infinity,maxHeight:.infinity).background(pine.gradient,in:RoundedRectangle(cornerRadius:20))
+            }
+            card(.systemLarge).aspectRatio(0.96,contentMode:.fit)
+            Text("Để thêm, nhấn giữ màn hình chính hoặc màn hình khóa, chọn thêm tiện ích, tìm ViePN Plus rồi chọn Lịch & việc.").font(.footnote).foregroundStyle(.secondary)
+        }.onAppear {board=PlanStore.read()}
+    }
+}
+
 struct WidgetGallery:View {
     let day:Day
-    @State private var scenes=true
-    @State var kind:CardKind = .day
+    @State private var shelf=0
+    @State var kind:CardKind = .lunar
     @State var theme = 0
     @State var picture = 0
     let themes = ["Theo tranh","Giấy ngà","Sơn son","Trăng chàm","Ngọc bích"]
@@ -38,13 +69,16 @@ struct WidgetGallery:View {
     var body:some View {
         ScrollView {
             VStack(alignment:.leading,spacing:16) {
-                Picker("Bộ sưu tập",selection:$scenes) {
-                    Text("Bộ 3D").tag(true)
-                    Text("Cổ điển & khóa").tag(false)
+                Picker("Bộ sưu tập",selection:$shelf) {
+                    Text("Lịch & việc").tag(0)
+                    Text("Bộ 3D").tag(1)
+                    Text("Lịch & khóa").tag(2)
                 }.pickerStyle(.segmented)
-                if scenes {
-                    DeskGallery(day:day.safe)
-                } else { classic }
+                switch shelf {
+                case 0:PlanShelf()
+                case 1:DeskGallery(day:day.safe)
+                default:classic
+                }
             }.padding(.horizontal,17).padding(.bottom,24)
         }.paper().navigationTitle("Kho widget").navigationBarTitleDisplayMode(.inline)
     }
@@ -91,8 +125,8 @@ struct WidgetGallery:View {
                 }
                 Text("Màn hình khóa").font(titleFace(19))
                 HStack(spacing:16) {
-                    LockMini(x:day,kind:kind,family:.accessoryRectangular,target:Day(day.id+12),event:"Sinh nhật mẹ",weather:"24°C · Nắng nhẹ").frame(width:150,height:55)
-                    LockMini(x:day,kind:kind,family:.accessoryCircular,target:Day(day.id+12),event:"Sinh nhật mẹ",weather:"24°C · Nắng nhẹ").frame(width:54,height:54)
+                    LockMini(x:day,kind:kind,family:.accessoryRectangular,target:Day(day.id+12),event:"Sinh nhật mẹ",sky:.sample(day.date.addingTimeInterval(33000))).frame(width:172,height:72)
+                    LockMini(x:day,kind:kind,family:.accessoryCircular,target:Day(day.id+12),event:"Sinh nhật mẹ",sky:.sample(day.date.addingTimeInterval(33000))).frame(width:66,height:66)
                 }.foregroundStyle(.white).padding(13).frame(maxWidth:.infinity)
                     .background(pine.gradient,in:RoundedRectangle(cornerRadius:20))
                 Text("Cỡ lớn").font(titleFace(19))
@@ -109,6 +143,11 @@ struct WidgetGallery:View {
 struct WidgetProof:View {
     let day:Day
     let index:Int
+    private var morning:Date {day.date.addingTimeInterval(34860)}
+    private func plan(_ f:WidgetFamily,_ w:CGFloat,_ h:CGFloat)->some View {
+        let tile=PlanCard(board:.sample(morning),now:morning,family:f)
+        return tile.background {tile.canvas}.clipShape(RoundedRectangle(cornerRadius:23,style:.continuous)).frame(width:w,height:h)
+    }
     func pair(_ a:CardKind,_ b:CardKind,_ left:Int,_ right:Int)->some View {
         HStack(spacing:16) {
             tile(a,.systemSmall,left)
@@ -134,12 +173,37 @@ struct WidgetProof:View {
                 tile(.lunar,.systemLarge,1)
                 pair(.target,.weather,2,0)
                 tile(.proverb,.systemMedium,3)
+            } else if index == 10 {
+                HStack(alignment:.top,spacing:16) {
+                    VStack(spacing:16) {
+                        plan(.systemMedium,344,164)
+                        HStack(spacing:16) {
+                            plan(.systemSmall,164,164)
+                            tile(.moon,.systemSmall,3)
+                        }
+                        tile(.moon,.systemMedium,3)
+                        tile(.weather,.systemMedium,0)
+                    }
+                    VStack(spacing:16) {
+                        plan(.systemLarge,344,360)
+                        tile(.hours,.systemMedium,4)
+                        LiveCountdown(title:"Họp nhóm thiết kế",begin:Date(),end:Date().addingTimeInterval(2892),over:false)
+                            .background(LiveCountdown.base,in:RoundedRectangle(cornerRadius:23)).frame(width:344)
+                    }
+                }
             } else {
-                ForEach([CardKind.lunar,.day,.season,.animal,.moon,.hours,.tet,.week],id:\.self) { k in
-                    HStack(spacing:22) {
-                        LockMini(x:day,kind:k,family:.accessoryRectangular).frame(width:154,height:58)
-                        LockMini(x:day,kind:k,family:.accessoryCircular).frame(width:56,height:56)
-                    }.frame(width:344,height:72)
+                LazyVGrid(columns:[GridItem(.fixed(280)),GridItem(.fixed(280))],spacing:22) {
+                    ForEach(CardKind.allCases) { k in
+                        HStack(spacing:20) {
+                            LockMini(x:day,kind:k,family:.accessoryRectangular,target:Day(day.id+12),event:"Sinh nhật mẹ",sky:.sample(day.date.addingTimeInterval(33000))).frame(width:172,height:72)
+                            LockMini(x:day,kind:k,family:.accessoryCircular,target:Day(day.id+12),event:"Sinh nhật mẹ",sky:.sample(day.date.addingTimeInterval(33000))).frame(width:66,height:66)
+                        }
+                    }
+                    PlanMini(board:.sample(morning),now:morning,family:.accessoryRectangular).frame(width:172,height:72)
+                    HStack(spacing:20) {
+                        FestivalStrip(x:day).frame(width:172,height:72)
+                        PlanMini(board:.sample(morning),now:morning,family:.accessoryCircular).frame(width:66,height:66)
+                    }
                 }.foregroundStyle(.white)
             }
         }.padding(18).background(index == 3 ? pine : Color(red:0.945,green:0.926,blue:0.875))
@@ -151,9 +215,9 @@ struct WidgetProof:View {
     for name in AtelierStyle.art + (0..<9).map({"Folk"+String($0)}) + ["AtGift","AtBloom","AtSand"] {
         precondition(UIImage(named:name) != nil,"Missing "+name)
     }
-    for i in 0..<10 {
+    for i in 0..<11 {
         autoreleasepool {
-            let sample=i<4 ? AnyView(WidgetProof(day:.today,index:i)) : i<7 ? AnyView(DeskSheet(index:i,day:.today)) : AnyView(AtelierProof(sheet:i))
+            let sample=i<4 || i==10 ? AnyView(WidgetProof(day:.today,index:i)) : i<7 ? AnyView(DeskSheet(index:i,day:.today)) : AnyView(AtelierProof(sheet:i))
             let renderer = ImageRenderer(content:sample.environment(\.locale,Locale(identifier:"vi_VN")))
             renderer.scale = 2
             let out = URL.documentsDirectory.appendingPathComponent("Widget-\(i).png")

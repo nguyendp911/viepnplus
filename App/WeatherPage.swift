@@ -46,33 +46,8 @@ struct WeekSky:Codable {
         }
     }
     func sun(_ list:[String?])->String {list.first.flatMap{$0}.map{String($0.suffix(5))} ?? "–"}
-    static func words(_ code:Int)->String {
-        switch code {
-        case 0:return "Trời quang"
-        case 1,2:return "Ít mây"
-        case 3:return "Nhiều mây"
-        case 45...48:return "Sương mù"
-        case 51...57:return "Mưa phùn"
-        case 61...63:return "Mưa"
-        case 65...67:return "Mưa to"
-        case 71...77,85,86:return "Có tuyết"
-        case 80...82:return "Mưa rào"
-        case 95...99:return "Dông"
-        default:return "Nhiều mây"
-        }
-    }
-    static func symbol(_ code:Int)->String {
-        switch code {
-        case 0:return "sun.max.fill"
-        case 1,2:return "cloud.sun.fill"
-        case 45...48:return "cloud.fog.fill"
-        case 51...57:return "cloud.drizzle.fill"
-        case 61...67,80...82:return "cloud.rain.fill"
-        case 71...77,85,86:return "cloud.snow.fill"
-        case 95...99:return "cloud.bolt.rain.fill"
-        default:return "cloud.fill"
-        }
-    }
+    static func words(_ code:Int)->String {SkyWords.words(code)}
+    static func symbol(_ code:Int)->String {SkyWords.symbol(code)}
     static func address(_ p:WeatherPlace)->URL? {
         let spot=String(format:"latitude=%.2f&longitude=%.2f",locale:Locale(identifier:"en_US_POSIX"),p.latitude,p.longitude)
         let now="temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m"

@@ -6,22 +6,44 @@ import AppIntents
 struct IslandClock:Widget {
     var body:some WidgetConfiguration {
         ActivityConfiguration(for:CountdownAttributes.self) { c in
-            HStack {
-                Image(systemName:"bell.fill")
-                Text(c.attributes.title).lineLimit(1)
-                Spacer()
-                Text(timerInterval:c.attributes.begin...c.state.end,countsDown:true).monospacedDigit().frame(width:100)
-            }.padding(18).activityBackgroundTint(.black).foregroundStyle(.white)
+            LiveCountdown(title:c.attributes.title,begin:c.attributes.begin,end:c.state.end,over:c.isStale || c.state.end<=Date())
+                .activityBackgroundTint(LiveCountdown.base).activitySystemActionForegroundColor(.white)
+                .widgetURL(URL(string:"viepn://agenda/list"))
         } dynamicIsland: { c in
-            DynamicIsland {
-                DynamicIslandExpandedRegion(.leading){ Image(systemName:"bell.fill").foregroundStyle(.yellow) }
-                DynamicIslandExpandedRegion(.center){Text(c.attributes.title).lineLimit(1)}
-                DynamicIslandExpandedRegion(.bottom){
-                    Text(timerInterval:c.attributes.begin...c.state.end,countsDown:true).font(.title.monospacedDigit())
+            let begin=c.attributes.begin,end=max(begin,c.state.end)
+            let over=c.isStale || end<=Date()
+            return DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) {
+                    Image(systemName:over ? "bell.badge.fill":"calendar.badge.clock").font(.title2).foregroundStyle(Sheen.gold).padding(.leading,4)
                 }
-            } compactLeading:{Image(systemName:"bell.fill")}
-            compactTrailing:{Text(timerInterval:c.attributes.begin...c.state.end,countsDown:true).monospacedDigit().frame(width:68)}
-            minimal:{Image(systemName:"calendar")}
+                DynamicIslandExpandedRegion(.center) {
+                    Text(c.attributes.title).font(.headline).lineLimit(1)
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    Text(end,style:.time).font(.subheadline.bold()).foregroundStyle(.secondary).padding(.trailing,4)
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    VStack(spacing:8) {
+                        if over {Text("Đến giờ").font(.system(size:30,weight:.bold,design:.rounded)).foregroundStyle(Sheen.gold)}
+                        else {
+                            Text(timerInterval:begin...end,countsDown:true).font(.system(size:34,weight:.bold,design:.rounded)).monospacedDigit()
+                                .multilineTextAlignment(.center).foregroundStyle(Sheen.gold)
+                        }
+                        LiveBar(begin:begin,end:end,over:over).frame(height:6)
+                    }.padding(.horizontal,6)
+                }
+            } compactLeading: {
+                Image(systemName:"calendar.badge.clock").foregroundStyle(Sheen.gold)
+            } compactTrailing: {
+                if over {Text("Đến giờ").font(.caption2.bold()).foregroundStyle(Sheen.gold)}
+                else {Text(timerInterval:begin...end,countsDown:true).font(.caption.bold()).monospacedDigit().multilineTextAlignment(.trailing).frame(width:60).foregroundStyle(Sheen.gold)}
+            } minimal: {
+                if over {Image(systemName:"bell.badge.fill").foregroundStyle(Sheen.gold)}
+                else {
+                    ProgressView(timerInterval:begin...end,countsDown:false) {EmptyView()} currentValueLabel: {Image(systemName:"calendar").font(.caption2)}
+                        .progressViewStyle(.circular).tint(Sheen.gold)
+                }
+            }.keylineTint(Sheen.gold).widgetURL(URL(string:"viepn://agenda/list"))
         }
     }
 }
