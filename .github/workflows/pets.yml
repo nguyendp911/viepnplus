@@ -2,6 +2,9 @@ name: Pets quick look
 on:
   push:
     branches: [claude/project-thread-sdphmm]
+concurrency:
+  group: pets
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
