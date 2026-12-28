@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 python3 Tests/generate.py
-swiftc -O Shared/Day.swift Shared/DeskModel.swift Shared/AtelierModel.swift Shared/Planning.swift App/PremiumLogic.swift App/KinGraph.swift App/TreeCare.swift App/KoreanPhrases.swift App/PawMotion.swift Shared/PetModel.swift Tests/main.swift -o /tmp/viepn-tests
+swiftc -O Shared/Day.swift Shared/DeskModel.swift Shared/AtelierModel.swift Shared/Planning.swift App/PremiumLogic.swift App/KinGraph.swift App/TreeCare.swift App/KoreanPhrases.swift App/PawMotion.swift Shared/PetModel.swift App/OfferingLogic.swift App/BackupPack.swift App/FilmMusic.swift Tests/main.swift -o /tmp/viepn-tests
 /tmp/viepn-tests
 sips -z 1024 1024 Icon.png --out App/Assets.xcassets/AppIcon.appiconset/Icon.png
 swift Tests/Artwork.swift
@@ -14,6 +14,7 @@ for art in TetNight WidgetVista; do
   sips -Z 1050 "Shared/Art.xcassets/$art.imageset/vista.png" >/dev/null
 done
 xcodegen generate
+if [ "${1:-}" = prepare ]; then exit 0; fi
 xcodebuild -quiet -project ViePNPlus.xcodeproj -scheme ViePNPlus -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
 mkdir -p Payload
 ditto build/Build/Products/Release-iphoneos/ViePNPlus.app Payload/ViePNPlus.app

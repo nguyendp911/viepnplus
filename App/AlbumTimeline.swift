@@ -244,9 +244,9 @@ private struct MemoryBranch:View {
         let d=Day(item.day)
         return VStack(alignment:left ? .leading:.trailing,spacing:5) {
             Text(weekdays[d.week]).font(.caption.bold()).foregroundStyle(.secondary)
-            Text("\(d.d) tháng \(d.m)").font(.system(.title3,design:.serif).bold()).foregroundStyle(pine)
+            Text("\(d.d) tháng \(d.m)").font(.system(.title3,design:.serif).bold()).foregroundStyle(jadeText)
             if !item.caption.isEmpty {Text(item.caption).font(.subheadline).lineLimit(3)}
-            if count>1 {Label(expanded ? "Thu gọn":"Xem cả ngày",systemImage:expanded ? "chevron.up":"chevron.down").font(.caption.bold()).foregroundStyle(pine)}
+            if count>1 {Label(expanded ? "Thu gọn":"Xem cả ngày",systemImage:expanded ? "chevron.up":"chevron.down").font(.caption.bold()).foregroundStyle(jadeText)}
 
             if item.favorite {Image(systemName:"heart.fill").foregroundStyle(vermilion)}
         }.multilineTextAlignment(left ? .leading:.trailing).frame(maxWidth:.infinity,alignment:left ? .leading:.trailing)

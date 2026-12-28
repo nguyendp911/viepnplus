@@ -76,8 +76,14 @@ struct DeviceSafety:View {
     @State private var consent=false
     var body:some View {
         Form {
-            Section("Face ID và mật mã máy") {
-                Button(lock ? "Tắt khóa ứng dụng":"Bật khóa ứng dụng"){
+            ToolHero("WorldLotus",lock ? "Đang được khóa":"Riêng tư trên máy bạn",sync ? "Lịch đồng bộ qua iCloud cá nhân.":"Dữ liệu chỉ nằm trên máy này."){
+                HStack(spacing:9) {
+                    FigureTile(value:lock ? "Bật":"Tắt",caption:"Khóa ứng dụng",icon:lock ? "lock.fill":"lock.open.fill")
+                    FigureTile(value:sync ? "Bật":"Tắt",caption:"iCloud",icon:sync ? "checkmark.icloud.fill":"icloud.slash.fill")
+                }
+            }.bareRow()
+            Section {
+                Button(lock ? "Tắt khóa ứng dụng":"Bật khóa ứng dụng",systemImage:"faceid"){
                     busy=true
                     Task {
                         defer{busy=false}
@@ -92,21 +98,20 @@ struct DeviceSafety:View {
                             status=lock ? "Đã bật khóa khi rời ứng dụng.":"Đã tắt khóa."
                         }catch{status="Chưa xác thực được. Hãy kiểm tra mật mã thiết bị."}
                     }
-                }.disabled(busy)
-                Text("Khóa cả ứng dụng, kể cả album, lịch và gia phả. Khi bật sẽ ẩn tên thông báo và ngắt chia sẻ tên, ảnh của bộ widget cá nhân. Hãy gỡ các widget ảnh riêng đã cấu hình độc lập nếu cần.").font(.footnote)
-                if !status.isEmpty {Text(status)}
-            }
-            Section("Lịch và Kế hoạch trên iCloud"){
+                }.buttonStyle(SolidAction()).disabled(busy).bareRow(10)
+                if !status.isEmpty {Notice(status).bareRow().padding(.top,8)}
+            } header:{PartTitle("Face ID và mật mã máy")} footer:{Text("Khóa cả album, lịch và gia phả. Khi bật sẽ ẩn tên thông báo và ngắt chia sẻ tên, ảnh của bộ widget cá nhân. Nếu cần, hãy gỡ các widget ảnh riêng đã cấu hình độc lập.")}
+            Section {NavigationLink {FullBackup()} label:{ArtRow(art:"Backup",title:"Sao lưu toàn bộ",subtitle:"Một tệp gồm ảnh, thư, giọng nói, lịch và gia phả")}}
+            Section {
                 if sync {
-                    Button("Đồng bộ ngay"){Task{await book.cloudSync()}}.disabled(book.cloudBusy)
+                    Button("Đồng bộ ngay",systemImage:"arrow.triangle.2.circlepath"){Task{await book.cloudSync()}}.buttonStyle(SolidAction()).disabled(book.cloudBusy).bareRow(10)
                     Button("Dừng đồng bộ",role:.destructive){sync=false}
-                }else{Button("Kết nối iCloud"){consent=true}}
-                if book.cloudBusy {ProgressView()}
-                if !book.cloudStatus.isEmpty {Text(book.cloudStatus)}
-                Text("Đồng bộ khi mở ứng dụng và sau khi lưu lịch. Cần đăng nhập iCloud Drive và bản ký có quyền iCloud. Tắt đồng bộ không xóa tệp trên iCloud.").font(.footnote)
-                NavigationLink("Sao lưu thiết kế ra tệp"){PrivateVault()}
-            }
-        }.navigationTitle("Bảo mật và iCloud")
+                }else{Button("Kết nối iCloud",systemImage:"icloud.fill"){consent=true}.buttonStyle(SolidAction()).bareRow(10)}
+                if book.cloudBusy {HStack(spacing:10) {ProgressView();Text("Đang đồng bộ…").foregroundStyle(.secondary)}}
+                if !book.cloudStatus.isEmpty {Notice(book.cloudStatus).bareRow().padding(.top,8)}
+            } header:{PartTitle("Lịch và Kế hoạch trên iCloud")} footer:{Text("Đồng bộ khi mở ứng dụng và sau khi lưu lịch. Cần đăng nhập iCloud Drive và bản ký có quyền iCloud. Tắt đồng bộ không xóa tệp trên iCloud.")}
+            NavigationLink{PrivateVault()} label:{ArtRow(art:"Backup",title:"Sao lưu thiết kế ra tệp",subtitle:"Các mẫu trong Studio")}
+        }.paper().navigationTitle("Bảo mật và iCloud")
             .confirmationDialog("Đồng bộ lịch gồm ghi chú, khoản thu chi và ảnh đính kèm qua iCloud cá nhân? Thay đổi và xóa mới nhất sẽ được áp dụng trên các máy đã kết nối. Album, gia phả và bản ghi âm vẫn ở máy.",isPresented:$consent,titleVisibility:.visible) {
                 Button("Cho phép và đồng bộ"){sync=true;Task{await book.cloudSync()}}
             }

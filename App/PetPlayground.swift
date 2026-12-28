@@ -18,7 +18,7 @@ import SceneKit
     var current=0
     /// A touched part of the body, or 0 with the spot on the ground to run to.
     var touch:((Int,CGPoint,Bool)->Void)?
-    private var stroking=false
+    private var stroking=false,saving=false
     private var turn=0.0,turnPace=0.0,zoom=1.0,pinched=1.0,quiet=0.0
     init(kind:Int,island:Bool=false,look:AuraLook?=nil) {
         self.island=island
@@ -28,15 +28,21 @@ import SceneKit
     func attach(_ view:SCNView) {
         self.view=view
         let timer=CADisplayLink(target:self,selector:#selector(frame(_:)))
-        #if targetEnvironment(simulator)
-        // The simulator draws on the processor. A phone has the graphics chip to go twice as fast.
-        timer.preferredFramesPerSecond=15
-        #else
-        timer.preferredFrameRateRange=island ? CAFrameRateRange(minimum:24,maximum:30,preferred:30):CAFrameRateRange(minimum:30,maximum:60,preferred:60)
-        #endif
         timer.isPaused=true
         timer.add(to:.main,forMode:.common)
         link=timer
+        pace()
+    }
+    /// As smooth as the screen allows, and half of that when the phone is hot or low on power.
+    private func pace() {
+        saving=PowerSense.shared.saving
+        #if targetEnvironment(simulator)
+        // The simulator draws on the processor. A phone has the graphics chip to go much faster.
+        link?.preferredFramesPerSecond=15
+        #else
+        let rate=Float(PowerSense.shared.rate(island ? 30:60))
+        link?.preferredFrameRateRange=CAFrameRateRange(minimum:rate/2,maximum:rate,preferred:rate)
+        #endif
     }
     func detach() {
         link?.invalidate();link=nil
@@ -149,6 +155,7 @@ import SceneKit
     @objc private func frame(_ timer:CADisplayLink){
         guard let view=view else{timer.invalidate();return}
         guard view.window != nil,view.bounds.height>0 else{last=0;return}
+        if saving != PowerSense.shared.saving {pace()}
         let dt=last==0 ? 1/60.0:timer.timestamp-last
         last=timer.timestamp
         step(dt)

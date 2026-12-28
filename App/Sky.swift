@@ -42,9 +42,10 @@ struct Atmosphere:View {
     let weather:Int?
     let play:Bool
     @StateObject private var tilt = TiltModel()
+    @ObservedObject private var power=PowerSense.shared
     @AppStorage("tiltScene") private var useTilt = false
     var body:some View {
-        TimelineView(.animation(minimumInterval:1.0/20,paused:!play)){tick in
+        TimelineView(.animation(minimumInterval:1/Double(power.rate(20)),paused:!play)){tick in
             Canvas { ctx,size in
                 let t = play ? tick.date.timeIntervalSinceReferenceDate : 4
                 let w = Double(size.width),h = Double(size.height)
@@ -120,10 +121,10 @@ struct TearSheet:View {
             page(day).rotation3DEffect(.degrees(Double(offset)*0.16),axis:(x:0,y:1,z:0),anchor:offset<0 ? .leading : .trailing)
                 .overlay {if festive {FeatherFall()}}
                 .offset(x:offset).turnCalendar(day.id)
-                .overlay(alignment:.bottomTrailing){
-                    Image(systemName:"arrow.left.arrow.right").font(.caption.bold()).padding(7).background(.thinMaterial,in:Capsule()).padding(10).allowsHitTesting(false)
+                .overlay(alignment:.topLeading){
+                    Image(systemName:"arrow.left.arrow.right").font(.caption.bold()).padding(7).background(.thinMaterial,in:Capsule()).padding(.top,58).padding(.leading,14).allowsHitTesting(false)
                 }
-        }.clipped().contentShape(Rectangle())
+        }.clipShape(Rectangle().inset(by:-16)).contentShape(Rectangle())
         .simultaneousGesture(DragGesture(minimumDistance:12).onChanged{v in
             if !finishing && enabled && !reduced && abs(v.translation.width)>abs(v.translation.height)*1.5 {offset = v.translation.width}
         }.onEnded{v in

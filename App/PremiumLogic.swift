@@ -5,6 +5,7 @@ extension Reminder {
         (-1_000_000_000_000...1_000_000_000_000).contains(money ?? 0)
             && (0...1440).contains(leaveBefore ?? 0)
             && LifePlanner.areas.indices.contains(lifeArea ?? 0)
+            && Wallet.groups.indices.contains(spend ?? 0)
     }
 }
 
@@ -103,5 +104,31 @@ struct CloudChange:Codable,Equatable {
             byID[op.id]=op
         }
         return byID.values.sorted{$0.id.uuidString<$1.id.uuidString}
+    }
+}
+
+struct WalletLine:Identifiable {
+    let item:Reminder
+    let day:Int
+    var amount:Int {item.money ?? 0}
+    var id:String {item.id.uuidString+String(day)}
+}
+enum Wallet {
+    static let groups=["Khác","Nhà ở","Điện nước","Ăn uống","Đi lại","Học hành","Sức khỏe","Hiếu hỉ","Mua sắm"]
+    static let icons=["ellipsis","house.fill","bolt.fill","fork.knife","car.fill","book.fill","cross.case.fill","gift.fill","bag.fill"]
+    /// Every payment of the month, so that weekly and daily entries are counted each time.
+    static func month(_ events:[Reminder],of day:Day)->[WalletLine] {
+        let rows=events.filter{$0.money != nil}
+        return (day.first..<day.first+day.count).flatMap{id in rows.filter{$0.occurs(Day(id))}.map{WalletLine(item:$0,day:id)}}
+    }
+    static func spent(_ lines:[WalletLine])->Int {-lines.map(\.amount).filter{$0<0}.reduce(0,+)}
+    static func earned(_ lines:[WalletLine])->Int {lines.map(\.amount).filter{$0>0}.reduce(0,+)}
+    static func byGroup(_ lines:[WalletLine])->[(group:Int,total:Int)] {
+        var sum=[Int](repeating:0,count:groups.count)
+        for line in lines where line.amount<0 {
+            let g=line.item.spend ?? 0
+            sum[groups.indices.contains(g) ? g:0]-=line.amount
+        }
+        return sum.indices.filter{sum[$0]>0}.map{($0,sum[$0])}.sorted{$0.1>$1.1}
     }
 }

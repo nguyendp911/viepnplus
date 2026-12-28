@@ -51,8 +51,7 @@ final class PawAura {
         let dot=Self.glow(core)
         for _ in 0..<[0,5,8,12][look.level] {sparks.append(card(dot,0.25,0.25,5))}
         if look.level>=3 {
-            let fire=Self.flame(base,core)
-            for _ in 0..<9 {flames.append(card(fire,0.72,1.08,3))}
+            for _ in 0..<9 {flames.append(flameCard(1.10,1.65,3))}
         }
         if look.element==4 && look.level>=2 {
             for i in 0..<2 {bolts.append(card(Self.bolt(base,core,i),0.75,1.5,5))}
@@ -61,26 +60,28 @@ final class PawAura {
     /// The tail tip carries a small flame, like the lion mount.
     func light(tail:SCNNode) {
         guard look.visible,look.level>=2 else{return}
-        let n=card(Self.flame(look.base,look.core),0.52,0.78,4)
+        let n=flameCard(0.60,0.90,4)
         n.removeFromParentNode()
-        n.position=SCNVector3(0,0.42,-0.05)
+        n.position=SCNVector3(0,0.36,-0.05)
         n.isHidden=false
         tail.addChildNode(n)
         torch=n
     }
 
-    private func material(_ image:UIImage)->SCNMaterial {
+    private func material(_ image:UIImage,_ shine:Bool)->SCNMaterial {
         let m=SCNMaterial()
         m.diffuse.contents=image
         m.diffuse.mipFilter = .linear
         m.lightingModel = .constant
         m.writesToDepthBuffer=false
         m.isDoubleSided=true
+        // Light adds to what is behind it, so gold stays gold on a green stage.
+        if shine {m.blendMode = .add}
         return m
     }
     private func card(_ image:UIImage,_ w:CGFloat,_ h:CGFloat,_ order:Int)->SCNNode {
         let plane=SCNPlane(width:w,height:h)
-        plane.materials=[material(image)]
+        plane.materials=[material(image,true)]
         let n=SCNNode(geometry:plane)
         n.constraints=[SCNBillboardConstraint()]
         n.renderingOrder=order
@@ -88,9 +89,24 @@ final class PawAura {
         node.addChildNode(n)
         return n
     }
+    private func flameCard(_ w:CGFloat,_ h:CGFloat,_ order:Int)->SCNNode {
+        let n=card(Fire.sheet(look.element) ?? Self.glow(look.base),w,h,order)
+        turn(n,0)
+        return n
+    }
+    /// Shows one frame of the flame sheet, sixteen frames a second.
+    private func turn(_ n:SCNNode,_ clock:Double) {
+        let count=Fire.grid*Fire.grid
+        let frame=((Int(floor(clock*16))%count)+count)%count
+        let share=1/Float(Fire.grid)
+        var m=SCNMatrix4MakeScale(share,share,1)
+        m.m41=Float(frame%Fire.grid)*share
+        m.m42=Float(frame/Fire.grid)*share
+        n.geometry?.firstMaterial?.diffuse.contentsTransform=m
+    }
     private func flat(_ image:UIImage,_ side:CGFloat)->SCNNode {
         let plane=SCNPlane(width:side,height:side)
-        plane.materials=[material(image)]
+        plane.materials=[material(image,false)]
         let face=SCNNode(geometry:plane)
         face.eulerAngles=SCNVector3(-Float.pi/2,0,0)
         face.renderingOrder=1
@@ -108,25 +124,13 @@ final class PawAura {
         return UIGraphicsImageRenderer(size:CGSize(width:w,height:h),format:format).image{draw($0.cgContext)}
     }
     private static func blob(_ c:CGContext,_ color:UIColor,_ alpha:CGFloat,_ x:CGFloat,_ y:CGFloat,_ r:CGFloat) {
-        let colors=[color.withAlphaComponent(alpha).cgColor,color.withAlphaComponent(alpha*0.42).cgColor,color.withAlphaComponent(0).cgColor] as CFArray
-        guard let g=CGGradient(colorsSpace:CGColorSpaceCreateDeviceRGB(),colors:colors,locations:[0,0.42,1]) else{return}
+        let colors=[color.withAlphaComponent(alpha).cgColor,color.withAlphaComponent(alpha*0.30).cgColor,color.withAlphaComponent(alpha*0.07).cgColor,color.withAlphaComponent(0).cgColor] as CFArray
+        guard let g=CGGradient(colorsSpace:CGColorSpaceCreateDeviceRGB(),colors:colors,locations:[0,0.38,0.70,1]) else{return}
         let p=CGPoint(x:x,y:y)
         c.drawRadialGradient(g,startCenter:p,startRadius:0,endCenter:p,endRadius:r,options:[])
     }
     private static func glow(_ color:UIColor)->UIImage {
         canvas(128,128){blob($0,color,1,64,64,63)}
-    }
-    private static func flame(_ base:UIColor,_ core:UIColor)->UIImage {
-        canvas(128,192){c in
-            for i in 0..<16 {
-                let u=CGFloat(i)/15
-                blob(c,base,0.34,64+12*sin(u*4.6),142-u*118,46*pow(1-u,0.75)+4)
-            }
-            for i in 0..<10 {
-                let u=CGFloat(i)/9
-                blob(c,core,0.36,64+8*sin(u*3.4),150-u*70,24*pow(1-u,0.8)+3)
-            }
-        }
     }
     private static func circle(_ color:UIColor)->UIImage {
         canvas(256,256){c in
@@ -196,13 +200,12 @@ final class PawAura {
         let lift=1-0.45*min(1,y)
         let light:Double=(0.42+0.10*strong+0.10*breath)*calm*lift
         put(pool,x,0.025,z,light,0.78+0.08*strong+0.04*breath)
-        put(halo,x,1.25+y,z,(0.24+0.07*strong+0.07*breath)*calm)
+        put(halo,x,1.25+y,z,(0.40+0.09*strong+0.10*breath)*calm)
         put(ring,x,0.045,z,asleep ? 0:(0.80+0.14*breath)*lift)
         ring?.eulerAngles.y=Float(t*0.24)
         if let torch=torch {
             torch.opacity=CGFloat(asleep ? 0.35:0.92)
-            let s=Float(1+0.10*sin(t*9)+0.05*sin(t*14.3))
-            torch.scale=SCNVector3(1,s,1)
+            turn(torch,t)
         }
         let moving = !asleep && !still
         let u=p.landing/0.5
@@ -224,7 +227,8 @@ final class PawAura {
             let a:Double=Double.pi*(1+Double(i)/8)
             let swell:Double=sin(Double.pi*u)
             let px:Double=x+1.12*cos(a)+0.07*sin(t*3+a)
-            let py:Double=0.42+0.95*u+0.6*y
+            let py:Double=0.52+0.90*u+0.6*y
+            turn(n,t+Double(i)*0.37)
             put(n,px,py,z+0.75*sin(a),0.88*swell,0.72+0.42*swell)
         }
         for (i,n) in bolts.enumerated() {

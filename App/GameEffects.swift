@@ -22,10 +22,11 @@ struct EffectLayer:View {
     @AppStorage("motion") private var enabled=true
     @Environment(\.accessibilityReduceMotion) private var reduce
     @Environment(\.scenePhase) private var phase
+    @ObservedObject private var power=PowerSense.shared
     @State private var visible=false
     var body:some View {
         let moving=enabled && !reduce
-        TimelineView(.animation(minimumInterval:1.0/24.0,paused:!(moving && visible && phase == .active))){tick in
+        TimelineView(.animation(minimumInterval:1/Double(power.rate(24)),paused:!(moving && visible && phase == .active))){tick in
             Canvas {context,size in
                 let clock=tick.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy:3600)
                 draw(context,size,moving ? clock:1.7)
@@ -74,32 +75,16 @@ struct TetBlaze:View {
         let power=heat
         EffectLayer {c,size,t in
             let w=Double(size.width),h=Double(size.height)
-            let count=15
-            for i in 0..<count {
-                let u=Double(i)/Double(count-1)
-                // Lower flames under the text on the left, taller ones by the artwork.
-                let weight=0.38+0.62*u
-                let slow:Double=0.18*sin(t*4.1+Double(i)*1.9)
-                let fast:Double=0.08*sin(t*7.7+Double(i)*0.8)
-                let beat:Double=0.74+slow+fast
-                let tall=h*(0.16+0.44*power)*weight*beat
-                let x=w*u
-                for k in 0..<4 {
-                    let v=Double(k)/3
-                    let sway:Double=5*v*sin(t*3+Double(i)+v*2)
-                    let width:Double=(w/Double(count))*(1.15-0.75*v)
-                    let tone=k<2 ? blaze:ember
-                    let foot:Double=h+2-tall*v*0.8
-                    let reach:Double=tall*(0.42-0.14*v)+3
-                    let alpha:Double=(0.75-0.42*v)*(0.5+0.5*power)
-                    c.glow(tone,x+sway,foot,width,reach,alpha)
-                }
+            // Lower flames under the text on the left, taller ones by the artwork.
+            c.glow(ember,w*0.72,h,w*0.62,h*(0.45+0.45*power),0.50)
+            if let fire=Fire.bed(power:power,time:t) {
+                c.draw(Image(decorative:fire,scale:1).interpolation(.high),in:CGRect(x:-2,y:1,width:w+4,height:h))
             }
             for i in 0..<Int(6+16*power) {
                 let u=wrap(t*(0.16+0.02*Double(i%5))+Double(i)*0.618)
                 let lane:Double=0.30+0.68*wrap(Double(i)*0.381)
                 let x:Double=w*lane+9*sin(6*u+Double(i))
-                c.star(blaze,x,h*(1.02-1.05*u),1.2+2.4*(1-u),0.95*sin(Double.pi*u))
+                c.star(blaze,x,h*(1.02-1.05*u),1.8+3.2*(1-u),0.95*sin(Double.pi*u))
             }
             guard left<=7 else{return}
             for i in 0..<2 {
@@ -109,10 +94,10 @@ struct TetBlaze:View {
                 let cy:Double=h*(0.24+0.18*wrap(n*0.37))
                 for j in 0..<14 {
                     let a=Double(j)*2*Double.pi/14
-                    let r=36*(1-pow(1-u,3))
+                    let r=50*(1-pow(1-u,3))
                     let px:Double=cx+r*cos(a)
                     let py:Double=cy+r*sin(a)+12*u*u
-                    c.star(j%2==0 ? gilt:ember,px,py,2.6*(1-u)+0.4,1-u)
+                    c.star(j%2==0 ? gilt:ember,px,py,4.6*(1-u)+0.6,1-u)
                 }
             }
         }
@@ -136,7 +121,7 @@ struct FeatherFall:View {
             c.glow(gilt,w,h*0.5,w*0.16,h*0.5,0.34)
             for i in 0..<8 {
                 let u=wrap(t*(0.075+0.008*Double(i%3))+Double(i)*0.382)
-                let lane=0.035+0.15*wrap(Double(i)*0.618)
+                let lane=0.02+0.10*wrap(Double(i)*0.618)
                 let side=i%2==0 ? lane:1-lane
                 let swing=sin(2*Double.pi*u*1.5+Double(i))
                 let length=20+8*wrap(Double(i)*0.53)
@@ -214,24 +199,25 @@ struct ElfLeaves:View {
             for i in 0..<10 {
                 let a=t*(0.42+0.03*Double(i%4))+Double(i)*2.39996
                 let near=0.5+0.5*sin(a)
-                let ring=0.36+0.10*wrap(Double(i)*0.618)
+                let ring=0.38+0.10*wrap(Double(i)*0.618)
                 let x=w*(0.5+ring*cos(a))
                 let level:Double=0.18+0.60*wrap(Double(i)*0.382)+0.09*sin(a)
                 let y:Double=h*level+4*sin(t*1.7+Double(i))
-                let n=8+6*near
-                c.glow(elfin,x,y,n*0.95,n*0.95,0.20+0.32*near)
+                let n=12+8*near
+                c.glow(elfin,x,y,n*1.15,n*1.15,0.34+0.40*near)
                 var layer=c
-                layer.opacity=0.45+0.55*near
+                layer.opacity=0.62+0.38*near
                 layer.translateBy(x:x,y:y)
                 layer.rotate(by:.radians(a+0.9*sin(t*1.3+Double(i))))
                 layer.scaleBy(x:0.45+0.55*abs(cos(t*1.1+Double(i))),y:1)
                 let shape=Self.leaf(n)
-                layer.fill(shape,with:.linearGradient(Gradient(colors:[Color(red:0.86,green:1,blue:0.55),Color(red:0.22,green:0.70,blue:0.24)]),startPoint:CGPoint(x:0,y:-n/2),endPoint:CGPoint(x:0,y:n/2)))
+                layer.stroke(shape,with:.color(Color(red:0.10,green:0.45,blue:0.14).opacity(0.8)),lineWidth:1)
+                layer.fill(shape,with:.linearGradient(Gradient(colors:[Color(red:0.97,green:1,blue:0.62),Color(red:0.36,green:0.86,blue:0.18)]),startPoint:CGPoint(x:0,y:-n/2),endPoint:CGPoint(x:0,y:n/2)))
             }
             for i in 0..<7 {
                 let u=wrap(t*0.22+Double(i)*0.382)
                 let x:Double=w*(0.10+0.80*wrap(Double(i)*0.618))
-                c.star(elfin,x,h*(0.92-0.75*u),2.8,sin(Double.pi*u))
+                c.star(elfin,x,h*(0.92-0.75*u),4.2,sin(Double.pi*u))
             }
         }
     }
@@ -250,7 +236,7 @@ struct ArrowRain:View {
         for i in 0..<16 {
             let local=t-0.055*Double(i%8)-(i>7 ? 0.26:0)
             guard local>0 else{continue}
-            let tone=i%3==0 ? gilt:frost
+            let tone=i%3==0 ? Color(red:1,green:0.62,blue:0.10):Color(red:0.12,green:0.48,blue:1)
             let landX=w*(0.05+0.90*wrap(Double(i)*0.618))
             let landY=reach*(0.52+0.48*wrap(Double(i)*0.382))
             let lean=(wrap(Double(i)*0.271)-0.5)*0.55
