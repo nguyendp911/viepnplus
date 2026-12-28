@@ -126,6 +126,7 @@ private struct LeafPortrait:Identifiable {
     }
 }
 private struct TreeStage:UIViewRepresentable {
+    @ObservedObject var power=PowerSense.shared
     let prints:[LeafPortrait]
     let days:Int
     let flowers:Int
@@ -167,6 +168,7 @@ private struct TreeStage:UIViewRepresentable {
     func updateUIView(_ view:SCNView,context:Context) {
         let c=context.coordinator
         c.handler=open
+        view.preferredFramesPerSecond=power.rate(30)
         if c.key != reset || c.ids != prints.map(\.id) {
             c.key=reset
             c.ids=prints.map(\.id)

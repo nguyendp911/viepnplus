@@ -152,6 +152,7 @@ struct CycleSummary:View {
 
 struct LuckyClock:View {
     let day:Day
+    var previewHour:Int?=nil
     @Environment(\.dynamicTypeSize) private var type
     private func slot(_ h:Int,_ active:Bool)->some View {
         HStack(spacing:3) {
@@ -164,7 +165,8 @@ struct LuckyClock:View {
         .frame(maxWidth:.infinity).padding(.vertical,7)
         .foregroundStyle(active ? Color.white:jadeInk)
         .background(active ? pine:pine.opacity(0.055),in:RoundedRectangle(cornerRadius:12))
-        .overlay(alignment:.topTrailing){if active {Circle().fill(wheat).frame(width:6,height:6).padding(5)}}
+        .overlay {if active {EdgeLight().padding(-EdgeLight.margin)}}
+        .zIndex(active ? 1:0)
         .accessibilityElement(children:.combine).accessibilityValue(active ? "Giờ hiện tại":"")
     }
     var body:some View {
@@ -179,7 +181,7 @@ struct LuckyClock:View {
                 }
                 let columns=type.isAccessibilitySize ? 1:(type > .large ? 2:3)
                 LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:6),count:columns),spacing:6){
-                    ForEach(day.hours,id:\.self){h in slot(h,current==h && day==Day(tick.date))}
+                    ForEach(day.hours,id:\.self){h in slot(h,previewHour.map{$0==h} ?? (current==h && day==Day(tick.date)))}
                 }
             }.porcelainCard()
         }
@@ -200,18 +202,19 @@ struct TetCountdown:View {
                         Text("Còn").font(.subheadline)
                         Text(String(left)).font(titleFace(33))
                         Text("ngày").font(.subheadline)
-                    }.lineLimit(1).minimumScaleFactor(0.75)
+                    }.lineLimit(1).minimumScaleFactor(0.75).shadow(color:.black.opacity(0.5),radius:2,y:1)
                 }
                 HStack(spacing:6){
                     Text(tet.label)
                     Image(systemName:"chevron.right").font(.caption2.bold())
-                }.font(.caption.bold()).foregroundStyle(wheat)
+                }.font(.caption.bold()).foregroundStyle(wheat).shadow(color:.black.opacity(0.75),radius:2,y:1)
             }.frame(maxWidth:.infinity,alignment:.leading)
             Color.clear.frame(width:1,height:1).frame(maxWidth:.infinity)
         }.foregroundStyle(.white).padding(.horizontal,16).padding(.vertical,12).frame(minHeight:106)
         .background {
             Image("TetRibbon").resizable().scaledToFill()
                 .overlay(LinearGradient(colors:[Color(red:0.32,green:0.02,blue:0).opacity(0.72),.clear],startPoint:.leading,endPoint:.trailing))
+                .overlay {TetBlaze(left:left)}
                 .allowsHitTesting(false)
         }.clipShape(RoundedRectangle(cornerRadius:20)).contentShape(Rectangle())
     }

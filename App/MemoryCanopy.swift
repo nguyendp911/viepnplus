@@ -59,6 +59,7 @@ struct MemoryCanopy:View {
                         render(context,tick.date)
                     }
                 }
+                if motion && !leafGuide {ElfLeaves()}
             }.frame(width:164,height:164).contentShape(Rectangle())
         }.buttonStyle(.plain)
         .accessibilityLabel(motion ? (prints.isEmpty ? "Chạm cây để tung cánh hoa":"Chạm cây để tung lá ảnh"):"Thông tin cây")

@@ -14,7 +14,9 @@ struct BuddyStage:View {
     @State private var feedback=0
     @AppStorage("pet.trick") private var trick=0
     @AppStorage("atelier.costume") private var outfit=0
-    private var rank:Int {pet.points>=30 ? 3:pet.points>=15 ? 2:pet.points>=5 ? 1:0}
+    @AppStorage(AuraLook.key) private var aura=AuraLook.initial
+    @AppStorage(AuraLook.trialKey) private var trial=false
+    private var rank:Int {AuraLook.rank(pet.points)}
     private func respond(_ action:Int) {
         reaction=Date()
         mode=action
@@ -56,7 +58,7 @@ struct BuddyStage:View {
                     if hit {stroke()} else {run(point,size)}
                 }
                 .frame(maxWidth:.infinity,maxHeight:.infinity)
-                .id("\(outfit)-\(trick)-\(rank)")
+                .id("\(outfit)-\(trick)-\(rank)-\(aura)-\(trial)")
                 .simultaneousGesture(DragGesture(minimumDistance:14).onEnded{v in
                     if !pet.asleep && abs(v.translation.width)>abs(v.translation.height) {stroke()}
                 })
@@ -76,7 +78,7 @@ struct BuddyStage:View {
                     Button("Vuốt ve"){stroke()}.accessibilityIdentifier("pet.stroke")
                     Button("Nhảy"){respond(5)}.accessibilityIdentifier("pet.jump")
                     Button(round==0 ? "Ném bóng":"Ném tiếp · \(round)"){fetchBall()}.accessibilityIdentifier("pet.ball")
-                }.buttonStyle(.bordered).tint(.white).font(.subheadline.bold())
+                }.buttonStyle(StagePill()).font(.subheadline.bold())
                 Text(reduced ? "Đang bật Giảm chuyển động":"Chạm bé để vuốt ve · Chạm sân để gọi bé").font(.caption)
             }
         }
@@ -124,4 +126,14 @@ struct TodayCompanion:View {
         }
     }
     private func refresh(){pet=PetHome.read(PetHome.selected).at(Date())}
+}
+
+
+private struct StagePill:ButtonStyle {
+    func makeBody(configuration:Configuration)->some View {
+        configuration.label.lineLimit(1).minimumScaleFactor(0.8).foregroundStyle(pine)
+            .padding(.horizontal,14).frame(minHeight:40)
+            .background(wheat.opacity(configuration.isPressed ? 0.75:1),in:Capsule())
+            .frame(minHeight:44).contentShape(Rectangle())
+    }
 }

@@ -27,12 +27,27 @@ struct IslandPanel:View {
     }
     var body:some View {
         List {
-            Section("Đếm ngược trực tiếp") {
-                Text("Chọn lịch trong 8 giờ tới. Đồng hồ xuất hiện trên màn hình khóa và Dynamic Island nếu máy hỗ trợ. Cần giữ widget khi ký.")
+            ToolHero("Watch","Đếm ngược trực tiếp","Đồng hồ chạy trên màn hình khóa và Dynamic Island.").bareRow()
+            if !running.isEmpty {
+                Section {
+                    ForEach(running,id:\.id){a in
+                        HStack(spacing:12) {
+                            Image(systemName:"timer").foregroundStyle(vermilion)
+                            VStack(alignment:.leading,spacing:2) {
+                                Text(a.attributes.title).font(.headline)
+                                if a.content.state.end>Date() {Text(timerInterval:Date()...a.content.state.end,countsDown:true).font(.subheadline).monospacedDigit().foregroundStyle(.secondary)}
+                            }
+                            Spacer(minLength:0)
+                            Button("Dừng"){Task{await a.end(nil,dismissalPolicy:.immediate);running.removeAll{$0.id==a.id}}}.buttonStyle(SoftAction(tone:.red))
+                        }
+                    }
+                } header:{PartTitle("Đang chạy")}
+            }
+            Section {
                 Toggle("Hiện tên trên màn hình khóa",isOn:$reveal)
-                if eligible.isEmpty {Text("Không có lịch phù hợp trong 8 giờ tới.").foregroundStyle(.secondary)}
+                if eligible.isEmpty {EmptyHint(art:"Bell",title:"Chưa có lịch phù hợp",note:"Lịch bắt đầu trong 8 giờ tới sẽ hiện ở đây.")}
                 ForEach(eligible){ o in
-                    Button(o.item.title+" · "+planTime(o.item.clock)){
+                    Button {
                         do {
                             guard ActivityAuthorizationInfo().areActivitiesEnabled else {status="Hãy bật Hoạt động trực tiếp cho ứng dụng.";return}
                             let state=CountdownAttributes.ContentState(end:o.time)
@@ -41,17 +56,17 @@ struct IslandPanel:View {
                             running=Activity<CountdownAttributes>.activities
                             status="Đã bắt đầu. Dừng và tạo lại nếu đổi giờ hẹn."
                         }catch{status=error.localizedDescription}
-                    }
+                    } label:{
+                        HStack {
+                            ArtRow(art:o.item.art,title:o.item.title,subtitle:"Lúc "+planTime(o.item.clock))
+                            Image(systemName:"play.circle.fill").font(.title2).foregroundStyle(jadeText)
+                        }
+                    }.buttonStyle(.plain)
                 }
-                Text(status)
-            }
-            Section("Đang chạy"){
-                ForEach(running,id:\.id){a in
-                    Button("Dừng · "+a.attributes.title){Task{await a.end(nil,dismissalPolicy:.immediate);running.removeAll{$0.id==a.id}}}
-                }
-            }
+                if !status.isEmpty {Notice(status).bareRow()}
+            } header:{PartTitle("Lịch trong 8 giờ tới")} footer:{Text("Cần giữ widget khi ký ứng dụng.")}
             WidgetPictures()
-        }.navigationTitle("Widget & trực tiếp").onAppear{running=Activity<CountdownAttributes>.activities}
+        }.paper().navigationTitle("Widget & trực tiếp").onAppear{running=Activity<CountdownAttributes>.activities}
     }
 }
 private struct WidgetPictures:View {
@@ -59,19 +74,17 @@ private struct WidgetPictures:View {
     @State private var wall:PhotosPickerItem?
     @State private var status=""
     var body:some View {
-        Section("Widget · Góc riêng") {
-            Text("Thêm Góc riêng rồi nhấn giữ để chọn đồng hồ, trăng, năm, ngày yêu, lịch âm, thói quen, việc hoặc ảnh. Việc và thói quen trên widget lưu riêng theo tên.")
+        Section {
             if WidgetFiles.folder != nil {
-                PhotosPicker("Ảnh gia đình",selection:$photo,matching:.images).onChange(of:photo){_,p in store(p,"photo")}
-                PhotosPicker("Mảnh nền khớp màn hình",selection:$wall,matching:.images).onChange(of:wall){_,p in store(p,"wall")}
-                Text("Cắt ảnh nền theo vị trí widget trong Ảnh trước khi chọn để giả lập trong suốt.")
+                PhotosPicker(selection:$photo,matching:.images){ArtRow(art:"Frame",title:"Ảnh gia đình",subtitle:"Hiện trên widget Góc riêng")}.onChange(of:photo){_,p in store(p,"photo")}
+                PhotosPicker(selection:$wall,matching:.images){ArtRow(art:"Tiles",title:"Mảnh nền khớp màn hình",subtitle:"Cắt ảnh nền theo vị trí widget trước khi chọn")}.onChange(of:wall){_,p in store(p,"wall")}
                 Button("Xóa ảnh widget",role:.destructive){
                     if let dir=WidgetFiles.folder {for key in ["photo","wall"]{try? FileManager.default.removeItem(at:dir.appendingPathComponent(key))}}
                     status="Đã xóa ảnh dùng chung";WidgetCenter.shared.reloadAllTimelines()
                 }
-            } else {Text("Ảnh riêng và nền khớp cần app và widget được ký cùng App Group group.vn.nguyendp911.viepnplus.")}
-            Text(status).font(.footnote)
-        }
+            } else {Notice("Ảnh riêng và nền khớp cần app và widget được ký cùng App Group group.vn.nguyendp911.viepnplus.",warning:true).bareRow()}
+            if !status.isEmpty {Notice(status).bareRow()}
+        } header:{PartTitle("Widget Góc riêng")} footer:{Text("Thêm widget Góc riêng rồi nhấn giữ để chọn đồng hồ, trăng, năm, ngày yêu, lịch âm, thói quen, việc hoặc ảnh. Việc và thói quen trên widget lưu riêng theo tên.")}
     }
     func store(_ p:PhotosPickerItem?,_ key:String) {
         Task {

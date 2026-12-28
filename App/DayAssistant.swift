@@ -14,6 +14,11 @@ struct PlanFields:View {
             if item.money != nil {
                 TextField("Số tiền có dấu",value:Binding(get:{item.money ?? 0},set:{item.money=$0}),format:.number).keyboardType(.numbersAndPunctuation)
                 Text("Số âm là khoản chi, số dương là khoản thu.").font(.caption)
+                if (item.money ?? 0)<0 {
+                    Picker("Nhóm chi tiêu",selection:Binding(get:{item.spend ?? 0},set:{item.spend=$0})) {
+                        ForEach(Wallet.groups.indices,id:\.self){Text(Wallet.groups[$0]).tag($0)}
+                    }
+                }
             }
             if let leave=item.leaveBefore {
                 Text("Xuất phát trước \(leave) phút")
@@ -31,24 +36,34 @@ struct SentenceEntry:View {
     @State private var phrase = ""
     var body:some View {
         Form {
-            Section("Gõ hoặc dùng micro trên bàn phím") {
-                TextField("Nhắc tôi…",text:$phrase,axis:.vertical).lineLimit(2...5)
+            ToolHero("Bell","Gõ một câu là xong","Viết như đang nhắn tin, ViePN tách ngày, giờ và chu kỳ.").bareRow()
+            Section {
+                TextField("Nhắc tôi…",text:$phrase,axis:.vertical).lineLimit(2...5).font(.title3)
                 if let item = VietDraft.parse(phrase,now:Date()) {
-                    ArtRow(art:"Bell",title:item.title,subtitle:Day(item.start).label+" · "+planTime(item.clock)+" · "+Reminder.modes[item.mode])
-                    Text("\(item.minutes) phút" + (item.leadMinutes.map{" · Báo trước \($0) phút"} ?? "")).font(.subheadline)
-                    if Day(item.start).date.addingTimeInterval(Double(item.clock)*60) < Date() {
-                        Text("Giờ này đã qua. Chỉnh lại giờ trước khi lưu.").foregroundStyle(.orange)
+                    DateLine(day:Day(item.start),title:item.title,detail:weekdays[Day(item.start).week]+" · "+planTime(item.clock))
+                    FlowRow {
+                        Chip(Reminder.modes[item.mode])
+                        Chip("\(item.minutes) phút")
+                        if let lead=item.leadMinutes {Chip("Báo trước \(lead) phút")}
                     }
-                    Button("Xem lại và chỉnh sửa") { b.edit = item }
+                    if Day(item.start).date.addingTimeInterval(Double(item.clock)*60) < Date() {
+                        Notice("Giờ này đã qua. Chỉnh lại giờ trước khi lưu.",warning:true).bareRow()
+                    }
+                    Button("Xem lại và chỉnh sửa") { b.edit = item }.buttonStyle(SolidAction()).bareRow(10)
                 } else if !phrase.isEmpty { Text("Chưa nhận ra ngày hoặc giờ. Thử một mẫu dưới đây.").foregroundStyle(.secondary) }
-            }
-            Section("Chạm để thử") {
+            } footer:{Text("Bạn có thể dùng micro trên bàn phím. Nếu thiếu giờ, ViePN dùng 08:00.")}
+            Section {
                 ForEach(["Nhắc tôi đóng tiền điện ngày 15 hằng tháng lúc 8 giờ","Họp thứ hai hằng tuần lúc 9h trong 45 phút nhắc trước 15 phút","Tưới cây sau 30 phút","Chuẩn bị lễ rằm hằng tháng lúc 7h","Đón mẹ ngày mai lúc 3 giờ chiều","Đi bộ mỗi ngày lúc 6:30","Đặt vé ngày 25/12 lúc 18h"],id:\.self) { sample in
-                    Button(sample){phrase = sample}
+                    Button {phrase = sample} label:{
+                        HStack(spacing:11) {
+                            Image(systemName:"text.quote").foregroundStyle(jadeText)
+                            Text(sample).foregroundStyle(.primary).multilineTextAlignment(.leading)
+                            Spacer(minLength:0)
+                        }.contentShape(Rectangle())
+                    }.buttonStyle(.plain)
                 }
-            }
-            Text("Xử lý văn bản trên máy. Nếu thiếu giờ, dùng 08:00. Kiểm tra ngày bắt đầu và chu kỳ trước khi lưu.").font(.footnote)
-        }.navigationTitle("Nhập lịch nhanh").navigationBarTitleDisplayMode(.inline)
+            } header:{PartTitle("Chạm để thử")}
+        }.paper().navigationTitle("Nhập lịch nhanh").navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -156,6 +171,7 @@ struct Workday:View {
                 }
                 Text("Tính theo lịch ViePN chưa hoàn thành · UTC+7").font(.caption).foregroundStyle(.secondary)
             }.tile()
+            .overlay {ArrowRain(trigger:plan.items.filter{$0.done(day)}.count).id(day.id).clipShape(RoundedRectangle(cornerRadius:21))}
         }
     }
     func taskRow(_ item:Reminder,conflict:Bool)->some View {
@@ -248,13 +264,44 @@ struct FamilyBoard:View {
     private var local:[Milestone] {milestones(b.events,from:.today,family:true).filter{member.isEmpty || $0.item.familyName==member}}
     var body:some View {
         List {
-            NavigationLink("Gia phả nhiều thế hệ"){Lineage()}
-            Section("Gia đình trên máy") {
-                Picker("Thành viên",selection:$member) {
-                    Text("Tất cả").tag("")
-                    ForEach(relatives,id:\.self){Text($0).tag($0)}
+            ToolHero("Folk0","Ngày của cả nhà",local.isEmpty ? "Thêm ngày giỗ, sinh nhật, ngày cưới để không ai quên.":"\(local.count) ngày cần nhớ sắp tới.").bareRow()
+            Section {NavigationLink{Lineage()} label:{ArtRow(art:"MemoryTree",title:"Gia phả nhiều thế hệ",subtitle:"Chân dung và quan hệ họ hàng")}}
+            Section {
+                if !relatives.isEmpty {
+                    ScrollView(.horizontal,showsIndicators:false) {
+                        HStack(spacing:7) {
+                            ForEach([""]+relatives,id:\.self){name in
+                                Button(name.isEmpty ? "Tất cả":name){member=name}
+                                    .buttonStyle(SoftAction(tone:member==name ? vermilion:.secondary)).accessibilityAddTraits(member==name ? .isSelected:[])
+                            }
+                        }.padding(.vertical,2)
+                    }
                 }
-                Menu("Thêm ngày cần nhớ") {
+                if local.isEmpty {EmptyHint(art:"Ancestor",title:"Chưa có ngày nào",note:"Nhập tên thành viên khi lưu. Với ngày giỗ, chọn ngày dương đầu tiên ứng với ngày âm bên dưới.")}
+                ForEach(local) { p in
+                    VStack(alignment:.leading,spacing:10) {
+                        Button {b.edit = p.item} label:{
+                            HStack(spacing:8) {
+                                DateLine(day:p.day,title:p.item.title,detail:p.item.familyName+" · Âm "+p.day.lunar)
+                                Text(p.day.id<=Day.today.id ? "Hôm nay":"còn \(p.day.id-Day.today.id) ngày").font(.caption.weight(.semibold)).foregroundStyle(p.day.id-Day.today.id<=7 ? vermilion:jadeText)
+                                PrintMark(p.item.art,38)
+                            }
+                        }.buttonStyle(.plain)
+                        HStack {
+                            Button("Chuẩn bị") {
+                                var task = Reminder(start:Day(max(Day.today.id,p.day.id-3)).id,title:"Chuẩn bị "+p.item.title)
+                                task.member = p.item.familyName
+                                task.category = 7
+                                task.priority = true
+                                b.edit = task
+                            }.buttonStyle(SoftAction(wide:true))
+                            if calendar != nil {
+                                Button("Chia sẻ kỳ này") { newEvent(p) }.buttonStyle(SoftAction(wide:true))
+                            }
+                        }
+                    }.padding(.vertical,5)
+                }
+                Menu {
                     ForEach([0,1,2,7],id:\.self){i in
                         Button(occasionNames[i]) {
                             var draft = Reminder(start:Day.today.id,title:occasionNames[i])
@@ -266,27 +313,9 @@ struct FamilyBoard:View {
                             b.edit = draft
                         }
                     }
-                }
-                Text("Nhập tên thành viên khi lưu. Với ngày giỗ, chọn ngày dương đầu tiên tương ứng với ngày âm bên dưới.").font(.footnote)
-                ForEach(local) { p in
-                    VStack(alignment:.leading,spacing:9) {
-                        Button {b.edit = p.item} label:{ArtRow(art:p.item.art,title:p.item.title,subtitle:p.item.familyName+" · "+p.day.label+" · Âm "+p.day.lunar)}.buttonStyle(.plain)
-                        HStack {
-                            Button("Chuẩn bị") {
-                                var task = Reminder(start:Day(max(Day.today.id,p.day.id-3)).id,title:"Chuẩn bị "+p.item.title)
-                                task.member = p.item.familyName
-                                task.category = 7
-                                task.priority = true
-                                b.edit = task
-                            }.buttonStyle(.bordered)
-                            if calendar != nil {
-                                Button("Chia sẻ kỳ này") { newEvent(p) }.buttonStyle(.bordered)
-                            }
-                        }
-                    }
-                }
-            }
-            Section("Ngày lễ sắp đến") {
+                } label:{Label("Thêm ngày cần nhớ",systemImage:"plus.circle.fill").font(.headline).foregroundStyle(jadeText)}
+            } header:{PartTitle("Gia đình trên máy")}
+            Section {
                 ForEach((0...365).map{Day(Day.today.id+$0)}.filter{!$0.holiday.isEmpty && $0.holiday != "Ngày rằm" && $0.holiday != "Mùng một"}.prefix(4)) { day in
                     Button {
                         var draft = Reminder(start:day.id,title:day.holiday)
@@ -294,30 +323,34 @@ struct FamilyBoard:View {
                         draft.countdown = true
                         draft.member = member.isEmpty ? "Gia đình" : member
                         b.edit = draft
-                    } label:{Label(day.holiday+" · "+shortDate(day),systemImage:"bell.badge")}
+                    } label:{
+                        HStack {
+                            DateLine(day:day,title:day.holiday,detail:"Âm "+day.lunar)
+                            Image(systemName:"bell.badge").foregroundStyle(jadeText)
+                        }
+                    }.buttonStyle(.plain)
                 }
-            }
-            Section("Lịch Apple dùng chung") {
-                Text("Chọn lịch đã chia sẻ với gia đình trong Lịch Apple. Các thành viên có quyền sửa sẽ thấy thay đổi sau khi đồng bộ. ViePN chỉ chép kỳ bạn chọn, không tự gửi ghi chú hay ảnh.").font(.footnote)
-                Button(connected ? "Tải lại lịch" : "Kết nối Lịch Apple"){ Task {await connect()} }
+            } header:{PartTitle("Ngày lễ sắp đến")} footer:{Text("Chạm một ngày để đặt nhắc cho cả nhà.")}
+            Section {
+                Button(connected ? "Tải lại lịch" : "Kết nối Lịch Apple"){ Task {await connect()} }.buttonStyle(SoftAction(wide:true))
                 if connected {
                     Picker("Lịch gia đình",selection:$calendarID){
                         Text("Chưa chọn").tag("")
                         ForEach(calendars,id:\.calendarIdentifier){ c in Text(c.title+" · "+(c.source?.title ?? "")).tag(c.calendarIdentifier) }
                     }.onChange(of:calendarID){_,_ in reload()}
                     if calendar != nil {
-                        Button("Tạo trên lịch đã chọn"){newEvent(nil)}
-                        Text("12 tháng tới").font(.caption)
+                        Button("Tạo trên lịch đã chọn"){newEvent(nil)}.buttonStyle(SoftAction(wide:true))
+                        if entries.isEmpty {Text("Lịch này chưa có sự kiện trong 12 tháng tới.").font(.subheadline).foregroundStyle(.secondary)}
                         ForEach(Array(entries.enumerated()),id:\.offset){ row in
                             Button {editing = FamilyEdit(event:row.element)} label:{
-                                Text((row.element.title ?? "Sự kiện")+" · "+row.element.startDate.formatted(date:.numeric,time:.shortened))
-                            }
+                                DateLine(day:Day(row.element.startDate),title:row.element.title ?? "Sự kiện",detail:row.element.startDate.formatted(date:.omitted,time:.shortened))
+                            }.buttonStyle(.plain)
                         }
                     }
                 }
-                if !status.isEmpty {Text(status).font(.footnote)}
-            }
-        }.navigationTitle("Lịch gia đình")
+                if !status.isEmpty {Notice(status).bareRow()}
+            } header:{PartTitle("Lịch Apple dùng chung")} footer:{Text("Chọn lịch đã chia sẻ với gia đình trong Lịch Apple. Các thành viên có quyền sửa sẽ thấy thay đổi sau khi đồng bộ. ViePN chỉ chép kỳ bạn chọn, không tự gửi ghi chú hay ảnh.")}
+        }.paper().navigationTitle("Lịch gia đình")
         .sheet(item:$editing,onDismiss:{reload()}){ edit in CalendarEditor(store:store,event:edit.event) }
     }
     @MainActor private func connect() async {

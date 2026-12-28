@@ -16,7 +16,10 @@ struct FilmProof:View {
                 let data=UIImage(named:"Brocade")!.jpegData(compressionQuality:0.85)!
                 let pic=try await files.add(data,caption:"Mùa vàng")
                 let video=try await files.addMovie(Bundle.main.url(forResource:"PawWake0",withExtension:"mov")!)
-                let path=try await MovieWriter().make([pic,video],files:files,title:"Kỷ niệm của tôi"){_ in}
+                let silent=try await MovieWriter().make([pic,video],files:files,title:"Kỷ niệm của tôi"){_ in}
+                let path=try await FilmMixer.add(.music,to:silent)
+                let heard=try await AVURLAsset(url:path).loadTracks(withMediaType:.audio)
+                guard let tune=heard.first,try await tune.load(.timeRange).duration.seconds>3.8 else{throw CocoaError(.fileReadCorruptFile)}
                 let asset=AVURLAsset(url:path)
                 let duration=try await asset.load(.duration).seconds
                 let tracks=try await asset.loadTracks(withMediaType:.video)

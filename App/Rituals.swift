@@ -136,6 +136,7 @@ struct RiteShelf: View {
     let x: Day
     var body:some View {
         List {
+            NavigationLink {OfferingCalendar()} label:{ArtRow(art:"Ancestor",title:"Lịch cúng",subtitle:"Ngày sắp tới và đồ cần chuẩn bị")}
             Section {
                 ForEach(Rite.all.indices,id:\.self) { i in
                     let r = Rite.all[i]

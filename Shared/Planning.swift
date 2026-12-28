@@ -60,17 +60,58 @@ struct DayPlan {
         return result
     }
 }
+/// Paid public holidays for people who rest on Saturday and Sunday, with the days off in lieu.
+/// Sources: Labour Code article 112 as amended in November 2026 (27/7 from 2027, 24/11 from 2026)
+/// and the Ministry of Home Affairs notice of October 2026 for Tết and National Day 2027.
+enum PublicHoliday {
+    /// First and last day of the Tết break, counted from mùng một, where the government has announced it.
+    private static let announced=[2027:-2...4]
+    static func confirmed(_ year:Int)->Bool {announced[year] != nil}
+    static func offs(_ year:Int)->[Int:String] {
+        func solar(_ m:Int,_ d:Int)->Int? {
+            vn.date(from:DateComponents(year:year,month:m,day:d)).map{Day($0).id}
+        }
+        var named:[Int:String] = [:]
+        for (m,d,name) in [(1,1,"Tết Dương lịch"),(4,30,"Ngày Thống nhất"),(5,1,"Quốc tế Lao động"),(9,2,"Quốc khánh")] {
+            if let id=solar(m,d) {named[id]=name}
+        }
+        if year>=2027,let id=solar(7,27) {named[id]="Thương binh Liệt sĩ"}
+        if year>=2026,let id=solar(11,24) {named[id]="Ngày Văn hóa Việt Nam"}
+        if let ancestors=Day.from(year,3,10,false) {named[ancestors.id]="Giỗ Tổ Hùng Vương"}
+        if let national=solar(9,2) {
+            // The second day of National Day goes to the side that makes the longer break.
+            func length(_ extra:Int)->Int {
+                func free(_ id:Int)->Bool {id==national || id==extra || Day(id).week>=5}
+                var low=national,high=national
+                while free(low-1) {low-=1}
+                while free(high+1) {high+=1}
+                return high-low
+            }
+            named[length(national-1)>length(national+1) ? national-1:national+1]="Quốc khánh"
+        }
+        let tet=Day.from(year,1,1,false)?.id
+        if let tet=tet {
+            for n in announced[year] ?? -1...3 where named[tet+n]==nil {named[tet+n]="Tết Nguyên đán"}
+        }
+        for id in named.keys.sorted() where Day(id).week>=5 {
+            // The announced Tết break already includes its days in lieu.
+            if named[id]=="Tết Nguyên đán" && announced[year] != nil {continue}
+            var next=id+1
+            while Day(next).week>=5 || named[next] != nil {next+=1}
+            named[next]="Nghỉ bù "+(named[id] ?? "")
+        }
+        return named.filter{Day.range.contains($0.key)}
+    }
+}
 struct LeavePlan:Identifiable {
     let id:Int
     let end:Int
     let leave:[Int]
     var total:Int {end-id+1}
-    static func holiday(_ d:Day)->Bool {
-        [101,430,501,902].contains(d.m*100+d.d) || (!d.leap && [101,102,103,310].contains(d.lm*100+d.ld))
-    }
     static func suggestions(_ day:Day,budget:Int)->[Self] {
         let limit = min(day.id+365,Day.range.upperBound)
-        let off = Set((day.id...limit).filter{Day($0).week>=5 || holiday(Day($0))})
+        let holidays = PublicHoliday.offs(day.y).merging(PublicHoliday.offs(Day(limit).y)){a,_ in a}
+        let off = Set((day.id...limit).filter{Day($0).week>=5 || holidays[$0] != nil})
         var options:[Self] = []
         for start in day.id...limit {
             var days:[Int] = []
@@ -246,5 +287,29 @@ struct PlanEntry:Identifiable {
             if lhs.event.clock != rhs.event.clock {return lhs.event.clock<rhs.event.clock}
             return lhs.event.title.localizedStandardCompare(rhs.event.title) == .orderedAscending
         }
+    }
+}
+
+/// Chooses which alerts to hand to iOS, which keeps only 64 per app.
+struct AlertSlot {
+    let time:Date
+    let item:UUID
+    let day:Int
+    /// Giỗ, birthdays and other yearly dates must never be crowded out by daily chores.
+    let vital:Bool
+}
+enum AlertQueue {
+    /// Returns the chosen positions in time order, and the time of the first alert that did not fit.
+    static func pick(_ slots:[AlertSlot],limit:Int)->(chosen:[Int],missed:Date?) {
+        let order=slots.indices.sorted{slots[$0].time==slots[$1].time ? $0<$1:slots[$0].time<slots[$1].time}
+        guard order.count>limit else{return (order,nil)}
+        var chosen=Set<Int>()
+        var firstDay:[UUID:Int]=[:]
+        for i in order {firstDay[slots[i].item]=min(firstDay[slots[i].item] ?? Int.max,slots[i].day)}
+        for i in order where slots[i].vital && slots[i].day==firstDay[slots[i].item] && chosen.count<limit*2/3 {chosen.insert(i)}
+        var seen=Set(chosen.map{slots[$0].item})
+        for i in order where chosen.count<limit && seen.insert(slots[i].item).inserted {chosen.insert(i)}
+        for i in order where chosen.count<limit {chosen.insert(i)}
+        return (order.filter(chosen.contains),order.first{!chosen.contains($0)}.map{slots[$0].time})
     }
 }

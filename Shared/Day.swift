@@ -66,7 +66,7 @@ struct Day: Hashable, Identifiable {
     var tet:Int { Almanac.shared.months[row...].first { $0[0] >= id && $0[2]==1 && $0[3]==0 }![0]-id }
     var holiday:String {
         let a = [101:"Tết Nguyên đán",102:"Mùng hai Tết",103:"Mùng ba Tết",115:"Rằm tháng Giêng",310:"Giỗ Tổ Hùng Vương",415:"Phật đản",505:"Tết Đoan ngọ",715:"Vu Lan",815:"Tết Trung thu",1223:"Ông Công Ông Táo"]
-        let b = [101:"Tết Dương lịch",214:"Lễ tình nhân",308:"Quốc tế Phụ nữ",430:"Ngày Thống nhất",501:"Quốc tế Lao động",601:"Quốc tế Thiếu nhi",727:"Thương binh Liệt sĩ",902:"Quốc khánh",1020:"Phụ nữ Việt Nam",1120:"Nhà giáo Việt Nam",1225:"Giáng sinh"]
+        let b = [101:"Tết Dương lịch",214:"Lễ tình nhân",308:"Quốc tế Phụ nữ",430:"Ngày Thống nhất",501:"Quốc tế Lao động",601:"Quốc tế Thiếu nhi",727:"Thương binh Liệt sĩ",902:"Quốc khánh",1020:"Phụ nữ Việt Nam",1120:"Nhà giáo Việt Nam",1124:"Ngày Văn hóa Việt Nam",1225:"Giáng sinh"]
         return [b[m*100+d], leap ? nil : a[lm*100+ld],ld==1 ? "Mùng một" : ld==15 ? "Ngày rằm" : nil].compactMap{$0}.joined(separator:" · ")
     }
     static func from(_ year:Int,_ month:Int,_ day:Int,_ leap:Bool) -> Day? {
@@ -93,6 +93,7 @@ struct Reminder: Codable, Identifiable, Equatable {
     var shiftBatch:UUID?
     var leaveBefore:Int?
     var lifeArea:Int?
+    var spend:Int?
     static let modes = ["Một lần","Hằng ngày","Hằng tuần","Hằng tháng","Hằng năm","Tháng âm","Năm âm"]
     func occurs(_ x:Day) -> Bool {
         guard x.id >= start else { return false }

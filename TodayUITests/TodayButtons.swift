@@ -28,6 +28,7 @@ final class TodayButtons:XCTestCase {
         field.tap()
         field.typeText("ViePN")
         app.buttons["Thêm vào hàng chờ"].firstMatch.tap()
+        if !app.buttons["Lưu 1 việc vào Kế hoạch"].waitForExistence(timeout:3) {app.swipeUp()}
         XCTAssertTrue(app.buttons["Lưu 1 việc vào Kế hoạch"].waitForExistence(timeout:20))
     }
     @MainActor func testAtelier() {

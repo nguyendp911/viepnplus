@@ -244,9 +244,9 @@ private struct MemoryBranch:View {
         let d=Day(item.day)
         return VStack(alignment:left ? .leading:.trailing,spacing:5) {
             Text(weekdays[d.week]).font(.caption.bold()).foregroundStyle(.secondary)
-            Text("\(d.d) tháng \(d.m)").font(.system(.title3,design:.serif).bold()).foregroundStyle(pine)
+            Text("\(d.d) tháng \(d.m)").font(.system(.title3,design:.serif).bold()).foregroundStyle(jadeText)
             if !item.caption.isEmpty {Text(item.caption).font(.subheadline).lineLimit(3)}
-            if count>1 {Label(expanded ? "Thu gọn":"Xem cả ngày",systemImage:expanded ? "chevron.up":"chevron.down").font(.caption.bold()).foregroundStyle(pine)}
+            if count>1 {Label(expanded ? "Thu gọn":"Xem cả ngày",systemImage:expanded ? "chevron.up":"chevron.down").font(.caption.bold()).foregroundStyle(jadeText)}
 
             if item.favorite {Image(systemName:"heart.fill").foregroundStyle(vermilion)}
         }.multilineTextAlignment(left ? .leading:.trailing).frame(maxWidth:.infinity,alignment:left ? .leading:.trailing)
@@ -586,10 +586,9 @@ struct AlbumTimeline:View {
                 controls
                 if !list.isEmpty {highlights(list)}
                 HStack {
-                    NavigationLink {MemoryAtlas()} label:{Label("Bản đồ",systemImage:"globe.asia.australia.fill")}
-                    Spacer()
-                    NavigationLink {MemoryFilm()} label:{Label("Dựng phim",systemImage:"film.fill")}
-                }.buttonStyle(.bordered).font(.subheadline.bold())
+                    NavigationLink {MemoryAtlas()} label:{AlbumDoor(title:"Bản đồ",icon:"globe.asia.australia.fill")}
+                    NavigationLink {MemoryFilm()} label:{AlbumDoor(title:"Dựng phim",icon:"film.fill")}
+                }.buttonStyle(PressDepth())
                 }
                 if list.isEmpty && !busy {
                     ContentUnavailableView(items.isEmpty ? "Cây kỷ niệm":"Không có ảnh phù hợp",systemImage:"tree.fill",description:Text(items.isEmpty ? "Thêm ảnh hoặc video để cây có thêm nhánh kỷ niệm.":"Thử đổi năm hoặc xóa bộ lọc."))
@@ -878,5 +877,17 @@ private struct MemoryZoom:View {
                 })
                 .onTapGesture(count:2){scale=scale>1 ? 1:2.5;offset = .zero}
         }.clipped()
+    }
+}
+
+private struct AlbumDoor:View {
+    let title:String
+    let icon:String
+    var body:some View {
+        Label(title,systemImage:icon).font(.subheadline.bold()).foregroundStyle(jadeText)
+            .frame(maxWidth:.infinity,minHeight:48)
+            .background(wheat.opacity(0.28),in:RoundedRectangle(cornerRadius:15))
+            .overlay(RoundedRectangle(cornerRadius:15).stroke(jadeText.opacity(0.22),lineWidth:0.8))
+            .contentShape(Rectangle())
     }
 }

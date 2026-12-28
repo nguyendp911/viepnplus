@@ -46,13 +46,19 @@ struct Treasury:View {
                     ForEach(list){r in
                         let available=(bits & (1<<r.id)) != 0
                         Button {displayed=displayed==r.id ? -1:r.id} label:{
-                            VStack(spacing:5){
-                                PrintMark(r.art,102).saturation(available ? 1:0.12).opacity(available ? 1:0.55)
+                            VStack(spacing:7){
+                                PrintMark(r.art,102).saturation(available ? 1:0.35).opacity(available ? 1:0.72)
                                 Text(r.name).font(.subheadline.bold())
-                                Text(r.rule).font(.caption).foregroundStyle(.secondary).frame(minHeight:36)
-                                Image(systemName:available ? (displayed==r.id ? "checkmark.seal.fill":"plus.circle"):"lock.fill")
-                            }.frame(maxWidth:.infinity,minHeight:200).tile(10)
-                        }.disabled(!available).buttonStyle(.plain)
+                                Text(r.rule).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                                    .frame(maxWidth:.infinity,minHeight:38,alignment:.top)
+                                Label(available ? (displayed==r.id ? "Đang trưng bày":"Trưng bày"):"Chưa mở",
+                                      systemImage:available ? (displayed==r.id ? "checkmark.seal.fill":"plus.circle"):"lock.fill")
+                                    .font(.caption.bold()).padding(.horizontal,10).frame(minHeight:28)
+                                    .foregroundStyle(displayed==r.id && available ? Color.white:jadeText)
+                                    .background(displayed==r.id && available ? pine:jadeText.opacity(available ? 0.18:0.09),in:Capsule())
+                            }.frame(maxWidth:.infinity,minHeight:212).tile(10)
+                            .overlay(RoundedRectangle(cornerRadius:21).stroke(available ? Color(red:0.86,green:0.65,blue:0.26):Color.clear,lineWidth:1.4))
+                        }.disabled(!available).buttonStyle(PressDepth())
                     }
                 }
             }.padding(14)
@@ -97,6 +103,18 @@ struct LivingWorld:View {
             .background(LinearGradient(colors:night ? [.indigo,.black]:[.cyan.opacity(0.56),pine],startPoint:.top,endPoint:.bottom),in:RoundedRectangle(cornerRadius:24))
             .clipShape(RoundedRectangle(cornerRadius:24))
     }
+    private func tally(_ icon:String,_ count:Int,_ label:String)->some View {
+        VStack(spacing:3) {
+            Label(String(count),systemImage:icon).font(.headline.monospacedDigit()).foregroundStyle(jadeText)
+            Text(label).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+        }.frame(maxWidth:.infinity).tile(10).accessibilityElement(children:.combine)
+    }
+    private func door(_ art:String,_ title:String,_ note:String)->some View {
+        HStack {
+            ArtRow(art:art,title:title,subtitle:note)
+            Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+        }.tile(11)
+    }
     var body:some View {
         ScrollView {
             VStack(alignment:.leading,spacing:12) {
@@ -127,10 +145,14 @@ struct LivingWorld:View {
                         Text(weather.map{"\(Int($0.temperature_2m.rounded()))°C"} ?? "Chưa có thời tiết")
                         Text(night ? "· Đêm":"· Ngày")
                     }.font(.subheadline.bold())
-                    Text("\(data.flowers) hoa · \(data.rewards.tasks) việc hoàn thành · \(data.rewards.earned.count) huy chương")
+                    HStack(spacing:8) {
+                        tally("camera.macro",data.flowers,"hoa")
+                        tally("checkmark.circle.fill",data.rewards.tasks,"việc xong")
+                        tally("medal.fill",data.rewards.earned.count,"huy chương")
+                    }
                     Text("Mỗi việc đã xong trồng thêm một cây đến khi đủ 12 cây. Hoa đến từ Album Timeline.").font(.footnote)
-                    NavigationLink("Chọn báu vật trưng bày"){Treasury()}
-                    NavigationLink("Vào nhà gia đình"){LivingWorld(house:true)}
+                    NavigationLink {Treasury()} label:{door("WorldDragon","Báu vật bốn mùa","Chọn vật phẩm trưng bày trên đảo")}.buttonStyle(.plain)
+                    NavigationLink {LivingWorld(house:true)} label:{door("AtHouse","Nhà gia đình","Vào thăm các phòng 3D")}.buttonStyle(.plain)
                     Link("Thời tiết từ Open-Meteo",destination:URL(string:"https://open-meteo.com/")!).font(.caption)
                 }
             }.padding(15)
@@ -156,6 +178,7 @@ struct LivingWorld:View {
 }
 
 struct VillageScene:UIViewRepresentable {
+    @ObservedObject var power=PowerSense.shared
     let house:Bool
     let people:[AtelierPerson]
     let night:Bool
@@ -199,6 +222,7 @@ struct VillageScene:UIViewRepresentable {
     func updateUIView(_ v:SCNView,context:Context) {
         let c=context.coordinator
         c.model=self
+        v.preferredFramesPerSecond=power.rate(30)
         let tag="\(night)-\(wet)-\(festival)-\(score)-\(flowers)-\(pet)-"+(art ?? "")+people.map{$0.id.uuidString+String($0.face)}.joined()
         let rebuild=c.key != tag
         if rebuild {
@@ -274,19 +298,26 @@ private final class VillageBuilder {
         let base=SCNNode();base.name=person.id.uuidString;root.addChildNode(base)
         let p=SCNNode();base.addChildNode(p)
         let hue=CGFloat(person.face)/9
-        let coat=UIColor(hue:hue,saturation:0.73,brightness:0.87,alpha:1)
+        let coat=UIColor(hue:hue,saturation:0.56,brightness:0.78,alpha:1)
+        let collar=UIColor(red:0.96,green:0.88,blue:0.70,alpha:1)
         let skin=UIColor(red:1,green:0.77,blue:0.55,alpha:1)
         let hair=person.face<2 ? UIColor.lightGray:UIColor(red:0.19,green:0.10,blue:0.07,alpha:1)
         shape(SCNCone(topRadius:0.16,bottomRadius:0.23,height:0.39),coat,0,0.35,0,p)
+        let band=ball(collar,0,0.515,0,0.17,p);band.scale.y=0.32
+        for k in 0..<3 {ball(collar,0,0.43-Float(k)*0.09,0.185+Float(k)*0.018,0.017,p)}
         ball(skin,0,0.74,0,0.297,p)
+        ball(skin,0,0.685,0.29,0.024,p)
         let top=ball(hair,0,0.86,-0.04,0.30,p);top.scale.y=0.78
         if [0,2,4,6].contains(person.face){ball(hair,0.14,1.04,-0.12,0.13,p)}
         for sign:Float in [-1,1] {
-            ball(.black,sign*0.098,0.724,0.273,0.029,p)
-            ball(.systemPink,sign*0.168,0.657,0.225,0.038,p)
+            let eye=ball(.black,sign*0.098,0.724,0.273,0.032,p);eye.scale.y=1.25
+            ball(.white,sign*0.098-0.009,0.739,0.302,0.010,p)
+            let cheek=ball(UIColor(red:1,green:0.58,blue:0.49,alpha:1),sign*0.168,0.652,0.228,0.036,p);cheek.scale.y=0.7
+            ball(skin,sign*0.288,0.72,0.01,0.058,p)
             ball(wood,sign*0.095,0.093,0.045,0.099,p)
             let arm=ball(coat,sign*0.223,0.388,0,0.074,p);arm.scale.y=1.95
             arm.eulerAngles.z=sign*0.31
+            ball(skin,sign*0.015,-0.068,0,0.058,arm).scale.y=0.55
             arm.runAction(.repeatForever(.sequence([.rotateBy(x:-0.6,y:0,z:0,duration:0.65),.rotateBy(x:0.6,y:0,z:0,duration:0.65)])))
         }
         let lip=ball(.systemRed,0,0.62,0.269,0.034,p);lip.scale.y=0.49
@@ -294,25 +325,81 @@ private final class VillageBuilder {
         p.runAction(.repeatForever(.sequence([.moveBy(x:0,y:0.035,z:0,duration:0.9),.moveBy(x:0,y:-0.035,z:0,duration:0.9)])))
     }
     func house(_ members:[AtelierPerson]){
-        box(wood,0,-0.05,0,5.6,0.27,4.3)
-        box(.systemOrange,0,0.055,0,5.46,0.10,4.19)
-        box(.systemYellow,0,0.89,-2.07,5.6,1.85,0.13)
+        func tone(_ r:CGFloat,_ g:CGFloat,_ b:CGFloat)->UIColor {UIColor(red:r,green:g,blue:b,alpha:1)}
+        let plaster=tone(0.94,0.84,0.66),trim=tone(0.36,0.19,0.11),gold=tone(0.88,0.66,0.28)
+        let planks=[tone(0.70,0.44,0.25),tone(0.64,0.39,0.21),tone(0.74,0.48,0.28)]
+        let sky=tone(0.62,0.83,0.88),linen=tone(0.96,0.93,0.86),leaf=tone(0.24,0.52,0.30)
+        let clay=tone(0.70,0.27,0.16),clayDark=tone(0.60,0.21,0.13)
+        box(trim,0,-0.05,0,5.6,0.27,4.3)
+        for i in 0..<14 {box(planks[(i*2)%3],Float(i)*0.39-2.535,0.055,0,0.375,0.10,4.19)}
+        box(plaster,0,0.89,-2.07,5.6,1.85,0.13)
+        box(trim,0,0.20,-1.98,5.44,0.20,0.07)
+        // Woven rug under the family table.
+        shape(SCNCylinder(radius:1.02,height:0.03),clay,0,0.12,0)
+        shape(SCNCylinder(radius:0.90,height:0.032),linen,0,0.124,0)
+        shape(SCNCylinder(radius:0.80,height:0.034),clayDark,0,0.128,0)
         for sign:Float in [-1,1] {
-            box(wood,sign*2.72,0.65,0,0.14,1.25,4.2)
-            box(.systemTeal,sign*1.53,1.05,-1.96,1.1,0.90,0.08)
-            box(wood,sign*1.53,1.05,-1.87,0.07,0.90,0.08)
-            box(wood,sign*1.53,1.05,-1.86,1.10,0.07,0.09)
-            box(roof,sign*2.29,0.28,1.18,0.59,0.35,1.35)
-            box(.white,sign*2.29,0.49,0.79,0.53,0.11,0.32)
-            box(dark,sign*1.92,0.36,0,1.58,0.51,0.12)
-            ball(.systemRed,sign*2.22,1.55,-1.61,0.18)
+            box(trim,sign*2.72,0.42,0,0.14,0.80,4.2)
+            box(gold,sign*2.72,0.84,0,0.18,0.05,4.22)
+            // Window with a lattice frame and a lit pane.
+            let pane=box(sky,sign*1.53,1.05,-1.97,1.1,0.90,0.06)
+            pane.geometry?.firstMaterial?.emission.contents=tone(0.16,0.22,0.22)
+            for edge:Float in [-1,1] {
+                box(trim,sign*1.53+edge*0.57,1.05,-1.92,0.08,1.02,0.12)
+                box(trim,sign*1.53,1.05+edge*0.47,-1.92,1.22,0.08,0.12)
+                box(trim,sign*1.53+edge*0.19,1.05,-1.91,0.035,0.90,0.07)
+            }
+            box(trim,sign*1.53,1.05,-1.91,1.08,0.035,0.07)
+            // Red couplets beside the family picture.
+            box(clay,sign*0.55,1.02,-1.98,0.20,0.98,0.04)
+            for k in 0..<4 {box(gold,sign*0.55,1.34-Float(k)*0.21,-1.95,0.09,0.09,0.03)}
+            // Bed with a folded blanket.
+            box(trim,sign*2.27,0.21,1.18,0.70,0.20,1.46)
+            box(linen,sign*2.27,0.36,1.18,0.62,0.16,1.38)
+            box(sign<0 ? clay:jade,sign*2.27,0.41,1.42,0.66,0.13,0.88)
+            box(gold,sign*2.27,0.415,0.99,0.67,0.135,0.06)
+            let pillow=ball(.white,sign*2.27,0.49,0.70,1);pillow.scale=SCNVector3(0.25,0.085,0.15)
+            // Low cabinet with a potted plant.
+            box(trim,sign*2.28,0.36,-0.55,0.58,0.52,0.92)
+            box(planks[2],sign*2.28,0.64,-0.55,0.64,0.05,0.98)
+            for k:Float in [-1,1] {ball(gold,sign*1.98,0.40,-0.55+k*0.22,0.035)}
+            shape(SCNCone(topRadius:0.15,bottomRadius:0.10,height:0.20),clay,sign*2.28,0.77,-0.55)
+            for k in 0..<7 {
+                let a=Float(k)*0.8976
+                let frond=ball(k%2==0 ? leaf:jade,sign*2.28+0.12*cos(a),1.00,-0.55+0.12*sin(a),1)
+                frond.scale=SCNVector3(0.055,0.19,0.055)
+                frond.eulerAngles=SCNVector3(0.5*sin(a),0,-0.5*cos(a))
+            }
+            let lantern=ball(clay,sign*2.32,1.44,-1.60,0.20)
+            lantern.scale.y=0.86
+            lantern.geometry?.firstMaterial?.emission.contents=tone(0.40,0.08,0.02)
+            for k:Float in [-1,1] {shape(SCNCylinder(radius:0.09,height:0.045),gold,sign*2.32,1.44+k*0.17,-1.60)}
+            box(gold,sign*2.32,1.17,-1.60,0.028,0.16,0.028)
         }
-        for i in -14...14 {box(roof,Float(i)*0.208,1.91,-1.99,0.20,0.17,0.80).eulerAngles.x=0.35}
-        box(wood,0,0.38,-1.32,0.11,0.55,1.46)
-        box(wood,0,0.38,1.32,0.11,0.55,1.46)
-        shape(SCNCylinder(radius:0.49,height:0.38),wood,0,0.29,0)
-        shape(SCNCylinder(radius:0.56,height:0.055),.systemYellow,0,0.5,0)
-        ball(.systemTeal,0,0.61,0,0.13)
+        box(gold,0,1.12,-1.99,0.66,0.52,0.05)
+        box(linen,0,1.12,-1.96,0.56,0.42,0.05)
+        ball(clay,0.10,1.20,-1.93,0.065)
+        let hill=ball(jade,-0.05,0.98,-1.93,1);hill.scale=SCNVector3(0.20,0.09,0.015)
+        for i in -14...14 {
+            box(i%2==0 ? clay:clayDark,Float(i)*0.208,1.91,-1.99,0.20,0.15,0.80).eulerAngles.x=0.35
+            ball(i%2==0 ? clay:clayDark,Float(i)*0.208,1.785,-1.60,0.098)
+        }
+        box(trim,0,2.08,-2.32,5.95,0.13,0.15)
+        for z:Float in [-1.55,1.55] {
+            box(trim,0,0.33,z,0.09,0.42,0.86)
+            box(gold,0,0.56,z,0.13,0.045,0.90)
+        }
+        shape(SCNCylinder(radius:0.20,height:0.34),trim,0,0.29,0)
+        shape(SCNCylinder(radius:0.58,height:0.07),planks[2],0,0.49,0)
+        shape(SCNCylinder(radius:0.50,height:0.072),planks[0],0,0.495,0)
+        // Tea set.
+        let pot=ball(linen,0,0.62,0,0.12);pot.scale.y=0.86
+        ball(jade,0,0.735,0,0.034)
+        box(linen,0.14,0.64,0,0.10,0.035,0.035).eulerAngles.z=0.5
+        for i in 0..<4 {
+            let a=Float(i)*1.5708+0.785
+            shape(SCNCone(topRadius:0.055,bottomRadius:0.038,height:0.065),linen,0.33*cos(a),0.565,0.33*sin(a))
+        }
         for (i,person) in members.enumerated() {actor(person,i)}
     }
     private func spring() {
@@ -431,6 +518,12 @@ private final class VillageBuilder {
         camera.camera=SCNCamera()
         camera.camera?.usesOrthographicProjection=true;camera.camera?.orthographicScale=s.house ? 4.48:3.96
         camera.position=SCNVector3(s.house ? 2:4,6.8,10);camera.look(at:SCNVector3(0,s.house ? 0.64:0.12,0));root.addChildNode(camera)
+        if s.house {
+            light(.ambient,0,0,0,s.night ? 430:560,s.night ? UIColor(red:0.72,green:0.74,blue:1,alpha:1):UIColor(red:1,green:0.98,blue:0.94,alpha:1))
+            light(.omni,-3,6,5,s.night ? 330:520,.white)
+            light(.omni,0,2.4,0.6,s.night ? 420:170,UIColor(red:1,green:0.78,blue:0.48,alpha:1))
+            return
+        }
         light(.ambient,0,0,0,s.night ? 320:580,s.night ? UIColor.systemIndigo.withAlphaComponent(0.6):.white)
         light(.omni,-3,6,5,s.night ? 600:1030,.white)
         light(.omni,1,2,1,s.night ? 510:210,.orange)

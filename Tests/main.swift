@@ -379,3 +379,113 @@ for species in 0..<3 {
     }
 }
 print("Autoplay: 3 species at 15, 30 and 60 Hz, sleep and reduced motion passed")
+
+// Public holidays: the announced 2027 breaks, days in lieu and the new holidays.
+do {
+    func id(_ y:Int,_ m:Int,_ d:Int)->Int {Day(vn.date(from:DateComponents(year:y,month:m,day:d))!).id}
+    let y27=PublicHoliday.offs(2027)
+    for d in 4...10 {precondition(y27[id(2027,2,d)] != nil || Day(id(2027,2,d)).week>=5)}
+    precondition(y27[id(2027,2,3)]==nil && y27[id(2027,2,11)]==nil)
+    precondition(y27[id(2027,9,2)] != nil && y27[id(2027,9,3)] != nil && y27[id(2027,9,1)]==nil && y27[id(2027,9,6)]==nil)
+    precondition(y27[id(2027,4,16)]=="Giỗ Tổ Hùng Vương" && y27[id(2027,5,3)]=="Nghỉ bù Quốc tế Lao động")
+    precondition(y27[id(2027,7,27)] != nil && y27[id(2027,11,24)] != nil && PublicHoliday.offs(2026)[id(2026,7,27)]==nil)
+    let breaks=LeavePlan.suggestions(Day(id(2027,1,2)),budget:0)
+    precondition(breaks.first!.total==7 && breaks.first!.id==id(2027,2,4))
+    precondition(breaks.contains{$0.id==id(2027,4,30) && $0.total==4} && breaks.contains{$0.id==id(2027,9,2) && $0.total==4})
+    for y in 2025...2099 {
+        let list=PublicHoliday.offs(y)
+        precondition(list.count>=11 && list.values.filter{$0=="Quốc khánh"}.count==2)
+    }
+    print("Public holidays: 2027 notice, days in lieu and 2025-2099 passed")
+}
+// Alerts: a daily chore must not crowd out a memorial months away.
+do {
+    let start=Date(timeIntervalSince1970:1_800_000_000)
+    let chore=UUID(),giỗ=UUID(),bill=UUID()
+    var slots=(0..<68).map{AlertSlot(time:start.addingTimeInterval(Double($0)*86400),item:chore,day:$0,vital:false)}
+    for lead in [0,1,7] {slots.append(AlertSlot(time:start.addingTimeInterval(Double(200-lead)*86400),item:giỗ,day:200,vital:true))}
+    slots.append(AlertSlot(time:start.addingTimeInterval(120*86400),item:bill,day:120,vital:false))
+    let result=AlertQueue.pick(slots,limit:20)
+    let items=result.chosen.map{slots[$0].item}
+    precondition(items.count==20 && items.filter{$0==giỗ}.count==3 && items.filter{$0==bill}.count==1)
+    precondition(result.missed==start.addingTimeInterval(16*86400))
+    precondition(zip(result.chosen,result.chosen.dropFirst()).allSatisfy{slots[$0].time<=slots[$1].time})
+    precondition(AlertQueue.pick(Array(slots.prefix(5)),limit:20).missed==nil)
+    let many=(0..<100).map{AlertSlot(time:start.addingTimeInterval(Double($0)*60),item:UUID(),day:0,vital:true)}
+    precondition(AlertQueue.pick(many,limit:56).chosen.count==56 && AlertQueue.pick([],limit:56).chosen.isEmpty)
+    print("Alert queue: memorials kept, every item represented, first gap reported")
+}
+// Wallet: weekly entries count each time, groups and older data.
+do {
+    let first=Day.from(2027,1,1,false)!.first
+    var weekly=Reminder(start:first-30,title:"Đi chợ",mode:2);weekly.money = -500_000;weekly.spend=3
+    var rent=Reminder(start:first-200,title:"Tiền nhà",mode:3);rent.money = -6_000_000;rent.spend=1
+    var pay=Reminder(start:first+4,title:"Lương");pay.money=20_000_000
+    let lines=Wallet.month([weekly,rent,pay,Reminder(start:first)],of:Day(first))
+    precondition(Wallet.earned(lines)==20_000_000 && [8_000_000,8_500_000].contains(Wallet.spent(lines)))
+    precondition(Wallet.byGroup(lines).map(\.group)==[1,3] && Set(lines.map(\.id)).count==lines.count)
+    precondition(weekly.validPremiumFields)
+    weekly.spend=99
+    precondition(!weekly.validPremiumFields && Wallet.icons.count==Wallet.groups.count)
+    print("Wallet: repeats, groups and limits passed")
+}
+// Offerings: each lunar month has both days, Tết eve is found in short and long months.
+do {
+    let from=Day.from(2027,1,1,false)!
+    let list=Offering.upcoming(from,days:384,events:[Reminder(start:from.id-300,title:"Giỗ ông",mode:6,category:0)])
+    precondition(list.contains{$0.title=="Giỗ ông"} && list.first!.title=="Mùng một Tết")
+    precondition(list.filter{$0.title.hasPrefix("Tất niên")}.count==1 && list.filter{$0.title=="Ông Công Ông Táo"}.count==1)
+    precondition(Set(list.map(\.id)).count==list.count && list.allSatisfy{!$0.items.isEmpty})
+    for y in 1901...2099 {precondition(Offering.on(Day(Day.from(y,1,1,false)!.id-1))?.title=="Tất niên · Giao thừa")}
+    print("Offerings: monthly days, festivals, Tết eve and family memorials passed")
+}
+// Full backup: round trip, large file, damage, truncation and unsafe names.
+do {
+    let fm=FileManager.default
+    let dir=fm.temporaryDirectory.appendingPathComponent(UUID().uuidString,isDirectory:true)
+    try fm.createDirectory(at:dir,withIntermediateDirectories:true)
+    defer{try? fm.removeItem(at:dir)}
+    precondition(BackupPack.crc(Data("123456789".utf8))==0xCBF43926)
+    let movie=dir.appendingPathComponent("a.mov"),pack=dir.appendingPathComponent("x.viepn"),out=dir.appendingPathComponent("out")
+    let bytes=Data((0..<2_500_000).map{UInt8(truncatingIfNeeded:$0 &* 31)})
+    try bytes.write(to:movie)
+    let w=try BackupPack.Writer(pack)
+    try w.add("lich/ViePN.json",data:Data("[]".utf8))
+    try w.add("album/ABC-1.mov",file:movie)
+    try w.add("giong/empty.m4a",data:Data())
+    try w.finish()
+    let list=try BackupPack.scan(pack)
+    precondition(list.map(\.path)==["lich/ViePN.json","album/ABC-1.mov","giong/empty.m4a"] && list[1].size==2_500_000)
+    for (i,want) in [Data("[]".utf8),bytes,Data()].enumerated() {
+        try BackupPack.extract(list[i],from:pack,to:out)
+        let got=try Data(contentsOf:out)
+        precondition(got==want)
+    }
+    var damaged=try Data(contentsOf:pack)
+    let good=damaged
+    damaged[damaged.count/2]^=1
+    try damaged.write(to:pack)
+    var refused=false
+    do {try BackupPack.extract(list[1],from:pack,to:out)} catch {refused=true}
+    precondition(refused && !fm.fileExists(atPath:out.path))
+    for cut in [0,5,40,good.count/2,good.count-1] {
+        try good.prefix(cut).write(to:pack)
+        precondition((try? BackupPack.scan(pack))==nil || cut==good.count)
+    }
+    for bad in ["../x.json","album/../x.jpg","album/.hidden.jpg","album/a/b.jpg","album/x.exe","/etc/a.json","khac/a.json","album/","lich/a.jpg"] {precondition(BackupPack.parse(bad)==nil)}
+    print("Full backup: round trip, checksum, truncation and unsafe names passed")
+}
+// Film music: right length, no clipping, audible throughout, silent ending, story length.
+do {
+    let film=FilmMusic.blend(seconds:20,voice:nil,music:true)
+    precondition(film.count==20*FilmMusic.rate && film.allSatisfy{$0.isFinite && abs($0)<=0.98})
+    for s in 0..<18 {
+        let part=film[(s*FilmMusic.rate)..<((s+1)*FilmMusic.rate)]
+        precondition((part.reduce(Float(0)){$0+$1*$1}/Float(part.count)).squareRoot()>0.01)
+    }
+    precondition(abs(film.last!)<0.001 && FilmMusic.render(seconds:0).isEmpty)
+    let voice=[Float](repeating:0.1,count:FilmMusic.rate*3)
+    precondition(FilmMusic.blend(seconds:2,voice:voice,music:true).count==2*FilmMusic.rate)
+    precondition(FilmMusic.pace(scenes:10,voice:nil)==2 && FilmMusic.pace(scenes:10,voice:35)==4 && FilmMusic.pace(scenes:3,voice:400)==6 && FilmMusic.pace(scenes:0,voice:9)==2)
+    print("Film music: length, loudness, ending and pacing passed")
+}

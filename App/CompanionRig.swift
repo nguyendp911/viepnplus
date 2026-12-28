@@ -15,6 +15,13 @@ private func xyz(_ x:Double,_ y:Double,_ z:Double)->SCNVector3 {
     #endif
 }
 
+/// Which evolution aura a companion wears. Element 0 is off, level follows the evolution stage.
+struct AuraLook:Hashable {
+    var element:Int
+    var level:Int
+    var visible:Bool {element>0 && level>0}
+}
+
 final class CompanionRig {
     let scene=SCNScene()
     let camera=SCNNode()
@@ -23,8 +30,9 @@ final class CompanionRig {
     private let ball=SCNNode(),dish=SCNNode()
     #if !os(macOS)
     private let flair:PawFlair
+    private let aura:PawAura
     func place(on parent:SCNNode) {
-        for n in [root,shadow,ball,dish,flair.node] {
+        for n in [root,shadow,ball,dish,flair.node,aura.node] {
             n.removeFromParentNode()
             parent.addChildNode(n)
         }
@@ -87,10 +95,12 @@ final class CompanionRig {
         ear.addChildNode(node)
         #endif
     }
-    init(kind:Int) {
+    init(kind:Int,look:AuraLook?=nil) {
         self.kind=kind
         #if !os(macOS)
-        flair=PawFlair(kind:kind)
+        let worn=look ?? AuraLook.current(kind)
+        flair=PawFlair(kind:kind,print:worn.visible ? worn.base:nil)
+        aura=PawAura(worn)
         #endif
         let fur=[0xf49940,0xd98034,0xfff9f1][kind]
         let dark=[0xa74b1e,0xa35521,0xe9dcd1][kind]
@@ -99,7 +109,7 @@ final class CompanionRig {
         let costume=0
         #else
         let heartCount=PetHome.read(kind).points
-        growth=heartCount>=30 ? 3:heartCount>=15 ? 2:heartCount>=5 ? 1:0
+        growth=look?.level ?? AuraLook.rank(heartCount)
         trick=min(growth,UserDefaults.standard.integer(forKey:"pet.trick"))
         let scale=0.82+Double(growth)*0.062
         root.scale=xyz(scale,scale,scale)
@@ -198,6 +208,8 @@ final class CompanionRig {
         }
         #if !os(macOS)
         stage.addChildNode(flair.node)
+        stage.addChildNode(aura.node)
+        if let tip=tail.last {aura.light(tail:tip)}
         #endif
         let lens=SCNCamera()
         lens.usesOrthographicProjection=true
@@ -278,6 +290,7 @@ final class CompanionRig {
         dish.position=xyz(p.x,0,p.z+1.34)
         #if !os(macOS)
         flair.update(p,asleep:sleep,still:still)
+        aura.update(p,asleep:sleep,still:still)
         #endif
     }
 }
