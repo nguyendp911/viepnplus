@@ -23,9 +23,9 @@ final class CompanionRig {
     private let size:Double
     private let trick:Int
     /// Half of the height the camera sees at the companion's place, and the lens it does that with.
-    static let reach=2.15
+    static let reach=2.02
     static let lens=26.0
-    private static let middle=1.56
+    private static let middle=1.60
     /// The companion has its own lamps, and the island's sun does not reach it.
     private static let lit=4
 
@@ -39,7 +39,7 @@ final class CompanionRig {
         let growth=look?.level ?? AuraLook.rank(PetHome.read(kind).points)
         trick=min(growth,UserDefaults.standard.integer(forKey:"pet.trick"))
         pose.trick=trick
-        size=0.86+Double(growth)*0.048
+        size=0.90+Double(growth)*0.033
         let costume=min(3,max(0,UserDefaults.standard.integer(forKey:"atelier.costume")))
         let cloth=PalLook.colour([[0x0f9b86,0xd8322f,0xf2a01e][kind],0xc62038,0x237de0,0x904abf][costume])
 
@@ -197,10 +197,10 @@ final class CompanionRig {
         root.eulerAngles=SCNVector3(0,Float(yaw),0)
         let wide=Float(size*(1+0.5*pose.squash)),tall=Float(size*(1-pose.squash))
         root.scale=SCNVector3(wide,tall,wide)
-        shadow.position=SCNVector3(Float(p.x+0.10),0.012,Float(p.z-0.06))
+        shadow.position=SCNVector3(Float(p.x+0.10),0.012,Float(p.z-0.14))
         shadow.eulerAngles.y=Float(yaw)
         let spread=Float(size*(1+0.25*p.height))
-        shadow.scale=SCNVector3(spread*0.88,1,spread*1.12)
+        shadow.scale=SCNVector3(spread*0.76,1,spread*0.98)
         shadow.opacity=CGFloat(max(0.2,1-0.75*p.height))
 
         ball.isHidden=p.action != 2 || sleep

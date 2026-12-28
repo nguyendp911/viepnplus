@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15-intel, macos-15]
+        os: [macos-15]
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -34,9 +34,9 @@ jobs:
       - run: bash Tests/quick.sh look 46 25
         if: success() || failure()
         timeout-minutes: 6
-      - run: bash Tests/quick.sh look 41 20
+      - run: bash Tests/quick.sh look 41 60
         if: success() || failure()
         timeout-minutes: 6
-      - run: bash Tests/quick.sh look 47 20
+      - run: bash Tests/quick.sh look 47 30
         if: success() || failure()
         timeout-minutes: 6

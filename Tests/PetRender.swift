@@ -55,20 +55,36 @@ import ImageIO
         let cs=CGColorSpaceCreateDeviceRGB()
         let flags=CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue
         let bg=CGContext(data:nil,width:w,height:h,bitsPerComponent:8,bytesPerRow:0,space:cs,bitmapInfo:flags)!
-        let path="Shared/Art.xcassets/WidgetVista.imageset/vista.png"
-        let art=picture(path)
-        let width=max(900.0,1950*Double(art.width)/Double(art.height))
-        bg.draw(art,in:CGRect(x:(900-width)/2,y:0,width:width,height:1950))
-        let gradient=CGGradient(colorsSpace:cs,colors:[CGColor(red:0.03,green:0.16,blue:0.19,alpha:0.68),CGColor(red:0.93,green:0.78,blue:0.46,alpha:0.08)] as CFArray,locations:[0,1])!
-        bg.drawLinearGradient(gradient,start:CGPoint(x:0,y:1950),end:CGPoint(x:0,y:740),options:[])
-        for i in 0..<3 {
-            bg.setFillColor(red:0.12,green:0.43-CGFloat(i)*0.07,blue:0.32,alpha:1)
-            bg.fillEllipse(in:CGRect(x:-600+i*110,y:-1020-i*65,width:2100,height:1620))
+        // Evening sky, the misty mountains of the widgets, then a meadow for the companion.
+        func tone(_ r:CGFloat,_ g:CGFloat,_ b:CGFloat,_ a:CGFloat=1)->CGColor {CGColor(red:r,green:g,blue:b,alpha:a)}
+        func ramp(_ colors:[CGColor],_ stops:[CGFloat])->CGGradient {CGGradient(colorsSpace:cs,colors:colors as CFArray,locations:stops)!}
+        bg.drawLinearGradient(ramp([tone(0.02,0.13,0.20),tone(0.05,0.29,0.34),tone(0.42,0.55,0.50),tone(0.97,0.82,0.58)],[0,0.45,0.78,1]),
+                              start:CGPoint(x:0,y:1950),end:CGPoint(x:0,y:700),options:[.drawsAfterEndLocation])
+        bg.drawRadialGradient(ramp([tone(1,0.93,0.74,0.70),tone(1,0.90,0.68,0.24),tone(1,0.86,0.60,0)],[0,0.5,1]),startCenter:CGPoint(x:560,y:860),startRadius:0,
+                              endCenter:CGPoint(x:560,y:860),endRadius:760,options:[])
+        let art=picture("Shared/Art.xcassets/WidgetVista.imageset/vista.png")
+        let tall=560.0,wide=tall*Double(art.width)/Double(art.height)
+        bg.draw(art,in:CGRect(x:-90,y:560,width:wide,height:tall))
+        let hills:[(CGRect,CGColor,CGColor)]=[
+            (CGRect(x:-700,y:-960,width:1900,height:1640),tone(0.25,0.52,0.38),tone(0.09,0.30,0.27)),
+            (CGRect(x:-250,y:-1000,width:2100,height:1650),tone(0.19,0.46,0.34),tone(0.06,0.24,0.23)),
+            (CGRect(x:-650,y:-1060,width:2200,height:1680),tone(0.30,0.58,0.36),tone(0.03,0.17,0.18))]
+        for (shape,top,low) in hills {
+            bg.saveGState()
+            bg.addEllipse(in:shape);bg.clip()
+            bg.drawLinearGradient(ramp([top,low],[0,1]),start:CGPoint(x:0,y:shape.maxY),end:CGPoint(x:0,y:shape.maxY-620),options:[.drawsAfterEndLocation])
+            bg.restoreGState()
         }
-        for i in 0..<85 {
-            let x=i*233%900,y=i*139%420+70
-            bg.setFillColor(red:1,green:0.85,blue:0.45,alpha:i%3==0 ? 0.68:0.22)
-            bg.fillEllipse(in:CGRect(x:x,y:y,width:5+i%8,height:5+i%8))
+        // Fireflies, scattered by a repeatable hash.
+        for i in 0..<46 {
+            func chance(_ seed:Double)->Double {
+                let v=sin(Double(i)*12.9898+seed)*43758.5453
+                return v-v.rounded(.down)
+            }
+            let x=chance(0)*900,y=50+chance(4.7)*760
+            let r=5+Double(i%5)*2.4
+            bg.drawRadialGradient(ramp([tone(1,0.95,0.66,0.85),tone(1,0.84,0.40,0.28),tone(1,0.80,0.34,0)],[0,0.32,1]),
+                                  startCenter:CGPoint(x:x,y:y),startRadius:0,endCenter:CGPoint(x:x,y:y),endRadius:r*2.2,options:[])
         }
         let backdrop=bg.makeImage()!
         let shade=CGGradient(colorsSpace:cs,colors:[CGColor(red:0.01,green:0.06,blue:0.06,alpha:0.62),CGColor(red:0.01,green:0.06,blue:0.06,alpha:0.30),CGColor(red:0.01,green:0.06,blue:0.06,alpha:0)] as CFArray,locations:[0,0.55,1])!
