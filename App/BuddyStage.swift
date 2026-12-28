@@ -34,8 +34,12 @@ struct BuddyStage:View {
     }
     private func caption(_ t:Double)->String {
         if pet.asleep {return "Đang ngủ ngon"}
-        guard t<2.1 else{return pet.message}
+        guard t<max(2.1,PawMotion.length(mode)) else{return pet.message}
         switch mode {
+        case 7:return ["Nhột quá đi!","Gãi nữa đi, gâu!","Bụng mình mềm lắm!"][pet.kind]
+        case 8:return "Hắt xì!"
+        case 9:return "Ơ, ai chạm đuôi mình đó?"
+        case 10:return "Bắt tay nào!"
         case 1:return ["Meo meo, thích quá!","Gâu gâu, vuốt nữa đi!","Êm quá, cảm ơn bạn!"][pet.kind]
         case 2:return t<0.84 ? "Để mình bắt bóng!" : "Bắt được rồi!"
         case 3:return "Măm măm, ngon quá!"
@@ -45,23 +49,24 @@ struct BuddyStage:View {
         default:return pet.message
         }
     }
-    private func run(_ point:CGPoint,_ size:CGSize) {
+    /// Every part of the body answers in its own way. Parts are numbered as in PawPose.touch.
+    private func feel(_ part:Int,_ spot:CGPoint) {
         guard !pet.asleep else{return}
-        target=CGPoint(x:(2*point.x/max(size.width,1)-1)*1.5,y:(point.y/max(size.height,1)-0.72)*2)
-        respond(4)
+        switch part {
+        case 0:target=spot;respond(4)
+        case 2:respond(7);greet()
+        case 3:respond(8)
+        case 6:respond(9)
+        case 8,9:respond(10)
+        default:stroke()
+        }
     }
     var body:some View {
         VStack(spacing:6) {
             ZStack(alignment:.topTrailing) {
-                PetPlayground(kind:pet.kind,sleep:pet.asleep,active:visible && scene == .active,still:reduced,serial:feedback,command:mode,target:target){hit,point,size in
-                    guard !pet.asleep else{return}
-                    if hit {stroke()} else {run(point,size)}
-                }
+                PetPlayground(kind:pet.kind,sleep:pet.asleep,active:visible && scene == .active,still:reduced,serial:feedback,command:mode,target:target){part,spot,_ in feel(part,spot)}
                 .frame(maxWidth:.infinity,maxHeight:.infinity)
                 .id("\(outfit)-\(trick)-\(rank)-\(aura)-\(trial)")
-                .simultaneousGesture(DragGesture(minimumDistance:14).onEnded{v in
-                    if !pet.asleep && abs(v.translation.width)>abs(v.translation.height) {stroke()}
-                })
                 if !pet.asleep && !reduced {
                     Button {respond(6)}label:{
                         Label("Biểu diễn",systemImage:"sparkles").font(.caption.bold()).foregroundStyle(wheat)
@@ -69,7 +74,7 @@ struct BuddyStage:View {
                             .background(.black.opacity(0.29),in:Capsule()).frame(minHeight:44)
                     }.buttonStyle(.plain).accessibilityIdentifier("pet.perform")
                 }
-            }.frame(height:222).clipShape(RoundedRectangle(cornerRadius:17))
+            }.frame(height:300).clipShape(RoundedRectangle(cornerRadius:17))
             TimelineView(.periodic(from:.now,by:0.5)){tick in
                 Text(caption(tick.date.timeIntervalSince(reaction))).font(.headline).lineLimit(1).minimumScaleFactor(0.78)
             }
@@ -79,18 +84,18 @@ struct BuddyStage:View {
                     Button("Nhảy"){respond(5)}.accessibilityIdentifier("pet.jump")
                     Button(round==0 ? "Ném bóng":"Ném tiếp · \(round)"){fetchBall()}.accessibilityIdentifier("pet.ball")
                 }.buttonStyle(StagePill()).font(.subheadline.bold())
-                Text(reduced ? "Đang bật Giảm chuyển động":"Chạm bé để vuốt ve · Chạm sân để gọi bé").font(.caption)
+                Text(reduced ? "Đang bật Giảm chuyển động":"Vuốt đầu, gãi bụng, chạm mũi, đuôi, bàn chân · Kéo nền để xoay").font(.caption).lineLimit(1).minimumScaleFactor(0.75)
             }
         }
         .sensoryFeedback(.selection,trigger:feedback)
         .onAppear{visible=true}
         .onDisappear{visible=false}
-        .onChange(of:pet.last[3]){_,v in if v != nil && mode != 1 {respond(1)}}
+        .onChange(of:pet.last[3]){_,v in if v != nil && ![1,7].contains(mode) {respond(1)}}
         .onChange(of:pet.last[0]){_,v in if v != nil {respond(3)}}
         .onChange(of:pet.last[1]){_,v in if v != nil && mode != 2 {respond(2)}}
         .task(id:feedback){
             guard feedback>0 else{return}
-            do {try await Task.sleep(for:.seconds(2.15))} catch{return}
+            do {try await Task.sleep(for:.seconds(PawMotion.length(mode)+0.15))} catch{return}
             mode=0
         }
     }

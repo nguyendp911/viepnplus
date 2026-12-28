@@ -14,6 +14,7 @@ final class PawFlair {
     private var lastPrint = -1.0
     private let lure:SCNNode
     private let kind:Int
+    private var warmth=0.0,since=0.0
     private static func sprite(_ icon:String,_ color:UIColor,_ size:CGFloat)->SCNNode {
         let face=SCNPlane(width:size,height:size)
         let mat=SCNMaterial()
@@ -85,9 +86,14 @@ final class PawFlair {
             let u=still ? Double(i)/3:(t*0.48+Double(i)/3).truncatingRemainder(dividingBy:1)
             draw(n,0.74+0.54*u,1.37+u*1.47,0.2,asleep ? sin(.pi*u):0,0.74+u)
         }
+        // Hearts have their own clock, so a long caress keeps them coming.
+        let fond=(p.action==1 || p.action==7) && !asleep
+        if !fond || p.age<0.05 {warmth=0} else {warmth+=max(0,t-since)}
+        since=t
         for (i,n) in love.enumerated() {
-            let u=still ? 0.47:(p.age-Double(i)*0.13)/1.46
-            let on = !asleep && p.action==1 && (0...1).contains(u)
+            let late=warmth-Double(i)*0.29
+            let u=still ? 0.47:late.truncatingRemainder(dividingBy:1.46)/1.46
+            let on=fond && (still || late>=0)
             let side:Double=i%2==0 ? -1:1
             let drift=side*(0.72+0.16*Double(i%3)+0.18*sin(6*u))
             draw(n,x+drift,1.36+1.95*u+y,z+0.43,on ? 1-u*u:0,0.86+0.29*sin(.pi*u))

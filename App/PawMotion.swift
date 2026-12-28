@@ -10,7 +10,7 @@ struct PawMotion {
     var ballOrigin=0.0,throwEnd=0.0
     var direction=1.0,radius=1.6
     // The autonomous sequence only animates the model. It never changes care or rewards.
-    enum Beat:Int,CaseIterable { case ready, bound, greet, chase, sniff, dance, home }
+    enum Beat:Int,CaseIterable { case ready, bound, greet, chase, sniff, dance, home, rest }
     private(set) var beat=Beat.ready
     private(set) var beatTime=0.0
     private(set) var landing=2.0
@@ -19,6 +19,12 @@ struct PawMotion {
     var chasing:Bool {action==0 && beat == .chase}
     var waving:Bool {action==0 && beat == .greet}
     var sniffing:Bool {action==0 && beat == .sniff}
+    var resting:Bool {action==0 && beat == .rest}
+    /// A crouch before a requested jump. The spring needs loading before it can fire.
+    private(set) var windup=0.0
+    private var cruise=0.0
+    /// How long each reaction lasts: 7 belly rub, 8 nose, 9 tail, 10 paw.
+    static func length(_ mode:Int)->Double {mode==7 ? 3.1:(mode==8 ? 1.75:(mode==9 ? 1.5:(mode==10 ? 2.1:2)))}
     var ballX:Double {
         let t=min(1,age/0.8)
         return age<0.8 ? ballOrigin+(throwEnd-ballOrigin)*t:x
@@ -28,7 +34,7 @@ struct PawMotion {
         return age<0.8 ? 0.24+1.06*t+5.2*t*(1-t):1.30+height
     }
     mutating func trigger(_ mode:Int,target:Double=0,back:Double=0) {
-        idle=0;action=mode;age=0;beat = .ready;beatTime = -0.45
+        idle=0;action=mode;age=0;beat = .ready;beatTime = -0.45;windup=0
         switch mode {
         case 2:
             direction=x>0 ? -1:1
@@ -41,9 +47,13 @@ struct PawMotion {
             goal=0;depth=0.12
         case 5:
             goal=x;depth=z
-            if height<=0 {verticalSpeed=4.6}
+            if height<=0 {windup=0.13}
         default:goal=x;depth=z
         }
+    }
+    /// Keep a cuddle or a belly rub going for as long as the finger does.
+    mutating func hold(_ limit:Double) {
+        if age>limit {age=limit}
     }
     private mutating func perform(_ step:Double,rabbit:Bool,dog:Bool) {
         let before=danceTime
@@ -53,16 +63,17 @@ struct PawMotion {
             switch beat {
             case .ready:duration=0.18
             case .bound:duration=1.03
-            case .greet:duration=1.28
+            case .greet:duration=2.25
             case .chase:duration=1.47
-            case .sniff:duration=1.20
+            case .sniff:duration=1.55
             case .dance:duration=1.62
-            case .home:duration=1.03
+            case .home:duration=0.95
+            case .rest:duration=3.6
             }
             if beatTime>=duration {
                 beatTime=0
                 switch beat {
-                case .ready,.home:
+                case .ready,.rest:
                     direction = x>0.1 ? -1:(x < -0.1 ? 1:-direction)
                     goal=radius*direction*0.87;depth = -0.18
                     beat = .bound
@@ -75,6 +86,7 @@ struct PawMotion {
                 case .chase:beat = .sniff
                 case .sniff:beat = .dance;goal=0;depth=0.07
                 case .dance:beat = .home;goal=0;depth=0.33
+                case .home:beat = .rest
                 }
             }
         }
@@ -93,31 +105,39 @@ struct PawMotion {
             x=0;z=0;yaw=0;goal=0;depth=0;speed=0
             height=0;verticalSpeed=0;idle=0;landing=2
             beat = .ready;beatTime=0
-            if asleep || age>2 {action=0}
+            windup=0;cruise=0
+            if asleep || age>Self.length(action) {action=0}
             return
         }
         elapsed+=step
         if action==2 {
             if age>=0.8 {goal=0;depth=0}
             if age>1.9 {action=0}
-        } else if age>2 {action=0}
+        } else if age>Self.length(action) {action=0}
+        if windup>0 {
+            windup-=step
+            if windup<=0 {windup=0;verticalSpeed=4.6}
+        }
         perform(step,rabbit:rabbit,dog:dog)
         let dx=goal-x,dz=depth-z
         let distance=hypot(dx,dz)
         let running=distance>0.025
         if running {
             let rate:Double=action==2 ? 5.6:(chasing ? (dog ? 4.8:3.85):3.45)
-            let travel=min(distance,step*rate)
+            // Pick up speed, then brake in time for the mark instead of stopping dead.
+            cruise=min(rate,min(cruise+step*16,sqrt(26*distance)+0.18))
+            let travel=min(distance,step*cruise)
             x+=dx*travel/distance;z+=dz*travel/distance
-            speed=min(1,speed+step*10)
+            speed=min(1,min(cruise/3,speed+step*10))
             stridePhase+=travel*(dog ? 5.7:5.0)
             idle=0
         } else {
-            speed=max(0,speed-step*9)
+            cruise=0
+            speed=max(0,speed-step*7)
             idle+=step
         }
-        let angle=running ? max(-1.33,min(1.33,atan2(dx,max(0.03,dz)))):0
-        yaw+=(angle-yaw)*min(1,step*12)
+        let angle=action==9 ? (age<1.1 ? 1.15*(x>0 ? -1.0:1.0):0):running ? max(-1.33,min(1.33,atan2(dx,max(0.03,dz)))):0
+        yaw+=(angle-yaw)*(1-exp(-10*step))
         if verticalSpeed != 0 || height>0 {
             height+=verticalSpeed*step-8*step*step
             verticalSpeed-=16*step

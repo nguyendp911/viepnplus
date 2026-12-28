@@ -23,7 +23,7 @@ for k in range(3):
     table = newTable("sbix")
     strike = Strike(ppem=192,resolution=72)
     for number,digit in enumerate(digits):
-        data=Path(f"/tmp/PawBeat{k}-{(10-number)%10}.png").read_bytes()
+        data=Path(f"Shared/Art.xcassets/PawStep{k}_{(10-number)%10}.imageset/pet.png").read_bytes()
         strike.glyphs[digit]=Glyph(glyphName=digit,originOffsetX=0,originOffsetY=-36,
                                     graphicType="png ",imageData=data)
     table.strikes[192]=strike

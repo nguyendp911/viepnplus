@@ -1,126 +1,18 @@
-import SceneKit
 import AppKit
-import simd
 import AVFoundation
 import ImageIO
 
-private typealias V=SIMD3<Float>
-private struct Ellipsoid {
-    var center:V
-    let inv:simd_float3x3
-    let pigment:V
-    let extent:V
-    init(_ node:SCNNode,_ rgb:Int){
-        let m=node.simdWorldTransform
-        center=V(m.columns.3.x,m.columns.3.y,m.columns.3.z)
-        let matrix=simd_float3x3(columns:(
-            V(m.columns.0.x,m.columns.0.y,m.columns.0.z),
-            V(m.columns.1.x,m.columns.1.y,m.columns.1.z),
-            V(m.columns.2.x,m.columns.2.y,m.columns.2.z)))
-        inv=matrix.inverse
-        let axes=matrix.transpose
-        extent=V(simd_length(axes.columns.0),simd_length(axes.columns.1),simd_length(axes.columns.2))
-        pigment=V(Float(rgb>>16),Float((rgb>>8)&255),Float(rgb&255))
-    }
-    func intersect(_ o:V,_ dir:V)->Float {
-        let p=inv*(o-center),v=inv*dir
-        let a=simd_dot(v,v),b=simd_dot(p,v),q=simd_dot(p,p)-1
-        let disc=b*b-a*q
-        if disc<=0 || b>0 {return .infinity}
-        return (-b-sqrt(disc))/a
-    }
-}
-
+/// Sets the pictures of Tools/preview/art.mjs into a Live Photo for the lock screen, one per companion.
 @main struct PetRender {
     static func main()throws {
-        for i in 0..<3 {
-            let rig=CompanionRig(kind:i)
-            try movie(rig,i)
-            try clockFrames(rig,i)
-            for frame in 0..<6 {
-                var p=PawMotion()
-                p.elapsed=0.6
-                p.yaw=[-0.44,0.36,-0.34,0.4,-0.5,0.74][frame]
-                p.action=[0,1,3,2,0,5][frame]
-                p.age=0.72
-                p.throwEnd=1.12
-                if frame==5 {p.height=0.39}
-                rig.pose(p,sleep:frame==4,still:false)
-                var shapes=[Ellipsoid]()
-                for node in rig.portraitNodes {
-                    node.enumerateChildNodes { child,_ in
-                        guard child.geometry is SCNSphere,let name=child.geometry?.firstMaterial?.name,let rgb=Int(name) else{return}
-                        shapes.append(Ellipsoid(child,rgb))
-                    }
-                }
-                precondition(shapes.count>28)
-                try save(raster(shapes,240),"Pal3D\(i)_\(frame)")
-            }
-        }
-        print("Pet care: 18 model portraits rendered")
+        for k in 0..<3 {try movie(k)}
     }
-    private static func raster(_ parts:[Ellipsoid],_ size:Int,_ fixed:Float?=nil)->NSBitmapImageRep {
-        var low=V(repeating:100),high=V(repeating:-100)
-        for part in parts {
-            low=simd_min(low,part.center-part.extent)
-            high=simd_max(high,part.center+part.extent)
-        }
-        let mid=fixed==nil ? (low+high)/2:V(0,1.46,0)
-        let span=fixed ?? (max(high.x-low.x,high.y-low.y)*1.12)
-        let ray=simd_normalize(V(0,-0.15,-1))
-        let up=simd_normalize(V(0,1,-0.15))
-        let key=simd_normalize(V(-0.6,0.9,0.7))
-        let half=simd_normalize(key-ray)
-        let bitmap=NSBitmapImageRep(bitmapDataPlanes:nil,pixelsWide:size,pixelsHigh:size,bitsPerSample:8,samplesPerPixel:4,hasAlpha:true,isPlanar:false,colorSpaceName:.deviceRGB,bitmapFormat:.alphaNonpremultiplied,bytesPerRow:size*4,bitsPerPixel:32)!
-        let pixels=bitmap.bitmapData!
-        var visible=0
-        for y in 0..<size {
-            for x in 0..<size {
-                let offset=(y*size+x)*4
-                let u=(Float(x)+0.5)/Float(size)-0.5
-                let v=0.5-(Float(y)+0.5)/Float(size)
-                let origin=mid+V(u*span,0,0)+up*(v*span)-ray*8
-                var depth=Float.infinity,hit=0
-                for (i,part) in parts.enumerated() where abs(part.center.x-origin.x)<=part.extent.x {
-                    let d=part.intersect(origin,ray)
-                    if d<depth {depth=d;hit=i}
-                }
-                guard depth.isFinite else {
-                    for c in 0..<4 {pixels[offset+c]=0}
-                    continue
-                }
-                visible+=1
-                let piece=parts[hit]
-                let point=origin+depth*ray
-                let normal=simd_normalize(piece.inv.transpose*(piece.inv*(point-piece.center)))
-                var diffuse=max(0,simd_dot(normal,key))
-                if diffuse>0 {
-                    for (i,part) in parts.enumerated() where i != hit {
-                        if part.intersect(point+normal*0.003,key).isFinite {diffuse*=0.54;break}
-                    }
-                }
-                let sheen=pow(max(0,simd_dot(normal,half)),36)*26
-                let edge=pow(max(0,1+simd_dot(normal,ray)),3)*34
-                let light:Float=0.64+0.43*diffuse+0.09*normal.y
-                let color=piece.pigment*light+V(repeating:sheen+edge)
-                for c in 0..<3 {pixels[offset+c]=UInt8(min(255,max(0,color[c])))}
-                pixels[offset+3]=255
-            }
-        }
-        precondition(visible>size*size/12)
-        return bitmap
+    private static func picture(_ path:String)->CGImage {
+        guard let source=CGImageSourceCreateWithURL(URL(fileURLWithPath:path) as CFURL,nil),
+              let image=CGImageSourceCreateImageAtIndex(source,0,nil) else{fatalError("Missing "+path)}
+        return image
     }
-    private static func save(_ bitmap:NSBitmapImageRep,_ name:String)throws {
-        let folder=URL(fileURLWithPath:"Shared/Art.xcassets/"+name+".imageset")
-        try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
-        try bitmap.representation(using:.png,properties:[:])!.write(to:folder.appendingPathComponent("pet.png"))
-        let meta = #"{"images":[{"idiom":"universal","filename":"pet.png","scale":"3x"}],"info":{"author":"xcode","version":1}}"#
-        try Data(meta.utf8).write(to:folder.appendingPathComponent("Contents.json"))
-    }
-}
-
-extension PetRender {
-    private static func movie(_ rig:CompanionRig,_ k:Int)throws {
+    private static func movie(_ k:Int)throws {
         let w=900,h=1950
         let base=URL(fileURLWithPath:"App/PawWake\(k)")
         let dest=base.appendingPathExtension("mov")
@@ -163,22 +55,39 @@ extension PetRender {
         let cs=CGColorSpaceCreateDeviceRGB()
         let flags=CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue
         let bg=CGContext(data:nil,width:w,height:h,bitsPerComponent:8,bytesPerRow:0,space:cs,bitmapInfo:flags)!
-        let path="Shared/Art.xcassets/WidgetVista.imageset/vista.png"
-        let art=CGImageSourceCreateImageAtIndex(CGImageSourceCreateWithURL(URL(fileURLWithPath:path) as CFURL,nil)!,0,nil)!
-        let width=max(900.0,1950*Double(art.width)/Double(art.height))
-        bg.draw(art,in:CGRect(x:(900-width)/2,y:0,width:width,height:1950))
-        let gradient=CGGradient(colorsSpace:cs,colors:[CGColor(red:0.03,green:0.16,blue:0.19,alpha:0.68),CGColor(red:0.93,green:0.78,blue:0.46,alpha:0.08)] as CFArray,locations:[0,1])!
-        bg.drawLinearGradient(gradient,start:CGPoint(x:0,y:1950),end:CGPoint(x:0,y:740),options:[])
-        for i in 0..<3 {
-            bg.setFillColor(red:0.12,green:0.43-CGFloat(i)*0.07,blue:0.32,alpha:1)
-            bg.fillEllipse(in:CGRect(x:-600+i*110,y:-1020-i*65,width:2100,height:1620))
+        // Evening sky, the misty mountains of the widgets, then a meadow for the companion.
+        func tone(_ r:CGFloat,_ g:CGFloat,_ b:CGFloat,_ a:CGFloat=1)->CGColor {CGColor(red:r,green:g,blue:b,alpha:a)}
+        func ramp(_ colors:[CGColor],_ stops:[CGFloat])->CGGradient {CGGradient(colorsSpace:cs,colors:colors as CFArray,locations:stops)!}
+        bg.drawLinearGradient(ramp([tone(0.02,0.13,0.20),tone(0.05,0.29,0.34),tone(0.42,0.55,0.50),tone(0.97,0.82,0.58)],[0,0.45,0.78,1]),
+                              start:CGPoint(x:0,y:1950),end:CGPoint(x:0,y:700),options:[.drawsAfterEndLocation])
+        bg.drawRadialGradient(ramp([tone(1,0.93,0.74,0.70),tone(1,0.90,0.68,0.24),tone(1,0.86,0.60,0)],[0,0.5,1]),startCenter:CGPoint(x:560,y:860),startRadius:0,
+                              endCenter:CGPoint(x:560,y:860),endRadius:760,options:[])
+        let art=picture("Shared/Art.xcassets/WidgetVista.imageset/vista.png")
+        let tall=560.0,wide=tall*Double(art.width)/Double(art.height)
+        bg.draw(art,in:CGRect(x:-90,y:560,width:wide,height:tall))
+        let hills:[(CGRect,CGColor,CGColor)]=[
+            (CGRect(x:-700,y:-960,width:1900,height:1640),tone(0.25,0.52,0.38),tone(0.09,0.30,0.27)),
+            (CGRect(x:-250,y:-1000,width:2100,height:1650),tone(0.19,0.46,0.34),tone(0.06,0.24,0.23)),
+            (CGRect(x:-650,y:-1060,width:2200,height:1680),tone(0.30,0.58,0.36),tone(0.03,0.17,0.18))]
+        for (shape,top,low) in hills {
+            bg.saveGState()
+            bg.addEllipse(in:shape);bg.clip()
+            bg.drawLinearGradient(ramp([top,low],[0,1]),start:CGPoint(x:0,y:shape.maxY),end:CGPoint(x:0,y:shape.maxY-620),options:[.drawsAfterEndLocation])
+            bg.restoreGState()
         }
-        for i in 0..<85 {
-            let x=i*233%900,y=i*139%420+70
-            bg.setFillColor(red:1,green:0.85,blue:0.45,alpha:i%3==0 ? 0.68:0.22)
-            bg.fillEllipse(in:CGRect(x:x,y:y,width:5+i%8,height:5+i%8))
+        // Fireflies, scattered by a repeatable hash.
+        for i in 0..<46 {
+            func chance(_ seed:Double)->Double {
+                let v=sin(Double(i)*12.9898+seed)*43758.5453
+                return v-v.rounded(.down)
+            }
+            let x=chance(0)*900,y=50+chance(4.7)*760
+            let r=5+Double(i%5)*2.4
+            bg.drawRadialGradient(ramp([tone(1,0.95,0.66,0.85),tone(1,0.84,0.40,0.28),tone(1,0.80,0.34,0)],[0,0.32,1]),
+                                  startCenter:CGPoint(x:x,y:y),startRadius:0,endCenter:CGPoint(x:x,y:y),endRadius:r*2.2,options:[])
         }
         let backdrop=bg.makeImage()!
+        let shade=CGGradient(colorsSpace:cs,colors:[CGColor(red:0.01,green:0.06,blue:0.06,alpha:0.62),CGColor(red:0.01,green:0.06,blue:0.06,alpha:0.30),CGColor(red:0.01,green:0.06,blue:0.06,alpha:0)] as CFArray,locations:[0,0.55,1])!
         var p=PawMotion()
         p.x = -1.5
         p.goal=0
@@ -186,18 +95,8 @@ extension PetRender {
             autoreleasepool {
                 if n==18 {p.trigger(5)}
                 if n==36 {p.trigger(1)}
-                p.advance(1/30.0,asleep:false,still:false,rabbit:false)
-                rig.pose(p,sleep:false,still:false)
-                var shapes=[Ellipsoid]()
-                for node in rig.portraitNodes {
-                    node.enumerateChildNodes { child,_ in
-                        guard child.geometry is SCNSphere,let name=child.geometry?.firstMaterial?.name,let rgb=Int(name) else{return}
-                        var shape=Ellipsoid(child,rgb)
-                        shape.center-=V(Float(p.x),Float(p.height),0)
-                        shapes.append(shape)
-                    }
-                }
-                let pet=raster(shapes,432,4.0).cgImage!
+                p.advance(1/30.0,asleep:false,still:false,rabbit:k==2,dog:k==1)
+                let pet=picture("Tools/wake/\(k)-"+String(format:"%02d",n)+".webp")
                 var count=0
                 while !input.isReadyForMoreMediaData {
                     count+=1
@@ -211,9 +110,13 @@ extension PetRender {
                 let ctx=CGContext(data:CVPixelBufferGetBaseAddress(buffer),width:w,height:h,bitsPerComponent:8,bytesPerRow:CVPixelBufferGetBytesPerRow(buffer),space:cs,bitmapInfo:flags)!
                 ctx.draw(backdrop,in:CGRect(x:0,y:0,width:w,height:h))
                 let x=450+p.x*145
-                let r=111-50*p.height
-                ctx.setFillColor(red:0.02,green:0.1,blue:0.09,alpha:0.36)
-                ctx.fillEllipse(in:CGRect(x:x-r,y:495,width:r*2,height:46))
+                // The shadow softens and shrinks as the companion leaves the ground.
+                ctx.saveGState()
+                ctx.translateBy(x:x,y:540)
+                ctx.scaleBy(x:1,y:0.24)
+                let r=150-62*p.height
+                ctx.drawRadialGradient(shade,startCenter:.zero,startRadius:0,endCenter:.zero,endRadius:r,options:[])
+                ctx.restoreGState()
                 ctx.draw(pet,in:CGRect(x:x-290,y:440+p.height*145,width:580,height:580))
                 if n==still {
                     let jpg=CGImageDestinationCreateWithURL(base.appendingPathExtension("jpg") as CFURL,"public.jpeg" as CFString,1,nil)!
@@ -230,36 +133,5 @@ extension PetRender {
         writer.finishWriting {done.signal()}
         precondition(done.wait(timeout:.now()+60) == .success && writer.status == .completed)
         print("Pet care: 60 frames for \(k)")
-    }
-}
-
-extension PetRender {
-    // One complete traversal of the seconds dial. Evaluate the 3D joints at
-    // each beat, retaining the same camera so the movements stay visible.
-    private static func clockFrames(_ rig:CompanionRig,_ k:Int)throws {
-        for i in 0..<10 {
-            var paw=PawMotion()
-            paw.elapsed=Double(i)*0.42
-            paw.x=[0,0.36,0.63,0.77,0.54,0,-0.42,-0.74,-0.56,-0.28][i]
-            paw.yaw=[0.32,0.95,0.96,0.12,-0.68,-1,-1.08,-0.42,0.62,0.72][i]
-            paw.height=[0,0.14,0.06,0,0.1,0.54,0.12,0,0.15,0.05][i]
-            paw.speed=i==0 || i==3 || i==7 ? 0:0.98
-            paw.stridePhase=Double(i)*Double.pi+1.38
-            if i==3 || i==7 {paw.action=1;paw.age=0.75}
-            rig.pose(paw,sleep:false,still:false)
-            var parts=[Ellipsoid]()
-            for node in rig.portraitNodes {
-                node.enumerateChildNodes { n,_ in
-                    guard n.geometry is SCNSphere,let value=n.geometry?.firstMaterial?.name,let color=Int(value) else{return}
-                    var shape=Ellipsoid(n,color)
-                    shape.center.y-=0.24
-                    parts.append(shape)
-                }
-            }
-            let art=raster(parts,192,4.15)
-            try save(art,"PawStep\(k)_\(i)")
-            let url=URL(fileURLWithPath:"/tmp/PawBeat\(k)-\(i).png")
-            try art.representation(using:.png,properties:[:])!.write(to:url)
-        }
     }
 }

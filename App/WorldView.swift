@@ -199,14 +199,14 @@ struct VillageScene:UIViewRepresentable {
         init(_ model:VillageScene){self.model=model}
         @objc func touch(_ sender:UITapGestureRecognizer) {
             guard let view=sender.view as? SCNView else{return}
-            var node=view.hitTest(sender.location(in:view),options:nil).first?.node
+            let point=sender.location(in:view)
+            var node=view.hitTest(point,options:nil).first?.node
             while let n=node {
                 if let p=model.people.first(where:{$0.id.uuidString==n.name}) {model.choose(p);return}
-                if n.name=="pal" && model.running {
-                    companion?.command(6);return
-                }
                 node=n.parent
             }
+            // Skinned meshes are hit where they rest, so the companion checks its own pose.
+            if model.running,let companion=companion,companion.zone(at:point) != 0 {companion.command(6)}
         }
     }
     func makeCoordinator()->Coordinator {Coordinator(self)}
@@ -233,7 +233,7 @@ struct VillageScene:UIViewRepresentable {
             kit.build(self)
             if !house,let anchor=kit.root.childNode(withName:"pal",recursively:false) {
                 let driver=PetAnimator(kind:pet,island:true)
-                driver.rig.place(on:anchor)
+                driver.rig.place(on:anchor,in:kit.scene,night:night)
                 driver.attach(v)
                 c.companion=driver
             }
@@ -286,7 +286,7 @@ private final class VillageBuilder {
     }
     func light(_ type:SCNLight.LightType,_ x:Float,_ y:Float,_ z:Float,_ power:CGFloat,_ tint:UIColor){
         let n=SCNNode(),l=SCNLight()
-        l.type=type;l.intensity=power;l.color=tint;n.light=l;n.position=SCNVector3(x,y,z)
+        l.type=type;l.intensity=power;l.color=tint;l.categoryBitMask=1;n.light=l;n.position=SCNVector3(x,y,z)
         root.addChildNode(n)
     }
     static func room(_ index:Int,together:Bool)->SCNVector3 {
