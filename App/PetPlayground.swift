@@ -28,7 +28,12 @@ import SceneKit
     func attach(_ view:SCNView) {
         self.view=view
         let timer=CADisplayLink(target:self,selector:#selector(frame(_:)))
+        #if targetEnvironment(simulator)
+        // The simulator draws on the processor. A phone has the graphics chip to go twice as fast.
+        timer.preferredFramesPerSecond=15
+        #else
         timer.preferredFrameRateRange=island ? CAFrameRateRange(minimum:24,maximum:30,preferred:30):CAFrameRateRange(minimum:30,maximum:60,preferred:60)
+        #endif
         timer.isPaused=true
         timer.add(to:.main,forMode:.common)
         link=timer
@@ -204,8 +209,13 @@ struct PetPlayground:UIViewRepresentable {
         v.isOpaque=false
         v.scene=d.rig.scene
         v.pointOfView=d.rig.camera
+        #if targetEnvironment(simulator)
+        v.antialiasingMode = .multisampling2X
+        v.preferredFramesPerSecond=15
+        #else
         v.antialiasingMode = .multisampling4X
         v.preferredFramesPerSecond=60
+        #endif
         d.listen(v)
         d.attach(v)
         return v

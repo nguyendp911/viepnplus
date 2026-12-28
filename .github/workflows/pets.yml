@@ -10,7 +10,7 @@ permissions:
 jobs:
   look:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 50
+    timeout-minutes: 80
     strategy:
       fail-fast: false
       matrix:
@@ -22,4 +22,21 @@ jobs:
           echo "0c90f4d28ca57335f9fa78cf5bf6dabfe20a232036dabe36de2eef79cb7c0878  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
           unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/generator"
           echo "$(dirname "$(find "$RUNNER_TEMP/generator" -type f -name xcodegen | head -1)")" >> "$GITHUB_PATH"
-      - run: bash Tests/quick.sh
+      - run: bash Tests/quick.sh art
+        timeout-minutes: 9
+      - run: bash Tests/quick.sh stills
+      - run: bash Tests/quick.sh build
+        timeout-minutes: 26
+      - run: bash Tests/quick.sh boot
+        timeout-minutes: 11
+      - run: bash Tests/quick.sh look 19 20
+        timeout-minutes: 6
+      - run: bash Tests/quick.sh look 46 25
+        if: success() || failure()
+        timeout-minutes: 6
+      - run: bash Tests/quick.sh look 41 20
+        if: success() || failure()
+        timeout-minutes: 6
+      - run: bash Tests/quick.sh look 47 20
+        if: success() || failure()
+        timeout-minutes: 6
