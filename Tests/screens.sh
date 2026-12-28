@@ -14,7 +14,7 @@ shot() {
   base64 -i "$RUNNER_TEMP/s.jpg" -b 240 > "$RUNNER_TEMP/s.txt"
   echo "SHOT$1"; cat "$RUNNER_TEMP/s.txt"; echo ENDSHOT; sleep 1
 }
-for tab in 48 47 $(seq 50 79) 0 17; do
+for tab in 48 47 $(seq 50 81) 0 17; do
   SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
   case $tab in 48|17|0|56) sleep 14;; *) sleep 6;; esac
   shot "$tab"
@@ -26,6 +26,14 @@ for tab in 50 51 53 63 65 71; do
   sleep 6; shot "9$tab"
 done
 mkdir -p Wallpapers; cp Screens/48.png Wallpapers/
+xcrun simctl ui "$UDID" appearance light
+data=$(xcrun simctl get_app_container "$UDID" vn.nguyendp911.viepnplus data)
+SIMCTL_CHILD_PREVIEW_TAB=43 xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
+for attempt in {1..120}; do
+  if [ -s "$data/Documents/FilmError" ]; then cat "$data/Documents/FilmError"; break; fi
+  if [ -s "$data/Documents/FilmOK" ]; then echo "Film with sound OK"; break; fi
+  sleep 1
+done
 exit 0
 data=$(xcrun simctl get_app_container "$UDID" vn.nguyendp911.viepnplus data)
 SIMCTL_CHILD_PREVIEW_TAB=15 xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
