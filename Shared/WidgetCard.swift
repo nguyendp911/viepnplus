@@ -320,7 +320,7 @@ struct WidgetCard:View {
                 HStack(alignment:.top,spacing:0) {
                     VStack(alignment:.leading,spacing:0) {
                         Text(sky.place).font(.system(size:h*0.105,weight:.bold))
-                        Text("\(sky.temp)°").font(.system(size:h*(small ? 0.32:0.34),weight:.semibold,design:.rounded)).widgetAccentable()
+                        Text("\(sky.temp)°").font(.system(size:h*(small ? 0.32:0.30),weight:.semibold,design:.rounded)).widgetAccentable()
                     }
                     Spacer(minLength:0)
                     if small {weatherMark(sky.symbol,h*0.17)}

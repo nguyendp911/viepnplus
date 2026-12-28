@@ -146,10 +146,15 @@ mkdir -p Wallpapers
 for i in 0 1 2 3 4 5 6 7 8 9 10 11 12; do
   cp "$data/Documents/Wallpaper-$i.png" "Wallpapers/$i.png"
   sips -g pixelWidth -g pixelHeight "Wallpapers/$i.png"
+  case "$i" in 2|3|4|5|11|12) ;; *) continue ;; esac
+  sips -Z 1300 -s format jpeg -s formatOptions 82 "Wallpapers/$i.png" --out "$RUNNER_TEMP/wall.jpg" >/dev/null
+  echo "SHOT$((150+i))"
+  base64 -i "$RUNNER_TEMP/wall.jpg" -b 16000
+  echo ENDSHOT
 done
 for i in 0 1 2 3 4 5 6 7 8 9 10; do
   cp "$data/Documents/Widget-$i.png" "Screens/Widget-$i.png"
-  case "$i" in 3|4|7|10) ;; *) continue ;; esac
+  case "$i" in 0|1|2|3|4|7|10) ;; *) continue ;; esac
   sips -Z 1200 -s format jpeg -s formatOptions 84 "Screens/Widget-$i.png" --out "$RUNNER_TEMP/poster.jpg" >/dev/null
   echo "SHOT$((130+i))"
   base64 -i "$RUNNER_TEMP/poster.jpg" -b 16000

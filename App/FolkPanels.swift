@@ -10,7 +10,7 @@ extension Day {
         let end=tetDay
         let last=Day(end.id-1)
         let opening=Day(last.month[0])
-        return [("Mùng một Chạp",opening),("Ông Táo",Day(opening.id+22)),("Tết",end)].filter{$0.1.id>id}.map{(name:$0.0,day:$0.1)}
+        return [("Tháng Chạp",opening),("Ông Táo",Day(opening.id+22)),("Tết",end)].filter{$0.1.id>id}.map{(name:$0.0,day:$0.1)}
     }
 }
 
@@ -106,7 +106,7 @@ struct FolkPanel:View {
         rule
         HStack(spacing:0) {
             ForEach(0..<12,id:\.self) {i in
-                text(animals[i],13,i==x.branch ? .heavy:.medium).foregroundStyle(i==x.branch ? Color(red:0.02,green:0.12,blue:0.12):.white.opacity(0.62))
+                text(animals[i],i==x.branch ? 11.5:11,i==x.branch ? .heavy:.semibold).fixedSize().foregroundStyle(i==x.branch ? Color(red:0.02,green:0.12,blue:0.12):.white.opacity(0.62))
                     .frame(maxWidth:.infinity).frame(height:23*u)
                     .background {if i==x.branch {Capsule().fill(gold)}}
             }
@@ -127,10 +127,10 @@ struct FolkPanel:View {
                 VStack(alignment:.leading,spacing:3*u) {
                     serif("ngày nữa",24,.semibold)
                     text("để đón xuân sang",14,.medium).opacity(0.88)
-                }
+                }.fixedSize()
             }
             Spacer(minLength:0)
-            art(end.yearSign,98)
+            art(end.yearSign,88)
         }
         Spacer(minLength:0)
         if x.tet>0 {road} else {rule;serif("Âm \(x.lunar) · \(x.name)",16,.semibold).padding(.top,12*u)}
@@ -193,7 +193,7 @@ struct FolkPanel:View {
                     text("Trực "+x.duty,13).opacity(0.88)
                 }.frame(width:96*u)
             }.frame(width:182*u,height:182*u)
-            VStack(alignment:.leading,spacing:7*u) {
+            VStack(alignment:.leading,spacing:5*u) {
                 text("Giờ tốt",14,.bold).foregroundStyle(gold)
                 ForEach(x.hours,id:\.self) {i in
                     HStack(spacing:0) {
@@ -201,7 +201,7 @@ struct FolkPanel:View {
                         text(Day.span(i),15,.medium).monospacedDigit().opacity(0.92)
                     }
                 }
-            }.frame(maxWidth:.infinity,alignment:.leading)
+            }.fixedSize().frame(maxWidth:.infinity,alignment:.leading)
         }
         Spacer(minLength:0)
         serif(feast,16,.semibold)
@@ -272,7 +272,7 @@ struct FolkPanel:View {
             }
             VStack(spacing:0) {
                 Text(x.monthWord.uppercased()).font(.system(size:14*k,weight:.bold)).tracking(2.2*k).foregroundStyle(gold)
-                Text(String(x.ld)).font(.system(size:112*k,weight:.bold,design:.serif)).tracking(-3*k).frame(height:112*k)
+                Text(String(x.ld)).font(.system(size:112*k,weight:.bold,design:.serif)).tracking(-3*k).fixedSize().frame(height:108*k)
                 Text("Ngày "+x.name).font(.system(size:21*k,weight:.semibold,design:.serif))
                 Text(x.holiday.isEmpty ? "Năm \(x.yearName) · \(x.term)":x.holiday).font(.system(size:14*k,weight:.medium)).opacity(0.9).padding(.top,5*k)
             }.frame(width:226*k)

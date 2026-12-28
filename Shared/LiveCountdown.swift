@@ -16,13 +16,13 @@ struct LiveCountdown:View {
                     Image(systemName:over ? "bell.badge.fill":"calendar.badge.clock").font(.system(size:20,weight:.semibold)).foregroundStyle(Sheen.gold)
                 }.frame(width:44,height:44)
                 VStack(alignment:.leading,spacing:2) {
-                    Text(title).font(.system(size:17,weight:.bold)).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(title).font(.system(size:17,weight:.bold)).lineLimit(2).minimumScaleFactor(0.8)
                     Text("Bắt đầu lúc "+clock).font(.system(size:13,weight:.medium)).opacity(0.78)
                 }.frame(maxWidth:.infinity,alignment:.leading)
                 if over {Text("Đến giờ").font(.system(size:21,weight:.bold,design:.rounded)).foregroundStyle(Sheen.gold)}
                 else {
-                    Text(timerInterval:begin...max(begin,end),countsDown:true).font(.system(size:29,weight:.bold,design:.rounded)).monospacedDigit()
-                        .multilineTextAlignment(.trailing).foregroundStyle(Sheen.gold).frame(width:122,alignment:.trailing).minimumScaleFactor(0.7).lineLimit(1)
+                    Text(timerInterval:begin...max(begin,end),countsDown:true).font(.system(size:27,weight:.bold,design:.rounded)).monospacedDigit()
+                        .multilineTextAlignment(.trailing).foregroundStyle(Sheen.gold).frame(width:end.timeIntervalSince(begin)<3600 ? 82:108,alignment:.trailing).minimumScaleFactor(0.7).lineLimit(1)
                 }
             }
             LiveBar(begin:begin,end:end,over:over).frame(height:7)
