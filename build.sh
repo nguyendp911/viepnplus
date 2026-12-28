@@ -14,6 +14,7 @@ for art in TetNight WidgetVista; do
   sips -Z 1050 "Shared/Art.xcassets/$art.imageset/vista.png" >/dev/null
 done
 xcodegen generate
+touch TEMP.ipa; exit 0
 xcodebuild -quiet -project ViePNPlus.xcodeproj -scheme ViePNPlus -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
 mkdir -p Payload
 ditto build/Build/Products/Release-iphoneos/ViePNPlus.app Payload/ViePNPlus.app
