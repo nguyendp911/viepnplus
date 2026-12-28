@@ -29,21 +29,31 @@ struct MemoryAtlas:View {
     var body:some View {
         VStack(spacing:10) {
             if ready && list.isEmpty {
-                ContentUnavailableView("Chưa có ảnh",systemImage:"photo",description:Text("Thêm ảnh hoặc video trong Album Timeline."))
-                NavigationLink("Mở Album Timeline"){AlbumTimeline()}
+                ToolHero("WorldGlobe","Địa cầu ký ức","Ghim ảnh gia đình lên những nơi đã đi qua.")
+                VStack(spacing:4) {
+                    EmptyHint(art:"Frame",title:"Chưa có ảnh",note:"Thêm ảnh hoặc video trong Album Timeline, rồi quay lại đặt ghim.")
+                    NavigationLink("Mở Album Timeline"){AlbumTimeline()}.buttonStyle(SolidAction())
+                }.tile()
+                Spacer(minLength:0)
             } else {
                 GlobeMap(photos:located,pending:point,selected:focus,open:{opened=$0},pin:{point=$0})
                     .clipShape(RoundedRectangle(cornerRadius:22)).frame(minHeight:220)
-                if !issue.isEmpty {Text(issue).font(.footnote)}
+                if !issue.isEmpty {Notice(issue,warning:true)}
                 if let item=focus {
-                    Text("Nhấn giữ trên bản đồ để đặt ghim cho ngày "+Day(item.day).label).font(.footnote)
-                    HStack{
-                        Button("Hủy"){focus=nil;point=nil}
-                        if item.latitude != nil {Button("Bỏ ghim"){pin(nil)}}
-                        Button("Lưu ghim"){pin(point)}.disabled(point==nil)
-                    }.buttonStyle(.bordered)
+                    VStack(spacing:10) {
+                        Label(point==nil ? "Nhấn giữ trên bản đồ để đặt ghim · "+Day(item.day).label:"Đã chọn vị trí · Bấm Lưu ghim",systemImage:"mappin.and.ellipse").font(.subheadline)
+                        HStack{
+                            Button("Hủy"){focus=nil;point=nil}.buttonStyle(SoftAction(wide:true))
+                            if item.latitude != nil {Button("Bỏ ghim"){pin(nil)}.buttonStyle(SoftAction(tone:.red,wide:true))}
+                            Button("Lưu ghim"){pin(point)}.buttonStyle(SoftAction(tone:vermilion,wide:true)).disabled(point==nil)
+                        }
+                    }.tile(12)
                 } else {
-                    Text("\(located.count)/\(list.count) mục có vị trí · Chọn ảnh rồi nhấn giữ trên bản đồ để gắn địa điểm.").font(.footnote)
+                    HStack(spacing:10) {
+                        Chip("\(located.count)/\(list.count) đã ghim")
+                        Text("Chọn ảnh bên dưới rồi nhấn giữ trên bản đồ.").font(.footnote).foregroundStyle(.secondary)
+                        Spacer(minLength:0)
+                    }
                 }
                 ScrollView(.horizontal,showsIndicators:false){
                     LazyHStack {
@@ -51,7 +61,7 @@ struct MemoryAtlas:View {
                             Button {focus=p;point=nil} label:{
                                 VStack {
                                     MemoryImage(photo:p,files:files).frame(width:94,height:82).clipShape(RoundedRectangle(cornerRadius:13))
-                                    Text((p.latitude==nil ? "+ ":"● ")+Day(p.day).label).font(.caption)
+                                    Label(shortDate(Day(p.day)),systemImage:p.latitude==nil ? "plus":"mappin").labelStyle(.titleAndIcon).font(.caption.weight(.medium)).foregroundStyle(p.latitude==nil ? Color.secondary:jadeText)
                                 }.padding(4).background(focus?.id==p.id ? Color.accentColor.opacity(0.18):.clear,in:RoundedRectangle(cornerRadius:15))
                             }.buttonStyle(.plain)
                         }

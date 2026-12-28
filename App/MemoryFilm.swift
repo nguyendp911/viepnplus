@@ -49,40 +49,83 @@ struct MemoryFilm:View {
             message="Đã lưu video vào Ảnh."
         } catch {message=error.localizedDescription}
     }
-    var body:some View {
-        List {
-            Section("Tạo phim từ Album Timeline"){
-                Picker("Chủ đề",selection:$interval) {
-                    Text("Tháng").tag(0);Text("Năm").tag(1);Text("Sinh nhật").tag(2);Text("Yêu thích").tag(3)
-                }.pickerStyle(.segmented)
-                if interval != 3 {DatePicker("Mốc",selection:$date,displayedComponents:.date)}
-                TextField("Tiêu đề phim",text:$heading)
-                Text("Tự dựng \(chosen.count) cảnh theo thời gian, tối đa 36. Mỗi mục dài 2 giây. Video dọc 720p, không âm thanh.").font(.footnote)
-                if !busy {Button("Dựng phim",action:run).disabled(chosen.isEmpty)}
-            }.disabled(busy)
-            if busy {ProgressView(value:progress);Button("Hủy kết xuất"){task?.cancel()}}
-            if let url=movie {
-                AlbumPlayer(url:url).frame(height:320).id(url)
-                Button("Lưu vào Ảnh"){Task{await save(url)}}
-                ShareLink(item:url)
-            }
-            if !message.isEmpty {Text(message)}
-            if items.isEmpty {NavigationLink("Thêm kỷ niệm"){AlbumTimeline()}}
-            Section("Chạm để chọn hoặc bỏ"){
-                ForEach(matches){item in
-                    Button {
-                        if !selection.insert(item.id).inserted {selection.remove(item.id)}
-                    }label:{
-                        HStack {
-                            MemoryImage(photo:item,files:files).frame(width:54,height:54).clipShape(RoundedRectangle(cornerRadius:10))
-                            Text(item.caption.isEmpty ? Day(item.day).label:item.caption).lineLimit(2)
-                            Spacer()
-                            Image(systemName:chosen.contains(where:{$0.id==item.id}) ? "checkmark.circle.fill":"circle")
-                        }
-                    }.disabled(busy)
+    private func toggle(_ item:TreePhoto) {
+        if !selection.insert(item.id).inserted {selection.remove(item.id)}
+    }
+    private func thumb(_ item:TreePhoto,_ order:Int?)->some View {
+        Button {toggle(item)} label:{
+            Color.clear.aspectRatio(0.8,contentMode:.fit)
+                .overlay {MemoryImage(photo:item,files:files).allowsHitTesting(false)}
+                .clipShape(RoundedRectangle(cornerRadius:14,style:.continuous))
+                .overlay(alignment:.bottomLeading) {
+                    Text(shortDate(Day(item.day))).font(.caption2.bold()).foregroundStyle(.white).padding(.horizontal,7).padding(.vertical,4).background(.black.opacity(0.45),in:Capsule()).padding(6)
                 }
-            }
-        }.navigationTitle("Phim kỷ niệm").navigationBarTitleDisplayMode(.inline)
+                .overlay(alignment:.topTrailing) {
+                    Group {
+                        if let order=order {Text(String(order)).font(.caption.bold()).foregroundStyle(.white).frame(width:25,height:25).background(vermilion,in:Circle())}
+                        else {Circle().fill(.black.opacity(0.28)).overlay(Circle().stroke(.white,lineWidth:1.5)).frame(width:25,height:25)}
+                    }.padding(6)
+                }
+                .overlay(RoundedRectangle(cornerRadius:14,style:.continuous).stroke(order==nil ? .clear:vermilion,lineWidth:2.5))
+                .opacity(order==nil ? 0.62:1)
+                .contentShape(Rectangle())
+        }.buttonStyle(.plain).disabled(busy)
+            .accessibilityLabel((item.caption.isEmpty ? Day(item.day).label:item.caption)+(order==nil ? ", chưa chọn":", cảnh \(order ?? 0)"))
+    }
+    var body:some View {
+        let scenes=chosen
+        let order=Dictionary(uniqueKeysWithValues:scenes.enumerated().map{($0.element.id,$0.offset+1)})
+        ScrollView {
+            VStack(alignment:.leading,spacing:16) {
+                ToolHero("WorldCinema","Phim kỷ niệm","Ghép ảnh và video trong Album thành phim dọc."){
+                    HStack(spacing:9) {
+                        FigureTile(value:"\(scenes.count)/36",caption:"Cảnh",icon:"film.fill")
+                        FigureTile(value:String(format:"%d:%02d",scenes.count*2/60,scenes.count*2%60),caption:"Thời lượng",icon:"clock.fill")
+                    }
+                }
+                if let url=movie {
+                    VStack(spacing:12) {
+                        AlbumPlayer(url:url).frame(height:420).id(url).clipShape(RoundedRectangle(cornerRadius:18))
+                        Button("Lưu vào Ảnh"){Task{await save(url)}}.buttonStyle(SolidAction())
+                        ShareLink(item:url){Label("Chia sẻ phim",systemImage:"square.and.arrow.up")}.buttonStyle(SoftAction(wide:true))
+                    }.tile()
+                }
+                if !message.isEmpty {Notice(message)}
+                VStack(alignment:.leading,spacing:13) {
+                    TextField("Tiêu đề phim",text:$heading).font(titleFace(20)).padding(12).background(Color.gray.opacity(0.11),in:RoundedRectangle(cornerRadius:13))
+                    Picker("Chủ đề",selection:$interval) {
+                        Text("Tháng").tag(0);Text("Năm").tag(1);Text("Sinh nhật").tag(2);Text("Yêu thích").tag(3)
+                    }.pickerStyle(.segmented)
+                    if interval != 3 {DatePicker("Mốc",selection:$date,displayedComponents:.date)}
+                    if !busy {Button("Dựng phim",action:run).buttonStyle(SolidAction()).disabled(scenes.isEmpty)}
+                    Text("Mỗi cảnh dài 2 giây, tối đa 36 cảnh. Video 720p, không có âm thanh.").font(.footnote).foregroundStyle(.secondary)
+                }.disabled(busy).tile()
+                if busy {
+                    VStack(spacing:11) {
+                        HStack {Text("Đang dựng phim").font(.headline);Spacer();Text("\(Int(progress*100))%").font(.headline.monospacedDigit())}
+                        ProgressView(value:progress).tint(vermilion)
+                        Button("Hủy kết xuất"){task?.cancel()}.buttonStyle(SoftAction(tone:.red,wide:true))
+                    }.tile()
+                }
+                if items.isEmpty {
+                    VStack(spacing:4) {
+                        EmptyHint(art:"Frame",title:"Album chưa có ảnh",note:"Thêm ảnh hoặc video vào Album Timeline trước, rồi quay lại dựng phim.")
+                        NavigationLink("Thêm kỷ niệm"){AlbumTimeline()}.buttonStyle(SolidAction())
+                    }.tile()
+                } else if matches.isEmpty {
+                    EmptyHint(art:"SolarDay",title:"Không có ảnh trong khoảng này",note:"Đổi mốc thời gian hoặc chủ đề ở trên.").tile()
+                } else {
+                    HStack(alignment:.firstTextBaseline) {
+                        Text("Chọn cảnh").font(titleFace(20))
+                        Spacer()
+                        Text("Chạm để chọn hoặc bỏ").font(.footnote).foregroundStyle(.secondary)
+                    }
+                    LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:8),count:3),spacing:8) {
+                        ForEach(matches){item in thumb(item,order[item.id])}
+                    }
+                }
+            }.padding(16)
+        }.paper().navigationTitle("Phim kỷ niệm").navigationBarTitleDisplayMode(.inline)
         .task{do{items=try await files.list().0.sorted{$0.stamp<$1.stamp}}catch{message=error.localizedDescription}}
         .onDisappear{task?.cancel()}
     }

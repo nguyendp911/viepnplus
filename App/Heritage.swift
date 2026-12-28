@@ -34,29 +34,45 @@ struct Heritage:View {
     ]
     var body:some View {
         List {
-            Section("Chuyện nhỏ mỗi ngày · "+b.day.label) {
-                PrintMark(b.day.festival ?? b.day.sign,70)
-                Text(stories[(b.day.id+70000)%stories.count]).font(.body.italic())
-                NavigationLink("Hành trình 24 tiết khí"){SeasonGuide(x:b.day)}
-            }
+            ToolHero(b.day.festival ?? b.day.sign,"Chuyện nhỏ mỗi ngày",weekdays[b.day.week]+", "+b.day.label){
+                Text(stories[(b.day.id+70000)%stories.count]).font(.system(.body,design:.serif)).italic().lineSpacing(5)
+            }.bareRow()
+            NavigationLink{SeasonGuide(x:b.day)} label:{ArtRow(art:"SolarDay",title:"Hành trình 24 tiết khí",subtitle:"Đang ở tiết "+b.day.term)}
             festivalList
-            Section("Ngày này năm xưa") {
+            Section {
                 let matches = history.filter{$0.0==b.day.m*100+b.day.d && $0.1<=b.day.y}
                 if matches.isEmpty {Text("Chưa có tư liệu cho ngày đang xem.").foregroundStyle(.secondary)}
-                ForEach(matches,id:\.0){ h in Text(String(h.1)+" · "+h.2) }
+                ForEach(matches,id:\.0){ h in milestone(h) }
                 DisclosureGroup("Các mốc lịch sử") {
-                    ForEach(history,id:\.0){h in Text("\(h.0/100)/\(h.0%100)/"+String(h.1)+" · "+h.2)}
+                    ForEach(history,id:\.0){h in milestone(h)}
                 }
-                Link("Nguồn · Công báo Chính phủ",destination:URL(string:"https://congbao.chinhphu.vn/tai-ve-van-ban-so-145-2013-nd-cp-5206-5333?format=pdf")!)
-            }
-            Section("Hôm nay ăn gì?") {MealChoice(day:b.day)}
-            Section("Sổ tay phong tục") {
-                ForEach(Array(["Tết · Lên danh sách người về nhà, chuẩn bị bánh chưng hoặc bánh tét, dọn bàn thờ và hẹn giờ sum họp.","Ngày giỗ · Đối chiếu ngày âm với gia đình, phân công chuẩn bị món quen của người đã khuất và dành thời gian kể chuyện cho con cháu.","Trung thu · Làm lồng đèn, chuẩn bị mâm quả, chia bánh nướng và bánh dẻo cùng trà.","Rằm · Hỏi ý kiến người lớn về nếp nhà, chọn hoa quả theo mùa và sắp xếp buổi cơm chung."].enumerated()),id:\.offset){ r in
-                    Text(r.element)
+                Link("Nguồn · Công báo Chính phủ",destination:URL(string:"https://congbao.chinhphu.vn/tai-ve-van-ban-so-145-2013-nd-cp-5206-5333?format=pdf")!).font(.footnote)
+            } header:{PartTitle("Ngày này năm xưa")}
+            Section {MealChoice(day:b.day)} header:{PartTitle("Hôm nay ăn gì?")}
+            Section {
+                ForEach(Array(["Tết · Lên danh sách người về nhà, chuẩn bị bánh chưng hoặc bánh tét, dọn bàn thờ và hẹn giờ sum họp.","Ngày giỗ · Đối chiếu ngày âm với gia đình, phân công chuẩn bị món quen của người đã khuất và dành thời gian kể chuyện cho con cháu.","Trung thu · Làm lồng đèn, chuẩn bị mâm quả, chia bánh nướng và bánh dẻo cùng trà.","Rằm · Hỏi ý kiến người lớn về nếp nhà, chọn hoa quả theo mùa và sắp xếp buổi cơm chung."].enumerated()),id:\.offset){r in
+                    let part=r.element.components(separatedBy:" · ")
+                    DisclosureGroup {
+                        Text(part.dropFirst().joined(separator:" · ")).font(.subheadline).lineSpacing(4).foregroundStyle(.secondary)
+                    } label:{
+                        HStack(spacing:12) {
+                            PrintMark(["Tet","Ancestor","Lantern","FullMoon"][r.offset%4],38)
+                            Text(part[0]).font(.headline)
+                        }
+                    }
                 }
-                NavigationLink("Tra cứu văn khấn"){RiteShelf(x:b.day)}
+                NavigationLink{RiteShelf(x:b.day)} label:{ArtRow(art:"Scroll",title:"Tra cứu văn khấn")}
+            } header:{PartTitle("Sổ tay phong tục")}
+        }.paper().navigationTitle("Dấu Việt")
+    }
+    private func milestone(_ h:(Int,Int,String))->some View {
+        HStack(spacing:12) {
+            Text(String(h.1)).font(titleFace(19)).monospacedDigit().foregroundStyle(vermilion).frame(width:52,alignment:.leading)
+            VStack(alignment:.leading,spacing:2) {
+                Text(h.2).font(.subheadline.weight(.semibold))
+                Text("Ngày \(h.0%100) tháng \(h.0/100)").font(.caption).foregroundStyle(.secondary)
             }
-        }.navigationTitle("Dấu Việt")
+        }.accessibilityElement(children:.combine)
     }
     private var areas:[String] { ["Tất cả"]+Set(stops.map{$0.area}).sorted() }
     private var festivalMap:some View {
@@ -68,12 +84,20 @@ struct Heritage:View {
     }
     private func stopRow(_ s:Stop)->some View {
         let date = Day.from(b.day.ly,s.m,s.d,false)
-        let label = date?.label ?? "Ngoài phạm vi"
-        let message = "\(s.id) · \(s.area)\n\(s.d)/\(s.m) âm · \(label)"
-        return Button(message){if let d=date { b.open(d) }}
+        return Button {if let d=date { b.open(d) }} label:{
+            HStack(spacing:12) {
+                if let d=date {DateBadge(day:d)}
+                VStack(alignment:.leading,spacing:3) {
+                    Text(s.id).font(.headline).foregroundStyle(.primary)
+                    Text(s.area+" · \(s.d)/\(s.m) âm"+(date==nil ? " · Ngoài phạm vi":"")).font(.subheadline).foregroundStyle(.secondary)
+                }.multilineTextAlignment(.leading)
+                Spacer(minLength:0)
+                Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+            }.contentShape(Rectangle())
+        }.buttonStyle(.plain)
     }
     private var festivalList:some View {
-        Section("Bản đồ lễ hội · tuyển chọn") {
+        Section {
             Picker("Tỉnh, thành",selection:$region){
                 ForEach(areas,id:\.self){Text($0).tag($0)}
             }
@@ -83,12 +107,11 @@ struct Heritage:View {
             }
             if filtered.isEmpty {Text("Chưa có điểm phù hợp.")}
             else {
-                festivalMap
+                festivalMap.listRowInsets(EdgeInsets())
                 ForEach(filtered){ s in stopRow(s) }
             }
-            Text("Mốc âm lịch thường lệ và vị trí gần đúng. Kiểm tra lịch tổ chức từng năm trước khi đi.").font(.footnote)
-            Link("Di sản · UNESCO",destination:URL(string:"https://ich.unesco.org/en/state/viet-nam-VN")!)
-        }
+            Link("Di sản · UNESCO",destination:URL(string:"https://ich.unesco.org/en/state/viet-nam-VN")!).font(.footnote)
+        } header:{PartTitle("Bản đồ lễ hội")} footer:{Text("Mốc âm lịch thường lệ và vị trí gần đúng. Kiểm tra lịch tổ chức từng năm trước khi đi.")}
     }
 }
 private struct MealChoice:View {
@@ -100,10 +123,14 @@ private struct MealChoice:View {
         let hot = (weather?.current.temperature_2m ?? 0)>29
         let wet = (weather?.current.weather_code ?? 0)>=51
         let meals:[String] = wet ? ["Bún bò Huế","Cháo gà","Canh cá nóng"] : hot ? ["Gỏi cuốn","Bún thịt nướng","Canh chua cá"] : ["Xuân":["Bánh cuốn","Bún thang","Cơm gà"],"Hạ":["Canh cua","Bún cá","Gỏi ngó sen"],"Thu":["Chả cốm","Bún ốc","Cơm sen"],"Đông":["Phở bò","Bún riêu","Cháo sườn"]][day.seasonName] ?? ["Cơm nhà"]
-        VStack(alignment:.leading) {
-            Text(meals[i%meals.count]).font(.headline)
-            Text(weather?.summary ?? "Gợi ý theo mùa "+day.seasonName).font(.footnote)
-            Button("Gợi ý món khác"){i+=1}
-        }.task(id:day.id){weather = nil;if day == .today { weather = await LocalSky.read(city) }}
+        HStack(spacing:14) {
+            PrintMark("Teapot",64)
+            VStack(alignment:.leading,spacing:4) {
+                Text(meals[i%meals.count]).font(titleFace(22)).contentTransition(.opacity)
+                Text(weather?.summary ?? "Gợi ý theo mùa "+day.seasonName).font(.footnote).foregroundStyle(.secondary)
+                Button("Gợi ý món khác",systemImage:"arrow.triangle.2.circlepath"){withAnimation{i+=1}}.buttonStyle(SoftAction()).padding(.top,3)
+            }
+            Spacer(minLength:0)
+        }.padding(.vertical,4).task(id:day.id){weather = nil;if day == .today { weather = await LocalSky.read(city) }}
     }
 }

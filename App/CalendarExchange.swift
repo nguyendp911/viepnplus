@@ -16,29 +16,31 @@ struct CalendarExchange:View {
     }
     var body:some View {
         List {
-            Section("Đồng bộ qua Tệp") {
-                Text("Xuất lịch ra iCloud Drive. Trên máy thứ hai, mở tệp, chọn những thay đổi cần gộp rồi xuất lại để cập nhật máy đầu. Không tự xóa lịch ở máy kia.")
-                Text("Tệp gồm cả ghi chú, ảnh và tên người thân. Chọn thư mục riêng. Không gồm nhật ký, gia phả hoặc mẫu Studio.").font(.footnote)
-                Button("Xuất \(b.events.count) lịch trên máy") {
+            ToolHero("Swap","Ghép lịch hai máy","Xuất ra iCloud Drive, mở trên máy kia rồi chọn thay đổi cần gộp.").bareRow()
+            Section {
+                Button("Xuất \(b.events.count) lịch trên máy",systemImage:"square.and.arrow.up") {
                     do {document=CalendarFile(bytes:try JSONEncoder().encode(b.events));exporting=true}
                     catch {message=error.localizedDescription}
-                }
-                Button("Đối chiếu với tệp khác"){importing=true}
-                Text(message).font(.footnote)
-            }
+                }.buttonStyle(SolidAction()).bareRow()
+                Button("Đối chiếu với tệp khác",systemImage:"doc.text.magnifyingglass"){importing=true}.buttonStyle(SoftAction(wide:true)).bareRow().padding(.top,8)
+                if !message.isEmpty {Notice(message).bareRow().padding(.top,8)}
+            } footer:{Text("Gộp xong, xuất lại để cập nhật máy đầu. App không tự xóa lịch ở máy kia. Tệp gồm cả ghi chú, ảnh và tên người thân, không gồm nhật ký, gia phả hoặc mẫu Studio.")}
             if !differences.isEmpty {
-                Section("Chọn bản trong tệp · \(take.count) mục") {
+                Section {
                     ForEach(differences){ incoming in
                         Toggle(isOn:Binding(get:{take.contains(incoming.id)},set:{on in
                             if on {take.insert(incoming.id)} else {take.remove(incoming.id)}
                         })) {
-                            VStack(alignment:.leading,spacing:5) {
-                                Text(incoming.title).font(.headline)
+                            VStack(alignment:.leading,spacing:6) {
+                                HStack {
+                                    Text(incoming.title).font(.headline)
+                                    if local[incoming.id]==nil {Chip("Mới")} else {Chip("Khác nhau",tone:.orange)}
+                                }
                                 Text("Tệp · "+summary(incoming))
                                 if let existing=local[incoming.id] {
-                                    Text("Máy · "+summary(existing))
+                                    Text("Máy · "+summary(existing)).foregroundStyle(.secondary)
                                     Text("Chọn để thay toàn bộ mục này, gồm ghi chú, ảnh, lịch lặp và tiến độ.").foregroundStyle(.orange)
-                                } else {Text("Sự kiện mới")}
+                                }
                             }.font(.footnote)
                         }
                     }
@@ -47,10 +49,10 @@ struct CalendarExchange:View {
                         let merged=b.events.filter{!take.contains($0.id)}+incoming
                         b.save(merged)
                         if b.events==merged {message="Đã gộp \(incoming.count) mục.";other=[];take=[]}
-                    }.disabled(take.isEmpty)
-                }
+                    }.buttonStyle(SolidAction()).disabled(take.isEmpty).bareRow()
+                } header:{PartTitle("Đã chọn \(take.count)/\(differences.count) mục")}
             }
-        }.navigationTitle("Đối chiếu lịch")
+        }.paper().navigationTitle("Đối chiếu lịch")
         .fileImporter(isPresented:$importing,allowedContentTypes:[.json]){result in
             do {
                 let url=try result.get()

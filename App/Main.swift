@@ -158,6 +158,7 @@ struct Home:View {
                 case "31":AtelierGifts()
                 case "32":AtelierDetail(kind:.studio)
                 case "9": WidgetGallery(day:.today).task { exportWidgetProofs() }
+                case let tab? where ToolProof.pages.contains(Int(tab) ?? 0):ToolProof(page:Int(tab) ?? 0)
                 default: LockStudio(selected:.today)
                 }
             }
@@ -274,43 +275,69 @@ struct Editor:View {
     var body:some View {
         NavigationStack {
             Form {
-                Section("Hình đại diện") {
-                    OccasionGrid(selected:item.badge){i in item.category = i}
-                }
-                if !result.isEmpty {Text(result).font(.callout)}
-                TextField("Tên sự kiện",text:$item.title)
-                TextField("Ghi chú",text:$item.note,axis:.vertical)
-                DatePicker("Ngày",selection:Binding(get:{Day(item.start).date},set:{item.start = Day($0).safe.id}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
-                Text("Âm lịch "+Day(item.start).lunar+" · "+Day(item.start).yearName)
-                Picker("Lặp",selection:$item.mode) { ForEach(0..<7,id:\.self){Text(Reminder.modes[$0]).tag($0)} }
-                if item.mode>=5 { Text("Tháng thiếu dùng ngày cuối tháng. Giỗ tháng nhuận dùng tháng thường khi năm đó không nhuận tháng này.").font(.footnote) }
-                Picker("Màu",selection:$item.color) { ForEach(0..<10,id:\.self){Text(themes[$0]).tag($0)} }
-                PlanFields(item:$item)
-                ScheduleCheck(item:$item,events:b.events)
-                Section("Thông báo · UTC+7") {
-                    Picker("Báo thêm trước giờ",selection:Binding(get:{item.leadMinutes ?? 0},set:{ item.leadMinutes = $0 })) {
-                        ForEach([0,5,15,30,60],id:\.self) { m in Text(m == 0 ? "Tắt" : "\(m) phút").tag(m) }
+                HStack(spacing:14) {
+                    PrintMark(item.art,58)
+                    VStack(alignment:.leading,spacing:6) {
+                        TextField("Tên sự kiện",text:$item.title,axis:.vertical).font(titleFace(23))
+                        Text(weekdays[Day(item.start).week]+", "+Day(item.start).label+" · Âm "+Day(item.start).lunar).font(.subheadline).foregroundStyle(jadeText)
                     }
-                    Stepper("Giờ \(item.hour)",value:$item.hour,in:0...23)
-                    Stepper("Phút \(item.minute)",value:$item.minute,in:0...59)
+                }.padding(.vertical,5)
+                if !result.isEmpty {Notice(result).bareRow()}
+                Section {
+                    DatePicker("Ngày",selection:Binding(get:{Day(item.start).date},set:{item.start = Day($0).safe.id}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
+                    DatePicker("Giờ",selection:Binding(get:{
+                        vn.date(bySettingHour:item.hour,minute:item.minute,second:0,of:Day(item.start).date) ?? Day(item.start).date
+                    },set:{
+                        item.hour=vn.component(.hour,from:$0);item.minute=vn.component(.minute,from:$0)
+                    }),displayedComponents:.hourAndMinute)
+                    Picker("Lặp",selection:$item.mode) { ForEach(0..<7,id:\.self){Text(Reminder.modes[$0]).tag($0)} }
+                    LabeledContent("Năm âm lịch",value:Day(item.start).yearName)
+                } header:{PartTitle("Thời gian")} footer:{
+                    if item.mode>=5 { Text("Tháng thiếu dùng ngày cuối tháng. Giỗ tháng nhuận dùng tháng thường khi năm đó không nhuận tháng này.") }
+                    else {Text("Giờ Việt Nam, UTC+7.")}
+                }
+                ScheduleCheck(item:$item,events:b.events)
+                Section {
                     ForEach([0,1,3,7],id:\.self){ n in
                         Toggle(n==0 ? "Đúng ngày" : "Trước \(n) ngày",isOn:Binding(get:{item.alerts.contains(n)},set:{ on in
                             item.alerts.removeAll{$0==n}
                             if on { item.alerts.append(n) }
                         }))
                     }
-                }
-                PhotosPicker("Chọn ảnh",selection:$picture,matching:.images)
-                    .onChange(of:picture){ _,p in Task {
-                        if let data = try? await p?.loadTransferable(type:Data.self),let image = UIImage(data:data) {
-                            item.photo = image.preparingThumbnail(of:CGSize(width:960,height:960))?.jpegData(compressionQuality:0.8)
+                    Picker("Báo thêm trước giờ",selection:Binding(get:{item.leadMinutes ?? 0},set:{ item.leadMinutes = $0 })) {
+                        ForEach([0,5,15,30,60],id:\.self) { m in Text(m == 0 ? "Tắt" : "\(m) phút").tag(m) }
+                    }
+                } header:{PartTitle("Thông báo")}
+                Section {
+                    OccasionGrid(selected:item.badge){i in item.category = i}
+                    ScrollView(.horizontal,showsIndicators:false) {
+                        HStack(spacing:11) {
+                            ForEach(0..<10,id:\.self){i in
+                                Button {item.color=i} label:{
+                                    Circle().fill(inks[i]).frame(width:32,height:32)
+                                        .overlay {if item.color==i {Image(systemName:"checkmark").font(.footnote.bold()).foregroundStyle(.white)}}
+                                        .padding(4).overlay(Circle().stroke(item.color==i ? inks[i]:.clear,lineWidth:2))
+                                        .frame(width:44,height:44).contentShape(Circle())
+                                }.buttonStyle(.plain).accessibilityLabel("Màu "+themes[i]).accessibilityAddTraits(item.color==i ? .isSelected:[])
+                            }
                         }
-                    }}
-                if let data = item.photo,let image = UIImage(data:data) {
-                    Image(uiImage:image).resizable().scaledToFit()
-                    Button("Bỏ ảnh"){item.photo = nil}
-                }
-                Button("Chép lần đầu sang Lịch Apple"){ Task { await export() } }.disabled(item.title.isEmpty)
+                    }
+                } header:{PartTitle("Hình và màu")}
+                PlanFields(item:$item)
+                Section {
+                    TextField("Ghi chú",text:$item.note,axis:.vertical).lineLimit(2...10)
+                    if let data = item.photo,let image = UIImage(data:data) {
+                        Image(uiImage:image).resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius:14))
+                        Button("Bỏ ảnh",role:.destructive){item.photo = nil}
+                    }
+                    PhotosPicker(selection:$picture,matching:.images){Label(item.photo==nil ? "Thêm ảnh":"Đổi ảnh",systemImage:"photo")}
+                        .onChange(of:picture){ _,p in Task {
+                            if let data = try? await p?.loadTransferable(type:Data.self),let image = UIImage(data:data) {
+                                item.photo = image.preparingThumbnail(of:CGSize(width:960,height:960))?.jpegData(compressionQuality:0.8)
+                            }
+                        }}
+                } header:{PartTitle("Ghi chú và ảnh")}
+                Button { Task { await export() } } label:{Label("Chép lần đầu sang Lịch Apple",systemImage:"calendar.badge.plus")}.disabled(item.title.isEmpty)
             }.paper().navigationTitle("Chi tiết")
             .alert("Chưa lưu được sự kiện",isPresented:Binding(get:{!saveIssue.isEmpty},set:{_ in saveIssue=""})){Button("Đóng") {}} message:{Text(saveIssue)}
             .toolbar {

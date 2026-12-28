@@ -96,33 +96,55 @@ struct LifeWeeks:View {
     @State private var selected:Int?
     @State private var confirmed=UserDefaults.standard.object(forKey:"life.born") != nil
     private var milestones:[Reminder] {book.events.filter{$0.start>=birth && ($0.countdown==true || $0.badge==2)}.sorted{$0.start<$1.start}}
+    private func legend(_ name:String,_ color:Color)->some View {
+        HStack(spacing:5) {RoundedRectangle(cornerRadius:3).fill(color).frame(width:11,height:11);Text(name).font(.caption)}
+    }
     var body:some View {
         ScrollView {
             VStack(alignment:.leading,spacing:15) {
-                DatePicker("Ngày sinh",selection:Binding(get:{Day(birth).safe.date},set:{birth=Day($0).safe.id;confirmed=true}),in:Day(Day.range.lowerBound).date...Date(),displayedComponents:.date)
-                if !confirmed {Button("Xác nhận mốc bắt đầu"){UserDefaults.standard.set(birth,forKey:"life.born");confirmed=true}}
-                else {
-                    let lived=LifePlanner.weeks(Day(birth),.today)
-                    Text("\(lived) tuần đã qua").font(titleFace(26))
-                    Stepper("Khung nhìn \(years) năm",value:$years,in:20...120,step:10)
-                    let marks=Set(milestones.map{LifePlanner.weeks(Day(birth),Day($0.start))})
-                    Canvas {ctx,size in
-                        let side=size.width/52
-                        for i in 0..<(52*years) {
-                            let rect=CGRect(x:CGFloat(i%52)*side,y:CGFloat(i/52)*side,width:side*0.80,height:side*0.80)
-                            let color:Color=marks.contains(i) ? .orange : i==lived ? .pink:i<lived ? .teal:.gray.opacity(0.23)
-                            ctx.fill(Path(roundedRect:rect,cornerRadius:1.25),with:.color(color))
+                let lived=LifePlanner.weeks(Day(birth),.today)
+                ToolHero("AtSand","Dòng đời",confirmed ? "Mỗi ô là một tuần bạn đã sống và sẽ sống.":"Chọn ngày sinh để vẽ các tuần của bạn."){
+                    if confirmed {
+                        HStack(spacing:9) {
+                            FigureTile(value:lived.formatted(.number.locale(Locale(identifier:"vi_VN"))),caption:"Tuần đã qua",icon:"hourglass.bottomhalf.filled")
+                            FigureTile(value:max(0,52*years-lived).formatted(.number.locale(Locale(identifier:"vi_VN"))),caption:"Đến \(years) tuổi",icon:"sparkles")
                         }
-                    }.aspectRatio(52.0/CGFloat(years),contentMode:.fit)
-                    Text("Mỗi ô là một tuần. Xanh là thời gian đã qua, hồng là tuần này, cam là cột mốc. Mỗi hàng có 52 tuần.").font(.footnote)
-                    TextField("Dự định mới",text:$goal).textFieldStyle(.roundedBorder)
-                    DatePicker("Ngày mục tiêu",selection:$date,displayedComponents:.date)
-                    Button("Thêm cột mốc"){
-                        let r=Reminder(start:Day(date).safe.id,title:goal,countdown:true,category:2)
-                        if book.save(book.events+[r]) {goal=""}
-                    }.disabled(goal.isEmpty)
+                    }
+                }
+                VStack(spacing:12) {
+                    DatePicker("Ngày sinh",selection:Binding(get:{Day(birth).safe.date},set:{birth=Day($0).safe.id;confirmed=true}),in:Day(Day.range.lowerBound).date...Date(),displayedComponents:.date)
+                    if confirmed {Stepper(value:$years,in:20...120,step:10){LabeledContent("Khung nhìn",value:"\(years) năm")}}
+                    else {Button("Xác nhận mốc bắt đầu"){UserDefaults.standard.set(birth,forKey:"life.born");confirmed=true}.buttonStyle(SolidAction())}
+                }.tile()
+                if confirmed {
+                    let marks=Set(milestones.map{LifePlanner.weeks(Day(birth),Day($0.start))})
+                    VStack(alignment:.leading,spacing:12) {
+                        Canvas {ctx,size in
+                            let side=size.width/52
+                            for i in 0..<(52*years) {
+                                let rect=CGRect(x:CGFloat(i%52)*side,y:CGFloat(i/52)*side,width:side*0.80,height:side*0.80)
+                                let color:Color=marks.contains(i) ? .orange : i==lived ? .pink:i<lived ? .teal:.gray.opacity(0.23)
+                                ctx.fill(Path(roundedRect:rect,cornerRadius:1.25),with:.color(color))
+                            }
+                        }.aspectRatio(52.0/CGFloat(years),contentMode:.fit).accessibilityLabel("\(lived) tuần đã qua trong khung \(years) năm")
+                        FlowRow(gap:12) {
+                            legend("Đã qua",.teal);legend("Tuần này",.pink);legend("Cột mốc",.orange)
+                            Text("Mỗi hàng 52 tuần").font(.caption).foregroundStyle(.secondary)
+                        }
+                    }.tile()
+                    Text("Cột mốc").font(titleFace(20))
+                    VStack(spacing:12) {
+                        TextField("Dự định mới",text:$goal).font(.title3)
+                        DatePicker("Ngày mục tiêu",selection:$date,displayedComponents:.date)
+                        Button("Thêm cột mốc"){
+                            let r=Reminder(start:Day(date).safe.id,title:goal,countdown:true,category:2)
+                            if book.save(book.events+[r]) {goal=""}
+                        }.buttonStyle(SolidAction()).disabled(goal.isEmpty)
+                    }.tile()
                     ForEach(milestones){r in
-                        Button {book.edit=r} label:{LabeledContent(r.title,value:Day(r.start).label)}.tile()
+                        Button {book.edit=r} label:{
+                            DateLine(day:Day(r.start),title:r.title,detail:r.start>Day.today.id ? "Còn \(r.start-Day.today.id) ngày · "+Day(r.start).label:Day(r.start).label).tile(12)
+                        }.buttonStyle(.plain)
                     }
                 }
             }.padding()

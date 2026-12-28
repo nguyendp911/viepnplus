@@ -68,36 +68,53 @@ struct DayFinder:View {
         return Array(result.sorted{$0.points==$1.points ? $0.id<$1.id : $0.points>$1.points}.prefix(5))
     }
     var body:some View {
-        List {
+        Form {
+            ToolHero("Compass","Chọn ngày đẹp mà rảnh","Tìm trong 90 ngày từ "+Day(max(start.id,Day.today.id)).label+", ưu tiên ngày ít việc.").bareRow()
             Section {
-                Picker("Dự định",selection:$goal){ ForEach(names.indices,id:\.self){ i in Text(names[i]).tag(i)} }
-                Stepper("Cần trống \(length/60) giờ",value:$length,in:60...480,step:60)
+                HStack(spacing:8) {
+                    ForEach(names.indices,id:\.self){i in
+                        Button {goal=i} label:{
+                            VStack(spacing:5) {
+                                PrintMark(["Rings","Shop","Car","House"][i],46)
+                                Text(names[i]).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                            }.frame(maxWidth:.infinity).padding(.vertical,9)
+                                .background(goal==i ? jadeText.opacity(0.15):.clear,in:RoundedRectangle(cornerRadius:14))
+                                .overlay(RoundedRectangle(cornerRadius:14).stroke(goal==i ? jadeText:.clear,lineWidth:1.5))
+                                .contentShape(Rectangle())
+                        }.buttonStyle(.plain).accessibilityAddTraits(goal==i ? .isSelected:[])
+                    }
+                }.padding(.vertical,3)
+                Stepper(value:$length,in:60...480,step:60){LabeledContent("Cần trống",value:"\(length/60) giờ")}
                 Toggle("Chỉ cuối tuần",isOn:$weekend)
                 Toggle("Gần rằm · ngày 13–17 âm",isOn:$nearMoon)
                 Toggle("Tham khảo hoàng đạo và trực",isOn:$traditional)
-                Text("Trong 90 ngày từ "+Day(max(start.id,Day.today.id)).label+". Ưu tiên ít việc, giờ trống từ 8h đến 21h và tiêu chí đã chọn.").font(.footnote)
-            }
-            Section("Gợi ý theo lịch ViePN") {
+            } header:{PartTitle("Dự định")} footer:{Text("Tìm giờ trống từ 8h đến 21h.")}
+            Section {
                 let list = choices
-                if list.isEmpty {Text("Không có ngày phù hợp. Thử giảm thời lượng hoặc bỏ bộ lọc.")}
+                if list.isEmpty {EmptyHint(art:"SolarDay",title:"Không có ngày phù hợp",note:"Thử giảm số giờ cần trống hoặc bỏ bớt bộ lọc.")}
                 ForEach(list){r in
-                    VStack(alignment:.leading,spacing:7){
-                        Text(weekdays[r.day.week]+", "+r.day.label+" · "+planTime(r.time)).font(.headline)
-                        Text("Âm "+r.day.lunar+" · "+r.reason).font(.subheadline).foregroundStyle(.secondary)
+                    let best=r.id==list.first?.id
+                    VStack(alignment:.leading,spacing:11){
+                        HStack(alignment:.top) {
+                            DateLine(day:r.day,title:weekdays[r.day.week]+" · "+planTime(r.time),detail:"Âm "+r.day.lunar)
+                            if best {Label("Hợp nhất",systemImage:"crown.fill").font(.caption.bold()).foregroundStyle(.white).padding(.horizontal,9).padding(.vertical,5).background(vermilion,in:Capsule())}
+                        }
+                        FlowRow {
+                            ForEach(r.reason.components(separatedBy:" · "),id:\.self){word in Chip(word,tone:word=="Xung tuổi" ? .orange:nil)}
+                        }
                         HStack {
-                            NavigationLink("Chi tiết"){ Detail(x:r.day) }
-                            Spacer()
                             Button("Đặt lịch") {
                                 var item = Reminder(start:r.id,title:names[goal],hour:r.time/60,minute:r.time%60)
                                 item.duration = length
                                 item.countdown = true
                                 b.edit = item
-                            }.buttonStyle(.bordered)
+                            }.buttonStyle(SoftAction(tone:vermilion,wide:true))
+                            NavigationLink("Chi tiết ngày"){ Detail(x:r.day) }.font(.subheadline).fixedSize()
                         }
-                    }.padding(.vertical,5)
+                    }.padding(.vertical,7)
                 }
-            }
-        }.navigationTitle("Tìm ngày theo việc")
+            } header:{PartTitle("Gợi ý")}
+        }.paper().navigationTitle("Tìm ngày theo việc")
     }
 }
 
@@ -106,33 +123,52 @@ struct LeaveFinder:View {
     let start:Day
     @State private var budget = 2
     var body:some View {
-        List {
+        Form {
+            ToolHero("Boat","Nghỉ dài, xin ít","Ghép cuối tuần và ngày lễ trong 12 tháng từ "+Day(max(start.id,Day.today.id)).label+".").bareRow()
             Section {
-                Stepper("Xin nghỉ tối đa \(budget) ngày",value:$budget,in:0...5)
-                Text("Ước tính trong 12 tháng từ "+Day(max(start.id,Day.today.id)).label+", tính thứ Bảy, Chủ nhật và một số ngày lễ cố định. Chưa tính nghỉ bù hay lịch riêng của cơ quan.").font(.footnote)
-            }
-            Section("Kỳ nghỉ dài nhất") {
+                Stepper(value:$budget,in:0...5){LabeledContent("Xin nghỉ tối đa",value:"\(budget) ngày")}
+            } footer:{Text("Tính thứ Bảy, Chủ nhật và một số ngày lễ cố định. Chưa tính nghỉ bù hay lịch riêng của cơ quan.")}
+            Section {
                 let options = LeavePlan.suggestions(Day(max(start.id,Day.today.id)),budget:budget)
-                if options.isEmpty {Text("Chưa tìm thấy kỳ nghỉ từ 3 ngày.")}
+                if options.isEmpty {EmptyHint(art:"SolarDay",title:"Chưa có kỳ nghỉ từ 3 ngày",note:"Thử tăng số ngày xin nghỉ.")}
                 ForEach(options){ p in
                     holidayCard(p)
                 }
+            } header:{PartTitle("Kỳ nghỉ dài nhất")}
+        }.paper().navigationTitle("Tìm kỳ nghỉ")
+    }
+    /// One square per day: vermilion is a day to ask for, green is already free.
+    private func strip(_ p:LeavePlan)->some View {
+        LazyVGrid(columns:[GridItem(.adaptive(minimum:33,maximum:40),spacing:5)],alignment:.leading,spacing:5) {
+            ForEach(Array(p.id...p.end),id:\.self){id in
+                let d=Day(id),ask=p.leave.contains(id)
+                VStack(spacing:0) {
+                    Text(d.week==6 ? "CN":"T\(d.week+2)").font(.system(size:9,weight:.semibold)).opacity(0.85)
+                    Text(String(d.d)).font(.subheadline.bold()).monospacedDigit()
+                }.foregroundStyle(.white).frame(maxWidth:.infinity).frame(height:38)
+                    .background(ask ? vermilion:Color(red:0.10,green:0.52,blue:0.44),in:RoundedRectangle(cornerRadius:9))
+                    .accessibilityElement(children:.ignore).accessibilityLabel(d.label+(ask ? ", xin nghỉ":", được nghỉ"))
             }
-        }.navigationTitle("Tìm kỳ nghỉ")
+        }
     }
     private func holidayCard(_ p:LeavePlan)->some View {
-                    let count = (p.id...p.end).reduce(0){n,i in n+b.events.filter{$0.occurs(Day(i)) && !$0.done(Day(i))}.count}
-                    return VStack(alignment:.leading,spacing:7) {
-                        Text("\(p.total) ngày · "+Day(p.id).label+" – "+Day(p.end).label).font(.headline)
-                        Text(p.leave.isEmpty ? "Không cần xin nghỉ" : "Xin nghỉ "+p.leave.map{shortDate(Day($0))}.joined(separator:", "))
-                        if count>0 {Label("\(count) lịch cần xem lại",systemImage:"exclamationmark.triangle").foregroundStyle(.orange)}
-                        Button("Nhắc chuẩn bị kỳ nghỉ") {
-                            var item = Reminder(start:p.id,title:"Kỳ nghỉ "+shortDate(Day(p.id))+" – "+shortDate(Day(p.end)))
-                            item.note = "Ngày xin nghỉ: "+p.leave.map{Day($0).label}.joined(separator:", ")
-                            item.alerts = [1,7];item.countdown=true
-                            b.edit = item
-                        }.buttonStyle(.bordered)
-                    }
+        let count = (p.id...p.end).reduce(0){n,i in n+b.events.filter{$0.occurs(Day(i)) && !$0.done(Day(i))}.count}
+        return VStack(alignment:.leading,spacing:11) {
+            HStack(alignment:.firstTextBaseline) {
+                Text("Nghỉ \(p.total) ngày").font(titleFace(22))
+                Spacer()
+                Chip(p.leave.isEmpty ? "Không cần xin":"Xin \(p.leave.count) ngày",tone:p.leave.isEmpty ? nil:vermilion)
+            }
+            Text(Day(p.id).label+" – "+Day(p.end).label).font(.subheadline).foregroundStyle(.secondary)
+            strip(p)
+            if count>0 {Notice("\(count) lịch cần xem lại trong những ngày này.",warning:true)}
+            Button("Nhắc chuẩn bị kỳ nghỉ") {
+                var item = Reminder(start:p.id,title:"Kỳ nghỉ "+shortDate(Day(p.id))+" – "+shortDate(Day(p.end)))
+                item.note = "Ngày xin nghỉ: "+p.leave.map{Day($0).label}.joined(separator:", ")
+                item.alerts = [1,7];item.countdown=true
+                b.edit = item
+            }.buttonStyle(SoftAction(wide:true))
+        }.padding(.vertical,8)
     }
 }
 
@@ -143,23 +179,48 @@ struct CompareDates:View {
         _dates = State(initialValue:[start,Day(start.id+1).safe,Day(start.id+7).safe])
     }
     var body:some View {
-        List {
-            ForEach(0..<3,id:\.self) { i in
-                let d = dates[i]
-                let plan = DayPlan(d,b.events)
-                Section {
-                    DatePicker("Ngày \(i+1)",selection:Binding(get:{dates[i].date},set:{dates[i]=Day($0).safe}),in:Day(Day.range.lowerBound).date...Day(Day.range.upperBound).date,displayedComponents:.date)
-                    Text(weekdays[d.week]+" · Âm "+d.lunar+" · "+d.name).font(.headline)
-                    if !d.holiday.isEmpty {Text(d.holiday).foregroundStyle(vermilion)}
-                    Text("Giờ hoàng đạo · "+hourText(d.hours)).font(.subheadline)
-                    Text("\(plan.items.count) việc · \(plan.clashes.count) việc trùng giờ").font(.subheadline.bold())
-                    ForEach(plan.items) { event in
-                        Button(planTime(event.clock)+" · "+event.title){b.edit=event}
-                    }
-                    Button("Chọn ngày này"){ b.edit = Reminder(start:d.id) }
+        ScrollView {
+            VStack(spacing:16) {
+                ToolHero("Destiny","Đặt ba ngày cạnh nhau","So ngày âm, giờ hoàng đạo và số việc đã có.")
+                ForEach(0..<3,id:\.self) { i in
+                    let d = dates[i]
+                    let plan = DayPlan(d,b.events)
+                    VStack(alignment:.leading,spacing:13) {
+                        HStack(spacing:12) {
+                            DateLine(day:d,title:weekdays[d.week],detail:"Âm "+d.lunar+" · "+d.name)
+                            DatePicker("Ngày \(i+1)",selection:Binding(get:{dates[i].date},set:{dates[i]=Day($0).safe}),in:Day(Day.range.lowerBound).date...Day(Day.range.upperBound).date,displayedComponents:.date).labelsHidden()
+                        }
+                        FlowRow {
+                            if !d.holiday.isEmpty {Chip(d.holiday,tone:vermilion)}
+                            Chip(d.lucky ? "Hoàng đạo":"Hắc đạo",tone:d.lucky ? nil:.gray)
+                            Chip(plan.items.isEmpty ? "Trống lịch":"\(plan.items.count) việc",tone:plan.items.isEmpty ? nil:.blue)
+                            if !plan.clashes.isEmpty {Chip("\(plan.clashes.count) việc trùng giờ",tone:.orange)}
+                        }
+                        VStack(alignment:.leading,spacing:6) {
+                            Text("Giờ hoàng đạo").font(.caption.bold()).foregroundStyle(.secondary)
+                            LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:6),count:3),spacing:6) {
+                                ForEach(d.hours,id:\.self){h in
+                                    HStack(spacing:5) {
+                                        PrintMark(zodiacArt[h],24)
+                                        VStack(alignment:.leading,spacing:0) {
+                                            Text(animals[h]).font(.caption.bold())
+                                            Text("\((h*2+23)%24)–\(h*2+1)h").font(.system(size:10)).foregroundStyle(.secondary)
+                                        }
+                                        Spacer(minLength:0)
+                                    }.padding(6).background(wheat.opacity(0.17),in:RoundedRectangle(cornerRadius:10))
+                                }
+                            }
+                        }
+                        ForEach(plan.items) { event in
+                            Button{b.edit=event} label:{
+                                HStack {Text(planTime(event.clock)).font(.subheadline.bold()).monospacedDigit().foregroundStyle(jadeText);Text(event.title).font(.subheadline).foregroundStyle(.primary).lineLimit(1);Spacer(minLength:0)}.contentShape(Rectangle())
+                            }.buttonStyle(.plain)
+                        }
+                        Button("Chọn ngày này"){ b.edit = Reminder(start:d.id) }.buttonStyle(SoftAction(tone:vermilion,wide:true))
+                    }.tile(16)
                 }
-            }
-        }.navigationTitle("So sánh ba ngày")
+            }.padding(16)
+        }.paper().navigationTitle("So sánh ba ngày")
     }
 }
 

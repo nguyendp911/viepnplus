@@ -1,0 +1,243 @@
+import SwiftUI
+
+// Shared pieces for the everyday tools, so that every page reads like the hand-drawn home screens.
+
+/// Card at the top of a tool: what the page is for, with its own artwork and an optional live summary.
+struct ToolHero<Extra:View>:View {
+    let art:String
+    let title:String
+    let note:String
+    let extra:Extra
+    init(_ art:String,_ title:String,_ note:String,@ViewBuilder extra:()->Extra) {
+        self.art=art;self.title=title;self.note=note;self.extra=extra()
+    }
+    var body:some View {
+        VStack(alignment:.leading,spacing:14) {
+            HStack(spacing:12) {
+                VStack(alignment:.leading,spacing:6) {
+                    Text(title).font(titleFace(24)).fixedSize(horizontal:false,vertical:true)
+                    Text(note).font(.subheadline).foregroundStyle(wheat).fixedSize(horizontal:false,vertical:true)
+                }
+                Spacer(minLength:0)
+                PrintMark(art,88)
+            }
+            extra
+        }
+        .padding(18).frame(maxWidth:.infinity,alignment:.leading).foregroundStyle(.white)
+        .background {
+            RoundedRectangle(cornerRadius:24,style:.continuous)
+                .fill(LinearGradient(colors:[pine,Color(red:0.03,green:0.12,blue:0.20)],startPoint:.topLeading,endPoint:.bottomTrailing))
+                .overlay(alignment:.trailing){
+                    Circle().fill(RadialGradient(colors:[wheat.opacity(0.24),.clear],center:.center,startRadius:0,endRadius:125))
+                        .frame(width:250,height:250).offset(x:62,y:-18)
+                }
+                .clipShape(RoundedRectangle(cornerRadius:24,style:.continuous))
+        }
+    }
+}
+extension ToolHero where Extra==EmptyView {
+    init(_ art:String,_ title:String,_ note:String) {self.init(art,title,note){EmptyView()}}
+}
+extension View {
+    /// Lets a card fill a list row without the default white cell behind it.
+    func bareRow()->some View {
+        listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
+    }
+}
+
+/// The one main action of a page.
+struct SolidAction:ButtonStyle {
+    @Environment(\.isEnabled) private var on
+    func makeBody(configuration:Configuration)->some View {
+        configuration.label.font(.headline).multilineTextAlignment(.center)
+            .foregroundStyle(on ? Color.white:Color.secondary)
+            .padding(.horizontal,16).frame(maxWidth:.infinity,minHeight:50)
+            .background(on ? AnyShapeStyle(LinearGradient(colors:[pine.opacity(0.88),pine],startPoint:.top,endPoint:.bottom)):AnyShapeStyle(Color.gray.opacity(0.16)),in:RoundedRectangle(cornerRadius:16,style:.continuous))
+            .contentShape(Rectangle())
+            .scaleEffect(configuration.isPressed ? 0.98:1).opacity(configuration.isPressed ? 0.88:1)
+    }
+}
+/// Secondary actions, side by side or on their own.
+struct SoftAction:ButtonStyle {
+    var tone:Color?
+    var wide=false
+    @Environment(\.isEnabled) private var on
+    func makeBody(configuration:Configuration)->some View {
+        let color=on ? (tone ?? jadeText):Color.secondary
+        return configuration.label.font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
+            .foregroundStyle(color).padding(.horizontal,14)
+            .frame(maxWidth:wide ? .infinity:nil,minHeight:40)
+            .background(color.opacity(configuration.isPressed ? 0.24:0.12),in:Capsule())
+            .contentShape(Capsule())
+    }
+}
+/// Round icon button, at least 44 points wide to touch.
+struct RoundAction:ButtonStyle {
+    var tone:Color?
+    @Environment(\.isEnabled) private var on
+    func makeBody(configuration:Configuration)->some View {
+        let color=on ? (tone ?? jadeText):Color.secondary
+        return configuration.label.labelStyle(.iconOnly).font(.body.weight(.semibold)).foregroundStyle(color)
+            .frame(width:38,height:38).background(color.opacity(configuration.isPressed ? 0.26:0.12),in:Circle())
+            .frame(width:44,height:44).contentShape(Rectangle())
+    }
+}
+
+/// A small tear-off calendar leaf.
+struct DateBadge:View {
+    let day:Day
+    var body:some View {
+        VStack(spacing:0) {
+            Text("Th \(day.m)").font(.system(size:10,weight:.bold)).foregroundStyle(.white)
+                .frame(maxWidth:.infinity).padding(.vertical,3).background(vermilion)
+            Text(String(day.d)).font(.system(size:21,weight:.semibold,design:.serif)).monospacedDigit()
+                .foregroundStyle(day.week==6 ? vermilion:Color(red:0.12,green:0.16,blue:0.15))
+                .frame(maxWidth:.infinity,maxHeight:.infinity)
+        }
+        .frame(width:46,height:50).background(Color(red:1,green:0.985,blue:0.94))
+        .clipShape(RoundedRectangle(cornerRadius:11,style:.continuous))
+        .overlay(RoundedRectangle(cornerRadius:11,style:.continuous).stroke(Color.black.opacity(0.09),lineWidth:0.7))
+        .accessibilityElement(children:.ignore).accessibilityLabel(weekdays[day.week]+", "+day.label)
+    }
+}
+/// One dated line: leaf, title, details.
+struct DateLine:View {
+    let day:Day
+    let title:String
+    var detail=""
+    var body:some View {
+        HStack(spacing:12) {
+            DateBadge(day:day)
+            VStack(alignment:.leading,spacing:3) {
+                Text(title).font(.headline).foregroundStyle(.primary)
+                if !detail.isEmpty {Text(detail).font(.subheadline).foregroundStyle(.secondary)}
+            }.multilineTextAlignment(.leading)
+            Spacer(minLength:0)
+        }.contentShape(Rectangle())
+    }
+}
+/// Number with a caption, used in rows of two or three.
+struct FigureTile:View {
+    let value:String
+    let caption:String
+    let icon:String
+    var tone:Color?
+    var body:some View {
+        VStack(alignment:.leading,spacing:5) {
+            Label(caption,systemImage:icon).font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.82)).lineLimit(1).minimumScaleFactor(0.75)
+            Text(value).font(titleFace(20)).monospacedDigit().foregroundStyle(tone ?? .white).lineLimit(1).minimumScaleFactor(0.5)
+        }
+        .padding(12).frame(maxWidth:.infinity,alignment:.leading)
+        .background(.white.opacity(0.11),in:RoundedRectangle(cornerRadius:15,style:.continuous))
+        .accessibilityElement(children:.combine)
+    }
+}
+/// What to do when there is nothing to show yet.
+struct EmptyHint:View {
+    let art:String
+    let title:String
+    let note:String
+    var body:some View {
+        VStack(spacing:8) {
+            PrintMark(art,84)
+            Text(title).font(titleFace(19))
+            Text(note).font(.subheadline).foregroundStyle(.secondary)
+        }
+        .multilineTextAlignment(.center).padding(.vertical,16).padding(.horizontal,10).frame(maxWidth:.infinity)
+        .accessibilityElement(children:.combine)
+    }
+}
+/// Result or problem of the last action.
+struct Notice:View {
+    let text:String
+    var warning=false
+    init(_ text:String,warning:Bool=false){self.text=text;self.warning=warning}
+    var body:some View {
+        Label {Text(text).font(.subheadline).foregroundStyle(.primary)} icon:{
+            Image(systemName:warning ? "exclamationmark.triangle.fill":"info.circle.fill").foregroundStyle(warning ? Color.orange:jadeText)
+        }
+        .padding(12).frame(maxWidth:.infinity,alignment:.leading)
+        .background((warning ? Color.orange:jadeText).opacity(0.11),in:RoundedRectangle(cornerRadius:14,style:.continuous))
+    }
+}
+/// Small word on a tinted capsule.
+struct Chip:View {
+    let text:String
+    var tone:Color?
+    init(_ text:String,tone:Color? = nil){self.text=text;self.tone=tone}
+    var body:some View {
+        let color=tone ?? jadeText
+        Text(text).font(.caption.weight(.semibold)).foregroundStyle(color).lineLimit(1)
+            .padding(.horizontal,9).padding(.vertical,5).background(color.opacity(0.13),in:Capsule())
+    }
+}
+/// Places chips on as many lines as they need.
+struct FlowRow:Layout {
+    var gap:CGFloat=6
+    private func place(_ width:CGFloat,_ views:Subviews)->(CGSize,[CGPoint]) {
+        var x:CGFloat=0,y:CGFloat=0,line:CGFloat=0,widest:CGFloat=0
+        var points=[CGPoint]()
+        for v in views {
+            let size=v.sizeThatFits(ProposedViewSize(width:width,height:nil))
+            if x>0 && x+size.width>width {x=0;y+=line+gap;line=0}
+            points.append(CGPoint(x:x,y:y))
+            x+=size.width+gap
+            line=max(line,size.height)
+            widest=max(widest,x-gap)
+        }
+        return (CGSize(width:min(widest,width),height:y+line),points)
+    }
+    func sizeThatFits(proposal:ProposedViewSize,subviews:Subviews,cache:inout ())->CGSize {
+        place(proposal.width ?? 320,subviews).0
+    }
+    func placeSubviews(in bounds:CGRect,proposal:ProposedViewSize,subviews:Subviews,cache:inout ()) {
+        for (v,p) in zip(subviews,place(bounds.width,subviews).1) {
+            v.place(at:CGPoint(x:bounds.minX+p.x,y:bounds.minY+p.y),proposal:ProposedViewSize(width:bounds.width,height:nil))
+        }
+    }
+}
+/// Numbered heading for pages that are filled in step by step.
+struct StepTitle:View {
+    let number:Int
+    let text:String
+    init(_ number:Int,_ text:String){self.number=number;self.text=text}
+    var body:some View {
+        HStack(spacing:9) {
+            Text(String(number)).font(.footnote.bold()).foregroundStyle(.white).frame(width:24,height:24).background(vermilion,in:Circle())
+            Text(text).font(titleFace(18)).foregroundStyle(.primary)
+        }.textCase(nil).padding(.vertical,3).accessibilityElement(children:.combine)
+    }
+}
+/// Serif section heading, replacing the small grey capitals.
+struct PartTitle:View {
+    let text:String
+    init(_ text:String){self.text=text}
+    var body:some View {Text(text).font(titleFace(18)).foregroundStyle(.primary).textCase(nil).padding(.vertical,3)}
+}
+/// Large round microphone, breathing while it listens.
+struct MicButton:View {
+    let active:Bool
+    let label:String
+    let action:()->Void
+    @AppStorage("motion") private var motion=true
+    @Environment(\.accessibilityReduceMotion) private var reduce
+    @Environment(\.isEnabled) private var on
+    var body:some View {
+        Button(action:action) {
+            ZStack {
+                if active {
+                    TimelineView(.animation(minimumInterval:1.0/24.0,paused:!motion || reduce)){tick in
+                        let u=(tick.date.timeIntervalSinceReferenceDate/1.6).truncatingRemainder(dividingBy:1)
+                        ForEach(0..<2,id:\.self){i in
+                            let v=(u+Double(i)*0.5).truncatingRemainder(dividingBy:1)
+                            Circle().fill(vermilion.opacity(0.30*(1-v))).frame(width:88+58*v,height:88+58*v)
+                        }
+                    }
+                }
+                Circle().fill(LinearGradient(colors:active ? [Color(red:0.93,green:0.33,blue:0.20),vermilion]:[pine.opacity(0.85),pine],startPoint:.top,endPoint:.bottom))
+                    .frame(width:88,height:88).shadow(color:.black.opacity(0.22),radius:8,y:5)
+                Image(systemName:active ? "stop.fill":"mic.fill").font(.system(size:33,weight:.semibold)).foregroundStyle(.white)
+            }.frame(width:148,height:148).contentShape(Circle()).opacity(on ? 1:0.5)
+        }.buttonStyle(.plain).accessibilityLabel(label)
+    }
+}

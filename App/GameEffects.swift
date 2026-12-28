@@ -74,26 +74,10 @@ struct TetBlaze:View {
         let power=heat
         EffectLayer {c,size,t in
             let w=Double(size.width),h=Double(size.height)
-            let count=13
-            for i in 0..<count {
-                let u=Double(i)/Double(count-1)
-                // Lower flames under the text on the left, taller ones by the artwork.
-                let weight=0.42+0.58*u
-                let slow:Double=0.18*sin(t*4.1+Double(i)*1.9)
-                let fast:Double=0.08*sin(t*7.7+Double(i)*0.8)
-                let beat:Double=0.74+slow+fast
-                let tall=h*(0.42+0.62*power)*weight*beat
-                let x=w*u
-                for k in 0..<6 {
-                    let v=Double(k)/5
-                    let sway:Double=5*v*sin(t*3+Double(i)+v*2)
-                    let width:Double=(w/Double(count))*(1.30-0.95*v)
-                    let tone=k<3 ? blaze:ember
-                    let foot:Double=h+2-tall*v*0.8
-                    let reach:Double=tall*(0.46-0.18*v)+4
-                    let alpha:Double=(0.92-0.50*v)*(0.60+0.40*power)
-                    c.glow(tone,x+sway,foot,width,reach,alpha)
-                }
+            // Lower flames under the text on the left, taller ones by the artwork.
+            c.glow(ember,w*0.72,h,w*0.62,h*(0.45+0.45*power),0.50)
+            if let fire=Fire.bed(power:power,time:t) {
+                c.draw(Image(decorative:fire,scale:1).interpolation(.high),in:CGRect(x:-2,y:1,width:w+4,height:h))
             }
             for i in 0..<Int(6+16*power) {
                 let u=wrap(t*(0.16+0.02*Double(i%5))+Double(i)*0.618)

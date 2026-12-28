@@ -10,22 +10,21 @@ struct PrivateVault:View {
     @State private var status=""
     var body:some View {
         Form {
-            Section("Thiết kế Studio") {
-                Text("Tệp JSON có cả ảnh riêng tư và chữ trong thiết kế. Chỉ lưu ở nơi bạn tin cậy. Lịch và gia phả dùng tệp riêng.")
-                Button("Tạo bản sao"){Task{await prepare()}}.disabled(busy)
-                Button("Chọn tệp khôi phục"){importing=true}.disabled(busy)
-                if busy {ProgressView()}
-                if !status.isEmpty {Text(status).font(.footnote)}
-            }
+            ToolHero("Archive","Giữ lại thiết kế","Lưu các mẫu trong Studio ra tệp, hoặc thêm lại từ tệp.").bareRow()
+            Section {
+                Button("Tạo bản sao",systemImage:"square.and.arrow.up"){Task{await prepare()}}.buttonStyle(SolidAction()).disabled(busy).bareRow()
+                Button("Chọn tệp khôi phục",systemImage:"folder"){importing=true}.buttonStyle(SoftAction(wide:true)).disabled(busy).bareRow().padding(.top,8)
+                if busy {ProgressView().frame(maxWidth:.infinity)}
+                if !status.isEmpty {Notice(status).bareRow().padding(.top,8)}
+            } footer:{Text("Tệp có cả ảnh riêng tư và chữ trong thiết kế, chỉ lưu ở nơi bạn tin cậy. Lịch và gia phả dùng tệp riêng.")}
             if let pack=preview {
-                Section("Xem trước") {
-                    Text("\(pack.studio.count) thiết kế trong tệp.")
-                    Text("Chỉ thêm thiết kế Studio chưa có trên máy.")
-                    Button("Thêm vào máy") {Task{await restore(pack)}}.disabled(busy)
+                Section {
+                    ArtRow(art:"Palette",title:"\(pack.studio.count) thiết kế trong tệp",subtitle:"Chỉ thêm thiết kế chưa có trên máy")
+                    Button("Thêm vào máy") {Task{await restore(pack)}}.buttonStyle(SolidAction()).disabled(busy).bareRow()
                     Button("Hủy"){preview=nil}.disabled(busy)
-                }
+                } header:{PartTitle("Xem trước")}
             }
-        }.navigationTitle("Bản sao riêng tư")
+        }.paper().navigationTitle("Bản sao riêng tư")
         .fileExporter(isPresented:$exporting,document:file,contentType:.json,defaultFilename:"ViePN-Studio"){r in
             file=VaultFile(bytes:Data())
             switch r {case .success:status="Đã xuất tệp.";case .failure(let e):status=e.localizedDescription}

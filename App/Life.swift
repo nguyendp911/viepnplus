@@ -26,31 +26,68 @@ struct VietHelper:View {
     var key:String {text.lowercased().folding(options:.diacriticInsensitive,locale:Locale(identifier:"vi_VN")).replacingOccurrences(of:"đ",with:"d")}
     var body:some View {
         let day = Day.today
-        List {
-            Section("Hỏi về lịch ViePN") {
-                TextField("Hôm nay tôi có lịch gì?",text:$text,axis:.vertical)
-                if let draft = VietDraft.parse(text,now:Date()) {
-                    Button("Xem và lưu · "+draft.title+" · "+Day(draft.start).label+" "+planTime(draft.clock)){b.edit=draft}
-                } else if key.contains("tet") {
-                    Text("Còn \(day.tet) ngày đến Tết · "+Day(day.id+day.tet).label)
-                } else if key.contains("xong") || key.contains("hoan thanh") {
-                    let mode = key.contains("nam nay") ? 2 : (key.contains("thang") ? 1 : 0)
-                    let counts = LifeStats.completed(b.events)
-                    let count = LifeStats.span(day,mode).reduce(0){$0+(counts[$1] ?? 0)}
-                    Text("Bạn đã hoàn thành \(count) việc trong "+["tuần","tháng","năm"][mode]+" này.")
-                } else if key.contains("ranh") || key.contains("trong lich") {
-                    let dates = (day.id..<(day.first+day.count)).filter{DayPlan(Day($0),b.events).free(0,1440)}
-                    Text(dates.isEmpty ? "Các ngày còn lại trong tháng đều có lịch." : "Ngày trống trong tháng · "+dates.map{String(Day($0).d)}.joined(separator:", "))
-                } else if key.contains("ve que") || key.contains("ngay tot") || key.contains("cuoi hoi") || key.contains("du lich") || key.contains("khai truong") {
-                    let goal = key.contains("ve que") ? 3 : (key.contains("du lich") ? 2 : (key.contains("khai truong") ? 1 : 0))
-                    NavigationLink("Tìm ngày theo lịch cá nhân"){DayFinder(start:day,initialGoal:goal)}
-                } else if key.contains("lich") || key.contains("hom nay") || key.contains("ngay mai") {
-                    Workday(day:Day(day.id+(key.contains("mai") ? 1 : 0))).buttonStyle(.borderless)
-                } else if !text.isEmpty {Text("Mình chưa nhận ra câu này. Hãy thử một mẫu bên dưới.")}
+        Form {
+            ToolHero("DeskSundial","Hỏi ViePN","Hỏi về ngày rảnh, ngày Tết, việc đã xong hoặc nhờ đặt lịch.").bareRow()
+            Section {
+                HStack(spacing:10) {
+                    Image(systemName:"text.bubble.fill").foregroundStyle(jadeText)
+                    TextField("Hôm nay tôi có lịch gì?",text:$text,axis:.vertical).font(.title3)
+                    if !text.isEmpty {Button("Xóa câu hỏi",systemImage:"xmark"){text=""}.buttonStyle(RoundAction(tone:.secondary))}
+                }
             }
-            Section("Gợi ý · xử lý theo mẫu trên máy") {
-                ForEach(questions,id:\.self){ q in Button(q){text=q} }
+            if !text.isEmpty {
+                Section {answer(day)} header:{PartTitle("Trả lời")}
             }
-        }.navigationTitle("Trợ lý ViePN")
+            Section {
+                ForEach(Array(questions.enumerated()),id:\.offset){i,q in
+                    Button {text=q} label:{
+                        HStack(spacing:12) {
+                            PrintMark(["Booking","Tet","Medal","Bridge","Bell"][i],38)
+                            Text(q).multilineTextAlignment(.leading).foregroundStyle(.primary)
+                            Spacer(minLength:0)
+                            Image(systemName:"arrow.up.left").font(.footnote.bold()).foregroundStyle(.secondary)
+                        }.contentShape(Rectangle())
+                    }.buttonStyle(.plain)
+                }
+            } header:{PartTitle("Thử hỏi")} footer:{Text("Xử lý theo mẫu câu ngay trên máy.")}
+        }.paper().navigationTitle("Trợ lý ViePN")
+    }
+    private func reply(_ art:String,_ big:String,_ small:String)->some View {
+        HStack(spacing:14) {
+            PrintMark(art,60)
+            VStack(alignment:.leading,spacing:4) {
+                Text(big).font(titleFace(23))
+                Text(small).font(.subheadline).foregroundStyle(.secondary)
+            }
+            Spacer(minLength:0)
+        }.padding(.vertical,4).accessibilityElement(children:.combine)
+    }
+    @ViewBuilder private func answer(_ day:Day)->some View {
+        if let draft = VietDraft.parse(text,now:Date()) {
+            DateLine(day:Day(draft.start),title:draft.title,detail:weekdays[Day(draft.start).week]+" · "+planTime(draft.clock)+" · "+Reminder.modes[draft.mode])
+            Button("Xem và lưu"){b.edit=draft}.buttonStyle(SolidAction()).bareRow()
+        } else if key.contains("tet") {
+            reply("Tet","Còn \(day.tet) ngày","Mùng một Tết là "+Day(day.id+day.tet).label+".")
+        } else if key.contains("xong") || key.contains("hoan thanh") {
+            let mode = key.contains("nam nay") ? 2 : (key.contains("thang") ? 1 : 0)
+            let counts = LifeStats.completed(b.events)
+            let count = LifeStats.span(day,mode).reduce(0){$0+(counts[$1] ?? 0)}
+            reply("Medal","\(count) việc đã xong","Tính trong "+["tuần","tháng","năm"][mode]+" này.")
+        } else if key.contains("ranh") || key.contains("trong lich") {
+            let dates = (day.id..<(day.first+day.count)).filter{DayPlan(Day($0),b.events).free(0,1440)}
+            reply("Booking",dates.isEmpty ? "Đã kín lịch":"\(dates.count) ngày trống",dates.isEmpty ? "Các ngày còn lại trong tháng đều có lịch.":"Từ hôm nay đến hết tháng \(day.m).")
+            if !dates.isEmpty {
+                LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:6),count:6),spacing:8) {
+                    ForEach(dates,id:\.self){id in DateBadge(day:Day(id))}
+                }.padding(.vertical,4)
+            }
+        } else if key.contains("ve que") || key.contains("ngay tot") || key.contains("cuoi hoi") || key.contains("du lich") || key.contains("khai truong") {
+            let goal = key.contains("ve que") ? 3 : (key.contains("du lich") ? 2 : (key.contains("khai truong") ? 1 : 0))
+            NavigationLink {DayFinder(start:day,initialGoal:goal)} label:{ArtRow(art:"Compass",title:"Tìm ngày theo lịch cá nhân",subtitle:"Gợi ý trong 90 ngày tới")}
+        } else if key.contains("lich") || key.contains("hom nay") || key.contains("ngay mai") {
+            Workday(day:Day(day.id+(key.contains("mai") ? 1 : 0))).buttonStyle(.borderless)
+        } else {
+            Text("Mình chưa nhận ra câu này. Hãy thử một câu mẫu bên dưới.").foregroundStyle(.secondary)
+        }
     }
 }

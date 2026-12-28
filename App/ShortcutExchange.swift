@@ -31,6 +31,7 @@ struct ShortcutExchange: View {
     }
     var body:some View {
         Form {
+            ToolHero("Watch","Chia sẻ phím tắt","Gửi phím tắt màn hình khóa cùng cách hẹn giờ chạy.").bareRow()
             Section("ViePN Lịch khóa") {
                 Link(destination:Self.viepn) {
                     Label("Mở phím tắt trên iCloud",systemImage:"icloud.and.arrow.down")
@@ -66,7 +67,7 @@ struct ShortcutExchange: View {
                 ShareLink(item:recipe) { Label("Gửi liên kết kèm lịch chạy",systemImage:"paperplane") }
                     .disabled((!link.isEmpty && url==nil) || (!daily && !closed) || (closed && apps.trimmingCharacters(in:.whitespaces).isEmpty))
             }
-        }.navigationTitle("Chia sẻ phím tắt").navigationBarTitleDisplayMode(.inline)
+        }.paper().navigationTitle("Chia sẻ phím tắt").navigationBarTitleDisplayMode(.inline)
         .fileImporter(isPresented:$picker,allowedContentTypes:[UTType(filenameExtension:"shortcut") ?? .data]) { result in
             do {
                 let source = try result.get()

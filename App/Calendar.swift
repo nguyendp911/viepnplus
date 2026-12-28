@@ -109,15 +109,15 @@ struct Today:View {
         HStack(spacing:8) {
             Button { choosing = true } label:{
                 HStack(spacing:7) {
-                    Text("Lịch Việt").font(titleFace(30)).foregroundStyle(pine).lineLimit(1).minimumScaleFactor(0.65)
+                    Text("Lịch Việt").font(titleFace(30)).foregroundStyle(jadeText).lineLimit(1).minimumScaleFactor(0.65)
                     Image(systemName:"chevron.down").font(.caption.bold())
                 }
             }.buttonStyle(.plain)
             Spacer()
             if x != Day.today {Button("Hôm nay"){b.day = .today}.font(.footnote.bold())}
             Button { showPictures = true } label:{
-                Image(systemName:"photo.stack").font(.title3).foregroundStyle(pine).frame(width:42,height:42)
-                    .background(pine.opacity(0.12),in:Circle()).frame(width:46,height:46).contentShape(Rectangle())
+                Image(systemName:"photo.stack").font(.title3).foregroundStyle(jadeText).frame(width:42,height:42)
+                    .background(jadeText.opacity(0.14),in:Circle()).frame(width:46,height:46).contentShape(Rectangle())
             }.buttonStyle(.plain).accessibilityLabel("Hình nền và màn hình khóa").accessibilityIdentifier("home.photos")
             Button {b.edit = Reminder(start:x.id)} label:{ Image(systemName:"plus").bold().frame(width:42,height:42).background(vermilion,in:Circle()).foregroundStyle(.white).frame(width:46,height:46).contentShape(Rectangle()) }.buttonStyle(.plain).accessibilityLabel("Thêm sự kiện").accessibilityIdentifier("home.add")
         }.padding(.top,5)
