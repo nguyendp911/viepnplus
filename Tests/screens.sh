@@ -44,8 +44,24 @@ sips -Z 900 -s format jpeg -s formatOptions 80 "Screens/AlbumTimeline.png" --out
 echo SHOT17
 base64 -i "$RUNNER_TEMP/album.jpg" -b 240
 echo ENDSHOT
-for tab in 25 23 24 20 19 18 0 1 2 3 4 5 6 7 8 9; do
+for tab in 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7 8 9; do
   SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
+  if [ "$tab" = 26 ] || [ "$tab" = 27 ]; then
+    for attempt in {1..70}; do
+      if [ -s "$data/Documents/VineReady$tab" ]; then break; fi
+      sleep 1
+    done
+    test -s "$data/Documents/VineReady$tab"
+    echo "Vine: all four assets loaded for timeline $tab"
+    sleep 4
+    if [ "$tab" = 26 ]; then
+      xcrun simctl io "$UDID" screenshot "Screens/VineA.png"
+      sips -Z 920 -s format jpeg -s formatOptions 86 "Screens/VineA.png" --out "$RUNNER_TEMP/shoot.jpg" >/dev/null
+      echo SHOT28
+      base64 -i "$RUNNER_TEMP/shoot.jpg" -b 240
+      echo ENDSHOT
+    fi
+  fi
   if [ "$tab" = 20 ]; then
     for n in 0 1 2; do
       for attempt in {1..80}; do
@@ -65,7 +81,7 @@ for tab in 25 23 24 20 19 18 0 1 2 3 4 5 6 7 8 9; do
   fi
   if [ "$tab" = 5 ]; then sleep 42; elif [ "$tab" = 0 ] || [ "$tab" = 25 ] || [ "$tab" = 1 ] || [ "$tab" = 8 ] || [ "$tab" = 23 ] || [ "$tab" = 24 ]; then sleep 14; elif [ "$tab" = 9 ]; then sleep 15; else sleep 5; fi
   xcrun simctl io "$UDID" screenshot "Screens/$tab.png"
-  if [ "$tab" != 0 ] && [ "$tab" != 25 ] && [ "$tab" != 1 ] && [ "$tab" != 2 ] && [ "$tab" != 8 ] && [ "$tab" != 9 ] && [ "$tab" != 18 ] && [ "$tab" != 19 ] && [ "$tab" != 20 ] && [ "$tab" != 23 ] && [ "$tab" != 24 ]; then continue; fi
+  if [ "$tab" != 26 ] && [ "$tab" != 27 ] && [ "$tab" != 0 ] && [ "$tab" != 25 ] && [ "$tab" != 1 ] && [ "$tab" != 2 ] && [ "$tab" != 8 ] && [ "$tab" != 9 ] && [ "$tab" != 18 ] && [ "$tab" != 19 ] && [ "$tab" != 20 ] && [ "$tab" != 23 ] && [ "$tab" != 24 ]; then continue; fi
   sips -Z 810 -s format jpeg -s formatOptions 70 "Screens/$tab.png" --out "$RUNNER_TEMP/frame.jpg" >/dev/null
   echo "SHOT$tab"
   base64 -i "$RUNNER_TEMP/frame.jpg" -b 240

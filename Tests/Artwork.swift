@@ -49,3 +49,26 @@ for (pack,items) in packs {
         try Data(meta.utf8).write(to:dir.appendingPathComponent("Contents.json"))
     }
 }
+
+
+// The four stems are independent transparent cutouts. Trim each at a
+// bare section of stem, so consecutive days meet under the leaf nodes.
+let vineSource=try Data(contentsOf:URL(fileURLWithPath:"Artwork/ClimbingVines.png"))
+let vineSheet=NSBitmapImageRep(data:vineSource)!.cgImage!
+let vineBounds=[(6,311),(319,616),(632,935),(942,1252)]
+for (i,bounds) in vineBounds.enumerated() {
+    let left=bounds.0*vineSheet.width/1254
+    let right=bounds.1*vineSheet.width/1254
+    let top=14*vineSheet.height/1254
+    let bottom=1237*vineSheet.height/1254
+    let crop=CGRect(x:left,y:top,width:right-left,height:bottom-top)
+    let piece=vineSheet.cropping(to:crop)!
+    precondition(piece.width>=180 && piece.height>=800)
+    let folder=URL(fileURLWithPath:"App/Assets.xcassets/ClimbingVine\(i).imageset")
+    try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
+    let png=NSBitmapImageRep(cgImage:piece).representation(using:.png,properties:[:])!
+    try png.write(to:folder.appendingPathComponent("vine.png"))
+    let info = #"{"images":[{"idiom":"universal","filename":"vine.png","scale":"3x"}],"info":{"author":"xcode","version":1}}"#
+    try Data(info.utf8).write(to:folder.appendingPathComponent("Contents.json"))
+}
+print("Vine: four transparent climbing stems ready")

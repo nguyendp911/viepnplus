@@ -192,6 +192,7 @@ private struct MemoryDay:Identifiable {
 }
 
 private struct MemoryBranch:View {
+    let rank:Int
     let flowers:Int
     let variety:Int
     let count:Int
@@ -239,16 +240,11 @@ private struct MemoryBranch:View {
     var body:some View {
         HStack(spacing:0) {
             if left {picture.padding(.vertical,12)} else {label}
-            ZStack {
-                Rectangle().fill(pine.opacity(0.65)).frame(width:4)
-                Path { p in
-                    p.move(to:CGPoint(x:24,y:44))
-                    p.addQuadCurve(to:CGPoint(x:left ? 0:48,y:13),control:CGPoint(x:24,y:18))
-                }.stroke(pine,lineWidth:2.5).frame(width:48,height:64)
-                Image(systemName:"leaf.fill").foregroundStyle(pine).rotationEffect(.degrees(left ? 100:0)).offset(x:left ? 10:-10,y:1)
-                Circle().fill(wheat).frame(width:12,height:12).overlay(Circle().stroke(pine,lineWidth:2)).offset(y:12)
-                BranchBloom(effect:effect,left:left,flowers:flowers,variety:variety,seed:item.day).id(effect)
-            }.frame(width:48)
+            Color.clear.frame(width:60)
+                .overlay {
+                    VineTrail(rank:rank,seed:item.day,left:left,flowers:flowers,variety:variety,effect:effect)
+                }
+                .accessibilityHidden(true)
             if left {label} else {picture.padding(.vertical,12)}
         }.fixedSize(horizontal:false,vertical:true).contentShape(Rectangle())
     }
@@ -356,6 +352,13 @@ struct AlbumTimeline:View {
     @Environment(\.accessibilityReduceMotion) private var reduced
     @AppStorage("albumBranchEffect") private var effect=1
     private var activeEffect:Int {reduced || reel != nil || selected != nil ? 0:effect}
+    private var vinePreview:Bool {
+        #if targetEnvironment(simulator)
+        return showcase && ["26","27"].contains(ProcessInfo.processInfo.environment["PREVIEW_TAB"] ?? "")
+        #else
+        return false
+        #endif
+    }
     var showcase=false
     init(showcase:Bool=false){self.showcase=showcase}
     private var visible:[TreePhoto] {
@@ -450,6 +453,7 @@ struct AlbumTimeline:View {
                 Menu {
                     Picker("Hiệu ứng cây",selection:$effect) {
                         Text("Hoa nở").tag(1)
+                        Text("Cánh hoa bay").tag(3)
                         Text("Đom đóm").tag(2)
                         Text("Tắt").tag(0)
                     }
@@ -499,7 +503,7 @@ struct AlbumTimeline:View {
         }.padding(12).background(pine.opacity(0.08),in:RoundedRectangle(cornerRadius:18))
         .disabled(busy)
     }
-    private func branch(_ group:MemoryDay,left:Bool,flowers:Int)->some View {
+    private func branch(_ group:MemoryDay,rank:Int,left:Bool,flowers:Int)->some View {
         let open=group.photos.count>1 && expandedDay==group.id
         return VStack(spacing:0) {
             Button {
@@ -510,12 +514,24 @@ struct AlbumTimeline:View {
                     }
                 }
             } label:{
-                MemoryBranch(flowers:flowers,variety:care.species,count:group.photos.count,expanded:open,item:group.cover,left:left,files:files,effect:activeEffect)
+                MemoryBranch(rank:rank,flowers:flowers,variety:care.species,count:group.photos.count,expanded:open,item:group.cover,left:left,files:files,effect:activeEffect)
             }.buttonStyle(.plain).disabled(busy)
             .accessibilityLabel(Day(group.id).label+" · \(group.photos.count) mục · "+group.cover.caption)
             .accessibilityHint(group.photos.count==1 ? "Xem kỷ niệm":(open ? "Thu gọn":"Mở nhóm kỷ niệm"))
             .accessibilityIdentifier(group.photos.count>1 ? "album.group":"album.photo")
-            if open {dayGrid(group)}
+            if open {
+                dayGrid(group)
+                    .overlay(RoundedRectangle(cornerRadius:18).stroke(pine.opacity(0.17)))
+                    .overlay(alignment:.top){
+                        Image("TreeTip2").resizable().scaledToFit().frame(width:24,height:24)
+                            .rotationEffect(.degrees(180)).offset(y:-11)
+                            .accessibilityHidden(true).allowsHitTesting(false)
+                    }
+                    .overlay(alignment:.bottom){
+                        Image("TreeTip1").resizable().scaledToFit().frame(width:24,height:24)
+                            .offset(y:11).accessibilityHidden(true).allowsHitTesting(false)
+                    }
+            }
         }
     }
     private func tree(_ list:[TreePhoto])->some View {
@@ -527,15 +543,15 @@ struct AlbumTimeline:View {
         return LazyVStack(spacing:0) {
             Text("\(list.count) mục · \(days.count) ngày").font(.caption.bold()).padding(.bottom,8)
             ForEach(months,id:\.self){ month in
-                Text("Tháng \(month%100) · "+String(month/100)).font(.headline)
-                    .padding(.horizontal,18).padding(.vertical,7).foregroundStyle(.white).background(pine,in:Capsule())
+                VineMonth(month:month)
                 ForEach(Array((grouped[month] ?? []).enumerated()),id:\.element.id){ i,group in
                     let rank=ranks[group.id] ?? 0
                     let quantity=total/days.count + (rank < total%days.count ? 1:0)
-                    branch(group,left:i.isMultiple(of:2),flowers:min(5,quantity)).id(group.id)
+                    branch(group,rank:rank,left:i.isMultiple(of:2),flowers:min(5,quantity)).id(group.id)
                 }
             }
-            Image(systemName:"heart.fill").foregroundStyle(vermilion)
+            Image("TreeTip2").resizable().scaledToFit().frame(width:30,height:30)
+                .rotationEffect(.degrees(180)).offset(y:-4).accessibilityHidden(true)
         }
     }
     var body:some View {
@@ -543,9 +559,11 @@ struct AlbumTimeline:View {
         ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing:16) {
+                if !vinePreview {
                 MemoryCanopy(photos:list,files:files,care:care,today:careDay,motion:activeEffect != 0,action:{tend($0)})
                 controls
                 if !list.isEmpty {highlights(list)}
+                }
                 if list.isEmpty && !busy {
                     ContentUnavailableView(items.isEmpty ? "Cây kỷ niệm":"Không có ảnh phù hợp",systemImage:"tree.fill",description:Text(items.isEmpty ? "Thêm ảnh hoặc video để cây có thêm nhánh kỷ niệm.":"Thử đổi năm hoặc xóa bộ lọc."))
                 } else {tree(list)}
@@ -586,6 +604,24 @@ extension AlbumTimeline {
         let temp=AlbumFiles(root:dir)
         files=temp
         do {
+            if vinePreview {
+                let base=Day.today.first+24
+                for i in 0..<4 {
+                    let name="ClimbingVine"+String(i)
+                    guard let image=UIImage(named:name),image.size.height>3*image.size.width else{
+                        fatalError("Missing or invalid vine artwork")
+                    }
+                    let file=UIImage(named:i.isMultiple(of:2) ? "Brocade":"Harbor")!
+                    var sample=try await temp.add(file.jpegData(compressionQuality:0.85)!,day:base-i,caption:i==1 ? "Bến đêm":"")
+                    sample.favorite=i==1
+                    try await temp.update(sample)
+                }
+                try await temp.add(UIImage(named:"Harbor")!.jpegData(compressionQuality:0.85)!,day:base)
+                for i in 1...7 {care.visit(careDay-i)}
+                if ProcessInfo.processInfo.environment["PREVIEW_TAB"]=="27" {expandedDay=base}
+                try Data([1]).write(to:URL.documentsDirectory.appendingPathComponent("VineReady"+(ProcessInfo.processInfo.environment["PREVIEW_TAB"] ?? "")))
+                return
+            }
             let rice=UIImage(named:"Brocade")!.jpegData(compressionQuality:0.85)!
             let sea=UIImage(named:"Harbor")!.jpegData(compressionQuality:0.85)!
             var a=try await temp.add(rice,day:Day.today.id-1,caption:"Mùa vàng trên núi")
@@ -783,43 +819,6 @@ private struct MemoryShow:View {
             guard !Task.isCancelled else{return}
             if index+1<reel.photos.count {step(1)} else {ended=true}
         }
-    }
-}
-
-private struct BranchBloom:View {
-    let effect:Int
-    let left:Bool
-    let flowers:Int
-    let variety:Int
-    let seed:Int
-    @State private var open=false
-    private let offsets:[CGFloat]=[-14,42,-57,73,-85]
-    var body:some View {
-        ZStack {
-            ForEach(0..<flowers,id:\.self){ n in
-                Image(TreeCare.flowers[(abs(seed)+n)%variety])
-                    .resizable().scaledToFit().frame(width:n==0 ? 32:24)
-                    .rotationEffect(.degrees(Double(n*55)))
-                    .offset(x:CGFloat(left == n.isMultiple(of:2) ? -6:6),y:offsets[n])
-                    .transition(effect==0 ? .identity:.scale)
-            }
-            if effect==2 {
-                ForEach(0..<4,id:\.self){ n in
-                    Circle().fill(.yellow).frame(width:5,height:5).shadow(color:.orange,radius:4)
-                        .offset(x:open ? CGFloat(n*10-15):0,y:open ? -CGFloat(15+n*14):0)
-                        .opacity(open ? 0.1:1)
-                }
-            }
-        }.frame(width:32,height:32)
-        .scaleEffect(effect==1 && !open ? 0.1:1)
-        .rotationEffect(.degrees(effect==1 && !open ? -80:0))
-        .onAppear {
-            if effect != 0 {
-                let a=effect==1 ? Animation.spring(duration:0.8):Animation.easeInOut(duration:2.6).repeatForever(autoreverses:true)
-                withAnimation(a){open=true}
-            }
-        }.onDisappear{open=false}
-        .allowsHitTesting(false).accessibilityHidden(true)
     }
 }
 

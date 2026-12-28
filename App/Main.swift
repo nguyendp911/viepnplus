@@ -131,7 +131,7 @@ struct Home:View {
                 case "23": Lineage(showcase:true)
                 case "24": Lineage()
                 case "18": TodayCardProof()
-                case "17": AlbumTimeline(showcase:true)
+                case "17","26","27": AlbumTimeline(showcase:true)
                 case "16": LayerStudio().task{checkVersionTwo()}
                 case "9": WidgetGallery(day:.today).task { exportWidgetProofs() }
                 default: LockStudio(selected:.today)
