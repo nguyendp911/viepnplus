@@ -156,6 +156,7 @@ struct Workday:View {
                 }
                 Text("Tính theo lịch ViePN chưa hoàn thành · UTC+7").font(.caption).foregroundStyle(.secondary)
             }.tile()
+            .overlay {ArrowRain(trigger:plan.items.filter{$0.done(day)}.count).id(day.id).clipShape(RoundedRectangle(cornerRadius:21))}
         }
     }
     func taskRow(_ item:Reminder,conflict:Bool)->some View {

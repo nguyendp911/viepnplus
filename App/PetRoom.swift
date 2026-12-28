@@ -101,7 +101,9 @@ struct PetRoom:View {
             }
         }.foregroundStyle(.white).padding(16).background {
             let phase=AtelierData.phase(vn.component(.hour,from:Date()))
-            Image(["TrangAn","Rice","HoiAn","Harbor"][phase]).resizable().scaledToFill().overlay(pine.opacity(phase==3 ? 0.71:0.55)).allowsHitTesting(false).accessibilityHidden(true)
+            Image(["TrangAn","Rice","HoiAn","Harbor"][phase]).resizable().scaledToFill().overlay(pine.opacity(phase==3 ? 0.60:0.38))
+                .overlay(LinearGradient(stops:[.init(color:.clear,location:0.42),.init(color:pine.opacity(0.94),location:0.76)],startPoint:.top,endPoint:.bottom))
+                .allowsHitTesting(false).accessibilityHidden(true)
         }.clipShape(RoundedRectangle(cornerRadius:24))
     }
     private func actions(_ p:ViePet,_ now:Date)->some View {
