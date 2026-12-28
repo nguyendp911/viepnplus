@@ -40,8 +40,8 @@ extension ToolHero where Extra==EmptyView {
 }
 extension View {
     /// Lets a card fill a list row without the default white cell behind it.
-    func bareRow()->some View {
-        listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
+    func bareRow(_ top:CGFloat=0)->some View {
+        listRowInsets(EdgeInsets(top:top,leading:0,bottom:0,trailing:0)).listRowBackground(Color.clear).listRowSeparator(.hidden)
     }
 }
 
@@ -125,7 +125,7 @@ struct FigureTile:View {
     var body:some View {
         VStack(alignment:.leading,spacing:5) {
             Label(caption,systemImage:icon).font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.82)).lineLimit(1).minimumScaleFactor(0.75)
-            Text(value).font(titleFace(20)).monospacedDigit().foregroundStyle(tone ?? .white).lineLimit(1).minimumScaleFactor(0.5)
+            Text(value).font(titleFace(value.count>9 ? 16:20)).monospacedDigit().foregroundStyle(tone ?? .white).lineLimit(1).minimumScaleFactor(0.7)
         }
         .padding(12).frame(maxWidth:.infinity,alignment:.leading)
         .background(.white.opacity(0.11),in:RoundedRectangle(cornerRadius:15,style:.continuous))

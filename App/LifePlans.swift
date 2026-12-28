@@ -22,7 +22,7 @@ struct SmartPack:View {
                 Button("Thêm vào hàng chờ"){
                     tasks.append(WorkRequest(title:title,minutes:minutes,urgent:urgent,deadline:Day(end).id))
                     title="";result=""
-                }.buttonStyle(SolidAction()).disabled(!ready).bareRow()
+                }.buttonStyle(SolidAction()).disabled(!ready).bareRow(10)
             } header:{StepTitle(1,"Việc cần sắp xếp")}
             if !tasks.isEmpty {
                 Section {
@@ -50,7 +50,7 @@ struct SmartPack:View {
                             }
                             result="Đã lưu lịch đề xuất."
                         }
-                    }.buttonStyle(SolidAction()).disabled(plan.0.isEmpty).bareRow()
+                    }.buttonStyle(SolidAction()).disabled(plan.0.isEmpty).bareRow(10)
                 } header:{StepTitle(2,"Đề xuất từ 8 đến 20 giờ")}
             }
             if !result.isEmpty {Notice(result).bareRow()}
@@ -148,7 +148,7 @@ struct ShiftPlanner:View {
                 DisclosureGroup("Danh sách từng ca") {
                     ForEach(list){r in LabeledContent(weekdays[Day(r.start).week]+", "+shortDate(Day(r.start)),value:r.title+" · "+planTime(r.clock))}
                 }
-                Button("Lưu lịch ca"){confirm=true}.buttonStyle(SolidAction()).disabled(list.isEmpty).bareRow()
+                Button("Lưu lịch ca"){confirm=true}.buttonStyle(SolidAction()).disabled(list.isEmpty).bareRow(10)
                 if !status.isEmpty {Notice(status).bareRow().padding(.vertical,3)}
                 if let id=undo {Button("Hoàn tác lần thêm vừa rồi"){if book.save(book.events.filter{$0.shiftBatch != id}) {undo=nil;status="Đã hoàn tác."}}}
             } header:{StepTitle(3,"Xem lại rồi lưu")}
@@ -252,7 +252,7 @@ struct CalendarWallet:View {
         NavigationStack {
             Form {
                 Section {money($limitText)} footer:{Text("Dùng chung cho mọi tháng. Để trống nếu không muốn đặt hạn mức.")}
-                Button("Lưu hạn mức"){budget=Int(limitText.filter(\.isNumber)) ?? 0;setting=false}.buttonStyle(SolidAction()).bareRow()
+                Button("Lưu hạn mức"){budget=Int(limitText.filter(\.isNumber)) ?? 0;setting=false}.buttonStyle(SolidAction()).bareRow(10)
             }.paper().navigationTitle("Hạn mức chi mỗi tháng").navigationBarTitleDisplayMode(.inline)
             .toolbar{ToolbarItem(placement:.cancellationAction){Button("Hủy"){setting=false}}}
         }.presentationDetents([.medium])
@@ -312,7 +312,7 @@ struct CalendarWallet:View {
                     r.money=income ? value:-value
                     if !income {r.spend=group}
                     if book.save(book.events+[r]) {name="";amount=""}
-                }.buttonStyle(SolidAction()).disabled(name.isEmpty || !(1...1_000_000_000_000).contains(value)).bareRow()
+                }.buttonStyle(SolidAction()).disabled(name.isEmpty || !(1...1_000_000_000_000).contains(value)).bareRow(10)
             } header:{PartTitle("Thêm khoản thu chi")}
         }.paper().navigationTitle("Thu chi theo lịch").sheet(item:$edit){Editor(item:$0)}.sheet(isPresented:$setting){limitSheet}
     }

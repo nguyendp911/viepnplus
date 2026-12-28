@@ -43,7 +43,7 @@ struct Detail:View {
                     FigureTile(value:x.lucky ? "Hoàng đạo":"Hắc đạo",caption:x.spirit,icon:x.lucky ? "sun.max.fill":"moon.fill")
                 }
             }.bareRow()
-            NavigationLink { SeasonGuide(x:x) } label: { ArtRow(art:"SolarDay",title:"Tiết "+x.term,subtitle:"Xem 24 tiết khí") }
+            Section {NavigationLink { SeasonGuide(x:x) } label: { ArtRow(art:"SolarDay",title:"Tiết "+x.term,subtitle:"Xem 24 tiết khí") }}
             Section("Xem ngày") {
                 LabeledContent("Nạp âm ngày",value:elements[(x.id+2440637)%60/2])
                 LabeledContent("Nhị thập bát tú",value:x.mansion)
@@ -156,7 +156,7 @@ struct Tools:View {
                 Toggle("Tháng nhuận",isOn:$leap)
             } header:{PartTitle("Ngày âm lịch")}
             Button("Mở ngày này trong Lịch"){if let a = Day.from(year,month,day,leap) {b.open(a)}}
-                .buttonStyle(SolidAction()).disabled(Day.from(year,month,day,leap)==nil).bareRow()
+                .buttonStyle(SolidAction()).disabled(Day.from(year,month,day,leap)==nil).bareRow(10)
         }.paper().navigationTitle("Đổi ngày âm")
     }
     var saved:[Int] { favorites.split(separator:",").compactMap{Int($0)} }

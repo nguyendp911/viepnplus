@@ -49,7 +49,7 @@ struct SentenceEntry:View {
                     if Day(item.start).date.addingTimeInterval(Double(item.clock)*60) < Date() {
                         Notice("Giờ này đã qua. Chỉnh lại giờ trước khi lưu.",warning:true).bareRow()
                     }
-                    Button("Xem lại và chỉnh sửa") { b.edit = item }.buttonStyle(SolidAction()).bareRow()
+                    Button("Xem lại và chỉnh sửa") { b.edit = item }.buttonStyle(SolidAction()).bareRow(10)
                 } else if !phrase.isEmpty { Text("Chưa nhận ra ngày hoặc giờ. Thử một mẫu dưới đây.").foregroundStyle(.secondary) }
             } footer:{Text("Bạn có thể dùng micro trên bàn phím. Nếu thiếu giờ, ViePN dùng 08:00.")}
             Section {

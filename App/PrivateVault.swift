@@ -12,7 +12,7 @@ struct PrivateVault:View {
         Form {
             ToolHero("Archive","Giữ lại thiết kế","Lưu các mẫu trong Studio ra tệp, hoặc thêm lại từ tệp.").bareRow()
             Section {
-                Button("Tạo bản sao",systemImage:"square.and.arrow.up"){Task{await prepare()}}.buttonStyle(SolidAction()).disabled(busy).bareRow()
+                Button("Tạo bản sao",systemImage:"square.and.arrow.up"){Task{await prepare()}}.buttonStyle(SolidAction()).disabled(busy).bareRow(10)
                 Button("Chọn tệp khôi phục",systemImage:"folder"){importing=true}.buttonStyle(SoftAction(wide:true)).disabled(busy).bareRow().padding(.top,8)
                 if busy {ProgressView().frame(maxWidth:.infinity)}
                 if !status.isEmpty {Notice(status).bareRow().padding(.top,8)}
@@ -20,7 +20,7 @@ struct PrivateVault:View {
             if let pack=preview {
                 Section {
                     ArtRow(art:"Palette",title:"\(pack.studio.count) thiết kế trong tệp",subtitle:"Chỉ thêm thiết kế chưa có trên máy")
-                    Button("Thêm vào máy") {Task{await restore(pack)}}.buttonStyle(SolidAction()).disabled(busy).bareRow()
+                    Button("Thêm vào máy") {Task{await restore(pack)}}.buttonStyle(SolidAction()).disabled(busy).bareRow(10)
                     Button("Hủy"){preview=nil}.disabled(busy)
                 } header:{PartTitle("Xem trước")}
             }

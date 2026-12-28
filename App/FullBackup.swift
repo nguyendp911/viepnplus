@@ -281,13 +281,13 @@ struct FullBackup:View {
                 Section {
                     rows(pack.summary)
                     if pack.summary.settings {Toggle("Khôi phục cả cài đặt và thú cưng",isOn:$settings)}
-                    Button("Thêm phần còn thiếu vào máy"){restore(pack)}.buttonStyle(SolidAction()).disabled(!busy.isEmpty).bareRow()
+                    Button("Thêm phần còn thiếu vào máy"){restore(pack)}.buttonStyle(SolidAction()).disabled(!busy.isEmpty).bareRow(10)
                     Button("Bỏ qua bản sao này",role:.destructive){try? FileManager.default.removeItem(at:pack.folder);self.pack=nil}.disabled(!busy.isEmpty)
                 } header:{PartTitle("Trong bản sao · "+weight(pack.summary.bytes))} footer:{Text("Dữ liệu đang có không bị thay hay xóa. Riêng cài đặt và thú cưng sẽ được thay bằng bản trong tệp nếu bạn bật mục trên.")}
             }
             Section {
                 rows(now)
-                Button("Tạo bản sao",systemImage:"square.and.arrow.down.on.square"){create()}.buttonStyle(SolidAction()).disabled(!busy.isEmpty).bareRow()
+                Button("Tạo bản sao",systemImage:"square.and.arrow.down.on.square"){create()}.buttonStyle(SolidAction()).disabled(!busy.isEmpty).bareRow(10)
                 Button("Khôi phục từ tệp",systemImage:"folder"){importing=true}.buttonStyle(SoftAction(wide:true)).disabled(!busy.isEmpty).bareRow().padding(.top,8)
             } header:{PartTitle("Trên máy này")} footer:{Text("Nên lưu vào iCloud Drive hoặc máy tính trước khi gỡ app hay đổi máy. Tệp không có mật khẩu và chứa ảnh, thư, giọng nói của gia đình, hãy giữ ở nơi riêng tư.")}
         }.paper().navigationTitle("Sao lưu toàn bộ").navigationBarTitleDisplayMode(.inline)

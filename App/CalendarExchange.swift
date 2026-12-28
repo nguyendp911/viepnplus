@@ -21,7 +21,7 @@ struct CalendarExchange:View {
                 Button("Xuất \(b.events.count) lịch trên máy",systemImage:"square.and.arrow.up") {
                     do {document=CalendarFile(bytes:try JSONEncoder().encode(b.events));exporting=true}
                     catch {message=error.localizedDescription}
-                }.buttonStyle(SolidAction()).bareRow()
+                }.buttonStyle(SolidAction()).bareRow(10)
                 Button("Đối chiếu với tệp khác",systemImage:"doc.text.magnifyingglass"){importing=true}.buttonStyle(SoftAction(wide:true)).bareRow().padding(.top,8)
                 if !message.isEmpty {Notice(message).bareRow().padding(.top,8)}
             } footer:{Text("Gộp xong, xuất lại để cập nhật máy đầu. App không tự xóa lịch ở máy kia. Tệp gồm cả ghi chú, ảnh và tên người thân, không gồm nhật ký, gia phả hoặc mẫu Studio.")}
@@ -49,7 +49,7 @@ struct CalendarExchange:View {
                         let merged=b.events.filter{!take.contains($0.id)}+incoming
                         b.save(merged)
                         if b.events==merged {message="Đã gộp \(incoming.count) mục.";other=[];take=[]}
-                    }.buttonStyle(SolidAction()).disabled(take.isEmpty).bareRow()
+                    }.buttonStyle(SolidAction()).disabled(take.isEmpty).bareRow(10)
                 } header:{PartTitle("Đã chọn \(take.count)/\(differences.count) mục")}
             }
         }.paper().navigationTitle("Đối chiếu lịch")

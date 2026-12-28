@@ -233,7 +233,7 @@ struct WeatherPage:View {
                     }
                 }
             } else if failed {
-                Button("Thử lại"){turn+=1}.buttonStyle(SolidAction()).disabled(busy).bareRow()
+                Button("Thử lại"){turn+=1}.buttonStyle(SolidAction()).disabled(busy).bareRow(10)
             }
         }.paper().navigationTitle("Thời tiết")
         .task(id:here.name+"\(here.latitude),\(here.longitude),\(turn)"){await load(here,force:turn>0)}

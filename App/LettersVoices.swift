@@ -146,7 +146,7 @@ struct FuturePost:View {
                 DatePicker("Ngày mở",selection:$date)
                 Button {Task{await seal()}} label:{
                     if working {ProgressView().tint(.white)} else {Label("Niêm phong",systemImage:"seal.fill")}
-                }.buttonStyle(SolidAction()).disabled(date<=Date() || letter.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty).bareRow()
+                }.buttonStyle(SolidAction()).disabled(date<=Date() || letter.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty).bareRow(10)
                 if !status.isEmpty {Notice(status).bareRow().padding(.top,8)}
             } header:{PartTitle("Viết thư mới")} footer:{Text("Thư nằm trên máy này và mở theo đồng hồ thiết bị. Đến hẹn, bạn mở và tự chia sẻ cho người nhận.")}
                 .disabled(working)
@@ -358,7 +358,7 @@ struct FamilyVoices:View {
                                     status="Đã lưu vào Gia phả."
                                 }catch{status=error.localizedDescription}
                             }
-                        }.buttonStyle(SolidAction()).bareRow()
+                        }.buttonStyle(SolidAction()).bareRow(10)
                         if !status.isEmpty {Notice(status).bareRow().padding(.top,8)}
                     } header:{PartTitle("Tiểu sử và những câu chuyện")}
                 } else {

@@ -51,7 +51,7 @@ struct LunarPaper:View {
                 }
             }.offset(y:-h*0.445)
         }.frame(width:w,height:h)
-        .shadow(color:.black.opacity(0.38),radius:u*0.038,y:u*0.022)
+        .shadow(color:.black.opacity(0.20),radius:u*0.026,y:u*0.018)
         .foregroundStyle(ink).lineLimit(1).minimumScaleFactor(0.55)
     }
     var loop:some View {

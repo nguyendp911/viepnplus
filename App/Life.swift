@@ -65,7 +65,7 @@ struct VietHelper:View {
     @ViewBuilder private func answer(_ day:Day)->some View {
         if let draft = VietDraft.parse(text,now:Date()) {
             DateLine(day:Day(draft.start),title:draft.title,detail:weekdays[Day(draft.start).week]+" · "+planTime(draft.clock)+" · "+Reminder.modes[draft.mode])
-            Button("Xem và lưu"){b.edit=draft}.buttonStyle(SolidAction()).bareRow()
+            Button("Xem và lưu"){b.edit=draft}.buttonStyle(SolidAction()).bareRow(10)
         } else if key.contains("tet") {
             reply("Tet","Còn \(day.tet) ngày","Mùng một Tết là "+Day(day.id+day.tet).label+".")
         } else if key.contains("xong") || key.contains("hoan thanh") {

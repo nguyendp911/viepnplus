@@ -115,7 +115,7 @@ struct SmartEntry:View {
         Form {
             if scan {
                 ToolHero("Booking","Ảnh thành lịch hẹn","Đọc ngày, giờ trên ảnh ngay trên máy này.").bareRow()
-                picker.bareRow()
+                picker.bareRow(12)
             } else {
                 ToolHero("WorldMic","Nói để tạo lịch","Đọc một câu tiếng Việt, xem lại rồi lưu.").bareRow()
                 Section {
@@ -132,7 +132,7 @@ struct SmartEntry:View {
                 if let e=row {
                     Section {
                         DateLine(day:Day(e.start),title:e.title,detail:weekdays[Day(e.start).week]+" · "+planTime(e.clock))
-                        Button("Chỉnh sửa và lưu"){edit=e}.buttonStyle(SolidAction()).bareRow()
+                        Button("Chỉnh sửa và lưu"){edit=e}.buttonStyle(SolidAction()).bareRow(10)
                     } header:{PartTitle("Kiểm tra trước khi lưu")} footer:{
                         if scan {Text("Đọc ngày và giờ đầu tiên. Nếu thiếu, dùng ngày hôm nay và 8 giờ.")}
                     }
@@ -227,7 +227,7 @@ struct Departure:View {
             Button("Xem lại lời nhắc"){
                 e.leaveBefore=travel+buffer
                 edit=e
-            }.buttonStyle(SolidAction()).bareRow().padding(.top,8)
+            }.buttonStyle(SolidAction()).bareRow(10)
         } else {
             Text("Chọn cuộc hẹn và nhập số phút đi đường để biết giờ khởi hành.").font(.subheadline).foregroundStyle(.secondary)
         }

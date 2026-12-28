@@ -76,7 +76,7 @@ enum Fire {
         var pixels=[UInt8](repeating:0,count:4*w*h)
         for i in 0..<w {
             let u=(Double(i)+0.5)/Double(w)
-            let top=(0.34+0.58*power)*(0.42+0.58*step(0.05,0.85,u))
+            let top=(0.34+0.58*power)*(0.20+0.80*step(0.22,0.72,u))
             for j in 0..<h {
                 let v=1-(Double(j)+0.5)/Double(h)
                 let rise=v/top
