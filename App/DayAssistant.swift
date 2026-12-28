@@ -265,7 +265,7 @@ struct FamilyBoard:View {
     var body:some View {
         List {
             ToolHero("Folk0","Ngày của cả nhà",local.isEmpty ? "Thêm ngày giỗ, sinh nhật, ngày cưới để không ai quên.":"\(local.count) ngày cần nhớ sắp tới.").bareRow()
-            NavigationLink{Lineage()} label:{ArtRow(art:"MemoryTree",title:"Gia phả nhiều thế hệ",subtitle:"Chân dung và quan hệ họ hàng")}
+            Section {NavigationLink{Lineage()} label:{ArtRow(art:"MemoryTree",title:"Gia phả nhiều thế hệ",subtitle:"Chân dung và quan hệ họ hàng")}}
             Section {
                 if !relatives.isEmpty {
                     ScrollView(.horizontal,showsIndicators:false) {

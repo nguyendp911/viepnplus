@@ -160,9 +160,9 @@ struct Tools:View {
         }.paper().navigationTitle("Đổi ngày âm")
     }
     var saved:[Int] { favorites.split(separator:",").compactMap{Int($0)} }
-    var period:some View {
+    @ViewBuilder var period:some View {
+        let last=Day(end),gap=abs(last.id-x.id)
         Section {
-            let last=Day(end),gap=abs(last.id-x.id)
             ToolHero("Span","\(gap) ngày",gap<7 ? "Giữa hai mốc đã chọn.":"\(gap/7) tuần"+(gap%7==0 ? "":" và \(gap%7) ngày")){
                 HStack(spacing:10) {
                     DateBadge(day:x)
@@ -172,6 +172,8 @@ struct Tools:View {
                     DateBadge(day:last)
                 }
             }.bareRow()
+        }
+        Section {
             DatePicker("Từ ngày",selection:Binding(get:{x.date},set:{b.day = Day($0).safe}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
             DatePicker("Đến ngày",selection:$end,in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
             LabeledContent("Âm lịch ngày đầu",value:x.lunar+" · "+x.yearName)
@@ -246,8 +248,10 @@ struct Tools:View {
                     FigureTile(value:palace,caption:"Cung nam / nữ",icon:"circle.grid.3x3.fill")
                 }
             }.bareRow()
-            Picker("Năm sinh âm lịch",selection:$born){ForEach(1900...2100,id:\.self){Text(String($0)).tag($0)}}
-            NavigationLink("Xem ngày theo tuổi"){fortune}
+            Section {
+                Picker("Năm sinh âm lịch",selection:$born){ForEach(1900...2100,id:\.self){Text(String($0)).tag($0)}}
+                NavigationLink("Xem ngày theo tuổi"){fortune}
+            }
         }.paper().navigationTitle("Tuổi & mệnh")
         case 9:SeasonGuide(x:x)
         case 10:LockStudio(selected:x,events:b.events)

@@ -37,7 +37,7 @@ struct Heritage:View {
             ToolHero(b.day.festival ?? b.day.sign,"Chuyện nhỏ mỗi ngày",weekdays[b.day.week]+", "+b.day.label){
                 Text(stories[(b.day.id+70000)%stories.count]).font(.system(.body,design:.serif)).italic().lineSpacing(5)
             }.bareRow()
-            NavigationLink{SeasonGuide(x:b.day)} label:{ArtRow(art:"SolarDay",title:"Hành trình 24 tiết khí",subtitle:"Đang ở tiết "+b.day.term)}
+            Section {NavigationLink{SeasonGuide(x:b.day)} label:{ArtRow(art:"SolarDay",title:"Hành trình 24 tiết khí",subtitle:"Đang ở tiết "+b.day.term)}}
             festivalList
             Section {
                 let matches = history.filter{$0.0==b.day.m*100+b.day.d && $0.1<=b.day.y}
