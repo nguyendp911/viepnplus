@@ -225,10 +225,12 @@ struct Events:View {
     var body:some View {
         List {
             AgendaProgress(events:b.events).listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-            NavigationLink { SentenceEntry() } label: { Label("Nhập lịch bằng câu tiếng Việt",systemImage:"text.bubble") }
-            NavigationLink {IslandPanel()} label:{ Label("Đếm ngược trực tiếp",systemImage:"timer") }
+            Section {
+                NavigationLink { SentenceEntry() } label: { ArtRow(art:"Bell",title:"Nhập lịch bằng một câu",subtitle:"“Họp ngày mai lúc 9 giờ”") }
+                NavigationLink {IslandPanel()} label:{ ArtRow(art:"Watch",title:"Đếm ngược trực tiếp",subtitle:"Màn hình khóa và Dynamic Island") }
+            }
             SavedAgenda(query:query)
-            Section("Tạo nhanh") {
+            Section {
                 OccasionGrid(selected:nil){i in
                     var event = Reminder(start:b.day.id)
                     event.category = i
@@ -240,7 +242,7 @@ struct Events:View {
                     }
                     b.edit = event
                 }
-            }
+            } header:{PartTitle("Tạo nhanh")}
             ReminderSettings()
         }.paper().overlay {ArrowRain(trigger:b.events.filter{$0.occurs(.today) && $0.done(.today)}.count)}
         .navigationTitle("Kế hoạch").searchable(text:$query)

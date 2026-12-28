@@ -378,38 +378,40 @@ struct Settings:View {
     var body:some View {
         Form {
             Section {
-                NavigationLink {DeviceSafety()} label:{Label("Bảo mật và iCloud",systemImage:"lock.icloud")}
-                NavigationLink {LayerStudio()} label:{ArtRow(art:"Palette",title:"Studio nhiều lớp",subtitle:"Tách nền, ghép chữ, sticker và 12 con giáp")}
-                NavigationLink {LockStudio(selected:b.day,events:b.events)} label:{ArtRow(art:"Tiles",title:"Màn hình khóa",subtitle:"Hình nền toàn màn hình và widget")}
                 NavigationLink {Lineage()} label:{ArtRow(art:"MemoryTree",title:"Gia phả",subtitle:"Chân dung, các thế hệ và quan hệ họ hàng")}
-
-                NavigationLink {AlbumTimeline()} label:{Label("Album Timeline",systemImage:"tree.fill")}
-
-                Toggle("Hiệu ứng chuyển động",isOn:$motion)
-                MotionControls()
-                ArtRow(art:"Palette",title:"Diện mạo")
+                NavigationLink {AlbumTimeline()} label:{ArtRow(art:"Frame",title:"Album Timeline",subtitle:"Ảnh và video trên cây kỷ niệm")}
+                NavigationLink {PetRoom()} label:{ArtRow(art:"VieBuddy1",title:"Thú cưng",subtitle:"Chăm bé, sân chơi và hào quang")}
+            } header:{PartTitle("Gia đình và kỷ niệm")}
+            Section {
                 Picker("Màu chủ đạo",selection:$ink){ForEach(themes.indices,id:\.self){Text(themes[$0]).tag($0)}}
                 Picker("Chế độ",selection:$style){Text("Hệ thống").tag(0);Text("Sáng").tag(1);Text("Tối").tag(2)}
-                NavigationLink {Gallery()} label:{ArtRow(art:"Frame",title:"Tranh quê hương")}
-                PhotosPicker("Đổi tranh trang chủ",selection:$picture,matching:.images).onChange(of:picture){ _,p in Task {
+                NavigationLink {Gallery()} label:{ArtRow(art:"Bridge",title:"Tranh quê hương",subtitle:"Chọn tranh cho tờ lịch")}
+                PhotosPicker(selection:$picture,matching:.images){Label("Đổi tranh trang chủ",systemImage:"photo")}.onChange(of:picture){ _,p in Task {
                     if let d = try? await p?.loadTransferable(type:Data.self),let im = UIImage(data:d),let data = im.preparingThumbnail(of:CGSize(width:1400,height:1400))?.jpegData(compressionQuality:0.85) { wall = data }
                 }}
-                if !wall.isEmpty {Button("Bỏ ảnh cá nhân"){wall = Data()}}
-            }
+                if !wall.isEmpty {Button("Bỏ ảnh cá nhân",role:.destructive){wall = Data()}}
+            } header:{PartTitle("Diện mạo")}
             Section {
-                NavigationLink {PetRoom()} label:{Label("Thú cưng",systemImage:"pawprint.fill")}
-                NavigationLink("Widget & trực tiếp"){IslandPanel()}
+                Toggle("Hiệu ứng chuyển động",isOn:$motion)
+                MotionControls()
+            } header:{PartTitle("Chuyển động")}
+            Section {
+                NavigationLink {LayerStudio()} label:{ArtRow(art:"Palette",title:"Studio nhiều lớp",subtitle:"Tách nền, ghép chữ, sticker và 12 con giáp")}
+                NavigationLink {LockStudio(selected:b.day,events:b.events)} label:{ArtRow(art:"Tiles",title:"Màn hình khóa",subtitle:"Hình nền toàn màn hình và widget")}
                 NavigationLink {WidgetGallery(day:b.day)} label:{ ArtRow(art:"DeskKarst",title:"Kho widget",subtitle:"Bộ 3D · Xem mẫu và cách cài") }
-                Text("Nhấn giữ màn hình chính, chọn thêm tiện ích rồi tìm ViePN Plus. Nhấn giữ widget để chọn kiểu lịch. Bản có widget cần giữ tiện ích khi ký IPA.")
+                NavigationLink {IslandPanel()} label:{ArtRow(art:"Watch",title:"Widget & trực tiếp",subtitle:"Đếm ngược và Dynamic Island")}
+            } header:{PartTitle("Màn hình và widget")} footer:{Text("Nhấn giữ màn hình chính, chọn thêm tiện ích rồi tìm ViePN Plus. Nhấn giữ widget để chọn kiểu lịch. Bản có widget cần giữ tiện ích khi ký IPA.")}
+            Section {
+                NavigationLink {DeviceSafety()} label:{ArtRow(art:"WorldLotus",title:"Bảo mật và iCloud",subtitle:"Khóa ứng dụng, đồng bộ lịch")}
+                NavigationLink{CalendarExchange()} label:{ArtRow(art:"Swap",title:"Đối chiếu lịch",subtitle:"Ghép lịch hai máy qua iCloud Drive")}
+                NavigationLink{PrivateVault()} label:{ArtRow(art:"Pouch",title:"Sao lưu Studio",subtitle:"Xuất và nhập các thiết kế")}
+                if !b.events.isEmpty { ShareLink(item:b.path){ArtRow(art:"Backup",title:"Sao lưu sự kiện",subtitle:"\(b.events.count) sự kiện, gửi thành một tệp")} }
+                Button {importing = true} label:{ArtRow(art:"Archive",title:"Nhập bản sao JSON",subtitle:"Chỉ thêm sự kiện chưa có")}
+            } header:{PartTitle("Bảo mật và dữ liệu")} footer:{Text("Hãy sao lưu trước khi gỡ ứng dụng.")}
+            Section {} footer:{
+                Text("ViePN Plus · \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") (\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""))\nLịch Việt tính theo UTC+7, giai đoạn 1900–2100. Tiết khí và giờ mặt trời là giá trị gần đúng.")
+                    .frame(maxWidth:.infinity).multilineTextAlignment(.center)
             }
-            Section("Dữ liệu trên iPhone") {
-                NavigationLink("Sao lưu Studio"){PrivateVault()}
-                NavigationLink("Đối chiếu lịch · iCloud Drive"){CalendarExchange()}
-                if !b.events.isEmpty { ShareLink(item:b.path){ArtRow(art:"Backup",title:"Sao lưu sự kiện")} }
-                Button {importing = true} label:{ArtRow(art:"Archive",title:"Nhập bản sao JSON")}
-                Text("Chỉ thêm sự kiện chưa có. Hãy sao lưu trước khi gỡ ứng dụng.").font(.footnote)
-            }
-            Text("ViePN Plus · \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") (\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""))\nLịch Việt tính theo UTC+7, giai đoạn 1900–2100. Tiết khí và giờ mặt trời là giá trị gần đúng.")
         }.paper().navigationTitle("Cá nhân").fileImporter(isPresented:$importing,allowedContentTypes:[.json]) { result in
             do {
                 let url = try result.get()
