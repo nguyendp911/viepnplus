@@ -23,6 +23,8 @@ final class CompanionRig {
     private let ball=SCNNode(),dish=SCNNode()
     private var hearts=[SCNNode]()
     let kind:Int
+    private var growth=0
+    private var trick=0
     private let milk=0xfff0d4,coffee=0x361c21,pink=0xfd948f
     private var materials=[Int:SCNMaterial]()
     private func surface(_ rgb:Int)->SCNMaterial {
@@ -77,6 +79,11 @@ final class CompanionRig {
         #if os(macOS)
         let costume=0
         #else
+        let hearts=PetHome.read(kind).points
+        growth=hearts>=30 ? 3:hearts>=15 ? 2:hearts>=5 ? 1:0
+        trick=min(growth,UserDefaults.standard.integer(forKey:"pet.trick"))
+        let scale=0.82+Double(growth)*0.062
+        root.scale=xyz(scale,scale,scale)
         let costume=min(3,max(0,UserDefaults.standard.integer(forKey:"atelier.costume")))
         #endif
         let scarf=[baseScarf,0xc62038,0x237de0,0x904abf][costume]
@@ -101,6 +108,13 @@ final class CompanionRig {
         oval(head,fur,0,0,0,0.87,0.77,0.72)
         oval(body,scarf,0,1.13,0.33,0.65,0.16,0.57)
         #if !os(macOS)
+        if growth>0 {
+            for side in [-1.0,1.0] {oval(head,0xffa994,side*0.48,0.01,0.57,0.12,0.066,0.05)}
+        }
+        if growth>=2 {
+            oval(head,0xffc647,0.29,0.71,0.25,0.19,0.065,0.14)
+            for i in 0..<growth {oval(head,0xffce52,0.19+Double(i)*0.10,0.78,0.25,0.048,0.12,0.05)}
+        }
         if costume>0 {
             for sign in [-1.0,1.0] {
                 let knot=oval(body,scarf,sign*0.16,1.02,0.89,0.18,0.135,0.086)
@@ -209,20 +223,21 @@ final class CompanionRig {
         let sway=still ? 0:sin(t*1.35)
         let low:Double=sleep ? -0.38:0
         root.position=xyz(p.x,p.height,p.z)
-        root.eulerAngles=xyz(0,p.yaw,0)
+        let spin=trick==2 && !still && !sleep ? min(1.0,max(0.0,p.height))*Double.pi:0
+        root.eulerAngles=xyz(0,p.yaw+spin,0)
         shadow.position=xyz(p.x,0,p.z)
         shadow.opacity=CGFloat(1-0.58*p.height)
         body.position=xyz(0,low+bounce+breath,0)
         let nod=eating ? 0.36+0.065*sin(t*13):0
         head.position=xyz(0,sleep ? 1.2:1.63-nod,eating ? 0.79:0.43)
-        head.eulerAngles=xyz(sleep ? 0.32:(eating ? 0.72:-0.085+breath),0.23*sway-p.yaw*0.19,cuddle ? 0.27:0.05*sway)
+        head.eulerAngles=xyz(sleep ? 0.32:(eating ? 0.72:-0.085+breath),0.23*sway-p.yaw*0.19,cuddle ? (trick==1 ? 0.52:0.27):0.05*sway)
         let blink=t.truncatingRemainder(dividingBy:4.1)
         let shut=sleep || (cuddle && !wave) || (!still && blink>3.9)
         for eye in eyes {eye.scale=xyz(1,shut ? 0.085:1,1)}
         for (i,ear) in ears.enumerated() {
             let sign:Double=i==0 ? -1:1
             let tilt=kind==2 ? 0.24:0.41
-            let flick=still ? 0:sin(t*7+sign)*0.055
+            let flick=still ? 0:sin(t*(trick==3 ? 14:7)+sign)*(trick==3 ? 0.19:0.055)
             ear.eulerAngles=xyz(sleep ? 0.5:-0.09-p.speed*0.28,0,-sign*(tilt+flick+(sleep ? 0.4:0)))
         }
         for (i,leg) in legs.enumerated(){

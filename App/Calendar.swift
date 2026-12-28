@@ -2,7 +2,14 @@ import SwiftUI
 
 let cols = Array(repeating:GridItem(.flexible(),spacing:3),count:7)
 let vermilion = Color(red:0.76,green:0.21,blue:0.115)
-let pine = Color(red:0.045,green:0.25,blue:0.23)
+var pine:Color {
+    switch UserDefaults.standard.integer(forKey:"world.theme") {
+    case 1:return Color(red:0.02,green:0.34,blue:0.31)
+    case 2:return Color(red:0.40,green:0.20,blue:0.06)
+    case 3:return Color(red:0.24,green:0.15,blue:0.43)
+    default:return Color(red:0.045,green:0.25,blue:0.23)
+    }
+}
 let wheat = Color(red:1,green:0.88,blue:0.61)
 func titleFace(_ size:CGFloat)->Font { .system(size:size,weight:.semibold,design:.serif) }
 
@@ -161,6 +168,7 @@ struct Today:View {
                         Image(systemName:"chevron.right")
                     }.padding(14).foregroundStyle(.white).background(pine,in:RoundedRectangle(cornerRadius:18))
                 }.buttonStyle(.plain).accessibilityIdentifier("home.album")
+                PremiumDoor()
                 AtelierLink()
                 if paperView {
                     NavigationLink { Detail(x:x) } label:{

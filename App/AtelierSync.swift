@@ -24,6 +24,7 @@ import WidgetKit
             data.flowers=flowers
             data.rewards.visit(Day(now).id,done:done,flowers:flowers,hearts:points)
         }
+        LifeWorld.collect(AtelierStore.read())
     }
     static func people(_ graph:KinGraph)->[AtelierPerson] {
         let choices=UserDefaults.standard.dictionary(forKey:"atelier.faces") as? [String:Int] ?? [:]

@@ -1,5 +1,6 @@
 import AppKit
 let packs = [
+    "LivingWorld":"WorldIsland WorldGlobe WorldCinema WorldLetter WorldMic WorldPlan WorldDragon WorldCarp WorldLotus",
     "FourSeasons":"AtSpring AtSummer AtAutumn AtWinter AtHouse AtSand AtGift AtMedal AtPet",
     "Household":"Folk0 Folk1 Folk2 Folk3 Folk4 Folk5 Folk6 Folk7 Folk8",
     "DeskScenes":"DeskKarst DeskMoon DeskCoast DeskTet DeskKorean DeskBirthday DeskLanterns DeskSundial DeskBonsai",
@@ -23,6 +24,7 @@ for (pack,items) in packs {
     let columns = pack=="Zodiac" ? 4 : 3
     // Gutters measured per row on the original 1254-pixel transparent atlases.
     let horizontal:[String:[Int]] = [
+        "LivingWorld":[0,411,785,1254],
         "FourSeasons":[0,391,804,1254],"Household":[0,425,845,1254],
         "DeskScenes":[0,409,807,1254],
         "BuddyFaces":[0,411,813,1254], "Buddies":[0,401,806,1254], "Botanical":[0,412,844,1254], "HeritageA":[0,410,818,1254], "Festivals":[0,414,813,1254], "Zodiac":[0,400,804,1254],
@@ -30,6 +32,7 @@ for (pack,items) in packs {
         "Solar":[0,415,819,1254], "Studio":[0,421,829,1254], "Stickers":[0,414,838,1254]
     ]
     let vertical:[String:[[Int]]] = [
+        "LivingWorld":[[0,421,840,1254],[0,418,828,1254],[0,401,827,1254]],
         "FourSeasons":[[0,402,835,1254],[0,412,850,1254],[0,414,829,1254]],"Household":[[0,422,830,1254],[0,424,832,1254],[0,434,826,1254]],
         "DeskScenes":[[0,423,835,1254],[0,403,836,1254],[0,420,823,1254]],
         "Buddies":[[0,418,807,1254],[0,411,790,1254],[0,392,791,1254]],
@@ -125,3 +128,20 @@ for file in ["print.png","Contents.json"] {
     try Data(contentsOf:appFlower.appendingPathComponent(file)).write(to:widgetFlower.appendingPathComponent(file))
 }
 print("Atelier: family figures, dioramas and blossom ready")
+
+for (i,name) in ["JadeIcon","GoldIcon","LotusIcon"].enumerated() {
+    let dir=URL(fileURLWithPath:"App/Assets.xcassets/"+name+".appiconset")
+    try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
+    let key=["WorldIsland","WorldDragon","WorldLotus"][i]
+    let art=NSImage(contentsOf:root.appendingPathComponent(key+".imageset/print.png"))!
+    let ctx=CGContext(data:nil,width:1024,height:1024,bitsPerComponent:8,bytesPerRow:4096,space:CGColorSpaceCreateDeviceRGB(),bitmapInfo:CGImageAlphaInfo.noneSkipLast.rawValue)!
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current=NSGraphicsContext(cgContext:ctx,flipped:false)
+    let base=[NSColor.systemTeal,NSColor.systemOrange,NSColor.systemIndigo][i]
+    NSGradient(starting:base,ending:NSColor.black)!.draw(in:NSRect(x:0,y:0,width:1024,height:1024),angle:-65)
+    art.draw(in:NSRect(x:72,y:72,width:880,height:880))
+    NSGraphicsContext.restoreGraphicsState()
+    try NSBitmapImageRep(cgImage:ctx.makeImage()!).representation(using:.png,properties:[:])!.write(to:dir.appendingPathComponent("Icon.png"))
+    let meta = #"{"images":[{"idiom":"universal","filename":"Icon.png","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}"#
+    try Data(meta.utf8).write(to:dir.appendingPathComponent("Contents.json"))
+}

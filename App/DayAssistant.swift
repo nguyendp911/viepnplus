@@ -8,6 +8,17 @@ struct PlanFields:View {
         Section("Kế hoạch") {
             Stepper("Thời lượng · \(item.minutes) phút",value:Binding(get:{item.minutes},set:{item.duration=$0}),in:1...1440,step:15)
             TextField("Thành viên gia đình (tùy chọn)",text:Binding(get:{item.member ?? ""},set:{item.member=$0}))
+            Picker("Nhóm báo cáo",selection:Binding(get:{item.lifeArea ?? (item.familyName.isEmpty ? (item.badge==7 ? 0:3):1)},set:{item.lifeArea=$0})){
+                ForEach(LifePlanner.areas.indices,id:\.self){i in Text(LifePlanner.areas[i]).tag(i)}
+            }
+            if item.money != nil {
+                TextField("Số tiền có dấu",value:Binding(get:{item.money ?? 0},set:{item.money=$0}),format:.number).keyboardType(.numbersAndPunctuation)
+                Text("Số âm là khoản chi, số dương là khoản thu.").font(.caption)
+            }
+            if let leave=item.leaveBefore {
+                Text("Xuất phát trước \(leave) phút")
+                Button("Bỏ nhắc xuất phát"){item.leaveBefore=nil}
+            }
             Toggle("Quan trọng",isOn:Binding(get:{item.priority == true},set:{item.priority=$0}))
             Toggle("Đếm ngược trên Hôm nay",isOn:Binding(get:{item.countdown ?? (!item.familyName.isEmpty || [0,1,2,4,5].contains(item.badge))},set:{item.countdown=$0}))
             if item.duration == nil {Text("Mặc định tính 30 phút nếu chưa đặt thời lượng.").font(.caption)}

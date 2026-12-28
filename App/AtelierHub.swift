@@ -266,11 +266,12 @@ struct AtelierDetail:View {
 
 struct AtelierPrivacy:View {
     @EnvironmentObject private var book:Book
+    @AppStorage("protect.v3") private var protection=false
     @State private var enabled=AtelierStore.read().personal
     @State private var busy=false
     var body:some View {
         VStack(alignment:.leading,spacing:6){
-            Toggle("Tên và ảnh trên widget",isOn:$enabled).disabled(busy)
+            Toggle("Tên và ảnh trên widget",isOn:$enabled).disabled(busy || protection)
                 .onChange(of:enabled){_,value in
                     busy=true
                     Task {await AtelierSync.setPersonal(value,events:book.events);busy=false}

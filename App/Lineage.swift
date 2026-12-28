@@ -82,6 +82,7 @@ struct Lineage:View {
                 if let name=p.nickname,!name.isEmpty {Text(name).font(.subheadline).foregroundStyle(.secondary)}
             }
             if let place=p.origin,!place.isEmpty {Label(place,systemImage:"mappin.and.ellipse").font(.subheadline)}
+            if !showcase {NavigationLink {FamilyVoices(member:p.id)} label:{Label("Tiểu sử và lời kể",systemImage:"waveform")}}
             if let day=p.birthday {reminder(p,day,false)}
             if let day=p.memorial {reminder(p,day,true)}
             if let notes=p.notes,!notes.isEmpty {Text(notes).font(.subheadline).lineSpacing(3)}

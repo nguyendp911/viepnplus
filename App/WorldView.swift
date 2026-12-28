@@ -1,0 +1,375 @@
+import SwiftUI
+import SceneKit
+
+struct Relic:Identifiable {
+    let id:Int
+    let art,name,rule:String
+    let earned:Bool
+    static func list(_ data:AtelierData,day:Day)->[Self] {
+        let r=data.rewards
+        return [
+            Self(id:0,art:"WorldDragon",name:"Rồng ngọc",rule:"Hoàn thành 5 việc",earned:r.tasks>=5),
+            Self(id:1,art:"WorldCarp",name:"Cá chép ánh trăng",rule:"Ghé dịp Trung thu hoặc mở 7 hộp",earned:(!day.leap && day.lm==8 && day.ld==15) || r.boxes>=7),
+            Self(id:2,art:"WorldLotus",name:"Sen pha lê",rule:"Chăm cây đến 10 hoa",earned:data.flowers>=10),
+            Self(id:3,art:"DeskTet",name:"Mai đón xuân",rule:"Ghé ba ngày đầu Tết",earned:!day.leap && day.lm==1 && day.ld<=3),
+            Self(id:4,art:"DeskBirthday",name:"Bánh sinh nhật",rule:"Ghé đúng sinh nhật trong Dòng đời",earned:LifeWorld.isBirthday(day)),
+            Self(id:5,art:"AtSummer",name:"Đầm sen",rule:"Ghé trong mùa hạ",earned:AtelierData.season(day)==1),
+            Self(id:6,art:"AtWinter",name:"Mây ngàn",rule:"Ghé trong mùa đông",earned:AtelierData.season(day)==3),
+            Self(id:7,art:"WorldIsland",name:"Đảo ngọc",rule:"Ghé 30 ngày liên tiếp",earned:r.longest>=30)
+        ]
+    }
+}
+enum LifeWorld {
+    static func isBirthday(_ day:Day)->Bool {
+        guard let d=UserDefaults.standard.object(forKey:"life.born") as? Int else{return false}
+        return Day(d).m==day.m && Day(d).d==day.d
+    }
+    static func collect(_ data:AtelierData) {
+        let db=UserDefaults.standard
+        let items=Relic.list(data,day:.today)
+        let old=db.integer(forKey:"world.collection")
+        let bits=items.filter(\.earned).reduce(old){$0 | (1 << $1.id)}
+        if bits != old {db.set(bits,forKey:"world.collection")}
+    }
+}
+struct Treasury:View {
+    @AppStorage("world.collection") var bits=0
+    @AppStorage("world.display") var displayed = -1
+    var body:some View {
+        let data=AtelierStore.read()
+        let list=Relic.list(data,day:.today)
+        ScrollView {
+            VStack(alignment:.leading,spacing:12) {
+                Text("Đã sở hữu \(bits.nonzeroBitCount)/8").font(titleFace(24))
+                Text("Chạm vật phẩm đã mở để trưng bày trên đảo.").font(.subheadline)
+                LazyVGrid(columns:[GridItem(.flexible()),GridItem(.flexible())]){
+                    ForEach(list){r in
+                        let available=(bits & (1<<r.id)) != 0
+                        Button {displayed=displayed==r.id ? -1:r.id} label:{
+                            VStack(spacing:5){
+                                PrintMark(r.art,102).saturation(available ? 1:0.12).opacity(available ? 1:0.55)
+                                Text(r.name).font(.subheadline.bold())
+                                Text(r.rule).font(.caption).foregroundStyle(.secondary).frame(minHeight:36)
+                                Image(systemName:available ? (displayed==r.id ? "checkmark.seal.fill":"plus.circle"):"lock.fill")
+                            }.frame(maxWidth:.infinity,minHeight:200).tile(10)
+                        }.disabled(!available).buttonStyle(.plain)
+                    }
+                }
+            }.padding(14)
+        }.paper().navigationTitle("Báu vật bốn mùa").onAppear{LifeWorld.collect(data)}
+    }
+}
+
+struct LivingWorld:View {
+    var house=false
+    @StateObject private var family=KinStore()
+    @Environment(\.accessibilityReduceMotion) private var reduce
+    @Environment(\.scenePhase) private var phase
+    @AppStorage("city") private var city=0
+    @AppStorage("world.display") private var display = -1
+    @State private var data=AtelierStore.read()
+    @State private var weather:Forecast.Current?
+    @State private var now=Date()
+    @State private var selected:AtelierPerson?
+    @State private var motion=true
+    @State private var page=0
+    @State private var reset=UUID()
+    @State private var walk=false
+    private var people:[AtelierPerson] {AtelierSync.people(family.graph)}
+    private var current:[AtelierPerson] {Array(people.dropFirst(page*4).prefix(4))}
+    private var cityID:Int {cities.indices.contains(city) ? city:0}
+    private var day:Day {Day(now)}
+    private var night:Bool {let h=vn.component(.hour,from:now);return h>=18 || h<6}
+    private var festive:Bool {day.lm==1 && day.ld<=7 && !day.leap}
+    private var gift:String? {Relic.list(data,day:day).first(where:{$0.id==display})?.art}
+    private var scene:some View {
+        ZStack(alignment:.bottom){
+            VillageScene(house:house,people:current,night:night,wet:(weather?.weather_code ?? 0)>=51,
+                         festival:festive,score:data.rewards.tasks,flowers:data.flowers,pet:data.pet.kind,art:gift,
+                         running:motion && !reduce && phase == .active && selected==nil,walk:walk,choose:{selected=$0})
+                .id(reset)
+            HStack {
+                Button {reset=UUID()} label:{Image(systemName:"viewfinder").frame(width:44,height:44)}.accessibilityLabel("Đặt lại")
+                Spacer()
+                if !reduce {Button {motion.toggle()} label:{Image(systemName:motion ? "pause.circle.fill":"play.circle.fill").font(.title).frame(width:44,height:44)}}
+            }.foregroundStyle(.white).padding(8)
+        }.frame(height:390)
+            .background(LinearGradient(colors:night ? [.indigo,.black]:[.cyan.opacity(0.56),pine],startPoint:.top,endPoint:.bottom),in:RoundedRectangle(cornerRadius:24))
+            .clipShape(RoundedRectangle(cornerRadius:24))
+    }
+    var body:some View {
+        ScrollView {
+            VStack(alignment:.leading,spacing:12) {
+                Text(house ? "Nhà của \(people.count) người":(festive ? "Đón Tết trên đảo":"Đảo của bạn")).font(titleFace(25))
+                scene
+                Text("Kéo để xoay · Chụm để thu phóng").font(.caption).foregroundStyle(.secondary)
+                if house {
+                    if !current.isEmpty {
+                        Button(walk ? "Về phòng riêng":"Quây quần bên bàn"){walk.toggle()}.buttonStyle(.borderedProminent)
+                        ForEach(current){p in
+                            Button {selected=p} label:{
+                                HStack {PrintMark("Folk\(p.face)",46);Text(p.name);Spacer();Image(systemName:"chevron.right")}.tile(9)
+                            }.buttonStyle(.plain)
+                        }
+                        if people.count>4 {
+                            HStack {
+                                Button("Tầng trước"){page-=1}.disabled(page==0)
+                                Spacer();Text("Tầng \(page+1)");Spacer()
+                                Button("Tầng sau"){page+=1}.disabled((page+1)*4>=people.count)
+                            }.buttonStyle(.bordered)
+                        }
+                    }
+                    NavigationLink("Quản lý gia đình và nhân vật"){AtelierHouse()}
+                } else {
+                    HStack{
+                        Text(cities[cityID])
+                        Spacer()
+                        Text(weather.map{"\(Int($0.temperature_2m.rounded()))°C"} ?? "Chưa có thời tiết")
+                        Text(night ? "· Đêm":"· Ngày")
+                    }.font(.subheadline.bold())
+                    Text("\(data.flowers) hoa · \(data.rewards.tasks) việc hoàn thành · \(data.rewards.earned.count) huy chương")
+                    Text("Mỗi việc đã xong trồng thêm một cây đến khi đủ 12 cây. Hoa đến từ Album Timeline.").font(.footnote)
+                    NavigationLink("Chọn báu vật trưng bày"){Treasury()}
+                    NavigationLink("Vào nhà gia đình"){LivingWorld(house:true)}
+                    Link("Thời tiết từ Open-Meteo",destination:URL(string:"https://open-meteo.com/")!).font(.caption)
+                }
+            }.padding(15)
+        }.paper().navigationTitle(house ? "Nhà gia đình 3D":"Thế giới thu nhỏ").navigationBarTitleDisplayMode(.inline)
+            .task {
+                now=Date();data=AtelierStore.read()
+                if house {await family.load();if page*4>=people.count {page=0}}
+                else {weather=await Forecast.reading(cityID)}
+            }
+            .onReceive(Timer.publish(every:60,on:.main,in:.common).autoconnect()){_ in now=Date()}
+            .sheet(item:$selected){p in
+                NavigationStack {
+                    VStack(spacing:12){
+                        PrintMark("Folk\(p.face)",124)
+                        Text(p.name).font(titleFace(23))
+                        if let moment=p.next(day) {Text(moment.label+" · "+moment.day.label)}
+                        NavigationLink("Xem tiểu sử và nghe kể chuyện"){FamilyVoices(member:p.id)}
+                        Button("Đóng"){selected=nil}
+                    }.padding()
+                }.presentationDetents([.medium,.large])
+            }
+    }
+}
+
+struct VillageScene:UIViewRepresentable {
+    let house:Bool
+    let people:[AtelierPerson]
+    let night:Bool
+    let wet:Bool
+    let festival:Bool
+    let score:Int
+    let flowers:Int
+    let pet:Int
+    let art:String?
+    let running:Bool
+    let walk:Bool
+    let choose:(AtelierPerson)->Void
+    final class Coordinator:NSObject {
+        var key=""
+        var model:VillageScene
+        var gathering=false
+        init(_ model:VillageScene){self.model=model}
+        @objc func touch(_ sender:UITapGestureRecognizer) {
+            guard let view=sender.view as? SCNView else{return}
+            var node=view.hitTest(sender.location(in:view),options:nil).first?.node
+            while let n=node {
+                if let p=model.people.first(where:{$0.id.uuidString==n.name}) {model.choose(p);return}
+                if n.name=="pal" && model.running {
+                    n.runAction(.sequence([.moveBy(x:0,y:0.6,z:0,duration:0.21),.moveBy(x:0,y:-0.6,z:0,duration:0.21)]));return
+                }
+                node=n.parent
+            }
+        }
+    }
+    func makeCoordinator()->Coordinator {Coordinator(self)}
+    func makeUIView(context:Context)->SCNView {
+        let v=SCNView()
+        v.backgroundColor = .clear;v.isOpaque=false
+        v.antialiasingMode = .multisampling2X
+        v.allowsCameraControl=true;v.defaultCameraController.interactionMode = .orbitTurntable
+        v.preferredFramesPerSecond=30
+        v.addGestureRecognizer(UITapGestureRecognizer(target:context.coordinator,action:#selector(Coordinator.touch(_:))))
+        return v
+    }
+    func updateUIView(_ v:SCNView,context:Context) {
+        let c=context.coordinator
+        c.model=self
+        let tag="\(night)-\(wet)-\(festival)-\(score)-\(flowers)-\(pet)-"+(art ?? "")+people.map{$0.id.uuidString+String($0.face)}.joined()
+        let rebuild=c.key != tag
+        if rebuild {
+            c.key=tag
+            let kit=VillageBuilder()
+            kit.build(self)
+            v.scene=kit.scene;v.pointOfView=kit.camera
+            v.defaultCameraController.target=SCNVector3(0,0.55,0)
+        }
+        if house && (rebuild || c.gathering != walk) {
+            for (i,p) in people.enumerated() {
+                guard let n=v.scene?.rootNode.childNode(withName:p.id.uuidString,recursively:true) else{continue}
+                let dst=VillageBuilder.room(i,together:walk)
+                n.removeAction(forKey:"walk")
+                if running && !rebuild {
+                    let step=SCNAction.move(to:dst,duration:1.25);step.timingMode = .easeInEaseOut
+                    n.runAction(step,forKey:"walk")
+                } else {n.position=dst}
+            }
+            c.gathering=walk
+        }
+        v.scene?.isPaused = !running
+        v.isPlaying=running
+    }
+    static func dismantleUIView(_ v:SCNView,coordinator:Coordinator){v.isPlaying=false;v.scene=nil}
+}
+private final class VillageBuilder {
+    let scene=SCNScene()
+    let camera=SCNNode()
+    var root:SCNNode {scene.rootNode}
+    let dark=UIColor(red:0.07,green:0.28,blue:0.26,alpha:1)
+    let roof=UIColor(red:0.75,green:0.18,blue:0.09,alpha:1)
+    let jade=UIColor(red:0.17,green:0.56,blue:0.34,alpha:1)
+    let wood=UIColor(red:0.45,green:0.22,blue:0.12,alpha:1)
+    @discardableResult func shape(_ mesh:SCNGeometry,_ color:UIColor,_ x:Float,_ y:Float,_ z:Float,_ parent:SCNNode?=nil)->SCNNode {
+        let m=SCNMaterial()
+        m.diffuse.contents=color;m.lightingModel = .blinn
+        m.specular.contents=UIColor.white.withAlphaComponent(0.18)
+        mesh.materials=[m]
+        let node=SCNNode(geometry:mesh)
+        node.position=SCNVector3(x,y,z);(parent ?? root).addChildNode(node)
+        return node
+    }
+    @discardableResult func box(_ color:UIColor,_ x:Float,_ y:Float,_ z:Float,_ w:CGFloat,_ h:CGFloat,_ d:CGFloat,_ p:SCNNode?=nil)->SCNNode {
+        shape(SCNBox(width:w,height:h,length:d,chamferRadius:0.035),color,x,y,z,p)
+    }
+    @discardableResult func ball(_ color:UIColor,_ x:Float,_ y:Float,_ z:Float,_ r:CGFloat,_ p:SCNNode?=nil)->SCNNode {
+        let b=SCNSphere(radius:r);b.segmentCount=14
+        return shape(b,color,x,y,z,p)
+    }
+    func light(_ type:SCNLight.LightType,_ x:Float,_ y:Float,_ z:Float,_ power:CGFloat,_ tint:UIColor){
+        let n=SCNNode(),l=SCNLight()
+        l.type=type;l.intensity=power;l.color=tint;n.light=l;n.position=SCNVector3(x,y,z)
+        root.addChildNode(n)
+    }
+    static func room(_ index:Int,together:Bool)->SCNVector3 {
+        let x:Float=index%2==0 ? -1:1
+        let z:Float=index<2 ? -1:1
+        return SCNVector3(x*(together ? 0.68:1.66),0.13,z*(together ? 0.67:1.20))
+    }
+    func actor(_ person:AtelierPerson,_ i:Int) {
+        let base=SCNNode();base.name=person.id.uuidString;root.addChildNode(base)
+        let p=SCNNode();base.addChildNode(p)
+        let hue=CGFloat(person.face)/9
+        let coat=UIColor(hue:hue,saturation:0.73,brightness:0.87,alpha:1)
+        let skin=UIColor(red:1,green:0.77,blue:0.55,alpha:1)
+        let hair=person.face<2 ? UIColor.lightGray:UIColor(red:0.19,green:0.10,blue:0.07,alpha:1)
+        shape(SCNCone(topRadius:0.16,bottomRadius:0.23,height:0.39),coat,0,0.35,0,p)
+        ball(skin,0,0.74,0,0.297,p)
+        let top=ball(hair,0,0.86,-0.04,0.30,p);top.scale.y=0.78
+        if [0,2,4,6].contains(person.face){ball(hair,0.14,1.04,-0.12,0.13,p)}
+        for sign:Float in [-1,1] {
+            ball(.black,sign*0.098,0.724,0.273,0.029,p)
+            ball(.systemPink,sign*0.168,0.657,0.225,0.038,p)
+            ball(wood,sign*0.095,0.093,0.045,0.099,p)
+            let arm=ball(coat,sign*0.223,0.388,0,0.074,p);arm.scale.y=1.95
+            arm.eulerAngles.z=sign*0.31
+            arm.runAction(.repeatForever(.sequence([.rotateBy(x:-0.6,y:0,z:0,duration:0.65),.rotateBy(x:0.6,y:0,z:0,duration:0.65)])))
+        }
+        let lip=ball(.systemRed,0,0.62,0.269,0.034,p);lip.scale.y=0.49
+        if person.face>=6 {base.scale=SCNVector3(0.78,0.78,0.78)}
+        p.runAction(.repeatForever(.sequence([.moveBy(x:0,y:0.035,z:0,duration:0.9),.moveBy(x:0,y:-0.035,z:0,duration:0.9)])))
+    }
+    func house(_ members:[AtelierPerson]){
+        box(wood,0,-0.05,0,5.6,0.27,4.3)
+        box(.systemOrange,0,0.055,0,5.46,0.10,4.19)
+        box(.systemYellow,0,0.89,-2.07,5.6,1.85,0.13)
+        for sign:Float in [-1,1] {
+            box(wood,sign*2.72,0.65,0,0.14,1.25,4.2)
+            box(.systemTeal,sign*1.53,1.05,-1.96,1.1,0.90,0.08)
+            box(wood,sign*1.53,1.05,-1.87,0.07,0.90,0.08)
+            box(wood,sign*1.53,1.05,-1.86,1.10,0.07,0.09)
+            box(roof,sign*2.29,0.28,1.18,0.59,0.35,1.35)
+            box(.white,sign*2.29,0.49,0.79,0.53,0.11,0.32)
+            box(dark,sign*1.92,0.36,0,1.58,0.51,0.12)
+            ball(.systemRed,sign*2.22,1.55,-1.61,0.18)
+        }
+        for i in -14...14 {box(roof,Float(i)*0.208,1.91,-1.99,0.20,0.17,0.80).eulerAngles.x=0.35}
+        box(wood,0,0.38,-1.32,0.11,0.55,1.46)
+        box(wood,0,0.38,1.32,0.11,0.55,1.46)
+        shape(SCNCylinder(radius:0.49,height:0.38),wood,0,0.29,0)
+        shape(SCNCylinder(radius:0.56,height:0.055),.systemYellow,0,0.5,0)
+        ball(.systemTeal,0,0.61,0,0.13)
+        for (i,person) in members.enumerated() {actor(person,i)}
+    }
+    func island(_ state:VillageScene){
+        shape(SCNCone(topRadius:2.75,bottomRadius:0.69,height:1.28),dark,0,-0.75,0)
+        shape(SCNCylinder(radius:2.76,height:0.22),jade,0,-0.05,0)
+        shape(SCNTorus(ringRadius:2.73,pipeRadius:0.045),.systemYellow,0,-0.15,0)
+        let pond=shape(SCNCylinder(radius:0.86,height:0.044),.systemCyan,-1.31,0.085,0.45)
+        pond.scale.x=0.86
+        box(.systemYellow,0,0.66,-0.76,1.86,1.2,1.28)
+        box(wood,0,0.53,-0.10,0.54,0.90,0.12)
+        for sign:Float in [-1,1] {
+            let window=box(.orange,sign*0.60,0.72,-0.09,0.32,0.46,0.06)
+            window.geometry?.firstMaterial?.emission.contents=UIColor.orange
+            box(roof,0,1.47,-0.76+sign*0.46,2.34,0.16,1.15).eulerAngles.x=sign*0.45
+            for j in 0..<11 {
+                let tile=box(.systemRed,Float(j-5)*0.207,1.55,-0.76+sign*0.46,0.075,0.067,1.15)
+                tile.eulerAngles.x=sign*0.45
+            }
+        }
+        for i in 0..<(3+min(12,state.score)) {
+            let a=Float(i)*2.39996
+            let x=cos(a)*2.25,z=sin(a)*2.25
+            shape(SCNCylinder(radius:0.063,height:0.54),wood,x,0.31,z)
+            let tone=state.festival ? UIColor.systemPink:(i%2==0 ? dark:jade)
+            ball(tone,x,0.75,z,0.31)
+            ball(tone,x+0.14,0.60,z-0.13,0.23)
+            if state.festival {ball(.systemYellow,x,0.91,z+0.24,0.094)}
+        }
+        for i in 0..<min(36,state.flowers) {
+            let a=Float(i)*2.40
+            let x=cos(a)*1.70,z=sin(a)*1.70
+            for j in 0..<5 {
+                ball(i%2==0 ? .systemPink:.white,x+cos(Float(j)*1.257)*0.072,0.14,z+sin(Float(j)*1.257)*0.072,0.055)
+            }
+            ball(.systemYellow,x,0.18,z,0.052)
+        }
+        let pal=SCNNode();pal.name="pal";pal.position=SCNVector3(0,0.35,1.13);root.addChildNode(pal)
+        let fur=[UIColor.orange,UIColor.systemBrown,UIColor.white][state.pet]
+        ball(fur,0,0,0,0.25,pal);ball(fur,0,0.30,0.04,0.29,pal)
+        for s:Float in [-1,1] {
+            let ear=ball(fur,s*0.17,0.54,0,0.09,pal)
+            ear.scale.y=state.pet==2 ? 2.8:1.45
+            ball(.black,s*0.106,0.32,0.318,0.036,pal)
+            ball(.white,s*0.124,-0.18,0.08,0.096,pal)
+        }
+        ball(.systemPink,0,0.23,0.337,0.042,pal)
+        pal.runAction(.repeatForever(.sequence([.moveBy(x:0.75,y:0,z:0,duration:2),.moveBy(x:-0.75,y:0,z:0,duration:2)])))
+        if let art=state.art {
+            let piece=shape(SCNPlane(width:1.05,height:1.05),.white,1.42,0.62,0.4)
+            piece.geometry?.firstMaterial?.diffuse.contents=UIImage(named:art)
+            piece.geometry?.firstMaterial?.lightingModel = .constant
+            piece.constraints=[SCNBillboardConstraint()]
+        }
+        if state.wet || state.festival {
+            for i in 0..<46 {
+                let a=Float(i)*2.40
+                let drop=ball(state.wet ? .cyan:.systemPink,cos(a)*Float(i%10)*0.3,3.5,sin(a)*Float(i%10)*0.3,0.024)
+                drop.scale.y=state.wet ? 3.1:1.5
+                drop.runAction(.sequence([.wait(duration:Double(i)*0.03),.repeatForever(.sequence([.moveBy(x:0.15,y:-3.4,z:0,duration:state.wet ? 0.82:3),.moveBy(x:-0.15,y:3.4,z:0,duration:0)]))]))
+            }
+        }
+    }
+    func build(_ s:VillageScene){
+        if s.house {house(s.people)} else {island(s)}
+        camera.camera=SCNCamera()
+        camera.camera?.usesOrthographicProjection=true;camera.camera?.orthographicScale=s.house ? 7.8:7.15
+        camera.position=SCNVector3(s.house ? 2:4,6.8,10);camera.look(at:SCNVector3(0,0.5,0));root.addChildNode(camera)
+        light(.ambient,0,0,0,s.night ? 320:580,s.night ? UIColor.systemIndigo.withAlphaComponent(0.6):.white)
+        light(.omni,-3,6,5,s.night ? 600:1030,.white)
+        light(.omni,1,2,1,s.night ? 510:210,.orange)
+    }
+}

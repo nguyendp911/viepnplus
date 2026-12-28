@@ -5,6 +5,7 @@ struct PetRoom:View {
     @Environment(\.scenePhase) private var phase
     @State private var pet=PetHome.read(PetHome.selected)
     @State private var draft=""
+    @AppStorage("pet.trick") private var petTrick=0
     @AppStorage("atelier.costume") private var outfit=0
     @State private var message=""
     @State private var busy=false
@@ -85,7 +86,7 @@ struct PetRoom:View {
                 Spacer()
                 Label("Cấp \(p.level)",systemImage:"heart.fill").font(.subheadline.bold()).foregroundStyle(wheat)
             }
-            BuddyStage(pet:p,play:{tend(1)},greet:{stroke()}).id(p.kind*10+outfit)
+            BuddyStage(pet:p,play:{tend(1)},greet:{stroke()}).id("\(p.kind)-\(outfit)-\(petTrick)-\(p.points/5)")
             if let end=p.nap {
                 HStack {Text("Thức dậy sau");Text(end,style:.timer).monospacedDigit()}.font(.caption)
             }
@@ -203,6 +204,7 @@ struct PetRoom:View {
                     portrait(p)
                     actions(p,max(tick.date,pet.touched))
                     AtelierWardrobe()
+                    EvolutionPanel(pet:p)
                     HStack {
                         TextField("Tên thú cưng",text:$draft).textFieldStyle(.roundedBorder)
                             .onChange(of:draft){_,v in if v.count>14 {draft=String(v.prefix(14))}}

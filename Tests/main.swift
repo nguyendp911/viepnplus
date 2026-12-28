@@ -332,3 +332,20 @@ func atelierChecks(){
     print("Atelier: 9 kinds, 12 gifts, 8 medals, privacy, timing and seasons passed")
 }
 atelierChecks()
+
+func checkLife() {
+    let d=Day(20815)
+    let rows=LifePlanner.rotation(day:d.id,pattern:[3,0,1],hours:[0,6,14,22],span:6,length:8,extra:30)
+    precondition(rows.count==4 && rows[0].minutes==510 && rows.first?.shiftBatch==rows.last?.shiftBatch)
+    precondition(LifePlanner.summary([rows[0]],from:d.id+1)[0]==390)
+    let requests=[WorkRequest(title:"A",minutes:30,urgent:false,deadline:d.id),WorkRequest(title:"B",minutes:30,urgent:true,deadline:d.id)]
+    let proposal=LifePlanner.pack(requests,around:[Reminder(start:d.id,title:"busy",hour:8,duration:60)],from:d.date)
+    precondition(proposal.0.map(\.title)==["B","A"] && proposal.0.map(\.clock)==[540,570])
+    let scanned=LifePlanner.scan("Tiệc cưới\nNgày 07 tháng 02 năm 2027 lúc 17:30",base:d)
+    precondition(scanned.clock==1050 && LifePlanner.korea(Day(scanned.start))=="Seollal · 설날")
+    let a=CloudChange(id:scanned.id,stamp:d.date,source:"a",row:scanned)
+    let b=CloudChange(id:a.id,stamp:d.date.addingTimeInterval(2),source:"b",row:nil)
+    precondition(CloudChange.merge([a],[b])==[b] && CloudChange.merge([b],[a])==[b])
+    print("Vie3: agenda, midnight shifts, priority, text extraction, Korea and iCloud reconciliation passed")
+}
+checkLife()

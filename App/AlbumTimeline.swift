@@ -5,7 +5,7 @@ import AVKit
 import UniformTypeIdentifiers
 import CoreTransferable
 
-private struct PickedClip:Transferable {
+struct PickedClip:Transferable {
     let url:URL
     static var transferRepresentation:some TransferRepresentation {
         FileRepresentation(importedContentType:.movie){received in
@@ -27,6 +27,8 @@ struct TreePhoto:Identifiable,Codable,Equatable,Sendable {
     var journal=false
     var movieExtension:String?
     var duration:Double?
+    var latitude:Double?
+    var longitude:Double?
     var isMovie:Bool {movieExtension != nil}
     var lengthLabel:String {
         let total=max(1,Int((duration ?? 0).rounded()))
@@ -61,6 +63,11 @@ actor AlbumFiles {
         if let creation=try? await asset.load(.creationDate),let captured=try? await creation.load(.dateValue) {stamp=captured}
         var item=TreePhoto(day:day ?? min(Day.today.id,Day(stamp).safe.id),stamp:stamp)
         item.duration=seconds
+        if let tags=try? await asset.load(.metadata),let point=tags.first(where:{$0.identifier == .quickTimeMetadataLocationISO6709}),let text=try? await point.load(.stringValue),
+           let regex=try? NSRegularExpression(pattern:#"([+-]\d+\.\d+)([+-]\d+\.\d+)"#),let match=regex.firstMatch(in:text,range:NSRange(text.startIndex...,in:text)),
+           let lat=Double((text as NSString).substring(with:match.range(at:1))),let lon=Double((text as NSString).substring(with:match.range(at:2))),abs(lat)<=90,abs(lon)<=180 {
+            item.latitude=lat;item.longitude=lon
+        }
         item.movieExtension=url.pathExtension.lowercased()
         guard let dest=movieURL(item) else{throw CocoaError(.fileReadUnsupportedScheme)}
         let fm=FileManager.default
@@ -135,7 +142,14 @@ actor AlbumFiles {
             captured=fmt.date(from:value)
         }
         let stamp=captured ?? Date()
-        let item=TreePhoto(day:day ?? min(Day.today.id,Day(stamp).safe.id),stamp:stamp,caption:caption)
+        var item=TreePhoto(day:day ?? min(Day.today.id,Day(stamp).safe.id),stamp:stamp,caption:caption)
+        if let info=CGImageSourceCopyPropertiesAtIndex(src,0,nil) as? [CFString:Any],
+           let gps=info[kCGImagePropertyGPSDictionary] as? [CFString:Any],
+           let lat=gps[kCGImagePropertyGPSLatitude] as? Double,let lon=gps[kCGImagePropertyGPSLongitude] as? Double,
+           abs(lat)<=90,abs(lon)<=180 {
+            item.latitude=(gps[kCGImagePropertyGPSLatitudeRef] as? String)=="S" ? -lat:lat
+            item.longitude=(gps[kCGImagePropertyGPSLongitudeRef] as? String)=="W" ? -lon:lon
+        }
         let dest=path(item.id,"jpg")
         try FileManager.default.createDirectory(at:root,withIntermediateDirectories:true)
         let jpg=try resized(src,2400)
@@ -571,6 +585,11 @@ struct AlbumTimeline:View {
                 }.buttonStyle(.plain).accessibilityIdentifier("album.orbit")
                 controls
                 if !list.isEmpty {highlights(list)}
+                HStack {
+                    NavigationLink {MemoryAtlas()} label:{Label("Bản đồ",systemImage:"globe.asia.australia.fill")}
+                    Spacer()
+                    NavigationLink {MemoryFilm()} label:{Label("Dựng phim",systemImage:"film.fill")}
+                }.buttonStyle(.bordered).font(.subheadline.bold())
                 }
                 if list.isEmpty && !busy {
                     ContentUnavailableView(items.isEmpty ? "Cây kỷ niệm":"Không có ảnh phù hợp",systemImage:"tree.fill",description:Text(items.isEmpty ? "Thêm ảnh hoặc video để cây có thêm nhánh kỷ niệm.":"Thử đổi năm hoặc xóa bộ lọc."))

@@ -44,8 +44,18 @@ sips -Z 900 -s format jpeg -s formatOptions 80 "Screens/AlbumTimeline.png" --out
 echo SHOT17
 base64 -i "$RUNNER_TEMP/album.jpg" -b 240
 echo ENDSHOT
-for tab in 29 30 31 32 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7 8 9; do
+for tab in 40 41 42 43 44 45 29 30 31 32 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7 8 9; do
   SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
+  if [ "$tab" = 43 ]; then
+    for attempt in {1..150}; do
+      if [ -s "$data/Documents/FilmError" ]; then cat "$data/Documents/FilmError"; exit 1; fi
+      if [ -s "$data/Documents/FilmOK" ]; then break; fi
+      sleep 1
+    done
+    test -s "$data/Documents/FilmOK"
+    cp "$data/Documents/ViePN-Movie.mp4" Screens/ViePN-Movie.mp4
+    echo "Vie3: MP4 720x1280 including photo and movie, duration and frame decode passed"
+  fi
   if [ "$tab" = 29 ]; then
     for attempt in {1..75}; do
       if [ -s "$data/Documents/OrbitReady" ]; then break; fi
@@ -98,7 +108,7 @@ for tab in 29 30 31 32 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7 8 9; do
     sleep 3
   else sleep 5; fi
   xcrun simctl io "$UDID" screenshot "Screens/$tab.png"
-  if [ "$tab" -lt 29 ]; then continue; fi
+  if [ "$tab" -lt 40 ]; then continue; fi
   sips -Z 810 -s format jpeg -s formatOptions 70 "Screens/$tab.png" --out "$RUNNER_TEMP/frame.jpg" >/dev/null
   echo "SHOT$tab"
   base64 -i "$RUNNER_TEMP/frame.jpg" -b 240
@@ -113,7 +123,7 @@ for i in 0 1 2 3 4 5 6 7 8 9 10; do
 done
 for i in 0 1 2 3 4 5 6 7 8 9; do
   cp "$data/Documents/Widget-$i.png" "Screens/Widget-$i.png"
-  if [ "$i" -lt 7 ]; then continue; fi
+  if [ "$i" -lt 10 ]; then continue; fi
   sips -Z 1200 -s format jpeg -s formatOptions 84 "Screens/Widget-$i.png" --out "$RUNNER_TEMP/poster.jpg" >/dev/null
   echo "SHOT$((30+i))"
   base64 -i "$RUNNER_TEMP/poster.jpg" -b 240

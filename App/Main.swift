@@ -13,7 +13,7 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
     @AppStorage("style") var style = 0
     var body:some Scene {
         WindowGroup {
-            Home().environmentObject(book)
+            ProtectedHome().environmentObject(book)
                 .environment(\.locale,Locale(identifier:"vi_VN")).environment(\.timeZone,zone)
                 .environment(\.calendar,vn).tint(inks[inks.indices.contains(ink) ? ink:0])
                 .preferredColorScheme(style == 0 ? nil : (style == 1 ? .light : .dark))
@@ -27,6 +27,9 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
     @Published var edit:Reminder?
     @Published var error = ""
     let path = URL.documentsDirectory.appendingPathComponent("ViePN.json")
+    @Published var cloudStatus=""
+    @Published var cloudBusy=false
+    var canSync:Bool {readable}
     private var readable=true
     var task:Task<Void,Never>?
     init() {
@@ -39,12 +42,14 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
         guard Set(a.map(\.id)).count==a.count, a.allSatisfy({ Day.range.contains($0.start) && Reminder.modes.indices.contains($0.mode) && inks.indices.contains($0.color) && (0..<24).contains($0.hour) && (0..<60).contains($0.minute) && [0,5,15,30,60].contains($0.leadMinutes ?? 0) && $0.alerts.allSatisfy{ (0...30).contains($0) } }) else { throw CocoaError(.fileReadCorruptFile) }
         return a
     }
-    @discardableResult func save(_ a:[Reminder])->Bool {
+    @discardableResult func save(_ a:[Reminder],upload:Bool=true)->Bool {
+        guard a.allSatisfy({(-1_000_000_000_000...1_000_000_000_000).contains($0.money ?? 0) && (0...1440).contains($0.leaveBefore ?? 0)}) else{error="Số tiền hoặc giờ khởi hành không hợp lệ.";return false}
         guard readable else {error="Không thể ghi đè khi chưa đọc được lịch cũ.";return false}
         do {
             try JSONEncoder().encode(a).write(to:path,options:.atomic)
             events = a
             refresh()
+            if upload && UserDefaults.standard.bool(forKey:"cloud.v3") {Task{await self.cloudSync()}}
             return true
         } catch { self.error = error.localizedDescription;return false }
     }
@@ -58,26 +63,27 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
             guard !Task.isCancelled else{return}
             let center = UNUserNotificationCenter.current()
             do {
-                if events.contains(where:{ !$0.alerts.isEmpty || ($0.leadMinutes ?? 0) > 0 }) {
+                if events.contains(where:{ !$0.alerts.isEmpty || ($0.leadMinutes ?? 0) > 0 || ($0.leaveBefore ?? 0)>0 }) {
                     let ok = try await center.requestAuthorization(options:[.alert,.sound])
                     if !ok { return }
                 }
                 guard !Task.isCancelled else { return }
                 let hide = UserDefaults.standard.bool(forKey:"hideReminderTitles")
                 var queue:[(Date,String,String,String)] = []
-                for item in events where !item.alerts.isEmpty || (item.leadMinutes ?? 0) > 0 {
+                for item in events where !item.alerts.isEmpty || (item.leadMinutes ?? 0) > 0 || (item.leaveBefore ?? 0)>0 {
                     var n = Day.today.id
                     for _ in 0..<68 {
                         guard let day = item.nextOpen(Day(n)),Day.range.contains(day) else { break }
                         let due = Day(day).date.addingTimeInterval(Double(item.hour*3600+item.minute*60))
                         var leads = Set(item.alerts.map { $0 * 1440 })
                         if let lead = item.leadMinutes, lead > 0 { leads.insert(lead) }
+                        if let t=item.leaveBefore,t>0 {leads.insert(t)}
                         for lead in leads {
                             let time = due.addingTimeInterval(-Double(lead*60))
                             guard time > Date() else { continue }
                             let kind = item.category == 7 ? "Nhắc việc" : "Nhắc lịch"
                             let when = String(format:"%02d:%02d",item.hour,item.minute)+" · "+Day(day).label
-                            let prefix = lead == 0 ? "Đến giờ" : (lead < 1440 ? "Còn \(lead) phút" : "Còn \(lead/1440) ngày")
+                            let prefix = lead==item.leaveBefore ? "Đến giờ xuất phát" : lead == 0 ? "Đến giờ" : (lead < 1440 ? "Còn \(lead) phút" : "Còn \(lead/1440) ngày")
                             queue.append((time,hide ? kind : item.title,prefix+" · "+when,item.id.uuidString))
                         }
                         if item.mode==0 { break }
@@ -138,6 +144,12 @@ struct Home:View {
                 case "18": TodayCardProof()
                 case "17","26","27": AlbumTimeline(showcase:true)
                 case "16": LayerStudio().task{checkVersionTwo()}
+                case "40":PremiumHome()
+                case "41":LivingWorld()
+                case "42":VillageProof()
+                case "43":FilmProof()
+                case "44":SeoulCalendar()
+                case "45":Treasury()
                 case "29":OrbitProof()
                 case "30":AtelierHub()
                 case "31":AtelierGifts()

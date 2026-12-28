@@ -89,6 +89,10 @@ struct Reminder: Codable, Identifiable, Equatable {
     var countdown:Bool?
     var photo:Data?
     var category:Int?
+    var money:Int?
+    var shiftBatch:UUID?
+    var leaveBefore:Int?
+    var lifeArea:Int?
     static let modes = ["Một lần","Hằng ngày","Hằng tuần","Hằng tháng","Hằng năm","Tháng âm","Năm âm"]
     func occurs(_ x:Day) -> Bool {
         guard x.id >= start else { return false }
