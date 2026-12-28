@@ -152,6 +152,7 @@ struct Home:View {
                 case "45":Treasury()
                 case "46":PetShowcase()
                 case "47":AuraShowcase()
+                case "48":EffectProof()
                 case "29":OrbitProof()
                 case "30":AtelierHub()
                 case "31":AtelierGifts()
@@ -240,7 +241,8 @@ struct Events:View {
                 }
             }
             ReminderSettings()
-        }.paper().navigationTitle("Kế hoạch").searchable(text:$query)
+        }.paper().overlay {ArrowRain(trigger:b.events.filter{$0.occurs(.today) && $0.done(.today)}.count)}
+        .navigationTitle("Kế hoạch").searchable(text:$query)
         .toolbar { Button("Thêm",systemImage:"plus"){ b.edit = Reminder(start:b.day.id) } }
     }
 }

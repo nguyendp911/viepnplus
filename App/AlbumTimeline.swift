@@ -586,10 +586,9 @@ struct AlbumTimeline:View {
                 controls
                 if !list.isEmpty {highlights(list)}
                 HStack {
-                    NavigationLink {MemoryAtlas()} label:{Label("Bản đồ",systemImage:"globe.asia.australia.fill")}
-                    Spacer()
-                    NavigationLink {MemoryFilm()} label:{Label("Dựng phim",systemImage:"film.fill")}
-                }.buttonStyle(.bordered).font(.subheadline.bold())
+                    NavigationLink {MemoryAtlas()} label:{AlbumDoor(title:"Bản đồ",icon:"globe.asia.australia.fill")}
+                    NavigationLink {MemoryFilm()} label:{AlbumDoor(title:"Dựng phim",icon:"film.fill")}
+                }.buttonStyle(PressDepth())
                 }
                 if list.isEmpty && !busy {
                     ContentUnavailableView(items.isEmpty ? "Cây kỷ niệm":"Không có ảnh phù hợp",systemImage:"tree.fill",description:Text(items.isEmpty ? "Thêm ảnh hoặc video để cây có thêm nhánh kỷ niệm.":"Thử đổi năm hoặc xóa bộ lọc."))
@@ -878,5 +877,17 @@ private struct MemoryZoom:View {
                 })
                 .onTapGesture(count:2){scale=scale>1 ? 1:2.5;offset = .zero}
         }.clipped()
+    }
+}
+
+private struct AlbumDoor:View {
+    let title:String
+    let icon:String
+    var body:some View {
+        Label(title,systemImage:icon).font(.subheadline.bold()).foregroundStyle(pine)
+            .frame(maxWidth:.infinity,minHeight:48)
+            .background(wheat.opacity(0.45),in:RoundedRectangle(cornerRadius:15))
+            .overlay(RoundedRectangle(cornerRadius:15).stroke(pine.opacity(0.16),lineWidth:0.8))
+            .contentShape(Rectangle())
     }
 }

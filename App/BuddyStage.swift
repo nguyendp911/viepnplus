@@ -78,7 +78,7 @@ struct BuddyStage:View {
                     Button("Vuốt ve"){stroke()}.accessibilityIdentifier("pet.stroke")
                     Button("Nhảy"){respond(5)}.accessibilityIdentifier("pet.jump")
                     Button(round==0 ? "Ném bóng":"Ném tiếp · \(round)"){fetchBall()}.accessibilityIdentifier("pet.ball")
-                }.buttonStyle(.bordered).tint(.white).font(.subheadline.bold())
+                }.buttonStyle(StagePill()).font(.subheadline.bold())
                 Text(reduced ? "Đang bật Giảm chuyển động":"Chạm bé để vuốt ve · Chạm sân để gọi bé").font(.caption)
             }
         }
@@ -126,4 +126,14 @@ struct TodayCompanion:View {
         }
     }
     private func refresh(){pet=PetHome.read(PetHome.selected).at(Date())}
+}
+
+
+private struct StagePill:ButtonStyle {
+    func makeBody(configuration:Configuration)->some View {
+        configuration.label.lineLimit(1).minimumScaleFactor(0.8).foregroundStyle(pine)
+            .padding(.horizontal,14).frame(minHeight:40)
+            .background(wheat.opacity(configuration.isPressed ? 0.75:1),in:Capsule())
+            .frame(minHeight:44).contentShape(Rectangle())
+    }
 }

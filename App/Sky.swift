@@ -109,6 +109,7 @@ struct TearSheet:View {
     @AppStorage("motion") var enabled = true
     @State private var offset:CGFloat = 0
     @State private var finishing = false
+    private var festive:Bool {day.ld==1 || day.ld==15 || !day.holiday.isEmpty}
     func page(_ d:Day)->some View {
         GeometryReader { g in LunarPaper(x:d,w:g.size.width,h:g.size.height,theme:theme,shade:shade) }
             .frame(height:305).allowsHitTesting(false)
@@ -117,6 +118,7 @@ struct TearSheet:View {
         ZStack {
             if offset != 0 {page(Day(day.id+(offset<0 ? 1 : -1)).safe)}
             page(day).rotation3DEffect(.degrees(Double(offset)*0.16),axis:(x:0,y:1,z:0),anchor:offset<0 ? .leading : .trailing)
+                .overlay {if festive {FeatherFall()}}
                 .offset(x:offset).turnCalendar(day.id)
                 .overlay(alignment:.bottomTrailing){
                     Image(systemName:"arrow.left.arrow.right").font(.caption.bold()).padding(7).background(.thinMaterial,in:Capsule()).padding(10).allowsHitTesting(false)
