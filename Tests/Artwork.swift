@@ -24,17 +24,17 @@ for (pack,items) in packs {
     let columns = pack=="Zodiac" ? 4 : 3
     // Gutters measured per row on the original 1254-pixel transparent atlases.
     let horizontal:[String:[Int]] = [
-        "LivingWorld":[0,411,785,1254],
-        "FourSeasons":[0,391,804,1254],"Household":[0,425,845,1254],
-        "DeskScenes":[0,409,807,1254],
+        "LivingWorld":[0,418,813,1254],
+        "FourSeasons":[0,412,818,1254],"Household":[0,425,845,1254],
+        "DeskScenes":[0,433,826,1254],
         "BuddyFaces":[0,411,813,1254], "Buddies":[0,401,806,1254], "Botanical":[0,412,844,1254], "HeritageA":[0,410,818,1254], "Festivals":[0,414,813,1254], "Zodiac":[0,400,804,1254],
         "Instruments":[0,405,824,1254], "Occasions":[0,419,817,1254],
         "Solar":[0,415,819,1254], "Studio":[0,421,829,1254], "Stickers":[0,414,838,1254]
     ]
     let vertical:[String:[[Int]]] = [
-        "LivingWorld":[[0,421,840,1254],[0,418,828,1254],[0,401,827,1254]],
-        "FourSeasons":[[0,402,835,1254],[0,412,850,1254],[0,414,829,1254]],"Household":[[0,422,830,1254],[0,424,832,1254],[0,434,826,1254]],
-        "DeskScenes":[[0,423,835,1254],[0,403,836,1254],[0,420,823,1254]],
+        "LivingWorld":[[0,423,835,1254],[0,446,802,1254],[0,413,827,1254]],
+        "FourSeasons":[[0,430,822,1254],[0,404,876,1254],[0,422,802,1254]],"Household":[[0,422,830,1254],[0,424,832,1254],[0,434,826,1254]],
+        "DeskScenes":[[0,425,826,1254],[0,410,842,1254],[0,416,815,1254]],
         "Buddies":[[0,418,807,1254],[0,411,790,1254],[0,392,791,1254]],
         "Botanical":[[0,424,832,1254],[0,415,821,1254],[0,427,816,1254]],
         "HeritageA":[[0,418,831,1254],[0,422,820,1254],[0,418,833,1254]],
@@ -47,7 +47,7 @@ for (pack,items) in packs {
     for (i,name) in items.components(separatedBy:" ").enumerated() {
         let r = i/columns, c = i%columns
         let xs = vertical[pack]?[r] ?? [0,418,836,1254]
-        let left = xs[c]*sheet.width/1254, top = ys[r]*sheet.height/1254
+        let left = xs[c]*sheet.width/1254, top = (pack=="DeskScenes" && r==1 && c==0 ? 441:ys[r])*sheet.height/1254
         let rect = CGRect(x:left,y:top,width:xs[c+1]*sheet.width/1254-left,height:ys[r+1]*sheet.height/1254-top)
         let sprite = sheet.cropping(to:rect)!
         let target = (pack=="Botanical" || pack=="Wind") ? URL(fileURLWithPath:"App/Assets.xcassets") : root

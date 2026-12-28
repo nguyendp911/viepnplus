@@ -304,11 +304,25 @@ private final class VillageBuilder {
         for (i,person) in members.enumerated() {actor(person,i)}
     }
     func island(_ state:VillageScene){
-        shape(SCNCone(topRadius:2.75,bottomRadius:0.69,height:1.28),dark,0,-0.75,0)
-        shape(SCNCylinder(radius:2.76,height:0.22),jade,0,-0.05,0)
-        shape(SCNTorus(ringRadius:2.73,pipeRadius:0.045),.systemYellow,0,-0.15,0)
-        let pond=shape(SCNCylinder(radius:0.86,height:0.044),.systemCyan,-1.31,0.085,0.45)
-        pond.scale.x=0.86
+        // Keep the walkable centre level, and let the shoreline follow the rocks.
+        let ridge=UIColor(red:0.20,green:0.31,blue:0.28,alpha:1)
+        let grass=UIColor(red:0.36,green:0.65,blue:0.29,alpha:1)
+        ball(dark,0,-0.71,0,1).scale=SCNVector3(2.29,0.70,2.18)
+        ball(jade,0,-0.20,0,1).scale=SCNVector3(2.53,0.28,2.55)
+        for i in 0..<15 {
+            let a=Float(i)*2.39996
+            let x=cos(a)*2.14,z=sin(a)*2.14
+            let depth:Float=0.44+Float((i*7)%5)*0.12
+            let radius:Float=0.58+Float(i%4)*0.085
+            let rock=ball(i%3==0 ? ridge:dark,x*0.87,-depth-0.07,z*0.87,1)
+            rock.scale=SCNVector3(radius,depth,0.79)
+            rock.eulerAngles=SCNVector3(0.16,-a,0.23)
+            let bank=ball(i%4==0 ? grass:jade,x,-0.23,z,1)
+            bank.scale=SCNVector3(radius,0.31,0.83)
+            bank.eulerAngles.y = -a
+        }
+        ball(.systemCyan,-1.31,0.04,0.45,1).scale=SCNVector3(0.68,0.068,0.8)
+        ball(.systemCyan,-1.01,0.03,0.91,1).scale=SCNVector3(0.57,0.069,0.55)
         box(.systemYellow,0,0.66,-0.76,1.86,1.2,1.28)
         box(wood,0,0.53,-0.10,0.54,0.90,0.12)
         for sign:Float in [-1,1] {

@@ -197,7 +197,6 @@ private struct TreeStage:UIViewRepresentable {
     }
     private func build()->SCNNode {
         let root=SCNNode()
-        let gold=UIColor(red:0.95,green:0.71,blue:0.30,alpha:1)
         let soil=UIColor(red:0.16,green:0.28,blue:0.13,alpha:1)
         let bark=UIColor(red:0.42,green:0.22,blue:0.11,alpha:1)
         func add(_ mesh:SCNGeometry,_ color:UIColor,_ p:SIMD3<Float>)->SCNNode {
@@ -231,16 +230,34 @@ private struct TreeStage:UIViewRepresentable {
             n.renderingOrder=id==nil ? 1:2
             root.addChildNode(n)
         }
-        _=add(SCNCylinder(radius:1.23,height:0.24),UIColor(red:0.05,green:0.35,blue:0.33,alpha:1),[0,0,0])
-        _=add(SCNTorus(ringRadius:1.20,pipeRadius:0.053),gold,[0,0.11,0])
-        _=add(SCNCylinder(radius:1.15,height:0.10),soil,[0,0.15,0])
+        let slate=UIColor(red:0.29,green:0.33,blue:0.31,alpha:1)
+        let stones:[(SIMD3<Float>,SIMD3<Float>)]=[
+            ([-0.19,0.02,0.07],[0.60,0.24,0.46]),
+            ([0.43,0.03,-0.07],[0.39,0.19,0.39]),
+            ([-0.61,0.06,-0.30],[0.45,0.27,0.31]),
+            ([0.14,0.015,0.44],[0.27,0.11,0.25]),
+            ([0.25,0.01,-0.55],[0.29,0.15,0.39]),
+            ([-0.79,0.02,0.26],[0.16,0.10,0.21])
+        ]
+        for (i,stone) in stones.enumerated() {
+            let mesh=SCNSphere(radius:1)
+            mesh.segmentCount=8
+            let n=add(mesh,i%3==0 ? soil:slate,stone.0)
+            n.simdScale=stone.1
+            n.eulerAngles=SCNVector3(0.07,Float(i)*1.96,-0.14)
+        }
         let knots:[SIMD3<Float>]=[[0,0.16,0],[-0.13,0.57,0.05],[0.09,1.13,0.06],[-0.12,1.59,-0.03],[0.01,2.1,0],[0.15,2.62,0]]
         for i in 0..<5 {branch(knots[i],knots[i+1],CGFloat(6-i)*0.047,CGFloat(5-i)*0.047)}
         let growth=min(1,Float(days)/21)
         for i in 0..<12 {
             let a=Float(i)*2.39996
             let ray=SIMD3<Float>(cos(a),0,sin(a))
-            if i<7 {branch(knots[1],ray*0.84+SIMD3<Float>(0,0.17,0),0.128,0.022)}
+            if i<7 {
+                let bend=ray*0.38+SIMD3<Float>(0,0.23,0)
+                let tip=ray*(0.65+Float(i%3)*0.12)+SIMD3<Float>(0,0.025,0)
+                branch(knots[1],bend,0.124,0.076)
+                branch(bend,tip,0.078,0.014)
+            }
             let base=knots[2+i%3]
             let mid=base+ray*0.61+SIMD3<Float>(0,0.18,0)
             let radius:Float=0.98+growth*0.26-Float(i%3)*0.14

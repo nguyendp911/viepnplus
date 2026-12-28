@@ -6,7 +6,7 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
-    CURRENT_PROJECT_VERSION: "45"
+    CURRENT_PROJECT_VERSION: "46"
     MARKETING_VERSION: "3.0"
     CODE_SIGNING_ALLOWED: NO
 targets:
@@ -27,7 +27,7 @@ targets:
         UIAppFonts: [ViePaw0.ttf, ViePaw1.ttf, ViePaw2.ttf]
         CFBundleDisplayName: ViePN Plus
         CFBundleShortVersionString: "3.0"
-        CFBundleVersion: "45"
+        CFBundleVersion: "46"
         UIRequiresFullScreen: true
         UILaunchScreen: {}
         UIApplicationSceneManifest:
@@ -62,7 +62,7 @@ targets:
         UIAppFonts: [ViePaw0.ttf, ViePaw1.ttf, ViePaw2.ttf]
         CFBundleDisplayName: Lịch Việt
         CFBundleShortVersionString: "3.0"
-        CFBundleVersion: "45"
+        CFBundleVersion: "46"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
   TodayUITests:

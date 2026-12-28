@@ -72,9 +72,7 @@ struct DeskScene:View {
                 Image("DeskBrass").resizable()
                     .mask(Circle().trim(from:0,to:max(0,min(1,fraction))).stroke(style:StrokeStyle(lineWidth:size*0.09,lineCap:.round)).padding(size*0.034).rotationEffect(.degrees(-90)))
             }
-            Ellipse().fill(.black.opacity(mono ? 0:0.30)).frame(width:width*0.84,height:size*0.07)
-                .blur(radius:size*0.036).offset(y:width*0.45)
-            miniature.frame(width:width,height:width)
+                miniature.frame(width:width,height:width)
                 .shadow(color:.black.opacity(mono ? 0:0.22),radius:2,y:2)
         }.frame(width:size,height:size).accessibilityHidden(true)
     }

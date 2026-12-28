@@ -92,16 +92,7 @@ final class CompanionRig {
         root.addChildNode(body)
         body.addChildNode(head)
         stage.addChildNode(shadow)
-        oval(shadow,0x091f1e,0,0.005,0,0.84,0.026,0.98).opacity=0.45
-        oval(stage,0x74ad78,0,-0.23,0,4.55,0.23,2.52)
-        oval(stage,0x367b63,0,-0.34,0,4.6,0.24,2.54)
-        for i in 0..<14 {
-            let x=Double(i)*0.46-3
-            let z=i%3==0 ? 1.72:-1.63
-            oval(stage,0x348562,x,-0.02,z,0.065,0.13,0.05).eulerAngles.z=0.6
-            oval(stage,0x97be63,x+0.1,-0.02,z,0.06,0.15,0.05).eulerAngles.z = -0.45
-            if i%2==0 {oval(stage,i%4==0 ? 0xffbe28:milk,x+0.05,0.12,z,0.075,0.075,0.075)}
-        }
+        oval(shadow,0x091f1e,0,0.005,0,0.71,0.018,0.81).opacity=0.23
         oval(body,fur,0,0.86,-0.16,0.62,0.59,0.91)
         oval(body,milk,0,0.83,0.41,0.48,0.47,0.35)
         head.position=xyz(0,1.63,0.43)

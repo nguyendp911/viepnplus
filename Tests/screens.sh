@@ -123,7 +123,7 @@ for i in 0 1 2 3 4 5 6 7 8 9 10; do
 done
 for i in 0 1 2 3 4 5 6 7 8 9; do
   cp "$data/Documents/Widget-$i.png" "Screens/Widget-$i.png"
-  if [ "$i" -lt 10 ]; then continue; fi
+  if [ "$i" != 4 ] && [ "$i" != 7 ]; then continue; fi
   sips -Z 1200 -s format jpeg -s formatOptions 84 "Screens/Widget-$i.png" --out "$RUNNER_TEMP/poster.jpg" >/dev/null
   echo "SHOT$((30+i))"
   base64 -i "$RUNNER_TEMP/poster.jpg" -b 240
