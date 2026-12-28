@@ -4,15 +4,15 @@ import AppIntents
 
 struct DeskCollection:WidgetBundle {
     var body:some Widget {
-        DeskWidget(kind:.karst)
-        DeskWidget(kind:.moon)
-        DeskWidget(kind:.coast)
-        DeskWidget(kind:.tet)
-        DeskWidget(kind:.korean)
+        DeskKarstWidget()
+        DeskMoonWidget()
+        DeskCoastWidget()
+        DeskTetWidget()
+        DeskKoreanWidget()
         DeskBirthdayWidget()
-        DeskWidget(kind:.lanterns)
-        DeskWidget(kind:.sundial)
-        DeskWidget(kind:.bonsai)
+        DeskLanternsWidget()
+        DeskSundialWidget()
+        DeskBonsaiWidget()
     }
 }
 
@@ -47,9 +47,7 @@ private struct DeskFace:View {
             .privacySensitive(kind == .birthday)
     }
 }
-private struct DeskWidget:Widget {
-    let kind:DeskKind
-    var body:some WidgetConfiguration {
+@MainActor private func deskConfiguration(_ kind:DeskKind)->some WidgetConfiguration {
         StaticConfiguration(kind:"ViePN3D."+kind.rawValue,provider:DeskProvider(hourly:kind == .sundial)){entry in
             DeskFace(kind:kind,entry:entry)
         }
@@ -57,7 +55,31 @@ private struct DeskWidget:Widget {
         .description(Text(kind.guide))
         .supportedFamilies([.systemSmall,.systemMedium,.systemLarge])
         .contentMarginsDisabled()
-    }
+}
+
+private struct DeskKarstWidget:Widget {
+    var body:some WidgetConfiguration {deskConfiguration(.karst)}
+}
+private struct DeskMoonWidget:Widget {
+    var body:some WidgetConfiguration {deskConfiguration(.moon)}
+}
+private struct DeskCoastWidget:Widget {
+    var body:some WidgetConfiguration {deskConfiguration(.coast)}
+}
+private struct DeskTetWidget:Widget {
+    var body:some WidgetConfiguration {deskConfiguration(.tet)}
+}
+private struct DeskKoreanWidget:Widget {
+    var body:some WidgetConfiguration {deskConfiguration(.korean)}
+}
+private struct DeskLanternsWidget:Widget {
+    var body:some WidgetConfiguration {deskConfiguration(.lanterns)}
+}
+private struct DeskSundialWidget:Widget {
+    var body:some WidgetConfiguration {deskConfiguration(.sundial)}
+}
+private struct DeskBonsaiWidget:Widget {
+    var body:some WidgetConfiguration {deskConfiguration(.bonsai)}
 }
 
 struct DeskBirthdayIntent:WidgetConfigurationIntent {
