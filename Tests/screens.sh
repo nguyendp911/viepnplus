@@ -108,6 +108,20 @@ for tab in 40 41 42 43 44 45 29 30 31 32 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7
     sleep 3
   else sleep 5; fi
   xcrun simctl io "$UDID" screenshot "Screens/$tab.png"
+  if [ "$tab" = 41 ]; then
+    swiftc Tests/SceneProof.swift -o "$RUNNER_TEMP/scene-proof"
+    ready=0
+    for attempt in {1..12}; do
+      if "$RUNNER_TEMP/scene-proof" Screens/41.png; then ready=1; break; fi
+      sleep 4
+      xcrun simctl io "$UDID" screenshot Screens/41.png
+    done
+    if [ "$ready" != 1 ]; then
+      xcrun simctl spawn "$UDID" log show --last 80s --predicate 'process == "ViePNPlus"' | tail -60
+      exit 1
+    fi
+    echo 'Vie3: island roof is visible on screen'
+  fi
   if [ "$tab" -lt 40 ] && [ "$tab" != 29 ]; then continue; fi
   sips -Z 810 -s format jpeg -s formatOptions 70 "Screens/$tab.png" --out "$RUNNER_TEMP/frame.jpg" >/dev/null
   echo "SHOT$tab"
