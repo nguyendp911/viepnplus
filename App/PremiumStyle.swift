@@ -24,13 +24,17 @@ struct EvolutionPanel:View {
                 Button {
                     trick=trick==i+1 ? 0:i+1
                 } label:{
-                    HStack{
-                        Text(["Nghiêng đầu khi chào","Xoay khi nhảy","Vẫy tai nhanh"][i])
+                    HStack(spacing:11){
+                        Image(systemName:["face.smiling","arrow.triangle.2.circlepath","hare.fill"][i])
+                            .frame(width:34,height:34).background(jadeText.opacity(0.13),in:Circle())
+                        Text(["Nghiêng đầu khi chào","Xoay khi nhảy","Vẫy tai nhanh"][i]).font(.subheadline.weight(.semibold))
                         Spacer()
-                        if stage<i+1 {Text("\(goals[i]) tim").font(.caption)}
-                        else if trick==i+1 {Image(systemName:"checkmark.circle.fill")}
-                    }
-                }.disabled(stage<i+1)
+                        if stage<i+1 {Label("\(goals[i]) tim",systemImage:"lock.fill").font(.caption.bold())}
+                        else {Image(systemName:trick==i+1 ? "checkmark.circle.fill":"circle").font(.title3)}
+                    }.foregroundStyle(stage<i+1 ? Color.secondary:jadeText)
+                    .padding(8).background(jadeText.opacity(trick==i+1 && stage>i ? 0.14:0.05),in:RoundedRectangle(cornerRadius:14))
+                    .contentShape(Rectangle())
+                }.buttonStyle(PressDepth()).disabled(stage<i+1)
             }
         }.tile()
     }

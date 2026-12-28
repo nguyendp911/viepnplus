@@ -54,8 +54,8 @@ struct Treasury:View {
                                 Label(available ? (displayed==r.id ? "Đang trưng bày":"Trưng bày"):"Chưa mở",
                                       systemImage:available ? (displayed==r.id ? "checkmark.seal.fill":"plus.circle"):"lock.fill")
                                     .font(.caption.bold()).padding(.horizontal,10).frame(minHeight:28)
-                                    .foregroundStyle(displayed==r.id && available ? Color.white:pine)
-                                    .background(displayed==r.id && available ? pine:(available ? wheat.opacity(0.7):pine.opacity(0.08)),in:Capsule())
+                                    .foregroundStyle(displayed==r.id && available ? Color.white:jadeText)
+                                    .background(displayed==r.id && available ? pine:jadeText.opacity(available ? 0.18:0.09),in:Capsule())
                             }.frame(maxWidth:.infinity,minHeight:212).tile(10)
                             .overlay(RoundedRectangle(cornerRadius:21).stroke(available ? Color(red:0.86,green:0.65,blue:0.26):Color.clear,lineWidth:1.4))
                         }.disabled(!available).buttonStyle(PressDepth())
@@ -105,7 +105,7 @@ struct LivingWorld:View {
     }
     private func tally(_ icon:String,_ count:Int,_ label:String)->some View {
         VStack(spacing:3) {
-            Label(String(count),systemImage:icon).font(.headline.monospacedDigit()).foregroundStyle(pine)
+            Label(String(count),systemImage:icon).font(.headline.monospacedDigit()).foregroundStyle(jadeText)
             Text(label).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
         }.frame(maxWidth:.infinity).tile(10).accessibilityElement(children:.combine)
     }

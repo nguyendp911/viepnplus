@@ -259,7 +259,7 @@ struct AuraPanel:View {
                     Button(trial ? "Dừng":"Xem thử"){
                         if !trial && element==0 {element=AuraLook.initial}
                         trial.toggle()
-                    }.buttonStyle(.bordered).tint(pine).font(.subheadline.bold()).disabled(pet.asleep)
+                    }.buttonStyle(.bordered).tint(jadeText).font(.subheadline.bold()).disabled(pet.asleep)
                         .accessibilityIdentifier("pet.aura.trial")
                 }
             }
