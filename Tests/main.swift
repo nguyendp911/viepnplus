@@ -335,6 +335,13 @@ atelierChecks()
 
 func checkLife() {
     let d=Day(20815)
+    var sample=Reminder(start:d.id,title:"Coffee",money:-35000,leaveBefore:30,lifeArea:1)
+    precondition(sample.validPremiumFields)
+    sample.leaveBefore=1500
+    precondition(!sample.validPremiumFields)
+    sample.leaveBefore=nil
+    sample.money=Int.min
+    precondition(!sample.validPremiumFields)
     let rows=LifePlanner.rotation(day:d.id,pattern:[3,0,1],hours:[0,6,14,22],span:6,length:8,extra:30)
     precondition(rows.count==4 && rows[0].minutes==510 && rows.first?.shiftBatch==rows.last?.shiftBatch)
     precondition(LifePlanner.summary([rows[0]],from:d.id+1)[0]==390)

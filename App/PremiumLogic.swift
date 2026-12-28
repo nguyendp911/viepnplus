@@ -1,5 +1,13 @@
 import Foundation
 
+extension Reminder {
+    var validPremiumFields:Bool {
+        (-1_000_000_000_000...1_000_000_000_000).contains(money ?? 0)
+            && (0...1440).contains(leaveBefore ?? 0)
+            && LifePlanner.areas.indices.contains(lifeArea ?? 0)
+    }
+}
+
 struct WorkRequest:Identifiable {
     let id=UUID()
     var title:String

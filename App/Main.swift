@@ -39,11 +39,11 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
     }
     func decode(_ data:Data) throws -> [Reminder] {
         let a = try JSONDecoder().decode([Reminder].self,from:data)
-        guard Set(a.map(\.id)).count==a.count, a.allSatisfy({ Day.range.contains($0.start) && Reminder.modes.indices.contains($0.mode) && inks.indices.contains($0.color) && (0..<24).contains($0.hour) && (0..<60).contains($0.minute) && [0,5,15,30,60].contains($0.leadMinutes ?? 0) && $0.alerts.allSatisfy{ (0...30).contains($0) } }) else { throw CocoaError(.fileReadCorruptFile) }
+        guard Set(a.map(\.id)).count==a.count, a.allSatisfy({ Day.range.contains($0.start) && Reminder.modes.indices.contains($0.mode) && inks.indices.contains($0.color) && (0..<24).contains($0.hour) && (0..<60).contains($0.minute) && [0,5,15,30,60].contains($0.leadMinutes ?? 0) && $0.validPremiumFields && $0.alerts.allSatisfy{ (0...30).contains($0) } }) else { throw CocoaError(.fileReadCorruptFile) }
         return a
     }
     @discardableResult func save(_ a:[Reminder],upload:Bool=true)->Bool {
-        guard a.allSatisfy({(-1_000_000_000_000...1_000_000_000_000).contains($0.money ?? 0) && (0...1440).contains($0.leaveBefore ?? 0)}) else{error="Số tiền hoặc giờ khởi hành không hợp lệ.";return false}
+        guard a.allSatisfy({$0.validPremiumFields}) else{error="Số tiền hoặc giờ khởi hành không hợp lệ.";return false}
         guard readable else {error="Không thể ghi đè khi chưa đọc được lịch cũ.";return false}
         do {
             try JSONEncoder().encode(a).write(to:path,options:.atomic)

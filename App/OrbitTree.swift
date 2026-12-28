@@ -66,6 +66,9 @@ struct OrbitTree:View {
                 }
             }
         }.foregroundStyle(.white).tint(wheat).padding(14).background(Color(red:0.025,green:0.15,blue:0.15).ignoresSafeArea())
+            .toolbarColorScheme(.dark,for:.navigationBar)
+            .toolbarBackground(Color(red:0.025,green:0.15,blue:0.15),for:.navigationBar)
+            .toolbarBackground(.visible,for:.navigationBar)
             .navigationTitle("Cây kỷ niệm 3D").navigationBarTitleDisplayMode(.inline)
             .task(id:page){
                 busy=true
@@ -167,7 +170,7 @@ private struct TreeStage:UIViewRepresentable {
             let camera=SCNNode()
             camera.camera=SCNCamera()
             camera.camera?.fieldOfView=39
-            camera.position=SCNVector3(0,2.18,7.15)
+            camera.position=SCNVector3(0,2.18,7.85)
             camera.look(at:SCNVector3(0,1.62,0))
             scene.rootNode.addChildNode(camera)
             c.camera=camera

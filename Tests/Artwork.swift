@@ -18,6 +18,17 @@ let packs = [
     "Studio":"Palette Frame Tiles Backup Archive Fan Watch Bridge Pouch",
     "Zodiac":"Rat Buffalo Tiger Cat Dragon Snake Horse Goat Monkey Rooster Dog Pig"
 ]
+func checkEdges(_ image:CGImage,name:String) {
+    let bitmap=NSBitmapImageRep(cgImage:image)
+    let w=image.width,h=image.height
+    precondition(bitmap.hasAlpha,"Missing transparency on "+name)
+    // Allow the wisps of mist and soft shadows in the original artwork.
+    func clear(_ x:Int,_ y:Int)->Bool {
+        (bitmap.colorAt(x:x,y:y)?.alphaComponent ?? 1)<0.5
+    }
+    precondition((0..<w).allSatisfy{clear($0,0) && clear($0,h-1)},"Vertical crop clipped "+name)
+    precondition((0..<h).allSatisfy{clear(0,$0) && clear(w-1,$0)},"Horizontal crop clipped "+name)
+}
 let root = URL(fileURLWithPath:"Shared/Art.xcassets")
 for (pack,items) in packs {
     let sheet = NSBitmapImageRep(data:try Data(contentsOf:URL(fileURLWithPath:"Artwork/"+pack+".png")))!.cgImage!
@@ -47,9 +58,12 @@ for (pack,items) in packs {
     for (i,name) in items.components(separatedBy:" ").enumerated() {
         let r = i/columns, c = i%columns
         let xs = vertical[pack]?[r] ?? [0,418,836,1254]
-        let left = xs[c]*sheet.width/1254, top = (pack=="DeskScenes" && r==1 && c==0 ? 441:ys[r])*sheet.height/1254
+        let left = xs[c]*sheet.width/1254, top = ys[r]*sheet.height/1254
         let rect = CGRect(x:left,y:top,width:xs[c+1]*sheet.width/1254-left,height:ys[r+1]*sheet.height/1254-top)
         let sprite = sheet.cropping(to:rect)!
+        if ["DeskScenes","FourSeasons","LivingWorld"].contains(pack) {
+            checkEdges(sprite,name:name)
+        }
         let target = (pack=="Botanical" || pack=="Wind") ? URL(fileURLWithPath:"App/Assets.xcassets") : root
         let dir = target.appendingPathComponent(name+".imageset")
         try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
@@ -61,6 +75,8 @@ for (pack,items) in packs {
 }
 
 
+print("Vie3: all 27 illustrations have transparent margins")
+    
 // The four stems are independent transparent cutouts. Trim each at a
 // bare section of stem, so consecutive days meet under the leaf nodes.
 let vineSource=try Data(contentsOf:URL(fileURLWithPath:"Artwork/ClimbingVines.png"))

@@ -135,8 +135,8 @@ private actor ScheduleDrive {
             guard let e=op.row else{return true}
             return op.id==e.id && Day.range.contains(e.start) && Reminder.modes.indices.contains(e.mode)
                 && (0..<24).contains(e.hour) && (0..<60).contains(e.minute) && (0..<10).contains(e.color)
-                && (0...1440).contains(e.leaveBefore ?? 0) && (0...60).contains(e.leadMinutes ?? 0)
-                && e.alerts.allSatisfy{(0...30).contains($0)} && (-1_000_000_000_000...1_000_000_000_000).contains(e.money ?? 0)
+                && e.validPremiumFields && [0,5,15,30,60].contains(e.leadMinutes ?? 0)
+                && e.alerts.allSatisfy{(0...30).contains($0)}
         }) else{throw CloudProblem.badFile}
         return changes
     }
