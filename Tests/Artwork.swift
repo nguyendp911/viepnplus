@@ -1,5 +1,6 @@
 import AppKit
 let packs = [
+    "DeskScenes":"DeskKarst DeskMoon DeskCoast DeskTet DeskKorean DeskBirthday DeskLanterns DeskSundial DeskBonsai",
     "BuddyFaces":"BuddyFace0 BuddyFace1 BuddyFace2 BuddyFace3 BuddyFace4 BuddyFace5 BuddyFace6 BuddyFace7 BuddyFace8",
     "Buddies":"VieBuddy0 VieBuddy1 VieBuddy2 VieBuddy3 VieBuddy4 VieBuddy5 VieBuddy6 VieBuddy7 VieBuddy8",
     "Wind":"TreeTip1 TreeTip2 TreeTip3 PinkPetal SunPetal GoldLeaf BlueDrop SoilGrain PeachBud",
@@ -20,11 +21,13 @@ for (pack,items) in packs {
     let columns = pack=="Zodiac" ? 4 : 3
     // Gutters measured per row on the original 1254-pixel transparent atlases.
     let horizontal:[String:[Int]] = [
+        "DeskScenes":[0,409,807,1254],
         "BuddyFaces":[0,411,813,1254], "Buddies":[0,401,806,1254], "Botanical":[0,412,844,1254], "HeritageA":[0,410,818,1254], "Festivals":[0,414,813,1254], "Zodiac":[0,400,804,1254],
         "Instruments":[0,405,824,1254], "Occasions":[0,419,817,1254],
         "Solar":[0,415,819,1254], "Studio":[0,421,829,1254], "Stickers":[0,414,838,1254]
     ]
     let vertical:[String:[[Int]]] = [
+        "DeskScenes":[[0,423,835,1254],[0,403,836,1254],[0,420,823,1254]],
         "Buddies":[[0,418,807,1254],[0,411,790,1254],[0,392,791,1254]],
         "Botanical":[[0,424,832,1254],[0,415,821,1254],[0,427,816,1254]],
         "HeritageA":[[0,418,831,1254],[0,422,820,1254],[0,418,833,1254]],
@@ -72,3 +75,40 @@ for (i,bounds) in vineBounds.enumerated() {
     try Data(info.utf8).write(to:folder.appendingPathComponent("Contents.json"))
 }
 print("Vine: four transparent climbing stems ready")
+
+// Orthographic projection of a polished brass torus. Bake its specular
+// lighting once at build time. Each timeline masks it to the live fraction.
+func makeDeskRing() throws {
+    let n=432
+    let bitmap=NSBitmapImageRep(bitmapDataPlanes:nil,pixelsWide:n,pixelsHigh:n,bitsPerSample:8,
+        samplesPerPixel:4,hasAlpha:true,isPlanar:false,colorSpaceName:.deviceRGB,bytesPerRow:n*4,bitsPerPixel:32)!
+    let pixels=bitmap.bitmapData!
+    for j in 0..<n {
+        for i in 0..<n {
+            let x=(Double(i)+0.5)/Double(n)*2-1
+            let y=(Double(j)+0.5)/Double(n)*2-1
+            let radius=hypot(x,y)
+            let distance=(radius-0.932)/0.048
+            let p=pixels.advanced(by:4*(n*j+i))
+            guard abs(distance)<1 else {p[0]=0;p[1]=0;p[2]=0;p[3]=0;continue}
+            let nx=x*distance/radius,ny=y*distance/radius,nz=sqrt(1-distance*distance)
+            let light=max(0,-0.42*nx-0.62*ny+0.66*nz)
+            let specular=pow(max(0,-0.24*nx-0.36*ny+0.9*nz),22)
+            let strip=pow(abs(sin(3.8*distance+x-y)),12)
+            let glow=0.38+0.50*light+0.13*nz
+            let shine=0.84*specular+0.33*strip
+            let alpha=min(1,(1-abs(distance))*10)
+            for (channel,tone) in [1.0,0.74,0.34].enumerated() {
+                p[channel]=UInt8(min(1,tone*glow+shine)*255*alpha)
+            }
+            p[3]=UInt8(255*alpha)
+        }
+    }
+    let dir=root.appendingPathComponent("DeskBrass.imageset")
+    try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
+    try bitmap.representation(using:.png,properties:[:])!.write(to:dir.appendingPathComponent("ring.png"))
+    let meta = #"{"images":[{"idiom":"universal","filename":"ring.png","scale":"3x"}],"info":{"author":"xcode","version":1}}"#
+    try Data(meta.utf8).write(to:dir.appendingPathComponent("Contents.json"))
+}
+try makeDeskRing()
+print("Desk: nine miniatures and brass progress ring ready")

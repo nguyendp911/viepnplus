@@ -268,7 +268,7 @@ struct Tools:View {
                 }.buttonStyle(.plain)
                 NavigationLink {WidgetGallery(day:x)} label:{
                     HStack {
-                        ArtRow(art:"Tiles",title:"Kho widget",subtitle:"Xem thử màn hình chính và màn hình khóa")
+                        ArtRow(art:"DeskKarst",title:"Kho widget",subtitle:"9 tiểu cảnh 3D · Widget cổ điển")
                         Image(systemName:"chevron.right").font(.caption.bold())
                     }.tile()
                 }.buttonStyle(.plain)
@@ -330,7 +330,7 @@ struct Settings:View {
             Section {
                 NavigationLink {PetRoom()} label:{Label("Thú cưng",systemImage:"pawprint.fill")}
                 NavigationLink("Widget & trực tiếp"){IslandPanel()}
-                NavigationLink {WidgetGallery(day:b.day)} label:{ ArtRow(art:"Tiles",title:"Kho widget",subtitle:"Lịch Việt · Xem mẫu và cách cài") }
+                NavigationLink {WidgetGallery(day:b.day)} label:{ ArtRow(art:"DeskKarst",title:"Kho widget",subtitle:"Bộ 3D · Xem mẫu và cách cài") }
                 Text("Nhấn giữ màn hình chính, chọn thêm tiện ích rồi tìm ViePN Plus. Nhấn giữ widget để chọn kiểu lịch. Bản có widget cần giữ tiện ích khi ký IPA.")
             }
             Section("Dữ liệu trên iPhone") {

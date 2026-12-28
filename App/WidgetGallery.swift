@@ -29,6 +29,7 @@ struct WidgetSample:View {
 
 struct WidgetGallery:View {
     let day:Day
+    @State private var scenes=true
     @State var kind:CardKind = .day
     @State var theme = 0
     @State var picture = 0
@@ -37,6 +38,18 @@ struct WidgetGallery:View {
     var body:some View {
         ScrollView {
             VStack(alignment:.leading,spacing:16) {
+                Picker("Bộ sưu tập",selection:$scenes) {
+                    Text("Bộ 3D").tag(true)
+                    Text("Cổ điển & khóa").tag(false)
+                }.pickerStyle(.segmented)
+                if scenes {
+                    DeskGallery(day:day.safe)
+                } else { classic }
+            }.padding(.horizontal,17).padding(.bottom,24)
+        }.paper().navigationTitle("Kho widget").navigationBarTitleDisplayMode(.inline)
+    }
+    private var classic:some View {
+        VStack(alignment:.leading,spacing:16) {
                 ScrollView(.horizontal,showsIndicators:false) {
                     HStack(spacing:8) {
                         ForEach(CardKind.allCases) { k in
@@ -85,8 +98,7 @@ struct WidgetGallery:View {
                 Text("Cỡ lớn").font(titleFace(19))
                 sample(.systemLarge).aspectRatio(0.96,contentMode:.fit)
                 Text("Đây là bản xem thử. Để thêm widget, nhấn giữ màn hình chính hoặc màn hình khóa, chọn thêm tiện ích và tìm ViePN Plus. Màu và kích thước có thể thay đổi theo cài đặt iOS.").font(.footnote).foregroundStyle(.secondary)
-            }.padding(.horizontal,17).padding(.bottom,24)
-        }.paper().navigationTitle("Kho widget").navigationBarTitleDisplayMode(.inline)
+        }
     }
     func sample(_ family:WidgetFamily)->some View {
         WidgetSample(kind:kind,day:day,family:family,theme:appearance,scene:landscapes[picture])
@@ -134,9 +146,12 @@ struct WidgetProof:View {
     }
 }
 @MainActor func exportWidgetProofs() {
-    for i in 0..<4 {
+    let required=DeskKind.allCases.map(\.art)+["DeskBrass"]
+    for name in required {precondition(UIImage(named:name) != nil,"Missing "+name)}
+    for i in 0..<7 {
         autoreleasepool {
-            let renderer = ImageRenderer(content:WidgetProof(day:.today,index:i).environment(\.locale,Locale(identifier:"vi_VN")))
+            let sample=i<4 ? AnyView(WidgetProof(day:.today,index:i)) : AnyView(DeskSheet(index:i,day:.today))
+            let renderer = ImageRenderer(content:sample.environment(\.locale,Locale(identifier:"vi_VN")))
             renderer.scale = 2
             let out = URL.documentsDirectory.appendingPathComponent("Widget-\(i).png")
             try? renderer.uiImage?.pngData()?.write(to:out)

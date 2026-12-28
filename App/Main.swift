@@ -109,6 +109,9 @@ struct Home:View {
     @EnvironmentObject var b:Book
     @Environment(\.scenePhase) var phase
     @State private var showPet=false
+    @State private var koreanLesson:Day?
+    @AppStorage("korean.slow") private var slowKorean=false
+    @AppStorage("korean.favorites") private var koreanFavorites=""
     @State var last = Day.today
     var body:some View {
         TabView(selection:$b.tab) {
@@ -147,10 +150,17 @@ struct Home:View {
                 ToolbarItem(placement:.cancellationAction){Button("Đóng"){showPet=false}}
             }}
         }
+        .sheet(item:$koreanLesson){day in
+            KoreanReview(day:day,raw:$koreanFavorites,slow:$slowKorean)
+        }
         .sheet(item:$b.edit) { Editor(item:$0) }
         .alert("ViePN Plus",isPresented:Binding(get:{!b.error.isEmpty},set:{_ in b.error = ""})) { Button("Đóng"){} } message:{Text(b.error)}
         .onOpenURL { url in
             guard url.scheme == "viepn" else { return }
+            if url.host == "korean",let id=Int(url.lastPathComponent),Day.range.contains(id) {
+                koreanLesson=Day(id)
+                return
+            }
             if url.host == "pet" {showPet=true;return}
             if url.host == "agenda" {
                 b.tab = 2

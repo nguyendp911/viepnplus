@@ -139,7 +139,7 @@ struct KoreanDaily:View {
     }
 }
 
-private struct KoreanReview:View {
+struct KoreanReview:View {
     let day:Day
     @Binding var raw:String
     @Binding var slow:Bool

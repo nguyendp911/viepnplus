@@ -79,7 +79,15 @@ for tab in 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7 8 9; do
     echo 'Pet care: iOS loaded three Live Photo pairs and captured three automatic pet clock samples'
     continue
   fi
-  if [ "$tab" = 5 ]; then sleep 42; elif [ "$tab" = 0 ] || [ "$tab" = 25 ] || [ "$tab" = 1 ] || [ "$tab" = 8 ] || [ "$tab" = 23 ] || [ "$tab" = 24 ]; then sleep 14; elif [ "$tab" = 9 ]; then sleep 15; else sleep 5; fi
+  if [ "$tab" = 5 ]; then sleep 42; elif [ "$tab" = 0 ] || [ "$tab" = 25 ] || [ "$tab" = 1 ] || [ "$tab" = 8 ] || [ "$tab" = 23 ] || [ "$tab" = 24 ]; then sleep 14; elif [ "$tab" = 9 ]; then
+    for attempt in {1..80}; do
+      if [ -s "$data/Documents/Widget-6.png" ]; then break; fi
+      sleep 1
+    done
+    test -s "$data/Documents/Widget-6.png"
+    echo 'Desk: miniatures, ring and 27 previews rendered'
+    sleep 3
+  else sleep 5; fi
   xcrun simctl io "$UDID" screenshot "Screens/$tab.png"
   if [ "$tab" != 26 ] && [ "$tab" != 27 ] && [ "$tab" != 0 ] && [ "$tab" != 25 ] && [ "$tab" != 1 ] && [ "$tab" != 2 ] && [ "$tab" != 8 ] && [ "$tab" != 9 ] && [ "$tab" != 18 ] && [ "$tab" != 19 ] && [ "$tab" != 20 ] && [ "$tab" != 23 ] && [ "$tab" != 24 ]; then continue; fi
   sips -Z 810 -s format jpeg -s formatOptions 70 "Screens/$tab.png" --out "$RUNNER_TEMP/frame.jpg" >/dev/null
@@ -94,9 +102,10 @@ for i in 0 1 2 3 4 5 6 7 8 9 10; do
   cp "$data/Documents/Wallpaper-$i.png" "Wallpapers/$i.png"
   sips -g pixelWidth -g pixelHeight "Wallpapers/$i.png"
 done
-for i in 0 1 2 3; do
+for i in 0 1 2 3 4 5 6; do
   cp "$data/Documents/Widget-$i.png" "Screens/Widget-$i.png"
-  sips -Z 1150 -s format jpeg -s formatOptions 78 "Screens/Widget-$i.png" --out "$RUNNER_TEMP/poster.jpg" >/dev/null
+  if [ "$i" -lt 4 ]; then continue; fi
+  sips -Z 1200 -s format jpeg -s formatOptions 84 "Screens/Widget-$i.png" --out "$RUNNER_TEMP/poster.jpg" >/dev/null
   echo "SHOT$((10+i))"
   base64 -i "$RUNNER_TEMP/poster.jpg" -b 240
   echo ENDSHOT

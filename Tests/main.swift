@@ -268,3 +268,36 @@ func dailyLearningChecks(){
     print("Leaf age: all five palettes and aging boundaries passed")
 }
 dailyLearningChecks()
+
+func deskDates() {
+    func day(_ y:Int,_ m:Int,_ d:Int)->Day {Day(vn.date(from:DateComponents(year:y,month:m,day:d))!)}
+    let now=day(2026,12,28)
+    let week=DeskModel(kind:.coast,today:now).focus
+    precondition(week==day(2027,1,2))
+    precondition(DeskModel(kind:.coast,today:Day(week.id+1)).focus.id==week.id+1)
+    precondition(DeskModel(kind:.tet,today:now).focus==day(2027,2,6))
+    precondition(DeskModel(kind:.lanterns,today:now).focus==day(2027,1,1))
+    let leap=day(2000,2,29)
+    precondition(DeskModel.nextBirthday(leap,from:now)==day(2027,2,28))
+    precondition(DeskModel.nextBirthday(leap,from:day(2027,3,1))==day(2028,2,29))
+    precondition(DeskModel.nextBirthday(now,from:now)==now)
+    for i in 0..<390 {
+        let d=Day(now.id+i)
+        let moon=DeskModel(kind:.moon,today:d).focus
+        precondition(moon.ld==15 && (0...29).contains(moon.id-d.id))
+        for h in 0...23 {
+            let slot=DeskModel.goodHour(d,h)
+            precondition(slot.day.hours.contains(slot.branch))
+            precondition(slot.active==d.hours.contains(((h+1)/2)%12))
+        }
+    }
+    let last=now.date.addingTimeInterval(86399)
+    for hourly in [true,false] {
+        let dates=DeskModel.dates(now:last,hourly:hourly)
+        precondition(dates[0]==last && dates[1]==Day(now.id+1).date)
+        precondition(dates==dates.sorted() && Set(dates).count==dates.count)
+    }
+    precondition(DeskKind.allCases.count==9 && Set(DeskKind.allCases.map(\.art)).count==9)
+    print("Desk: dates, midnight, leap birthday, weekend, holidays and 9360 hourly slots passed")
+}
+deskDates()
