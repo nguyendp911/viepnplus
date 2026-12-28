@@ -16,15 +16,7 @@ struct OrbitTree:View {
     @State private var reset=UUID()
     @State private var busy=false
     private var pageCount:Int {max(1,(photos.count+11)/12)}
-    var body:some View {
-        VStack(spacing:14){
-            HStack{
-                Label("\(care.days) ngày",systemImage:"calendar")
-                Spacer()
-                Label("\(care.blooms) hoa",systemImage:"camera.macro")
-                Spacer()
-                Label("\(photos.count) mục",systemImage:"photo.stack")
-            }.font(.subheadline.bold()).foregroundStyle(wheat)
+    private var stage:some View {
             ZStack(alignment:.bottom){
                 TreeStage(prints:leaves,days:care.days,flowers:care.blooms,
                           rotate:motion && spinning && !reduce && phase == .active && opened == nil,
@@ -40,6 +32,17 @@ struct OrbitTree:View {
                 if busy {ProgressView().tint(.white).padding()}
             }.frame(minHeight:260,maxHeight:.infinity)
                 .background(RadialGradient(colors:[Color(red:0.26,green:0.56,blue:0.44),pine,.black.opacity(0.32)],center:.center,startRadius:6,endRadius:300),in:RoundedRectangle(cornerRadius:26)).clipShape(RoundedRectangle(cornerRadius:26))
+    }
+    var body:some View {
+        VStack(spacing:14){
+            HStack{
+                Label("\(care.days) ngày",systemImage:"calendar")
+                Spacer()
+                Label("\(care.blooms) hoa",systemImage:"camera.macro")
+                Spacer()
+                Label("\(photos.count) mục",systemImage:"photo.stack")
+            }.font(.subheadline.bold()).foregroundStyle(wheat)
+            stage
             Text("Kéo để xoay, chụm hai ngón để thu phóng. Chạm lá ảnh để xem kỷ niệm.").font(.footnote).foregroundStyle(.white.opacity(0.85))
             if pageCount>1 {
                 HStack {
@@ -76,15 +79,20 @@ struct OrbitTree:View {
                 leaves=batch
                 busy=false
             }
-            .sheet(item:$opened){item in
-                VStack(spacing:12){
-                    Image(uiImage:leaves.first{$0.id==item.id}?.image ?? UIImage()).resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius:18))
-                    Text(Day(item.day).label).font(titleFace(22))
-                    if !item.caption.isEmpty {Text(item.caption).lineLimit(4)}
-                    if item.isMovie {Text("Ảnh bìa video · "+item.durationText).font(.caption)}
-                    Button("Đóng"){opened=nil}.buttonStyle(.borderedProminent)
-                }.padding()
+            .sheet(item:$opened){item in detail(item)}
+    }
+    private func detail(_ item:TreePhoto)->some View {
+        VStack(spacing:12){
+            if let url=files.movieURL(item) {
+                AlbumPlayer(url:url).clipShape(RoundedRectangle(cornerRadius:16))
+            } else {
+                MemoryImage(photo:item,files:files,large:true).clipShape(RoundedRectangle(cornerRadius:18))
             }
+            Text(Day(item.day).label).font(titleFace(22))
+            if !item.caption.isEmpty {Text(item.caption).lineLimit(4)}
+            if item.isMovie {Text("Video · "+item.lengthLabel).font(.caption)}
+            Button("Đóng"){opened=nil}.buttonStyle(.borderedProminent)
+        }.padding()
     }
 }
 private struct LeafPortrait:Identifiable {

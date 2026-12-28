@@ -15,6 +15,20 @@ final class TodayButtons:XCTestCase {
         let check=XCTNSPredicateExpectation(predicate:NSPredicate(format:"label == %@",label),object:element)
         XCTAssertEqual(XCTWaiter.wait(for:[check],timeout:30),.completed,"Expected "+label+" but saw "+element.label)
     }
+    @MainActor func testAtelier() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="30"
+        app.launch()
+        let button=app.descendants(matching:.any).matching(identifier:"atelier.create").firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout:45))
+        button.tap()
+        let save=app.buttons["atelier.save"].firstMatch
+        XCTAssertTrue(save.waitForExistence(timeout:35))
+        if !save.isHittable {app.swipeUp()}
+        save.tap()
+        XCTAssertTrue(app.buttons["atelier.save"].firstMatch.waitForExistence(timeout:15))
+        expectLabel(app.buttons["atelier.save"].firstMatch,"Đã lưu")
+    }
     @MainActor func testDailyKorean() {
         let app=XCUIApplication()
         app.launchEnvironment["PREVIEW_TAB"]="0"

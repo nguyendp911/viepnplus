@@ -152,10 +152,17 @@ struct AtelierCard:View {
         default:return rain ? "AtWinter":["DeskKarst","AtSummer","DeskLanterns","DeskMoon"][phase]
         }
     }
+    @ViewBuilder private func title(_ info:AtelierCopy)->some View {
+        let end=data.clock(date).1
+        if kind == .sand && end>date && end.timeIntervalSince(date)<86400 {
+            Text(timerInterval:date...end,countsDown:true,showsHours:true)
+                .monospacedDigit().multilineTextAlignment(small ? .center:.leading)
+        } else {Text(info.title)}
+    }
     private func labels(_ info:AtelierCopy,_ size:CGFloat)->some View {
         VStack(alignment:small ? .center:.leading,spacing:size*(small ? 0.014:0.032)) {
             if !small {caption(info.caption,size)}
-            Text(info.title).font(.system(size:size*(small ? 0.14:0.19),weight:.bold,design:.serif))
+            title(info).font(.system(size:size*(small ? 0.14:0.19),weight:.bold,design:.serif))
                 .lineLimit(small ? 1:2).minimumScaleFactor(0.54)
             Text(info.line).font(.system(size:size*(small ? 0.083:0.10),weight:.semibold)).lineLimit(small ? 1:2).minimumScaleFactor(0.65)
             if !small {

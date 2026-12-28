@@ -149,7 +149,7 @@ actor AlbumFiles {
     }
 }
 
-private struct MemoryImage:View {
+struct MemoryImage:View {
     let photo:TreePhoto
     let files:AlbumFiles
     var large=false
@@ -699,7 +699,7 @@ private struct MemoryReel:Identifiable {
     }
 }
 
-private struct AlbumPlayer:View {
+struct AlbumPlayer:View {
     let url:URL
     var slideshow=false
     var playing=false

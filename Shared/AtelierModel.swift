@@ -182,7 +182,19 @@ struct AtelierData:Codable,Equatable {
                 dates.insert(e.time.addingTimeInterval(1))
             }
         }
-        if kind == .sand,let end=style.destination,end>now {dates.insert(end)}
+        if kind == .sand {
+            let end=clock(now).1
+            if end>now {
+                dates.insert(end)
+                let interval=end.timeIntervalSince(now)
+                if interval<10800 {
+                    for i in 1...min(10,max(1,Int(interval/300))) {
+                        let tick=now.addingTimeInterval(Double(i)*300)
+                        if tick<end {dates.insert(tick)}
+                    }
+                }
+            }
+        }
         if kind == .pet,let end=pet.nap,end>now {dates.insert(end)}
         return Array(dates.sorted().prefix(36))
     }

@@ -85,7 +85,6 @@ struct AtelierDetail:View {
     @EnvironmentObject private var book:Book
     @State private var data=AtelierStore.read()
     @State private var saved=false
-    @State private var loading=false
     @State private var weather:Forecast.Current?
     @State private var offset=0
     @State private var previewSeason:Int?
@@ -278,6 +277,9 @@ struct AtelierPrivacy:View {
                 }
             Text("Cho phép hiện tên lịch, thành viên, sinh nhật, ngày giỗ và tối đa 4 ảnh nhỏ của album trên màn hình chính. Tắt để xóa bản sao của widget.").font(.caption).foregroundStyle(.secondary)
             if busy {ProgressView()}
+            if PetHome.shared==nil {
+                Text("Chưa có App Group chung. Widget trên màn hình chính chưa nhận được dữ liệu cá nhân.").font(.footnote).foregroundStyle(.orange)
+            }
         }.tile()
     }
 }

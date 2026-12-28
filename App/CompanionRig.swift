@@ -100,12 +100,14 @@ final class CompanionRig {
         head.position=xyz(0,1.63,0.43)
         oval(head,fur,0,0,0,0.87,0.77,0.72)
         oval(body,scarf,0,1.13,0.33,0.65,0.16,0.57)
+        #if !os(macOS)
         if costume>0 {
             for sign in [-1.0,1.0] {
                 let knot=oval(body,scarf,sign*0.16,1.02,0.89,0.18,0.135,0.086)
                 knot.eulerAngles.z=xyz(0,0,sign*0.36).z
             }
         }
+        #endif
         oval(body,0xffc647,0,1.02,0.96,0.102,0.104,0.06)
         if kind==1 {oval(head,milk,0,0.24,0.588,0.125,0.39,0.107)}
         if kind==0 {
