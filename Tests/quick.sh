@@ -25,8 +25,7 @@ run 46; sleep 25
 for n in 0 1 2; do xcrun simctl io "$UDID" screenshot "Screens/a$n.png"; shot "46$n" "Screens/a$n.png"; sleep 1; done
 xcrun simctl spawn "$UDID" log show --last 60s --predicate 'process == "ViePNPlus"' | grep -i "shader\|scenekit\|error\|fatal\|precondition" | head -30 || true
 swift Tests/StrideProof.swift "$data/Documents" || true
-for tab in 47 41 42 ${PET_TABS:-}; do
+for tab in 19 47 41; do
   run $tab; sleep 14; xcrun simctl io "$UDID" screenshot "Screens/$tab.png"; shot "$tab" "Screens/$tab.png"
 done
-ffmpeg -version >/dev/null 2>&1 || true
 shot 90 App/PawWake0.jpg 900; shot 91 App/PawWake1.jpg 900; shot 92 App/PawWake2.jpg 900
