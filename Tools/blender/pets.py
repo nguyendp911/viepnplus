@@ -453,7 +453,7 @@ def accessories(kind, ob):
     lash = rgb(0x3A2018)
     for x, side in ((-1, "L"), (1, "R")):
         c = h + s["eye"] * v(x, 1, 1)
-        yaw = rot("y", x * [.30, .24, .42][k])
+        yaw = rot("y", x * getattr(kind, 'yaws', [.30, .24, .42])[k])
         # eyeball: iris, pupil and limbal ring painted by angle from the gaze axis
         p, t = ball(48, 40)
         ang = np.degrees(np.arccos(np.clip(p[:, 2], -1, 1)))
@@ -646,7 +646,7 @@ def write(kind, parts, path):
         meshes.append(dict(name=m["name"], material=m["material"], vertices=nv, indices=int(idx.size), offset=len(blob)))
         blob += rec.tobytes() + idx.tobytes()
         while len(blob) % 4: blob += b"\0"
-    head = dict(kind=kind.k, eyeYaw=[.30, .24, .42][kind.k], stride=rec.dtype.itemsize, shells=SHELLS, meshes=meshes,
+    head = dict(kind=kind.k, eyeYaw=getattr(kind, 'yaws', [.30, .24, .42])[kind.k], stride=rec.dtype.itemsize, shells=SHELLS, meshes=meshes,
                 bones=[dict(name=b, parent=ID[PARENT[b]] if PARENT[b] else -1, rest=[round(float(q), 5) for q in kind.rest[b]]) for b in BONES])
     text = json.dumps(head, separators=(",", ":")).encode()
     text += b" " * (-len(text) % 4)

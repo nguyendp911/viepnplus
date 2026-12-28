@@ -19,12 +19,12 @@ export class FilmPet {
     head.bones.forEach((b,i)=>(b.parent>=0?this.bones[b.parent]:this.root).add(this.bones[i]));
     const skeleton=new THREE.Skeleton(this.bones,head.bones.map(b=>new THREE.Matrix4().makeTranslation(-b.rest[0],-b.rest[1],-b.rest[2])));
     map.flipY=false;map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=8;
-    const P=THREE.MeshPhysicalMaterial,mats={
-      coat:new P({map,roughness:.60,sheen:.5,sheenRoughness:.42,sheenColor:new THREE.Color(0xffb070),envMapIntensity:.85}),
+    const P=THREE.MeshPhysicalMaterial,k=this.kind,mats={
+      coat:new P({map,roughness:.60,sheen:.5,sheenRoughness:.42,sheenColor:new THREE.Color([0xffb070,0xffb070,0xfff0ea][k]),envMapIntensity:.85}),
       eye:new P({vertexColors:true,roughness:.35,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:1.0}),
       gloss:new P({vertexColors:true,roughness:.32,clearcoat:.7,clearcoatRoughness:.18}),
       matte:new P({vertexColors:true,roughness:.6,side:THREE.DoubleSide}),
-      scarf:new P({vertexColors:true,color:0x0f9b86,roughness:.45,clearcoat:.25,clearcoatRoughness:.4}),
+      scarf:new P({vertexColors:true,side:THREE.DoubleSide,color:[0x0f9b86,0xd8322f,0xf2a01e][k],roughness:.45,clearcoat:.25,clearcoatRoughness:.4}),
       gold:new P({vertexColors:true,metalness:1,roughness:.20,envMapIntensity:1.25})};
     this.parts={};
     for(const m of head.meshes){
@@ -38,10 +38,12 @@ export class FilmPet {
       g.setIndex(new THREE.BufferAttribute(new Uint16Array(buffer.slice(o+N*S,o+N*S+m.indices*2)),1));
       const s=new THREE.SkinnedMesh(g,mats[m.material]);s.bind(skeleton,new THREE.Matrix4());s.frustumCulled=false;s.castShadow=true;s.receiveShadow=m.name!=='eye';this.root.add(s);this.parts[m.name]=s;
     }
+    this.dress(false,false);
   }
   step(dt,sleep=false,still=false){
     const p=this.motion,r=this.pose;p.advance(dt,sleep,still,this.kind===2,this.kind===1);r.update(p,dt,sleep,still);this.apply();
   }
+  dress(bow,crown){this.parts.bow.visible=bow;this.parts.crown.visible=this.parts.gems.visible=crown;}
   apply(){
     const p=this.motion,r=this.pose;
     r.joints.forEach((j,i)=>{const b=this.bones[i];b.position.set(j.at.x,j.at.y,j.at.z);b.quaternion.set(j.turn.x,j.turn.y,j.turn.z,j.turn.w);b.scale.set(j.size.x,j.size.y,j.size.z);});

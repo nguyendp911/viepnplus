@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><title>Mướp 3D xoay được</title>
-<meta name="claude:search" content="An interactive 3D orange tabby cat. Drag the background to turn around it, pinch to zoom, stroke or tap the cat to pet it, tap its belly, nose, paw or tail for different reactions. Buttons make it jump, dance, eat and sleep. Virtual pet, 3D character viewer.">
+<html lang="vi"><head><meta charset="utf-8"><title>Ba bé thú cưng 3D</title>
+<meta name="claude:search" content="Three interactive 3D pets, an orange tabby cat, a corgi and a white rabbit. Pick one, drag the background to turn around it, pinch to zoom, stroke or tap the pet, tap its belly, nose, paw or tail for different reactions. Buttons make it jump, dance, eat and sleep. Virtual pet, 3D character viewer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Be+Vietnam+Pro:wght@400;600&display=swap">
 <style>
@@ -13,6 +13,7 @@ header{position:fixed;left:20px;right:20px;top:14px;pointer-events:none}
 h1{margin:0;font:700 clamp(32px,6vw,46px)/1.05 "Baloo 2",sans-serif}
 header p{margin:4px 0 0;max-width:34ch}
 #wait{position:fixed;inset:auto 20px 50%;text-align:center;font-weight:600}
+#who{pointer-events:auto;display:flex;gap:8px;margin-top:10px}
 nav{position:fixed;left:0;right:0;bottom:0;padding:12px 16px 20px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 button{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--pill);color:var(--ink);font:600 16px "Be Vietnam Pro",system-ui,sans-serif;box-shadow:0 2px 8px #3b211526;cursor:pointer}
 button:active{transform:translateY(1px)}button[aria-pressed=true]{background:var(--on);color:#fff}
@@ -20,13 +21,13 @@ button:focus-visible{outline:3px solid var(--on);outline-offset:2px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head><body>
-<canvas id="view" aria-label="Mèo Mướp 3D"></canvas>
-<header><h1>Mướp</h1><p id="say">Kéo nền để xoay, chụm hai ngón để phóng to. Vuốt hoặc chạm vào bé.</p></header>
-<div id="wait" role="status">Đang gọi Mướp</div>
+<canvas id="view" aria-label="Thú cưng 3D"></canvas>
+<header><h1 id="name">Mướp</h1><p id="say">Kéo nền để xoay, chụm hai ngón để phóng to. Vuốt hoặc chạm vào bé.</p><div id="who"><button id="p0" aria-pressed="true">Mèo</button><button id="p1" aria-pressed="false">Corgi</button><button id="p2" aria-pressed="false">Thỏ</button></div></header>
+<div id="wait" role="status">Đang gọi các bé</div>
 <nav>
 <button id="belly" data-do="7">Gãi bụng</button><button id="paw" data-do="10">Bắt tay</button><button id="jump" data-do="5">Nhảy</button>
 <button id="dance" data-do="6">Biểu diễn</button><button id="eat" data-do="3">Cho ăn</button>
-<button id="sleep" aria-pressed="false">Ngủ</button><button id="roam" aria-pressed="false">Tự đi dạo</button>
+<button id="sleep" aria-pressed="false">Ngủ</button><button id="roam" aria-pressed="false">Tự đi dạo</button><button id="dress" aria-pressed="false">Nơ và vương miện</button>
 </nav>
 <script type="module">
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -41,9 +42,10 @@ async function bytes(url){
 try{
   const renderer=new THREE.WebGLRenderer({canvas:$('view'),antialias:true});
   renderer.setPixelRatio(Math.min(2,devicePixelRatio));
-  const [data,map]=await Promise.all([bytes('cat.bin'),new THREE.TextureLoader().loadAsync('cat.jpg')]);
+  const files=['cat','corgi','rabbit'],names=['Mướp','Bắp','Bông'];
+  const load=async k=>{const [d,m]=await Promise.all([bytes(files[k]+'.bin'),new THREE.TextureLoader().loadAsync(files[k]+'.jpg')]);return new FilmPet(d,m);};
   const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.1,80);stage(renderer,scene);
-  const pet=new FilmPet(data,map);scene.add(pet.root);
+  const pets=[await load(0)];let pet=pets[0];scene.add(pet.root);
   const floor=new THREE.Mesh(new THREE.CircleGeometry(40,64),new THREE.MeshStandardMaterial({roughness:1}));
   floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
   const dish=new THREE.Group();dish.visible=false;scene.add(dish);
@@ -56,7 +58,7 @@ try{
   const orbit=new OrbitControls(cam,renderer.domElement);
   Object.assign(orbit,{enableDamping:true,dampingFactor:.08,enablePan:false,minDistance:3.4,maxDistance:15,minPolarAngle:.35,maxPolarAngle:1.54});
   orbit.target.set(0,1.18,0);
-  function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;const d=w/h<.8?11.5:8.2;cam.position.sub(orbit.target).setLength(d).add(orbit.target);cam.updateProjectionMatrix();pet.motion.radius=Math.min(1.6,Math.max(.6,1.7*w/h));}
+  function size(){ const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;const d=w/h<.8?11.5:8.2;cam.position.sub(orbit.target).setLength(d).add(orbit.target);cam.updateProjectionMatrix();pet.motion.radius=Math.min(1.6,Math.max(.6,1.7*w/h));}
   cam.position.set(2.2,2.3,7.4);size();addEventListener('resize',size);
   // A ray in the pet's own space, so PawPose can tell what was touched.
   const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
@@ -66,8 +68,8 @@ try{
     const k=Math.max(0,-(o.dot(d))-1.1),f=o.clone().addScaledVector(d,k);pet.pose.finger=new PawVec(f.x,f.y,f.z);
     return pet.pose.touch(new PawVec(o.x,o.y,o.z),new PawVec(d.x,d.y,d.z));
   }
-  let sleep=false,roam=false,touching=false,moved=0,spot=0,last=0;
-  const words={1:'Meo, thích quá!',2:'Nhột quá!',3:'Hắt xì!',4:'Tai mình đó nha!',5:'Tai mình đó nha!',6:'Đừng nghịch đuôi mình!',7:'Êm quá!',8:'Bắt tay nào!',9:'Bắt tay nào!'};
+  let sleep=false,roam=false,fancy=false,touching=false,moved=0,spot=0,last=0;
+  const words={get 1(){return ['Meo, thích quá!','Gâu gâu, vuốt nữa đi!','Êm quá, cảm ơn bạn!'][pet.kind];},2:'Nhột quá!',3:'Hắt xì!',4:'Tai mình đó nha!',5:'Tai mình đó nha!',6:'Đừng nghịch đuôi mình!',7:'Êm quá!',8:'Bắt tay nào!',9:'Bắt tay nào!'};
   const act={1:1,2:7,3:8,4:1,5:1,6:9,7:1,8:10,9:10};
   function answer(s){if(sleep)return;if(s>7)pet.pose.palm=s===8?-1:1;if(s===4||s===5)pet.pose.poke(s-4);pet.motion.trigger(act[s]);say(words[s]);}
   const c=renderer.domElement;
@@ -76,11 +78,19 @@ try{
     if(touching&&moved>14&&!sleep){const want=spot===2?7:1;if(pet.motion.action!==want){pet.motion.trigger(want);say(words[want===7?2:1]);}else pet.motion.hold(want===7?1.6:1.1);}});
   addEventListener('pointerup',e=>{if(touching&&moved<=14)answer(spot);else if(e.target===c&&!touching&&moved<6&&!sleep){const h=ray.intersectObject(floor)[0];if(h&&h.point.length()<4){pet.motion.trigger(4,h.point.x/pet.motion.radius,h.point.z);say('Mình tới đây!');}}touching=false;orbit.enabled=true;last=performance.now();});
   addEventListener('pointercancel',()=>{touching=false;orbit.enabled=true;});
-  const lines={7:'Nhột quá!',10:'Bắt tay nào!',5:'Nhảy cao nào!',6:'Xoay một vòng nào!',3:'Măm măm, ngon quá!'};
+  const lines={7:'Nhột quá!',10:'Bắt tay nào!',5:'Nhảy cao nào!',get 6(){return ['Xoay một vòng nào!','Vẫy chân chào bạn!','Bật nhảy hai lần!'][pet.kind];},3:'Măm măm, ngon quá!'};
   document.querySelectorAll('[data-do]').forEach(b=>b.addEventListener('click',()=>{if(sleep)nap(false);const n=+b.dataset.do;pet.motion.trigger(n);say(lines[n]);}));
   function nap(v){sleep=v;$('sleep').setAttribute('aria-pressed',v);$('sleep').textContent=v?'Đánh thức':'Ngủ';say(v?'Đang ngủ ngon':'Mình dậy rồi!');}
   $('sleep').addEventListener('click',()=>nap(!sleep));
   $('roam').addEventListener('click',()=>{roam=!roam;$('roam').setAttribute('aria-pressed',roam);if(roam&&sleep)nap(false);});
+  $('dress').addEventListener('click',()=>{fancy=!fancy;$('dress').setAttribute('aria-pressed',fancy);pet.dress(fancy,fancy);});
+  async function choose(k){
+    $('name').textContent=names[k];for(let i=0;i<3;i++)$('p'+i).setAttribute('aria-pressed',i===k);
+    if(!pets[k]){say('Bé đang chạy tới');pets[k]=await load(k);}
+    if($('p'+k).getAttribute('aria-pressed')!=='true')return;
+    scene.remove(pet.root);pet=pets[k];scene.add(pet.root);pet.dress(fancy,fancy);window.pet=pet;size();say('Chào bạn, mình là '+names[k]+'!');
+  }
+  for(let i=0;i<3;i++)$('p'+i).addEventListener('click',()=>choose(i).catch(()=>say('Chưa tải được bé này, bạn bấm lại nhé.')));
   let before=performance.now();
   function tick(now){
     const dt=Math.min(.05,(now-before)/1000);before=now;
@@ -92,5 +102,5 @@ try{
   }
   window.pet=pet;window.cam=cam;window.show=tick;
   $('wait').remove();renderer.setAnimationLoop(tick);
-}catch(e){$('wait').textContent='Chưa tải được Mướp. Bạn thử mở lại trang nhé.';console.error(e);}
+}catch(e){$('wait').textContent='Chưa tải được các bé. Bạn thử mở lại trang nhé.';console.error(e);}
 </script></body></html>

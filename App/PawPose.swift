@@ -290,7 +290,7 @@ final class PawPose {
         if t>self.blinkAt+0.20 {self.blinkAt=t+(self.random()<0.18 ? 0.10:1.4+3.4*self.random())}
         let b=(t-self.blinkAt)/0.19
         let blink=b>0 && b<1 && !still ? sin(Double.pi*b):0
-        let smile=max(nuzzle*pawSmooth((p.age-0.10)/0.2),max(over*0.95,max(self.eat*0.5,drum*0.55*(k==1 ? 1:0.4))))
+        let smile=max(nuzzle*pawSmooth((p.age-0.10)/0.2),max(over*0.95,max(self.eat*0.2,drum*0.55*(k==1 ? 1:0.4))))
         let squeeze=max(lie,max(self.boop*(1-shake)*0.95,sneeze))
         let shut=max(squeeze,blink)
         let upper=1.36*shut*(1-smile)+0.96*smile+0.10*self.eat+0.12*(1-pawClamp(self.run*2+hold+self.wave,0,1))*(1-shut)
