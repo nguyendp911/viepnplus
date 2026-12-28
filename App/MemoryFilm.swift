@@ -13,7 +13,14 @@ struct MemoryFilm:View {
     @State private var selection=Set<UUID>()
     @State private var task:Task<Void,Never>?
     @State private var progress=0.0
+    @State private var sound=FilmSound.music
+    @State private var voices=[FilmVoice]()
     private let files=AlbumFiles()
+    private var pace:Int {
+        var length:Double?
+        if case .voice(let url)=sound {length=voices.first{$0.url==url}?.seconds}
+        return FilmMusic.pace(scenes:chosen.count,voice:length)
+    }
     private var matches:[TreePhoto] {
         let d=Day(date)
         return items.filter{item in
@@ -28,14 +35,19 @@ struct MemoryFilm:View {
     }
     private var chosen:[TreePhoto] {Array(matches.filter{!selection.contains($0.id)}.prefix(36))}
     private func run(){
-        let list=chosen
+        let list=chosen,seconds=pace,tune=sound
         busy=true;progress=0;message=""
         if let old=movie {try? FileManager.default.removeItem(at:old)}
         movie=nil
         task=Task {
             defer{busy=false}
             do {
-                let url=try await MovieWriter().make(list,files:files,title:heading){n in progress=n}
+                var url=try await MovieWriter().make(list,files:files,title:heading,seconds:seconds){n in progress=tune == .none ? n:n*0.92}
+                if tune != .none {
+                    let silent=url
+                    defer{try? FileManager.default.removeItem(at:silent)}
+                    url=try await Task.detached(priority:.userInitiated){try await FilmMixer.add(tune,to:silent)}.value
+                }
                 if Task.isCancelled {try? FileManager.default.removeItem(at:url);return}
                 movie=url
                 message="Phim đã sẵn sàng. Hãy lưu hoặc chia sẻ trước khi rời trang."
@@ -80,7 +92,7 @@ struct MemoryFilm:View {
                 ToolHero("WorldCinema","Phim kỷ niệm","Ghép ảnh và video trong Album thành phim dọc."){
                     HStack(spacing:9) {
                         FigureTile(value:"\(scenes.count)/36",caption:"Cảnh",icon:"film.fill")
-                        FigureTile(value:String(format:"%d:%02d",scenes.count*2/60,scenes.count*2%60),caption:"Thời lượng",icon:"clock.fill")
+                        FigureTile(value:String(format:"%d:%02d",scenes.count*pace/60,scenes.count*pace%60),caption:"Thời lượng",icon:"clock.fill")
                     }
                 }
                 if let url=movie {
@@ -97,8 +109,14 @@ struct MemoryFilm:View {
                         Text("Tháng").tag(0);Text("Năm").tag(1);Text("Sinh nhật").tag(2);Text("Yêu thích").tag(3)
                     }.pickerStyle(.segmented)
                     if interval != 3 {DatePicker("Mốc",selection:$date,displayedComponents:.date)}
+                    Picker("Âm thanh",selection:$sound) {
+                        Text("Nhạc đàn tranh").tag(FilmSound.music)
+                        ForEach(voices){Text($0.name+String(format:" · %d:%02d",Int($0.seconds)/60,Int($0.seconds)%60)).tag(FilmSound.voice($0.url))}
+                        Text("Không có tiếng").tag(FilmSound.none)
+                    }
+                    if voices.isEmpty {Text("Ghi lời kể trong Gia phả kể chuyện để lồng giọng người thân vào phim.").font(.footnote).foregroundStyle(.secondary)}
                     if !busy {Button("Dựng phim",action:run).buttonStyle(SolidAction()).disabled(scenes.isEmpty)}
-                    Text("Mỗi cảnh dài 2 giây, tối đa 36 cảnh. Video 720p, không có âm thanh.").font(.footnote).foregroundStyle(.secondary)
+                    Text("Mỗi cảnh dài \(pace) giây, tối đa 36 cảnh. Video 720p."+(pace>2 ? " Cảnh được kéo dài để vừa lời kể.":"")).font(.footnote).foregroundStyle(.secondary)
                 }.disabled(busy).tile()
                 if busy {
                     VStack(spacing:11) {
@@ -126,6 +144,7 @@ struct MemoryFilm:View {
                 }
             }.padding(16)
         }.paper().navigationTitle("Phim kỷ niệm").navigationBarTitleDisplayMode(.inline)
+        .task{voices=await FilmVoice.all()}
         .task{do{items=try await files.list().0.sorted{$0.stamp<$1.stamp}}catch{message=error.localizedDescription}}
         .onDisappear{task?.cancel()}
     }
@@ -134,7 +153,7 @@ struct MemoryFilm:View {
 actor MovieWriter {
     private let size=CGSize(width:720,height:1280)
     private let fps:Int32=15
-    func make(_ list:[TreePhoto],files:AlbumFiles,title:String,report:@escaping @MainActor (Double)->Void) async throws->URL {
+    func make(_ list:[TreePhoto],files:AlbumFiles,title:String,seconds:Int=2,report:@escaping @MainActor (Double)->Void) async throws->URL {
         guard !list.isEmpty else{throw CocoaError(.fileReadUnknown)}
         let url=FileManager.default.temporaryDirectory.appendingPathComponent("ViePN-"+UUID().uuidString+".mp4")
         let writer=try AVAssetWriter(outputURL:url,fileType:.mp4)
@@ -166,7 +185,8 @@ actor MovieWriter {
                 frames.requestedTimeToleranceAfter=CMTime(value:1,timescale:30)
                 generator=frames
             }
-            for frame in 0..<Int(fps)*2 {
+            let length=Int(fps)*seconds
+            for frame in 0..<length {
                 try Task.checkCancellation()
                 var photo=cover
                 if let generator=generator {
@@ -180,7 +200,7 @@ actor MovieWriter {
                     guard writer.status == .writing,Date()<stop else{throw writer.error ?? CocoaError(.fileWriteUnknown)}
                     try await Task.sleep(for:.milliseconds(12))
                 }
-                let fade=min(1,Double(min(frame+1,30-frame))/4.0)
+                let fade=min(1,Double(min(frame+1,length-frame))/4.0)
                 let success=autoreleasepool {
                     render(photo,item,title,i,fade,adaptor,CMTime(value:number,timescale:fps))
                 }

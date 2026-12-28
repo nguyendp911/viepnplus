@@ -76,6 +76,21 @@ struct FuturePost:View {
             try await center.add(UNNotificationRequest(identifier:"letter-"+entry.id.uuidString,content:note,trigger:UNCalendarNotificationTrigger(dateMatching:parts,repeats:false)))
         }catch{status+=" Chưa đặt được thông báo."}
     }
+    /// After a restore the letters are back but iOS has no alert for them.
+    static func remindAll() async {
+        let center=UNUserNotificationCenter.current()
+        let files=(try? FileManager.default.contentsOfDirectory(at:SealedNote.folder,includingPropertiesForKeys:nil)) ?? []
+        let coming=files.filter{$0.pathExtension=="json"}.compactMap{try? JSONDecoder().decode(SealedNote.self,from:Data(contentsOf:$0))}.filter{$0.release>Date()}.sorted{$0.release<$1.release}
+        guard !coming.isEmpty,(try? await center.requestAuthorization(options:[.sound,.alert]))==true else{return}
+        let known=Set(await center.pendingNotificationRequests().map(\.identifier))
+        for entry in coming.prefix(20) where !known.contains("letter-"+entry.id.uuidString) {
+            let note=UNMutableNotificationContent()
+            note.title="Thư tương lai";note.body="Đã đến ngày mở một bức thư.";note.sound = .default
+            var parts=vn.dateComponents([.year,.month,.day,.hour,.minute],from:entry.release)
+            parts.timeZone=zone
+            try? await center.add(UNNotificationRequest(identifier:"letter-"+entry.id.uuidString,content:note,trigger:UNCalendarNotificationTrigger(dateMatching:parts,repeats:false)))
+        }
+    }
     private func wait(_ item:SealedNote,_ now:Date)->String {
         if item.release<=now {return "Đã đến ngày · Chạm để mở"}
         let days=Day(item.release).id-Day(now).id

@@ -169,21 +169,19 @@ struct CalendarWallet:View {
     @State private var income=false
     @State private var repeatMonth=false
     @State private var edit:Reminder?
+    @State private var group=0
+    @State private var setting=false
+    @State private var limitText=""
+    @AppStorage("wallet.budget") private var budget=0
     private var value:Int {Int(amount.filter(\.isNumber)) ?? 0}
     private func vnd(_ n:Int)->String {n.formatted(.number.locale(Locale(identifier:"vi_VN")))+" đ"}
-    private var rows:[Reminder] {
-        let first=Day(date).first
-        return book.events.filter{$0.money != nil && ($0.next(first) ?? Int.max)<first+Day(date).count}
-            .sorted{($0.next(first) ?? 0)<($1.next(first) ?? 0)}
-    }
     private static let incomeTone=Color(red:0.10,green:0.56,blue:0.42)
     private static let spendTone=Color(red:0.84,green:0.30,blue:0.17)
     private func turn(_ n:Int){date=Day(date).safe.shift(n).date}
-    private func when(_ r:Reminder)->Day {Day(r.next(Day(date).first) ?? r.start)}
-    private func chart(_ list:[Reminder])->some View {
+    private func chart(_ list:[WalletLine])->some View {
         Chart(list){r in
-            BarMark(x:.value("Ngày",when(r).d),y:.value("Số tiền",Double(r.money ?? 0)/1_000_000),width:9)
-                .foregroundStyle((r.money ?? 0)>0 ? Self.incomeTone:Self.spendTone).cornerRadius(3)
+            BarMark(x:.value("Ngày",Day(r.day).d),y:.value("Số tiền",Double(r.amount)/1_000_000),width:8)
+                .foregroundStyle(r.amount>0 ? Self.incomeTone:Self.spendTone).cornerRadius(3)
             RuleMark(y:.value("Mốc",0)).foregroundStyle(.secondary.opacity(0.45)).lineStyle(StrokeStyle(lineWidth:0.7))
         }
         .chartXScale(domain:0...Day(date).count+1)
@@ -192,10 +190,77 @@ struct CalendarWallet:View {
         .frame(height:170).padding(.vertical,6)
         .accessibilityLabel("Biểu đồ thu chi theo ngày trong tháng")
     }
+    private static let groupTones:[Color]=[Color(red:0.52,green:0.56,blue:0.58),Color(red:0.79,green:0.32,blue:0.20),Color(red:0.88,green:0.62,blue:0.12),Color(red:0.24,green:0.60,blue:0.36),
+        Color(red:0.20,green:0.50,blue:0.72),Color(red:0.42,green:0.38,blue:0.74),Color(red:0.80,green:0.30,blue:0.46),Color(red:0.62,green:0.36,blue:0.60),Color(red:0.10,green:0.55,blue:0.55)]
+    private func money(_ text:Binding<String>)->some View {
+        HStack {
+            TextField("Số tiền",text:text).keyboardType(.numberPad).font(.title3.bold()).monospacedDigit()
+                .onChange(of:text.wrappedValue){_,typed in
+                    let digits=String(typed.filter(\.isNumber).prefix(13))
+                    let tidy=Int(digits).map{$0.formatted(.number.locale(Locale(identifier:"vi_VN")))} ?? ""
+                    if tidy != typed {text.wrappedValue=tidy}
+                }
+            Text("đ").font(.title3).foregroundStyle(.secondary)
+        }
+    }
+    @ViewBuilder private func limits(_ spent:Int,_ before:Int)->some View {
+        Section {
+            if budget>0 {
+                let share=Double(spent)/Double(budget),over=spent>budget
+                VStack(alignment:.leading,spacing:8) {
+                    HStack {
+                        Text(over ? "Vượt "+vnd(spent-budget):"Còn "+vnd(budget-spent)).font(.headline).foregroundStyle(over ? Self.spendTone:Color.primary)
+                        Spacer()
+                        Text("\(Int((share*100).rounded()))%").font(.headline.monospacedDigit()).foregroundStyle(over ? Self.spendTone:jadeText)
+                    }
+                    ProgressView(value:min(1,share)).tint(over ? Self.spendTone:share>0.8 ? Color.orange:Self.incomeTone)
+                    Text("Đã ghi "+vnd(spent)+" trên hạn mức "+vnd(budget)).font(.footnote).foregroundStyle(.secondary)
+                }.padding(.vertical,4)
+            }
+            if before>0 {
+                let change=Int((Double(spent-before)/Double(before)*100).rounded())
+                Label(change==0 ? "Chi bằng tháng trước":change>0 ? "Chi nhiều hơn tháng trước \(change)%":"Chi ít hơn tháng trước \(-change)%",
+                      systemImage:change>0 ? "arrow.up.right":change<0 ? "arrow.down.right":"equal")
+                    .foregroundStyle(change>0 ? Self.spendTone:Self.incomeTone)
+                Text("Tháng trước chi "+vnd(before)).font(.footnote).foregroundStyle(.secondary)
+            }
+            Button(budget>0 ? "Đổi hạn mức":"Đặt hạn mức chi",systemImage:"gauge.with.dots.needle.67percent"){
+                limitText=budget>0 ? budget.formatted(.number.locale(Locale(identifier:"vi_VN"))):"";setting=true
+            }.buttonStyle(SoftAction(wide:true))
+        } header:{PartTitle("Hạn mức tháng")}
+    }
+    @ViewBuilder private func groups(_ list:[(group:Int,total:Int)],_ spent:Int)->some View {
+        if !list.isEmpty {
+            Section {
+                ForEach(list,id:\.group){row in
+                    HStack(spacing:12) {
+                        Image(systemName:Wallet.icons[row.group]).font(.subheadline).foregroundStyle(.white).frame(width:34,height:34).background(Self.groupTones[row.group],in:RoundedRectangle(cornerRadius:10))
+                        VStack(alignment:.leading,spacing:6) {
+                            HStack {
+                                Text(Wallet.groups[row.group]).font(.subheadline.weight(.semibold))
+                                Spacer()
+                                Text(vnd(row.total)).font(.subheadline).monospacedDigit()
+                            }
+                            ProgressView(value:Double(row.total),total:Double(max(1,spent))).tint(Self.groupTones[row.group])
+                        }
+                    }.padding(.vertical,2).accessibilityElement(children:.combine)
+                }
+            } header:{PartTitle("Chi theo nhóm")}
+        }
+    }
+    private var limitSheet:some View {
+        NavigationStack {
+            Form {
+                Section {money($limitText)} footer:{Text("Dùng chung cho mọi tháng. Để trống nếu không muốn đặt hạn mức.")}
+                Button("Lưu hạn mức"){budget=Int(limitText.filter(\.isNumber)) ?? 0;setting=false}.buttonStyle(SolidAction()).bareRow()
+            }.paper().navigationTitle("Hạn mức chi mỗi tháng").navigationBarTitleDisplayMode(.inline)
+            .toolbar{ToolbarItem(placement:.cancellationAction){Button("Hủy"){setting=false}}}
+        }.presentationDetents([.medium])
+    }
     var body:some View {
-        let list=rows
-        let received=list.compactMap(\.money).filter{$0>0}.reduce(0,+)
-        let paid=list.compactMap(\.money).filter{$0<0}.reduce(0,+)
+        let list=Wallet.month(book.events,of:Day(date))
+        let received=Wallet.earned(list),paid = -Wallet.spent(list)
+        let before=Wallet.spent(Wallet.month(book.events,of:Day(date).safe.shift(-1)))
         Form {
             ToolHero("Gift","Tháng \(Day(date).m) · "+String(Day(date).y),"Dự kiến theo các khoản đã ghi."){
                 VStack(alignment:.leading,spacing:12) {
@@ -216,15 +281,17 @@ struct CalendarWallet:View {
                     }
                 }
             }.bareRow()
+            limits(-paid,before)
+            groups(Wallet.byGroup(list),-paid)
             Section {
                 if list.isEmpty {EmptyHint(art:"Contract",title:"Chưa có khoản nào",note:"Ghi tiền nhà, tiền điện hoặc lương để xem cả tháng ở đây.")}
                 else {
                     chart(list)
                     ForEach(list){r in
-                        let n=r.money ?? 0
-                        Button {edit=r} label:{
+                        let n=r.amount
+                        Button {edit=r.item} label:{
                             HStack(spacing:8) {
-                                DateLine(day:when(r),title:r.title,detail:r.mode==3 ? "Hằng tháng":weekdays[when(r).week])
+                                DateLine(day:Day(r.day),title:r.item.title,detail:(n<0 ? Wallet.groups[min(Wallet.groups.count-1,max(0,r.item.spend ?? 0))]+" · ":"")+(r.item.mode>0 ? Reminder.modes[r.item.mode]:weekdays[Day(r.day).week]))
                                 Text((n>0 ? "+":"")+vnd(n)).font(.subheadline.bold()).monospacedDigit().foregroundStyle(n>0 ? Self.incomeTone:Self.spendTone).lineLimit(1).minimumScaleFactor(0.7)
                             }
                         }.buttonStyle(.plain)
@@ -234,24 +301,20 @@ struct CalendarWallet:View {
             Section {
                 Picker("Loại",selection:$income){Text("Chi").tag(false);Text("Thu").tag(true)}.pickerStyle(.segmented)
                 TextField("Tên khoản",text:$name)
-                HStack {
-                    TextField("Số tiền",text:$amount).keyboardType(.numberPad).font(.title3.bold()).monospacedDigit()
-                        .onChange(of:amount){_,typed in
-                            let digits=String(typed.filter(\.isNumber).prefix(13))
-                            let tidy=Int(digits).map{$0.formatted(.number.locale(Locale(identifier:"vi_VN")))} ?? ""
-                            if tidy != typed {amount=tidy}
-                        }
-                    Text("đ").font(.title3).foregroundStyle(.secondary)
+                money($amount)
+                if !income {
+                    Picker("Nhóm",selection:$group){ForEach(Wallet.groups.indices,id:\.self){Label(Wallet.groups[$0],systemImage:Wallet.icons[$0]).tag($0)}}
                 }
                 DatePicker("Ngày",selection:$date,displayedComponents:.date)
                 Toggle("Lặp hằng tháng",isOn:$repeatMonth)
                 Button("Ghi lịch và nhắc lúc 8 giờ"){
                     var r=Reminder(start:Day(date).safe.id,title:name,mode:repeatMonth ? 3:0,category:7)
                     r.money=income ? value:-value
+                    if !income {r.spend=group}
                     if book.save(book.events+[r]) {name="";amount=""}
                 }.buttonStyle(SolidAction()).disabled(name.isEmpty || !(1...1_000_000_000_000).contains(value)).bareRow()
             } header:{PartTitle("Thêm khoản thu chi")}
-        }.paper().navigationTitle("Thu chi theo lịch").sheet(item:$edit){Editor(item:$0)}
+        }.paper().navigationTitle("Thu chi theo lịch").sheet(item:$edit){Editor(item:$0)}.sheet(isPresented:$setting){limitSheet}
     }
 }
 

@@ -42,9 +42,10 @@ struct Atmosphere:View {
     let weather:Int?
     let play:Bool
     @StateObject private var tilt = TiltModel()
+    @ObservedObject private var power=PowerSense.shared
     @AppStorage("tiltScene") private var useTilt = false
     var body:some View {
-        TimelineView(.animation(minimumInterval:1.0/20,paused:!play)){tick in
+        TimelineView(.animation(minimumInterval:1/Double(power.rate(20)),paused:!play)){tick in
             Canvas { ctx,size in
                 let t = play ? tick.date.timeIntervalSinceReferenceDate : 4
                 let w = Double(size.width),h = Double(size.height)

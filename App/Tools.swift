@@ -98,9 +98,6 @@ struct Detail:View {
 struct Tools:View {
     /// Opens a single tool instead of the whole menu.
     var only:Int?
-    @AppStorage("city") var city = 0
-    @State var weather = "Chạm để tải"
-
     @EnvironmentObject var b:Book
     @State var year = Day.today.ly
     @State var month = 1
@@ -163,29 +160,6 @@ struct Tools:View {
         }.paper().navigationTitle("Đổi ngày âm")
     }
     var saved:[Int] { favorites.split(separator:",").compactMap{Int($0)} }
-    var weatherView:some View {
-        Form {
-            let part=weather.components(separatedBy:" · ")
-            let ready=weather.contains("°")
-            ToolHero("Weather",ready ? part[0]:cities[city],ready ? cities[city]+" · "+part.dropFirst().joined(separator:" · "):weather=="Chạm để tải" ? "Bấm nút bên dưới để xem thời tiết lúc này.":weather).bareRow()
-            Section {
-                Picker("Thành phố",selection:$city) { ForEach(0..<3,id:\.self){Text(cities[$0]).tag($0)} }.pickerStyle(.segmented).onChange(of:city){ _,_ in weather = "Chạm để tải" }
-                Button {
-                    let current = city
-                    weather = "Đang cập nhật…"
-                    Task {
-                        let info = await Forecast.summary(current)
-                        if current == city {weather = info ?? "Mất kết nối · Thử lại"}
-                    }
-                } label:{Label(ready ? "Cập nhật lại":"Xem thời tiết",systemImage:"arrow.clockwise")}
-                    .buttonStyle(SolidAction()).disabled(weather=="Đang cập nhật…").bareRow()
-            }
-            Section {
-                LabeledContent("Mặt trời mọc – lặn",value:Day.today.daylight([21.03,16.05,10.78][city],[105.85,108.2,106.7][city]))
-                LabeledContent("Tiết khí",value:Day.today.term)
-            } header:{PartTitle("Hôm nay")} footer:{Link("Nguồn dự báo · Open-Meteo",destination:URL(string:"https://open-meteo.com/")!)}
-        }.paper().navigationTitle("Thời tiết")
-    }
     var period:some View {
         Section {
             let last=Day(end),gap=abs(last.id-x.id)
@@ -264,7 +238,7 @@ struct Tools:View {
         case 3:fortune
         case 4:Holidays(year:x.y)
         case 5:RiteShelf(x:x)
-        case 6:weatherView
+        case 6:WeatherPage()
         case 7:List {
             ToolHero(zodiacArt[(born-4)%12],"Tuổi "+lunarYearName(born),"Mệnh "+elements[(born-4)%60/2]){
                 HStack(spacing:9) {
@@ -315,6 +289,7 @@ struct Tools:View {
                 NavigationLink {PetRoom()} label:{
                     ArtRow(art:"VieBuddy1",title:"Thú cưng",subtitle:"Dynamic Island · Màn hình khóa").tile()
                 }.buttonStyle(.plain)
+                NavigationLink {OfferingCalendar()} label:{ArtRow(art:"Ancestor",title:"Lịch cúng",subtitle:"Rằm, mùng một, ngày giỗ và đồ cần chuẩn bị").tile()}.buttonStyle(.plain)
                 PremiumDoor()
                 AtelierLink()
                 NavigationLink {WidgetGallery(day:x)} label:{
@@ -393,6 +368,7 @@ struct Settings:View {
             } header:{PartTitle("Diện mạo")}
             Section {
                 Toggle("Hiệu ứng chuyển động",isOn:$motion)
+                PowerToggle()
                 MotionControls()
             } header:{PartTitle("Chuyển động")}
             Section {
@@ -402,6 +378,7 @@ struct Settings:View {
                 NavigationLink {IslandPanel()} label:{ArtRow(art:"Watch",title:"Widget & trực tiếp",subtitle:"Đếm ngược và Dynamic Island")}
             } header:{PartTitle("Màn hình và widget")} footer:{Text("Nhấn giữ màn hình chính, chọn thêm tiện ích rồi tìm ViePN Plus. Nhấn giữ widget để chọn kiểu lịch. Bản có widget cần giữ tiện ích khi ký IPA.")}
             Section {
+                NavigationLink {FullBackup()} label:{ArtRow(art:"Backup",title:"Sao lưu toàn bộ",subtitle:"Ảnh, thư, giọng nói, lịch, gia phả và cài đặt")}
                 NavigationLink {DeviceSafety()} label:{ArtRow(art:"WorldLotus",title:"Bảo mật và iCloud",subtitle:"Khóa ứng dụng, đồng bộ lịch")}
                 NavigationLink{CalendarExchange()} label:{ArtRow(art:"Swap",title:"Đối chiếu lịch",subtitle:"Ghép lịch hai máy qua iCloud Drive")}
                 NavigationLink{PrivateVault()} label:{ArtRow(art:"Pouch",title:"Sao lưu Studio",subtitle:"Xuất và nhập các thiết kế")}

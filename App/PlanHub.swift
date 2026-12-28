@@ -127,7 +127,7 @@ struct LeaveFinder:View {
             ToolHero("Boat","Nghỉ dài, xin ít","Ghép cuối tuần và ngày lễ trong 12 tháng từ "+Day(max(start.id,Day.today.id)).label+".").bareRow()
             Section {
                 Stepper(value:$budget,in:0...5){LabeledContent("Xin nghỉ tối đa",value:"\(budget) ngày")}
-            } footer:{Text("Tính thứ Bảy, Chủ nhật và một số ngày lễ cố định. Chưa tính nghỉ bù hay lịch riêng của cơ quan.")}
+            } footer:{Text("Dành cho người nghỉ thứ Bảy và Chủ nhật. Đã tính ngày nghỉ lễ và nghỉ bù. Lịch riêng của cơ quan có thể khác.")}
             Section {
                 let options = LeavePlan.suggestions(Day(max(start.id,Day.today.id)),budget:budget)
                 if options.isEmpty {EmptyHint(art:"SolarDay",title:"Chưa có kỳ nghỉ từ 3 ngày",note:"Thử tăng số ngày xin nghỉ.")}
@@ -151,6 +151,13 @@ struct LeaveFinder:View {
             }
         }
     }
+    /// Holidays inside the break, each named once. Days in lieu are shown when the holiday itself falls on a weekend.
+    private func names(_ p:LeavePlan)->[String] {
+        let off=PublicHoliday.offs(Day(p.id).y).merging(PublicHoliday.offs(Day(p.end).y)){a,_ in a}
+        var list=[String]()
+        for id in p.id...p.end {if let name=off[id],!list.contains(name) {list.append(name)}}
+        return list
+    }
     private func holidayCard(_ p:LeavePlan)->some View {
         let count = (p.id...p.end).reduce(0){n,i in n+b.events.filter{$0.occurs(Day(i)) && !$0.done(Day(i))}.count}
         return VStack(alignment:.leading,spacing:11) {
@@ -160,6 +167,10 @@ struct LeaveFinder:View {
                 Chip(p.leave.isEmpty ? "Không cần xin":"Xin \(p.leave.count) ngày",tone:p.leave.isEmpty ? nil:vermilion)
             }
             Text(Day(p.id).label+" – "+Day(p.end).label).font(.subheadline).foregroundStyle(.secondary)
+            FlowRow {
+                ForEach(names(p),id:\.self){Chip($0)}
+                if !PublicHoliday.confirmed(Day(p.id).y) {Chip("Dự kiến",tone:.orange)}
+            }
             strip(p)
             if count>0 {Notice("\(count) lịch cần xem lại trong những ngày này.",warning:true)}
             Button("Nhắc chuẩn bị kỳ nghỉ") {

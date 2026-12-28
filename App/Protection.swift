@@ -101,6 +101,7 @@ struct DeviceSafety:View {
                 }.buttonStyle(SolidAction()).disabled(busy).bareRow()
                 if !status.isEmpty {Notice(status).bareRow().padding(.top,8)}
             } header:{PartTitle("Face ID và mật mã máy")} footer:{Text("Khóa cả album, lịch và gia phả. Khi bật sẽ ẩn tên thông báo và ngắt chia sẻ tên, ảnh của bộ widget cá nhân. Nếu cần, hãy gỡ các widget ảnh riêng đã cấu hình độc lập.")}
+            NavigationLink {FullBackup()} label:{ArtRow(art:"Backup",title:"Sao lưu toàn bộ",subtitle:"Một tệp gồm ảnh, thư, giọng nói, lịch và gia phả")}
             Section {
                 if sync {
                     Button("Đồng bộ ngay",systemImage:"arrow.triangle.2.circlepath"){Task{await book.cloudSync()}}.buttonStyle(SolidAction()).disabled(book.cloudBusy).bareRow()

@@ -1,5 +1,6 @@
 name: ViePNPlus
 options:
+  developmentLanguage: vi
   deploymentTarget:
     iOS: "17.0"
 settings:
@@ -36,6 +37,9 @@ targets:
         NSFaceIDUsageDescription: Mở khóa ViePN Plus để xem lịch, album và gia phả.
         NSMicrophoneUsageDescription: Thu lời kể gia đình hoặc đọc lệnh tạo lịch khi bạn nhấn ghi âm.
         NSSpeechRecognitionUsageDescription: Chuyển lời nói tiếng Việt thành văn bản để xem và sửa lịch.
+        NSLocationWhenInUseUsageDescription: Xem dự báo thời tiết tại nơi bạn đang ở khi bạn chọn vị trí của tôi.
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [vn.nguyendp911.viepnplus.nhac]
         NSMotionUsageDescription: Dùng độ nghiêng khi bạn bật hiệu ứng chiều sâu của phong cảnh.
         NSPhotoLibraryAddUsageDescription: Lưu hình nền lịch bạn vừa tạo vào thư viện Ảnh.
         NSCalendarsFullAccessUsageDescription: Xem và chỉnh sửa sự kiện trên lịch gia đình bạn chọn khi kết nối Lịch Apple.

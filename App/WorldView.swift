@@ -178,6 +178,7 @@ struct LivingWorld:View {
 }
 
 struct VillageScene:UIViewRepresentable {
+    @ObservedObject var power=PowerSense.shared
     let house:Bool
     let people:[AtelierPerson]
     let night:Bool
@@ -221,6 +222,7 @@ struct VillageScene:UIViewRepresentable {
     func updateUIView(_ v:SCNView,context:Context) {
         let c=context.coordinator
         c.model=self
+        v.preferredFramesPerSecond=power.rate(30)
         let tag="\(night)-\(wet)-\(festival)-\(score)-\(flowers)-\(pet)-"+(art ?? "")+people.map{$0.id.uuidString+String($0.face)}.joined()
         let rebuild=c.key != tag
         if rebuild {

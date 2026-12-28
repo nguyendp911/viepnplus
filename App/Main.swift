@@ -1,4 +1,5 @@
 import ActivityKit
+import BackgroundTasks
 import SwiftUI
 import PhotosUI
 import UserNotifications
@@ -18,6 +19,7 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
                 .environment(\.calendar,vn).tint(inks[inks.indices.contains(ink) ? ink:0])
                 .preferredColorScheme(style == 0 ? nil : (style == 1 ? .light : .dark))
         }
+        .backgroundTask(.appRefresh(Book.refreshTask)){await book.refreshQuietly()}
     }
 }
 @MainActor final class Book:ObservableObject {
@@ -33,9 +35,7 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
     private var readable=true
     var task:Task<Void,Never>?
     init() {
-        if FileManager.default.fileExists(atPath:path.path) {
-            do { events = try decode(Data(contentsOf:path)) } catch { readable=false; self.error = "Chưa đọc được lịch. Dữ liệu gốc vẫn được giữ. Hãy mở lại ứng dụng sau khi mở khóa máy." }
-        }
+        load()
     }
     func decode(_ data:Data) throws -> [Reminder] {
         let a = try JSONDecoder().decode([Reminder].self,from:data)
@@ -53,7 +53,28 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
             return true
         } catch { self.error = error.localizedDescription;return false }
     }
+    /// Before the first unlock after a restart the file cannot be read, so a background launch has to try again later.
+    private func load() {
+        guard FileManager.default.fileExists(atPath:path.path) else{return}
+        do {
+            events=try decode(Data(contentsOf:path))
+            if !readable {error="";readable=true}
+        } catch {readable=false;self.error="Chưa đọc được lịch. Dữ liệu gốc vẫn được giữ. Hãy mở lại ứng dụng sau khi mở khóa máy."}
+    }
+    static let refreshTask="vn.nguyendp911.viepnplus.nhac"
+    func askForRefresh() {
+        guard events.contains(where:{!$0.alerts.isEmpty}) else{return}
+        let request=BGAppRefreshTaskRequest(identifier:Self.refreshTask)
+        request.earliestBeginDate=Date().addingTimeInterval(12*3600)
+        try? BGTaskScheduler.shared.submit(request)
+    }
+    func refreshQuietly() async {
+        askForRefresh()
+        refresh()
+        await task?.value
+    }
     func refresh() {
+        if !readable {load()}
         guard readable else{return}
         AtelierSync.agenda(events)
         let previous=task
@@ -69,7 +90,8 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
                 }
                 guard !Task.isCancelled else { return }
                 let hide = UserDefaults.standard.bool(forKey:"hideReminderTitles")
-                var queue:[(Date,String,String,String)] = []
+                var queue=[(slot:AlertSlot,title:String,body:String)]()
+                let now=Date()
                 for item in events where !item.alerts.isEmpty || (item.leadMinutes ?? 0) > 0 || (item.leaveBefore ?? 0)>0 {
                     var n = Day.today.id
                     for _ in 0..<68 {
@@ -80,11 +102,11 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
                         if let t=item.leaveBefore,t>0 {leads.insert(t)}
                         for lead in leads {
                             let time = due.addingTimeInterval(-Double(lead*60))
-                            guard time > Date() else { continue }
+                            guard time>now else{continue}
                             let kind = item.category == 7 ? "Nhắc việc" : "Nhắc lịch"
                             let when = String(format:"%02d:%02d",item.hour,item.minute)+" · "+Day(day).label
                             let prefix = lead==item.leaveBefore ? "Đến giờ xuất phát" : lead == 0 ? "Đến giờ" : (lead < 1440 ? "Còn \(lead) phút" : "Còn \(lead/1440) ngày")
-                            queue.append((time,hide ? kind : item.title,prefix+" · "+when,item.id.uuidString))
+                            queue.append((AlertSlot(time:time,item:item.id,day:day,vital:item.badge<=2 && [4,6].contains(item.mode)),hide ? kind : item.title,prefix+" · "+when))
                         }
                         if item.mode==0 { break }
                         n = day+1
@@ -95,17 +117,28 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
                 guard !Task.isCancelled else{return}
                 let old=pending.map(\.identifier).filter{$0.hasPrefix("vp-")}
                 center.removePendingNotificationRequests(withIdentifiers:old)
-                for (i,pair) in queue.sorted(by:{$0.0<$1.0}).prefix(60).enumerated() {
-                    guard !Task.isCancelled else { return }
-                    let content = UNMutableNotificationContent()
-                    content.title = pair.1
-                    content.body = pair.2
-                    content.threadIdentifier = pair.3
+                // iOS keeps 64 alerts per app. Letters have their own, and one place is left for the reminder to come back.
+                let others=pending.count-old.count
+                let picked=AlertQueue.pick(queue.map(\.slot),limit:max(8,63-others))
+                func add(_ id:String,_ title:String,_ body:String,_ thread:String,_ time:Date) async throws {
+                    let content=UNMutableNotificationContent()
+                    content.title=title
+                    content.body=body
+                    content.threadIdentifier=thread
                     content.sound = .default
-                    var parts = vn.dateComponents([.year,.month,.day,.hour,.minute],from:pair.0)
-                    parts.timeZone = zone
-                    let trigger = UNCalendarNotificationTrigger(dateMatching:parts,repeats:false)
-                    try await center.add(UNNotificationRequest(identifier:"vp-\(i)",content:content,trigger:trigger))
+                    var parts=vn.dateComponents([.year,.month,.day,.hour,.minute],from:time)
+                    parts.timeZone=zone
+                    try await center.add(UNNotificationRequest(identifier:id,content:content,trigger:UNCalendarNotificationTrigger(dateMatching:parts,repeats:false)))
+                }
+                for (i,n) in picked.chosen.enumerated() {
+                    guard !Task.isCancelled else{return}
+                    let row=queue[n]
+                    try await add("vp-\(i)",row.title,row.body,row.slot.item.uuidString,row.slot.time)
+                }
+                if let missed=picked.missed {
+                    // Normally the background refresh moves this forward and it is never seen.
+                    let time=max(Date().addingTimeInterval(3600),missed.addingTimeInterval(-86_400))
+                    try await add("vp-more","Mở ViePN để nhắc tiếp","Các lịch phía sau đang chờ. Mở ứng dụng một lần để không bỏ sót.","vp-more",time)
                 }
             } catch { self.error = error.localizedDescription }
         }
@@ -209,6 +242,7 @@ struct Home:View {
         }
         .onChange(of:phase,initial:true) { _,p in
             if p == .active { roll(); b.refresh(); finishWalks() }
+            if p == .background {b.askForRefresh()}
         }
         .onReceive(Timer.publish(every:60,on:.main,in:.common).autoconnect()) { _ in roll();finishWalks() }
     }

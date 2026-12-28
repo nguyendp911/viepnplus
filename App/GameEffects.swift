@@ -22,10 +22,11 @@ struct EffectLayer:View {
     @AppStorage("motion") private var enabled=true
     @Environment(\.accessibilityReduceMotion) private var reduce
     @Environment(\.scenePhase) private var phase
+    @ObservedObject private var power=PowerSense.shared
     @State private var visible=false
     var body:some View {
         let moving=enabled && !reduce
-        TimelineView(.animation(minimumInterval:1.0/24.0,paused:!(moving && visible && phase == .active))){tick in
+        TimelineView(.animation(minimumInterval:1/Double(power.rate(24)),paused:!(moving && visible && phase == .active))){tick in
             Canvas {context,size in
                 let clock=tick.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy:3600)
                 draw(context,size,moving ? clock:1.7)

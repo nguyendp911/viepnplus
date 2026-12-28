@@ -14,6 +14,11 @@ struct PlanFields:View {
             if item.money != nil {
                 TextField("Số tiền có dấu",value:Binding(get:{item.money ?? 0},set:{item.money=$0}),format:.number).keyboardType(.numbersAndPunctuation)
                 Text("Số âm là khoản chi, số dương là khoản thu.").font(.caption)
+                if (item.money ?? 0)<0 {
+                    Picker("Nhóm chi tiêu",selection:Binding(get:{item.spend ?? 0},set:{item.spend=$0})) {
+                        ForEach(Wallet.groups.indices,id:\.self){Text(Wallet.groups[$0]).tag($0)}
+                    }
+                }
             }
             if let leave=item.leaveBefore {
                 Text("Xuất phát trước \(leave) phút")
