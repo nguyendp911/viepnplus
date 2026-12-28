@@ -2,24 +2,24 @@ import SwiftUI
 import WidgetKit
 import AppIntents
 
-private struct PlanEntry:TimelineEntry {
+private struct PlanMoment:TimelineEntry {
     let date:Date
     let board:PlanBoard?
 }
 private struct PlanProvider:TimelineProvider {
-    private var sample:PlanEntry {PlanEntry(date:Date(),board:PlanBoard.sample(Date()))}
-    func placeholder(in context:Context)->PlanEntry {sample}
-    func getSnapshot(in context:Context,completion:@escaping(PlanEntry)->Void) {
-        completion(context.isPreview ? sample:PlanEntry(date:Date(),board:PlanStore.read()))
+    private var sample:PlanMoment {PlanMoment(date:Date(),board:PlanBoard.sample(Date()))}
+    func placeholder(in context:Context)->PlanMoment {sample}
+    func getSnapshot(in context:Context,completion:@escaping(PlanMoment)->Void) {
+        completion(context.isPreview ? sample:PlanMoment(date:Date(),board:PlanStore.read()))
     }
-    func getTimeline(in context:Context,completion:@escaping(Timeline<PlanEntry>)->Void) {
+    func getTimeline(in context:Context,completion:@escaping(Timeline<PlanMoment>)->Void) {
         let now=Date(),board=PlanStore.read()
         let dates=board?.ticks(now) ?? [now,Day(Day(now).id+1).date]
-        completion(Timeline(entries:dates.map{PlanEntry(date:$0,board:board)},policy:.atEnd))
+        completion(Timeline(entries:dates.map{PlanMoment(date:$0,board:board)},policy:.atEnd))
     }
 }
 private struct PlanFace:View {
-    let entry:PlanEntry
+    let entry:PlanMoment
     @Environment(\.widgetFamily) private var family
     @Environment(\.widgetRenderingMode) private var rendering
     @Environment(\.showsWidgetContainerBackground) private var shows
