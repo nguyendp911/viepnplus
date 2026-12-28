@@ -38,10 +38,23 @@ export class FilmPet {
       g.setIndex(new THREE.BufferAttribute(new Uint16Array(buffer.slice(o+N*S,o+N*S+m.indices*2)),1));
       const s=new THREE.SkinnedMesh(g,mats[m.material]);s.bind(skeleton,new THREE.Matrix4());s.frustumCulled=false;s.castShadow=true;s.receiveShadow=m.name!=='eye';this.root.add(s);this.parts[m.name]=s;
     }
-    this.dress(false,false);
+    if(this.parts.bow)this.dress(false,false);
   }
   step(dt,sleep=false,still=false){
     const p=this.motion,r=this.pose;p.advance(dt,sleep,still,this.kind===2,this.kind===1);r.update(p,dt,sleep,still);this.apply();
+  }
+  toys(buffer){
+    const kit=new FilmPet(buffer,new THREE.Texture()),group=n=>{const g=new THREE.Group();for(const p of n){const m=kit.parts[p],s=new THREE.Mesh(m.geometry,m.material);s.castShadow=s.receiveShadow=true;g.add(s);}g.visible=false;return g;};
+    kit.parts.bowl.material.color.copy(this.parts.scarf.material.color);
+    this.dish=group(['bowl','food']);this.ball=group(['ball']);this.yard=new THREE.Group();this.yard.add(this.dish,this.ball);
+  }
+  play(){
+    const p=this.motion,smooth=v=>{v=Math.min(1,Math.max(0,v));return v*v*(3-2*v);};
+    this.dish.visible=p.action===3;this.dish.scale.setScalar(Math.max(.01,1.22*smooth(p.age/.22)*(1-smooth((p.age-1.86)/.14))));
+    this.dish.position.set(p.x,0,p.z+[1.50,1.74,1.40][this.kind]);
+    this.ball.visible=p.action===2;const l=this.pose.mouth();this.root.updateMatrixWorld();
+    const held=this.root.localToWorld(new THREE.Vector3(l.x,l.y,l.z));if(this.yard.parent)this.yard.parent.worldToLocal(held);
+    this.ball.position.set(p.ballX,p.ballY,p.z+.75).lerp(held,smooth((p.age-.62)/.18));this.ball.rotation.set(.4,0,Math.min(.8,p.age)*14);
   }
   dress(bow,crown){this.parts.bow.visible=bow;this.parts.crown.visible=this.parts.gems.visible=crown;}
   apply(){
@@ -49,6 +62,7 @@ export class FilmPet {
     r.joints.forEach((j,i)=>{const b=this.bones[i];b.position.set(j.at.x,j.at.y,j.at.z);b.quaternion.set(j.turn.x,j.turn.y,j.turn.z,j.turn.w);b.scale.set(j.size.x,j.size.y,j.size.z);});
     const u=Math.min(1,Math.max(0,(p.danceTime-.36)/.85)),twist=this.kind===0&&p.dancing?u*u*(3-2*u)*2*Math.PI:0;
     this.root.position.set(p.x,p.height,p.z);this.root.rotation.y=p.yaw+twist;this.root.scale.set(1+.5*r.squash,1-r.squash,1+.5*r.squash);
+    if(this.yard)this.play();
   }
 }
 export function stage(renderer,scene){

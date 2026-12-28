@@ -5,7 +5,7 @@ swiftc -O Shared/Day.swift Shared/DeskModel.swift Shared/AtelierModel.swift Shar
 /tmp/viepn-tests
 sips -z 1024 1024 Icon.png --out App/Assets.xcassets/AppIcon.appiconset/Icon.png
 swift Tests/Artwork.swift
-swiftc -O -parse-as-library App/PawMotion.swift App/CompanionRig.swift Tests/PetRender.swift -o /tmp/viepn-portraits
+swiftc -O -parse-as-library App/PawMotion.swift Tests/PetRender.swift -o /tmp/viepn-portraits
 /tmp/viepn-portraits
 python3 -m venv "$RUNNER_TEMP/paw-build"
 "$RUNNER_TEMP/paw-build/bin/python" -m pip install --disable-pip-version-check --quiet 'fonttools==4.61.1'
@@ -22,6 +22,9 @@ test -x Payload/ViePNPlus.app/PlugIns/LichViet.appex/LichViet
 test -s Payload/ViePNPlus.app/Viet.json
 test -s Payload/ViePNPlus.app/PlugIns/LichViet.appex/Viet.json
 test -s Payload/ViePNPlus.app/Assets.car
+for file in Cat.vpet Corgi.vpet Rabbit.vpet Props.vpet Cat.jpg Corgi.jpg Rabbit.jpg Studio.hdr; do
+  test -s "Payload/ViePNPlus.app/$file"
+done
 test -s Payload/ViePNPlus.app/PlugIns/LichViet.appex/Assets.car
 zip -qry ViePNPlus.ipa Payload
 zip -qry ViePNPlus-Core.ipa Payload -x 'Payload/ViePNPlus.app/PlugIns/*'

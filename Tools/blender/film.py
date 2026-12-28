@@ -1,6 +1,6 @@
 """The three companions, each sculpted as one smooth surface with real eye sockets and lids.
 
-    python3 Tools/blender/film.py OUT [0 1 2]      # cat, corgi, rabbit
+    python3 Tools/blender/film.py OUT [0 1 2 props]      # cat, corgi, rabbit, bowl + ball + studio light
 
 Clay is a signed distance field (smooth unions and cuts). Blender unwraps it and bakes the
 contact shadows, and the coat is painted per texel. The skeleton is the one PawPose drives."""
@@ -456,7 +456,7 @@ def details(R, tree):
     r = EYER
     for x, s in ((-1, "L"), (1, "R")):
         c = R[f"eye{s}"]; Y = rot("y", x * EYEYAW)
-        p, t = ball(96, 72)
+        p, t = ball(72, 54)
         q = p[:, [0, 2, 1]] * v(1, -1, 1)                      # pole faces forward, so the iris is made of clean rings
         q = np.stack([p[:, 0], p[:, 2], p[:, 1]], 1); t = t[:, ::-1]
         ang = np.degrees(np.arccos(np.clip(q[:, 2], -1, 1))); az = np.arctan2(q[:, 1], q[:, 0])
@@ -476,7 +476,7 @@ def details(R, tree):
             d = unit(v(dx, dy, .86)); f = d @ Y.T; upv = unit(v(0, 1, 0) - f * f[1])
             face.egg("head", c + f * r * 1.031, v(size * r * 1.05, size * r * 1.25, .003), v(1, 1, 1), 28, 12, np.stack([np.cross(upv, f), upv, f], 1))
         for bone, sign, open_ in ((f"lid{s}", 1, 56), (f"low{s}", -1, 54)):
-            P, T, K = [], [], []; N, M = 48, 24
+            P, T, K = [], [], []; N, M = 36, 16
             for a in range(M + 1):
                 for b in range(N + 1):
                     lat = math.radians(open_ + 126 * a / M); lon = math.radians(-90 + 180 * b / N)
@@ -583,7 +583,7 @@ def make(k, out):
     ob = add_mesh(name, p, t); me = ob.data; me.shade_smooth(); select(ob)
     m = ob.modifiers.new("relax", "SMOOTH"); m.factor, m.iterations = .5, 2
     bpy.ops.object.modifier_apply(modifier=m.name)
-    m = ob.modifiers.new("light", "DECIMATE"); m.ratio = min(1, 60000 / len(t))
+    m = ob.modifiers.new("light", "DECIMATE"); m.ratio = min(1, 44000 / len(t))
     bpy.ops.object.modifier_apply(modifier=m.name)
     bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.mesh.quads_convert_to_tris()
@@ -622,7 +622,7 @@ def make(k, out):
     ix = ndimage.distance_transform_edt(~on, return_distances=False, return_indices=True)
     img = img[ix[0], ix[1]]
     from PIL import Image
-    Image.fromarray((img * 255 + .5).astype(np.uint8)).save(os.path.join(out, name + ".jpg"), quality=92, subsampling=0)
+    Image.fromarray((img * 255 + .5).astype(np.uint8)).save(os.path.join(out, name + ".jpg"), quality=88, subsampling=0)
     key = np.concatenate([loops[:, None], np.round(uv * 65535).astype(int)], 1)
     uq, inv = np.unique(key, axis=0, return_inverse=True); src = uq[:, 0]; z = np.zeros(len(src))
     skin = dict(name="body", material="coat", p=p[src], n=n[src], c=np.ones((len(src), 3)), j=j[src], w=w[src], uv=uq[:, 1:] / 65535,
@@ -631,5 +631,77 @@ def make(k, out):
     old.write(K, [skin] + [q.data() for q in parts], os.path.join(out, name + ".vpet"))
 
 
+def lathe(part, bone, at, profile, colors, seg=72, turn=None):
+    """Turn a profile of (radius, height) into a surface; listed from the outside in."""
+    pr = np.array(profile, float); P, T, K = [], [], []; M = len(pr)
+    for i in range(seg + 1):
+        a = 2 * math.pi * i / seg
+        for (r, y), c in zip(pr, colors): P.append((r * math.sin(a), y, r * math.cos(a))); K.append(c)
+    for i in range(seg):
+        for j in range(M - 1):
+            q = i * M + j; T += [(q, q + M, q + 1), (q + 1, q + M, q + M + 1)]
+    P = np.array(P); P = P if turn is None else P @ turn.T
+    part.add(bone, P + at, T, np.array(K))
+
+
+def spline(pts, n=48):
+    from scipy.interpolate import PchipInterpolator
+    pts = np.array(pts, float); u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]; q = np.linspace(0, u[-1], n)
+    return np.stack([PchipInterpolator(u, pts[:, i])(q) for i in range(2)], 1)
+
+
+def props(out):
+    """The food bowl with its biscuits, and the ball. They stand on their own, no skeleton."""
+    r = np.random.default_rng(4); choose(0)
+    bowl, food, toy = Part("bowl", "scarf"), Part("food", "matte"), Part("ball", "gloss")
+    pr = spline([(0, .004), (.33, .004), (.372, .022), (.350, .080), (.318, .150), (.312, .182), (.296, .192), (.280, .180), (.262, .110), (.20, .070), (0, .064)], 60)
+    band = [v(1, .97, .90) if .060 < y < .098 and R > .33 else v(.96, .96, .96) if i < 40 else v(1, .95, .88) for i, (R, y) in enumerate(pr)]
+    lathe(bowl, "hips", v(0, 0, 0), pr, band)
+    for i in range(46):
+        a = i * 2.39996; d = .235 * math.sqrt((i + .5) / 46); up = .125 + .070 * (1 - (d / .235) ** 2) + r.uniform(-.008, .008)
+        T = rot("y", r.uniform(0, 6)) @ rot("x", r.uniform(-.7, .7)); c = rgb([0xB4703A, 0xC98645, 0x9C5A2C][i % 3])
+        at = v(d * math.cos(a), up, d * math.sin(a))
+        food.egg("hips", at, (.046, .026, .046), c, 18, 12, T)
+        food.egg("hips", at + v(0, .021, 0) @ T.T, (.014, .008, .014), c * .55, 8, 6, T)
+    p, t = ball(96, 64); az = np.arctan2(p[:, 0], p[:, 2]); wave = p[:, 1] - .42 * np.sin(2 * az) * np.sqrt(1 - p[:, 1] ** 2)
+    seam = np.exp(-(wave / .055) ** 2)
+    col = mix(mix(np.tile(rgb(0xF4B21E), (len(p), 1)), rgb(0xE4483A), step(-.02, .02, wave)), v(1, .97, .90), step(.35, .75, seam))
+    toy.add("hips", p * (.195 - .006 * seam)[:, None], t, col)
+    K = type("K", (), dict(k=0, rest={b: v(0, 0, 0) for b in BONES}, yaws=[0, 0, 0]))
+    old.write(K, [q.data() for q in (bowl, food, toy)], os.path.join(out, "Props.vpet"))
+
+
+def studio(path, w=256, h=128):
+    """The soft boxes around the pets, as a Radiance picture for image based lighting."""
+    lin = lambda c: np.array([((q / 255 + .055) / 1.055) ** 2.4 for q in ((c >> 16) & 255, (c >> 8) & 255, c & 255)])
+    S = 3; W, Hh = w * S, h * S
+    th = math.pi * (np.arange(Hh) + .5) / Hh; ph = 2 * math.pi * (np.arange(W) + .5) / W - math.pi
+    d = np.stack([np.sin(th)[:, None] * np.sin(ph), np.cos(th)[:, None] * np.ones(W), -np.sin(th)[:, None] * np.cos(ph)], -1)
+    # the middle of an equirectangular picture looks down -z
+    y = d[..., 1]
+    s = lambda a, b, x: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1))
+    c = np.array([.34, .24, .18]) + (np.array([.62, .60, .58]) - np.array([.34, .24, .18])) * s(-.6, .05, y)[..., None]
+    c = c + (np.array([.72, .80, .95]) - c) * s(0, .9, y)[..., None]
+    for at, bw, bh, power, tint in [((-7, 8, 8), 5.5, 6.5, 9, 0xfff0dc), ((9, 4, 5), 2.2, 6, 3.2, 0xdfeaff), ((5, 7, -9), 7, 4, 6, 0xffe2c4), ((-9, 3, -5), 3, 6, 3, 0xcfe0ff)]:
+        at = np.array(at, float); f = unit(np.array([0, 1, 0]) - at); sx = unit(np.cross([0, 1, 0], f)); sy = np.cross(f, sx)
+        k = d @ f; k = np.where(np.abs(k) > 1e-4, k, 1e-4)
+        hit = (at @ f) / k; q = d * hit[..., None] - at
+        inside = (hit > 0) & (np.abs(q @ sx) < bw / 2) & (np.abs(q @ sy) < bh / 2)
+        c = np.where(inside[..., None], lin(tint) * power, c)
+    c = c.reshape(h, S, w, S, 3).mean((1, 3))
+    m = c.max(-1); e = np.ceil(np.log2(m)).astype(int); px = np.zeros((h, w, 4), np.uint8)
+    px[..., :3] = np.clip(c / (2.0 ** e)[..., None] * 256, 0, 255); px[..., 3] = e + 128
+    with open(path, "wb") as f:
+        f.write(f"#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y {h} +X {w}\n".encode())
+        for row in px:                                          # new-style runs, all literal
+            f.write(bytes([2, 2, w >> 8, w & 255]))
+            for ch in range(4):
+                line = row[:, ch].tobytes()
+                for i in range(0, w, 128): f.write(bytes([len(line[i:i + 128])]) + line[i:i + 128])
+
+
 if __name__ == "__main__":
-    os.makedirs(sys.argv[1], exist_ok=True); [make(k, sys.argv[1]) for k in ([int(a) for a in sys.argv[2:]] or [0, 1, 2])]
+    out = sys.argv[1]; os.makedirs(out, exist_ok=True)
+    for a in sys.argv[2:] or ["0", "1", "2", "props"]:
+        if a == "props": props(out); studio(os.path.join(out, "Studio.hdr"))
+        else: make(int(a), out)

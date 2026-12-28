@@ -82,6 +82,8 @@ final class PawPose {
     var squash=0.0
     /// Which front paw to offer: -1 for the one on the left of the screen, 1 for the right.
     var palm=1.0
+    /// The trick chosen in the pet room: 1 tilts the head in greeting, 3 flaps the ears.
+    var trick=0
     private var watch=0.0
     private var sit=0.0,lie=0.0,eat=0.0,sniff=0.0,dance=0.0,love=0.0,belly=0.0,air=0.0,run=0.0,wave=0.0,boop=0.0,chase=0.0,crouch=0.0,give=0.0
     private let press=PawSpring(260,15),pitch=PawSpring(90,13),roll=PawSpring(80,12),lift=PawSpring(170,20)
@@ -153,6 +155,8 @@ final class PawPose {
         }
         return at
     }
+    /// Just in front of the lips, where a caught ball is carried.
+    func mouth()->PawVec {return self.spot(33,PawVec(0,-0.06,0.19))}
     private func strike(_ from:PawVec,_ way:PawVec,_ centre:PawVec,_ r:Double)->Double {
         let v=pawSub(from,centre)
         let b=pawDot(v,way),c=pawDot(v,v)-r*r
@@ -272,13 +276,13 @@ final class PawPose {
         let nuzzle=self.love*calm
         self.headYaw.toward(wantX*0.80*(1-busy)+0.24*self.sniff*sin(t*3.1)+shake*0.62*sin(t*31)+(act==9 ? 0.85*side:0)+0.35*lie,dt)
         self.headPitch.toward(wantY*0.75*(1-busy)-0.20*nuzzle-0.26*self.boop*(1-sneeze)+0.60*sneeze+0.05*self.run,dt)
-        self.headRoll.toward(0.20*nuzzle*sin(t*3.4)+0.17*self.wave*sin(t*2.6)-0.8*sway-0.10*pawClamp(yawRate,-5,5)*0.4+0.12*self.glanceX*calm*(1-busy)-0.18*hold*pawClamp(self.finger.x,-1,1)*0.6+0.30*shake*sin(t*31+1),dt)
+        self.headRoll.toward(0.20*nuzzle*sin(t*3.4)+0.17*self.wave*sin(t*2.6)+(self.trick==1 ? 0.30*max(self.wave,nuzzle)*side:0)-0.8*sway-0.10*pawClamp(yawRate,-5,5)*0.4+0.12*self.glanceX*calm*(1-busy)-0.18*hold*pawClamp(self.finger.x,-1,1)*0.6+0.30*shake*sin(t*31+1),dt)
         let chew=self.eat*calm*sin(t*12.5)
-        let nod=[0.46,0.42,0.44][k]*self.eat+0.05*chew+0.46*self.sniff+0.05*self.sniff*sin(t*10)*calm+[0.34,0.30,0.34][k]*lie
+        let nod=[0.46,0.42,0.62][k]*self.eat+0.05*chew+0.46*self.sniff+0.05*self.sniff*sin(t*10)*calm+[0.34,0.30,0.34][k]*lie
         // The neck undoes the trunk so the face stays level, then adds its own intention.
         let level=pawEuler(nod+self.headPitch.value+0.6*self.pitch.value-0.035*bob*sin(2*ph)*1.2,self.headYaw.value,self.headRoll.value+hipsRoll*0.35*(1-over)+side*(-0.85)*over+0.10*lie)
         let headTurn=level
-        let slide=PawVec(0,-0.25*self.eat-0.12*self.sniff-[0.18,0.15,0.16][k]*lie+0.6*breath+0.05*nuzzle-0.09*self.crouch-0.30*over*0,0.34*self.eat+0.16*self.sniff+[0.30,0.24,0.30][k]*lie+0.05*self.run-0.05*self.boop)
+        let slide=PawVec(0,-[0.36,0.36,0.17][k]*self.eat-0.12*self.sniff-[0.18,0.15,0.16][k]*lie+0.6*breath+0.05*nuzzle-0.09*self.crouch-0.30*over*0,0.34*self.eat+0.16*self.sniff+[0.30,0.24,0.30][k]*lie+0.05*self.run-0.05*self.boop)
         self.joints[2]=PawJoint(pawAdd(self.offset(2),pawSpin(pawBack(chestTurn),slide)),pawBoth(pawBack(chestTurn),headTurn),PawVec(1,1,1))
 
         // Eyes arrive before the head does.
@@ -304,7 +308,7 @@ final class PawPose {
         // Mouth.
         let pant=k==1 ? 0.45*max(self.run,max(self.sit*0.6,nuzzle))*(0.75+0.25*sin(t*15)):0
         let voice=(p.waving || act==1) && !still ? pawSmooth((0.55-abs(p.age-0.55))/0.25)*(p.waving ? 0:1)+(p.waving ? pawSmooth(sin(p.beatTime*5.4)):0):0
-        let open=max(self.eat*(0.45+0.45*sin(t*12.5)),max(pant,max(voice*0.70,max(drum*0.75,max(over*0.6,sneeze)))))
+        let open=max(self.eat*(0.45+0.45*sin(t*12.5)),max(act==2 && p.age>0.45 ? 0.85:0,max(pant,max(voice*0.70,max(drum*0.75,max(over*0.6,sneeze))))))
         self.jaw.toward(asleep ? 0:open,dt)
         let gape=pawClamp(self.jaw.value,0,1)
         self.joints[33]=PawJoint(pawAdd(self.offset(33),PawVec(0,0,-0.055*(1-pawSmooth(gape*4)))),PawTurn(0,0,0,1),PawVec(0.55+0.45*gape,max(0.02,gape),0.4+0.6*pawSmooth(gape*4)))
@@ -323,7 +327,7 @@ final class PawPose {
                 let j=side2*3+i
                 let share=k==2 ? 1.0:(i==0 ? 1.0:0.35)
                 let back = -0.30*self.run-0.26*nuzzle-0.42*self.boop-0.20*lie*droop-0.10*self.eat+0.12*hold+0.10*self.sniff-0.055*rise*self.air*(k==2 ? 1.5:1)
-                let part=0.10*nuzzle+0.30*lie*droop+0.20*self.boop+0.05*drum*sin(p.danceTime*22+s)
+                let part=0.10*nuzzle+0.30*lie*droop+0.20*self.boop+0.05*drum*sin(p.danceTime*22+s)+(self.trick==3 ? 0.22*calm*(1-lie)*sin(t*13):0)
                 self.earBack[j].toward((back*(1-0.22*tip)+(k==2 ? 0.05*sin(t*1.7+tip)*calm:0))*share,dt)
                 self.earSide[j].toward((part*(1-0.2*tip)+s*pawClamp(yawRate,-9,9)*0.018)*share,dt)
                 self.set(3+j,pawEuler(self.earBack[j].value,0,-s*self.earSide[j].value))
