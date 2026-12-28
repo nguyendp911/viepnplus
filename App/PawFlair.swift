@@ -37,7 +37,7 @@ final class PawFlair {
         item.isHidden=true
         return item
     }
-    init(kind:Int) {
+    init(kind:Int,print tint:UIColor?=nil) {
         self.kind=kind
         lure=Self.sprite(["sparkles","tennisball.fill","carrot.fill"][kind],[UIColor.systemYellow,UIColor.systemGreen,UIColor.systemOrange][kind],0.61)
         node.addChildNode(lure)
@@ -49,7 +49,7 @@ final class PawFlair {
                 return part
             }
         }
-        trail=set("pawprint.fill",.white,0.29,7)
+        trail=set("pawprint.fill",tint ?? .white,tint==nil ? 0.29:0.36,7)
         snores=set("z.square.fill",.systemTeal,0.36,3)
         love=set("heart.fill",.systemPink,0.43,5)
         snacks=set("sparkle",.white,0.27,5)

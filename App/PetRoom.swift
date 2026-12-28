@@ -201,6 +201,7 @@ struct PetRoom:View {
                 VStack(spacing:13) {
                     portrait(p)
                     actions(p,max(tick.date,pet.touched))
+                    AuraPanel(pet:p)
                     AtelierWardrobe()
                     EvolutionPanel(pet:p)
                     HStack {

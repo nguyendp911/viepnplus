@@ -14,7 +14,9 @@ struct BuddyStage:View {
     @State private var feedback=0
     @AppStorage("pet.trick") private var trick=0
     @AppStorage("atelier.costume") private var outfit=0
-    private var rank:Int {pet.points>=30 ? 3:pet.points>=15 ? 2:pet.points>=5 ? 1:0}
+    @AppStorage(AuraLook.key) private var aura=AuraLook.initial
+    @AppStorage(AuraLook.trialKey) private var trial=false
+    private var rank:Int {AuraLook.rank(pet.points)}
     private func respond(_ action:Int) {
         reaction=Date()
         mode=action
@@ -56,7 +58,7 @@ struct BuddyStage:View {
                     if hit {stroke()} else {run(point,size)}
                 }
                 .frame(maxWidth:.infinity,maxHeight:.infinity)
-                .id("\(outfit)-\(trick)-\(rank)")
+                .id("\(outfit)-\(trick)-\(rank)-\(aura)-\(trial)")
                 .simultaneousGesture(DragGesture(minimumDistance:14).onEnded{v in
                     if !pet.asleep && abs(v.translation.width)>abs(v.translation.height) {stroke()}
                 })

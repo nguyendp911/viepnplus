@@ -151,6 +151,7 @@ struct Home:View {
                 case "44":SeoulCalendar()
                 case "45":Treasury()
                 case "46":PetShowcase()
+                case "47":AuraShowcase()
                 case "29":OrbitProof()
                 case "30":AtelierHub()
                 case "31":AtelierGifts()

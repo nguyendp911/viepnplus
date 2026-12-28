@@ -17,9 +17,9 @@ import SceneKit
     var serial=0
     var current=0
     var touch:((Bool,CGPoint,CGSize)->Void)?
-    init(kind:Int,island:Bool=false) {
+    init(kind:Int,island:Bool=false,look:AuraLook?=nil) {
         self.island=island
-        rig=CompanionRig(kind:kind)
+        rig=CompanionRig(kind:kind,look:look)
         super.init()
     }
     func attach(_ view:SCNView) {
@@ -79,6 +79,7 @@ import SceneKit
 
 struct PetPlayground:UIViewRepresentable {
     let kind:Int
+    var look:AuraLook?=nil
     let sleep:Bool
     let active:Bool
     let still:Bool
@@ -86,7 +87,7 @@ struct PetPlayground:UIViewRepresentable {
     let command:Int
     let target:CGPoint
     let touch:(Bool,CGPoint,CGSize)->Void
-    func makeCoordinator()->PetAnimator {PetAnimator(kind:kind)}
+    func makeCoordinator()->PetAnimator {PetAnimator(kind:kind,look:look)}
     func makeUIView(context:Context)->SCNView {
         let d=context.coordinator
         let v=SCNView(frame:.zero)

@@ -55,6 +55,16 @@ sips -Z 1080 -s format jpeg -s formatOptions 85 Screens/PetMotion.png --out "$RU
 echo SHOT46
 base64 -i "$RUNNER_TEMP/steps.jpg" -b 240
 echo ENDSHOT
+SIMCTL_CHILD_PREVIEW_TAB=47 xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
+sleep 12
+for n in 0 1 2; do
+  xcrun simctl io "$UDID" screenshot "Screens/Aura$n.png"
+  sips -Z 1300 -s format jpeg -s formatOptions 82 "Screens/Aura$n.png" --out "$RUNNER_TEMP/aura.jpg" >/dev/null
+  echo "SHOT47$n"
+  base64 -i "$RUNNER_TEMP/aura.jpg" -b 240
+  echo ENDSHOT
+  sleep 1
+done
 
 for tab in 40 41 42 43 44 45 29 30 31 32 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7 8 9; do
   SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
