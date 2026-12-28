@@ -38,9 +38,12 @@ struct BackupStore {
     private static func json(_ list:[(String,URL)])->Int {list.filter{$0.0.hasSuffix(".json")}.count}
     static func current(events:Int)->Summary {
         let photos=files(.album),notes=files(.letters),clips=files(.voices),studio=files(.studio),tree=files(.family)
-        var s=Summary(events:events,photos:json(photos),letters:json(notes),voices:clips.count,family:!tree.isEmpty || !((try? KinStorage.load())?.people.isEmpty ?? true),settings:true)
+        var s=Summary(events:events,photos:json(photos),letters:json(notes),voices:clips.count,family:!tree.isEmpty,settings:true)
+        if !s.family,let old=try? KinStorage.load() {s.family = !old.people.isEmpty}
         s.designs=((try? PrivateArchive.works()) ?? []).count
-        s.bytes=(photos+notes+clips+studio+tree+files(.events)).map{size($0.1)}.reduce(0,+)
+        for group in [photos,notes,clips,studio,tree,files(.events)] {
+            for (_,url) in group {s.bytes+=size(url)}
+        }
         return s
     }
     private static func plist(_ db:UserDefaults,_ names:[String])throws->Data {
@@ -58,7 +61,8 @@ struct BackupStore {
         try? fm.removeItem(at:folder)
         try fm.createDirectory(at:folder,withIntermediateDirectories:true)
         let list=BackupPack.Part.allCases.flatMap(files)
-        let total=max(1,list.map{size($0.1)}.reduce(0,+))
+        var total:Int64=1
+        for (_,url) in list {total+=size(url)}
         guard free>total+50_000_000 else{throw BackupPack.Problem("Máy không đủ chỗ trống để tạo bản sao.")}
         let day=Day.today
         let url=folder.appendingPathComponent(String(format:"ViePN-SaoLuu-%04d-%02d-%02d.viepn",day.y,day.m,day.d))
@@ -111,7 +115,8 @@ struct BackupStore {
         let scope=source.startAccessingSecurityScopedResource()
         defer{if scope {source.stopAccessingSecurityScopedResource()}}
         let list=try BackupPack.scan(source)
-        let total=max(1,list.map{Int64($0.size)}.reduce(0,+))
+        var total:Int64=1
+        for e in list {total+=Int64(e.size)}
         guard free>2*total+50_000_000 else{throw BackupPack.Problem("Máy không đủ chỗ trống để khôi phục.")}
         let folder=fm.temporaryDirectory.appendingPathComponent("KhoiPhuc",isDirectory:true)
         try? fm.removeItem(at:folder)
@@ -252,15 +257,18 @@ struct FullBackup:View {
             await FuturePost.remindAll()
             try? FileManager.default.removeItem(at:content.folder)
             pack=nil
-            say("Đã thêm \(fresh.count) sự kiện, \(added.photos) ảnh và video, \(added.letters) thư, \(added.voices) bản ghi. Mục đã có được giữ nguyên.")
+            let parts:[String]=["\(fresh.count) sự kiện","\(added.photos) ảnh và video","\(added.letters) thư","\(added.voices) bản ghi"]
+            say("Đã thêm "+parts.joined(separator:", ")+". Mục đã có được giữ nguyên.")
             now=BackupStore.current(events:book.events.count)
         }
     }
     private func rows(_ s:BackupStore.Summary)->some View {
-        LazyVGrid(columns:[GridItem(.flexible(),alignment:.leading),GridItem(.flexible(),alignment:.leading)],spacing:12) {
-            ForEach([("Booking","\(s.events) sự kiện"),("Frame","\(s.photos) ảnh và video"),("WorldLetter","\(s.letters) thư tương lai"),("WorldMic","\(s.voices) bản ghi âm"),
-                     ("Palette","\(s.designs) thiết kế"),("MemoryTree",s.family ? "Gia phả":"Chưa có gia phả")],id:\.0){art,text in
-                HStack(spacing:8) {PrintMark(art,32);Text(text).font(.subheadline)}
+        let list:[(String,String)]=[("Booking","\(s.events) sự kiện"),("Frame","\(s.photos) ảnh và video"),("WorldLetter","\(s.letters) thư tương lai"),("WorldMic","\(s.voices) bản ghi âm"),
+                     ("Palette","\(s.designs) thiết kế"),("MemoryTree",s.family ? "Gia phả":"Chưa có gia phả")]
+        let columns=[GridItem(.flexible(),alignment:.leading),GridItem(.flexible(),alignment:.leading)]
+        return LazyVGrid(columns:columns,spacing:12) {
+            ForEach(list.indices,id:\.self){i in
+                HStack(spacing:8) {PrintMark(list[i].0,32);Text(list[i].1).font(.subheadline)}
             }
         }.padding(.vertical,5)
     }

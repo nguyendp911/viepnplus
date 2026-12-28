@@ -248,6 +248,12 @@ struct CalendarWallet:View {
             } header:{PartTitle("Chi theo nhóm")}
         }
     }
+    private func detail(_ r:WalletLine)->String {
+        let cycle=r.item.mode>0 ? Reminder.modes[r.item.mode]:weekdays[Day(r.day).week]
+        let kind=r.item.spend ?? 0
+        guard r.amount<0,Wallet.groups.indices.contains(kind) else{return cycle}
+        return Wallet.groups[kind]+" · "+cycle
+    }
     private var limitSheet:some View {
         NavigationStack {
             Form {
@@ -291,7 +297,7 @@ struct CalendarWallet:View {
                         let n=r.amount
                         Button {edit=r.item} label:{
                             HStack(spacing:8) {
-                                DateLine(day:Day(r.day),title:r.item.title,detail:(n<0 ? Wallet.groups[min(Wallet.groups.count-1,max(0,r.item.spend ?? 0))]+" · ":"")+(r.item.mode>0 ? Reminder.modes[r.item.mode]:weekdays[Day(r.day).week]))
+                                DateLine(day:Day(r.day),title:r.item.title,detail:detail(r))
                                 Text((n>0 ? "+":"")+vnd(n)).font(.subheadline.bold()).monospacedDigit().foregroundStyle(n>0 ? Self.incomeTone:Self.spendTone).lineLimit(1).minimumScaleFactor(0.7)
                             }
                         }.buttonStyle(.plain)

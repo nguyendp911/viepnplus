@@ -7,7 +7,7 @@ struct WeatherPlace:Codable,Equatable,Identifiable {
     var longitude:Double
     var here=false
     var id:String {name}
-    static let all:[WeatherPlace]=[
+    private static let towns:[(String,Double,Double)]=[
         ("Hà Nội",21.03,105.85),("TP.HCM",10.78,106.70),("Đà Nẵng",16.05,108.20),("Hải Phòng",20.86,106.68),("Cần Thơ",10.03,105.78),("Huế",16.46,107.59),
         ("Hạ Long",20.95,107.07),("Sa Pa",22.34,103.84),("Điện Biên Phủ",21.39,103.02),("Sơn La",21.33,103.91),("Lạng Sơn",21.85,106.76),("Cao Bằng",22.67,106.26),
         ("Hà Giang",22.82,104.98),("Thái Nguyên",21.59,105.85),("Việt Trì",21.32,105.40),("Bắc Ninh",21.19,106.07),("Nam Định",20.42,106.17),("Ninh Bình",20.25,105.97),
@@ -15,7 +15,8 @@ struct WeatherPlace:Codable,Equatable,Identifiable {
         ("Quảng Ngãi",15.12,108.80),("Quy Nhơn",13.78,109.22),("Pleiku",13.98,108.00),("Kon Tum",14.35,108.00),("Buôn Ma Thuột",12.67,108.04),("Nha Trang",12.24,109.19),
         ("Đà Lạt",11.94,108.44),("Phan Thiết",10.93,108.10),("Vũng Tàu",10.35,107.08),("Biên Hòa",10.95,106.82),("Tây Ninh",11.31,106.10),("Mỹ Tho",10.36,106.36),
         ("Rạch Giá",10.01,105.08),("Phú Quốc",10.22,103.96),("Cà Mau",9.18,105.15),("Seoul",37.57,126.98),("Tokyo",35.68,139.69),("Đài Bắc",25.03,121.57)
-    ].map{WeatherPlace(name:$0.0,latitude:$0.1,longitude:$0.2)}
+    ]
+    static let all:[WeatherPlace]=towns.map{WeatherPlace(name:$0.0,latitude:$0.1,longitude:$0.2)}
 }
 struct WeekSky:Codable {
     struct Now:Codable {let temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m:Double;let weather_code:Int}
@@ -73,9 +74,10 @@ struct WeekSky:Codable {
         }
     }
     static func address(_ p:WeatherPlace)->URL? {
-        URL(string:String(format:"https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f",locale:Locale(identifier:"en_US_POSIX"),p.latitude,p.longitude)
-            + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m"
-            + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&forecast_days=7&timezone=auto")
+        let spot=String(format:"latitude=%.2f&longitude=%.2f",locale:Locale(identifier:"en_US_POSIX"),p.latitude,p.longitude)
+        let now="temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m"
+        let days="weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset"
+        return URL(string:"https://api.open-meteo.com/v1/forecast?\(spot)&current=\(now)&daily=\(days)&forecast_days=7&timezone=auto")
     }
 }
 /// The last answer, so that the page opens with something to read while it refreshes or when offline.
@@ -161,12 +163,18 @@ struct WeatherPage:View {
             UserDefaults.standard.set(try? JSONEncoder().encode(fresh),forKey:SkyCache.key)
         } catch {if !Task.isCancelled {failed=true}}
     }
+    private func spoken(_ row:WeekSky.Row)->String {
+        let low=Int(row.low.rounded()),high=Int(row.high.rounded())
+        return "\(weekdays[row.day.week]) \(row.day.d)/\(row.day.m), \(WeekSky.words(row.code)), từ \(low) đến \(high) độ, khả năng mưa \(row.rain)%"
+    }
     private func line(_ row:WeekSky.Row,_ low:Double,_ high:Double)->some View {
         let span=max(1,high-low)
+        let special=row.day.ld==1 || row.day.ld==15
+        let moon=row.day.ld==1 ? "Mùng 1":row.day.ld==15 ? "Rằm":"Âm \(row.day.ld)"
         return HStack(spacing:10) {
             VStack(alignment:.leading,spacing:1) {
                 Text(row.day==Day.today ? "Hôm nay":weekdays[row.day.week]).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
-                Text("\(row.day.d)/\(row.day.m) · "+(row.day.ld==1 ? "Mùng 1":row.day.ld==15 ? "Rằm":"Âm \(row.day.ld)")).font(.caption).foregroundStyle(row.day.ld==1 || row.day.ld==15 ? vermilion:Color.secondary)
+                Text("\(row.day.d)/\(row.day.m) · \(moon)").font(.caption).foregroundStyle(special ? vermilion:Color.secondary)
             }.frame(width:88,alignment:.leading)
             VStack(spacing:1) {
                 Image(systemName:WeekSky.symbol(row.code)).symbolRenderingMode(.multicolor).font(.title3).shadow(color:.black.opacity(0.18),radius:1)
@@ -183,7 +191,7 @@ struct WeatherPage:View {
             }.frame(height:7)
             Text("\(Int(row.high.rounded()))°").font(.subheadline.bold().monospacedDigit()).frame(width:32,alignment:.leading)
         }.padding(.vertical,3).accessibilityElement(children:.ignore)
-            .accessibilityLabel(weekdays[row.day.week]+" \(row.day.d)/\(row.day.m), "+WeekSky.words(row.code)+", từ \(Int(row.low.rounded())) đến \(Int(row.high.rounded())) độ, khả năng mưa \(row.rain)%")
+            .accessibilityLabel(spoken(row))
     }
     var body:some View {
         let here=place

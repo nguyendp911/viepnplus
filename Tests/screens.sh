@@ -14,14 +14,14 @@ shot() {
   base64 -i "$RUNNER_TEMP/s.jpg" -b 240 > "$RUNNER_TEMP/s.txt"
   echo "SHOT$1"; cat "$RUNNER_TEMP/s.txt"; echo ENDSHOT; sleep 1
 }
-for tab in 48 47 $(seq 50 81) 0 17; do
+for tab in 80 81 77 50 64 48 76 69 54 0; do
   SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
   case $tab in 48|17|0|56) sleep 14;; *) sleep 6;; esac
   shot "$tab"
   if [ "$tab" = 48 ] || [ "$tab" = 47 ]; then for n in 1 2; do shot "$tab$n"; done; fi
 done
 xcrun simctl ui "$UDID" appearance dark
-for tab in 50 51 53 63 65 71; do
+for tab in 50 81 77; do
   SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
   sleep 6; shot "9$tab"
 done

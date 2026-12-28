@@ -10,7 +10,9 @@ struct LunarDateIntent:AppIntent {
         let day=Day(date ?? Date()).safe
         let lead=date==nil ? "Hôm nay":"Ngày \(day.d) tháng \(day.m)"
         let month=day.lm==1 ? "Giêng":day.lm==12 ? "Chạp":String(day.lm)
-        var text=lead+" là "+(day.ld<=10 ? "mùng \(day.ld)":"ngày \(day.ld)")+" tháng "+month+(day.leap ? " nhuận":"")+" năm "+day.yearName+", ngày "+day.name+"."
+        let number=day.ld<=10 ? "mùng \(day.ld)":"ngày \(day.ld)"
+        let leap=day.leap ? " nhuận":""
+        var text="\(lead) là \(number) tháng \(month)\(leap) năm \(day.yearName), ngày \(day.name)."
         if !day.holiday.isEmpty {text+=" "+day.holiday+"."}
         return .result(value:text,dialog:IntentDialog(stringLiteral:text))
     }
@@ -24,10 +26,14 @@ struct NextOfferingIntent:AppIntent {
         func say(_ name:String,_ d:Day?)->String {
             guard let d=d else{return ""}
             let gap=d.id-today.id
-            return name+(gap==0 ? " là hôm nay":gap==1 ? " là ngày mai":" còn \(gap) ngày, vào "+weekdays[d.week].lowercased()+" \(d.d)/\(d.m)")+". "
+            if gap==0 {return "\(name) là hôm nay. "}
+            if gap==1 {return "\(name) là ngày mai. "}
+            return "\(name) còn \(gap) ngày, vào \(weekdays[d.week].lowercased()) \(d.d)/\(d.m). "
         }
         let full=next(15),new=next(1)
-        let text=((full?.id ?? 0)<(new?.id ?? 0) ? say("Rằm",full)+say("Mùng một",new):say("Mùng một",new)+say("Rằm",full)).trimmingCharacters(in:.whitespaces)
+        let first=say("Rằm",full),second=say("Mùng một",new)
+        let sooner=(full?.id ?? 0)<(new?.id ?? 0)
+        let text=(sooner ? first+second:second+first).trimmingCharacters(in:.whitespaces)
         return .result(value:text,dialog:IntentDialog(stringLiteral:text))
     }
 }
@@ -36,7 +42,8 @@ struct TetIntent:AppIntent {
     static var description=IntentDescription("Đếm ngày đến mùng một Tết Nguyên đán.")
     func perform() async throws->some IntentResult & ReturnsValue<Int> & ProvidesDialog {
         let today=Day.today,left=today.tet
-        let text=left==0 ? "Hôm nay là mùng một Tết. Chúc mừng năm mới!":"Còn \(left) ngày nữa đến Tết, mùng một là ngày "+Day(today.id+left).label+"."
+        let date=Day(today.id+left).label
+        let text=left==0 ? "Hôm nay là mùng một Tết. Chúc mừng năm mới!":"Còn \(left) ngày nữa đến Tết, mùng một là ngày \(date)."
         return .result(value:left,dialog:IntentDialog(stringLiteral:text))
     }
 }

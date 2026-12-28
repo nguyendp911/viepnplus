@@ -17,9 +17,11 @@ struct FilmVoice:Identifiable {
         for file in files.sorted(by:{$0.lastPathComponent>$1.lastPathComponent}) {
             guard let length=try? await AVURLAsset(url:file).load(.duration).seconds,length>0.5 else{continue}
             let stem=file.deletingPathExtension().lastPathComponent
-            let person=UUID(uuidString:String(stem.prefix(36))).flatMap{people[$0]?.name} ?? "Lời kể"
-            let day=stem.split(separator:"-").last.flatMap{Double(String($0))}.map{Day(Date(timeIntervalSince1970:$0)).label} ?? ""
-            list.append(FilmVoice(url:file,name:(person.isEmpty ? "Lời kể":person)+" · "+day,seconds:length))
+            var person="",day=""
+            if let id=UUID(uuidString:String(stem.prefix(36))) {person=people[id]?.name ?? ""}
+            if let last=stem.split(separator:"-").last,let time=Double(String(last)) {day=Day(Date(timeIntervalSince1970:time)).label}
+            let name=person.isEmpty ? "Lời kể":person
+            list.append(FilmVoice(url:file,name:"\(name) · \(day)",seconds:length))
         }
         return list
     }

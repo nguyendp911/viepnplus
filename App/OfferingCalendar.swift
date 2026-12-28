@@ -71,7 +71,7 @@ struct OfferingCalendar:View {
             if let next=first {
                 let total=Set(next.items+(extras[kind(next)] ?? [])).count
                 let ready=min(total,(done[next.id] ?? []).count)
-                ToolHero(next.art,next.title,distance(next)+" · "+weekdays[Day(next.day).week]+", "+Day(next.day).label){
+                ToolHero(next.art,next.title,"\(distance(next)) · \(weekdays[Day(next.day).week]), \(Day(next.day).label)"){
                     VStack(alignment:.leading,spacing:7) {
                         Text("Đã chuẩn bị \(ready)/\(total)").font(.subheadline.weight(.semibold))
                         ProgressView(value:Double(ready),total:Double(max(1,total))).tint(wheat)
