@@ -426,7 +426,7 @@ struct TreePlan {
     private func surround(_ aspectHint:CGFloat)->(unit:CGFloat,side:CGFloat,top:CGFloat,bottom:CGFloat) {
         // Titles grow with the tree so they still lead the sheet from across a room.
         let unit=max(7,min(26,(max(extent.width,300)*max(extent.height,200)).squareRoot()/95))
-        return (unit,unit*(options.couplet ? 15.6:8.8),unit*17.5,unit*9.5)
+        return (unit,unit*(options.couplet ? 16.9:8.8),unit*17.5,unit*9.5)
     }
     var sheetExtent:CGSize {
         let s=surround(1)
@@ -541,7 +541,7 @@ struct TreePlan {
         for band in bands {
             let c=P(CGPoint(x:0,y:band.y+band.height/2))
             let w=u*3.4
-            let x=options.couplet ? u*11.4:u*3.6
+            let x=options.couplet ? u*12.7:u*3.6
             page.ops.append(.area(.round(CGRect(x:x,y:c.y-u*1.15,width:w,height:u*2.3),u*1.15),.flat(style.line.faded(0.22))))
             let l=PrintType(size:u*1.05,weight:1),h=measure("Đời",l,w).height
             page.ops.append(.text("Đời \(band.name)",l,style.onPaper,CGRect(x:x,y:c.y-h/2,width:w,height:h),.center))
