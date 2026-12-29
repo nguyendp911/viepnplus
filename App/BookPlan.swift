@@ -217,7 +217,9 @@ struct MemoryBookPlan {
         if !continued {
             let leaf=box(margin,y,badge,badge*1.06)
             page.ops.append(.area(.round(leaf,5*k),.flat(Ink(0xffffff))))
-            page.ops.append(.area(.round(box(leaf.minX,leaf.minY,badge,10.5*k),5*k)+Trace.rect(box(leaf.minX,leaf.minY+6*k,badge,4.5*k)),.flat(Self.red)))
+            var band=Trace.round(box(leaf.minX,leaf.minY,badge,10.5*k),5*k)
+            band.add(Trace.rect(box(leaf.minX,leaf.minY+6*k,badge,4.5*k)))
+            page.ops.append(.area(band,.flat(Self.red)))
             page.ops.append(.stroke(.round(leaf,5*k),Self.gold.faded(0.5),0.5,[]))
             put(&page,"Th \(d.m)",PrintType(size:6.6*k,weight:2,serif:false),Self.paper,x:leaf.minX,y:leaf.minY+1.3*k,width:badge,.center)
             put(&page,String(d.d),PrintType(size:16*k,weight:1),Self.text,x:leaf.minX,y:leaf.minY+12.5*k,width:badge,.center)

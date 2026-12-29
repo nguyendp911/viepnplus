@@ -49,7 +49,7 @@ struct Trace:Equatable {
         guard let first=points.first else{return Trace()}
         return Trace(steps:[.move(first)]+points.dropFirst().map{.line($0)}+(closed ? [.close]:[]))
     }
-    static func + (a:Trace,b:Trace)->Trace {Trace(steps:a.steps+b.steps)}
+    mutating func add(_ other:Trace) {steps+=other.steps}
 }
 enum Wash:Equatable {
     case flat(Ink)
@@ -116,23 +116,23 @@ enum Ornament {
         ops.append(.area(.lines(star,closed:true),.flat(ink)))
         for ring in [0.29,0.32,0.42,0.45,0.63,0.66,0.78,0.81,0.92,0.95,1.0] {ops.append(.stroke(.circle(c,r*CGFloat(ring)),ink,hair,[]))}
         var dots=Trace(),teeth=Trace(),combs=Trace(),birds=Trace()
-        for i in 0..<36 {dots=dots+Trace.circle(at(r*0.37,CGFloat(i)*CGFloat.pi/18),r*0.013)}
+        for i in 0..<36 {dots.add(Trace.circle(at(r*0.37,CGFloat(i)*CGFloat.pi/18),r*0.013))}
         for i in 0..<72 {
             let a=CGFloat(i)*CGFloat.pi/36,h=CGFloat.pi/84
-            teeth=teeth+Trace.lines([at(r*0.82,a-h),at(r*0.905,a),at(r*0.82,a+h)],closed:true)
+            teeth.add(Trace.lines([at(r*0.82,a-h),at(r*0.905,a),at(r*0.82,a+h)],closed:true))
         }
         for i in 0..<120 {
             let a=CGFloat(i)*CGFloat.pi/60
-            combs=combs+Trace.lines([at(r*0.68,a),at(r*0.76,a)])
+            combs.add(Trace.lines([at(r*0.68,a),at(r*0.76,a)]))
         }
         // Lạc birds flying round the drum: beak, crest, wing and long tail.
         for i in 0..<10 {
             let a=CGFloat(i)*CGFloat.pi/5
             func b(_ x:CGFloat,_ y:CGFloat)->CGPoint {at(r*(0.54+y*0.085),a+x*0.235)}
-            birds=birds+Trace(steps:[.move(b(-1.12,0.05)),.line(b(-0.62,0.2)),.curve(b(-0.5,0.6),b(-0.3,0.72),b(-0.12,0.95)),
+            birds.add(Trace(steps:[.move(b(-1.12,0.05)),.line(b(-0.62,0.2)),.curve(b(-0.5,0.6),b(-0.3,0.72),b(-0.12,0.95)),
                 .curve(b(-0.26,0.55),b(-0.24,0.4),b(-0.12,0.24)),.curve(b(0.02,0.6),b(0.24,0.8),b(0.5,0.85)),.curve(b(0.36,0.5),b(0.36,0.3),b(0.46,0.12)),
                 .line(b(1.1,0.22)),.line(b(0.95,-0.06)),.line(b(1.05,-0.32)),.curve(b(0.6,-0.24),b(0.3,-0.3),b(0,-0.3)),
-                .curve(b(-0.2,-0.3),b(-0.4,-0.12),b(-0.6,0)),.close])
+                .curve(b(-0.2,-0.3),b(-0.4,-0.12),b(-0.6,0)),.close]))
         }
         ops.append(.area(dots,.flat(ink)))
         ops.append(.area(teeth,.flat(ink)))
@@ -147,9 +147,9 @@ enum Ornament {
         for (sx,sy) in [(CGFloat(1),CGFloat(1)),(-1,1),(1,-1),(-1,-1)] {
             let o=CGPoint(x:sx>0 ? inner.minX:inner.maxX,y:sy>0 ? inner.minY:inner.maxY)
             func p(_ x:CGFloat,_ y:CGFloat)->CGPoint {CGPoint(x:o.x+sx*x*unit,y:o.y+sy*y*unit)}
-            frets=frets+Trace.lines([p(0,3.6),p(0.6,3.6),p(0.6,0.6),p(3.6,0.6),p(3.6,0)])
-            frets=frets+Trace.lines([p(1.2,3),p(1.2,1.2),p(3,1.2),p(3,2.4),p(1.8,2.4),p(1.8,1.8),p(2.4,1.8)])
-            frets=frets+Trace.lines([p(1.2,3),p(2.4,3)])
+            frets.add(Trace.lines([p(0,3.6),p(0.6,3.6),p(0.6,0.6),p(3.6,0.6),p(3.6,0)]))
+            frets.add(Trace.lines([p(1.2,3),p(1.2,1.2),p(3,1.2),p(3,2.4),p(1.8,2.4),p(1.8,1.8),p(2.4,1.8)]))
+            frets.add(Trace.lines([p(1.2,3),p(2.4,3)]))
         }
         return [.stroke(.rect(box),ink,unit*0.17,[]),.stroke(.rect(inner),ink,unit*0.06,[]),.stroke(frets,ink,unit*0.1,[])]
     }

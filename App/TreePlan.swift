@@ -399,10 +399,10 @@ struct TreePlan {
                 let r:CGFloat=6
                 for (x,to,block) in kids {
                     let end=CGPoint(x:x,y:tops[to]-(block ? 7:0))
-                    if abs(x-from.x)<1 {trace=trace+Trace.lines([CGPoint(x:from.x,y:bar),end])}
+                    if abs(x-from.x)<1 {trace.add(Trace.lines([CGPoint(x:from.x,y:bar),end]))}
                     else {
                         let s:CGFloat=x>from.x ? 1:-1,q=min(r,abs(x-from.x))
-                        trace=trace+Trace(steps:[.move(CGPoint(x:from.x,y:bar)),.line(CGPoint(x:x-s*q,y:bar)),.curve(CGPoint(x:x-s*q*0.45,y:bar),CGPoint(x:x,y:bar+q*0.45),CGPoint(x:x,y:bar+q)),.line(end)])
+                        trace.add(Trace(steps:[.move(CGPoint(x:from.x,y:bar)),.line(CGPoint(x:x-s*q,y:bar)),.curve(CGPoint(x:x-s*q*0.45,y:bar),CGPoint(x:x,y:bar+q*0.45),CGPoint(x:x,y:bar+q)),.line(end)]))
                     }
                 }
                 links.append((trace,f.role,[from]))
