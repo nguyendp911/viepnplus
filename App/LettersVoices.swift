@@ -226,6 +226,7 @@ struct FuturePost:View {
         guard await AVAudioApplication.requestRecordPermission() else{error="Hãy cấp quyền micro để ghi lời kể.";return}
         do {
             stop()
+            StoryPlayer.shared.pause()
             let session=AVAudioSession.sharedInstance()
             try session.setCategory(.playAndRecord,mode:.default,options:.defaultToSpeaker)
             try session.setActive(true)
@@ -239,6 +240,7 @@ struct FuturePost:View {
     }
     func play(_ url:URL){
         stop()
+        StoryPlayer.shared.pause()
         do {
             try AVAudioSession.sharedInstance().setCategory(.playback)
             let p=try AVAudioPlayer(contentsOf:url)
@@ -253,7 +255,7 @@ struct FuturePost:View {
         recorder?.stop();recorder=nil
         player?.stop();player=nil
         active=false
-        try? AVAudioSession.sharedInstance().setActive(false,options:.notifyOthersOnDeactivation)
+        if !StoryPlayer.shared.playing {try? AVAudioSession.sharedInstance().setActive(false,options:.notifyOthersOnDeactivation)}
     }
 }
 
@@ -267,12 +269,15 @@ struct FamilyVoices:View {
     @State private var pending:URL?
     @State private var working=false
     @State private var biography=""
+    /// Names given in the audio book.
+    @State private var titles=[String:String]()
     @State private var status=""
     private var folder:URL {URL.applicationSupportDirectory.appendingPathComponent("Voices",isDirectory:true)}
     private func refresh(){
         guard let id=selected else{return}
         audio.stop()
         biography=store.graph.byID[id]?.notes ?? ""
+        titles=Dictionary(((try? StoryShelf.read())?.takes ?? []).map{($0.file,$0.shown)},uniquingKeysWith:{a,_ in a})
         do {
             try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true,attributes:[.protectionKey:FileProtectionType.complete])
             clips=try FileManager.default.contentsOfDirectory(at:folder,includingPropertiesForKeys:nil).filter{$0.lastPathComponent.hasPrefix(id.uuidString+"-") && $0.pathExtension=="m4a"}.sorted{$0.lastPathComponent>$1.lastPathComponent}
@@ -318,7 +323,8 @@ struct FamilyVoices:View {
                 if on {audio.stop()} else {audio.play(file)}
             }.buttonStyle(RoundAction(tone:on ? vermilion:nil))
             VStack(alignment:.leading,spacing:5) {
-                Text(stamp(file).formatted(date:.abbreviated,time:.shortened)).font(.subheadline.weight(.semibold))
+                if let name=titles[file.lastPathComponent] {Text(name).font(.subheadline.weight(.semibold)).lineLimit(2)}
+                Text(stamp(file).formatted(date:.abbreviated,time:.shortened)).font(titles[file.lastPathComponent]==nil ? .subheadline.weight(.semibold):.caption)
                 if on {
                     ProgressView(value:min(audio.clock,max(0.1,audio.length)),total:max(0.1,audio.length)).tint(vermilion)
                     Text(time(audio.clock)+" / "+time(audio.length)).font(.caption).monospacedDigit().foregroundStyle(.secondary)
@@ -378,7 +384,19 @@ struct FamilyVoices:View {
             .onChange(of:phase){_,p in if p == .background {audio.stop();refresh()}}
             .onDisappear{audio.stop()}
             .confirmationDialog("Xóa bản ghi âm?",isPresented:Binding(get:{pending != nil},set:{if !$0 {pending=nil}}),presenting:pending){url in
-                Button("Xóa",role:.destructive){audio.stop();do{try FileManager.default.removeItem(at:url);refresh()}catch{status=error.localizedDescription}}
+                Button("Xóa",role:.destructive){
+                    audio.stop()
+                    do {
+                        try FileManager.default.removeItem(at:url)
+                        refresh()
+                        // The question may be asked again.
+                        Task {
+                            await StoryStore.shared.load()
+                            StoryPlayer.shared.forget(url.lastPathComponent)
+                            StoryStore.shared.change{b in b.takes.removeAll{$0.file==url.lastPathComponent}}
+                        }
+                    } catch{status=error.localizedDescription}
+                }
             }
     }
 }

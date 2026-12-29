@@ -40,7 +40,7 @@ targets:
         NSSpeechRecognitionUsageDescription: Chuyển lời nói tiếng Việt thành văn bản để xem và sửa lịch.
         NSLocationWhenInUseUsageDescription: Xem dự báo thời tiết tại nơi bạn đang ở khi bạn chọn vị trí của tôi.
         NSAlarmKitUsageDescription: Đặt báo thức cho ngày giỗ và việc quan trọng bạn chọn, kêu cả khi máy im lặng.
-        UIBackgroundModes: [fetch]
+        UIBackgroundModes: [fetch, audio]
         BGTaskSchedulerPermittedIdentifiers: [vn.nguyendp911.viepnplus.nhac]
         NSMotionUsageDescription: Dùng độ nghiêng khi bạn bật hiệu ứng chiều sâu của phong cảnh.
         NSPhotoLibraryAddUsageDescription: Lưu hình nền lịch bạn vừa tạo vào thư viện Ảnh.

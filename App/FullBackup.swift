@@ -8,6 +8,7 @@ struct BackupStore {
         "riverScene","riverDensity","tiltScene","todayPaper","timelineSeconds","albumBranchEffect","timeline.care.v1","korean.favorites","korean.slow",
         "pet.trick","pet.walkMinutes","kinFocus.v2","wallet.budget","rites.done","rites.extra","power.saver","tet.card.scene","tet.card.title","tet.card.wish","tet.card.from","tet.card.pets","sharedShortcutLink",AuraLook.key,
         "feel.sound","feel.touch","welcome.v1",
+        "story.weekly","story.weekday","story.hour","story.read","story.speed",
         BookDraft.key,"tree.print.title","tree.print.style","tree.print.portraits","tree.print.memorials","tree.print.couplet"]
     static let sharedKeys=["pet.selected","pet.v1.0","pet.v1.1","pet.v1.2","atelier.v1","atelier.costume","atelier.faces"]
     private static let fm=FileManager.default
@@ -31,6 +32,7 @@ struct BackupStore {
         case .studio:return [("studio/BoSuuTap-2.json",PrivateArchive.catalog)].filter{fm.fileExists(atPath:$0.1.path)}
         case .family:return [("giapha/GiaPha-v2.json",KinStorage.url)].filter{fm.fileExists(atPath:$0.1.path)}
         case .tet:return [("tet/SoTet.json",TetStorage.url)].filter{fm.fileExists(atPath:$0.1.path)}
+        case .stories:return [("chuyen/ChuyenKe.json",StoryShelf.index)].filter{fm.fileExists(atPath:$0.1.path)}
         case .album:return inside(album)
         case .letters:return inside(letters)
         case .voices:return inside(voices)
@@ -44,7 +46,7 @@ struct BackupStore {
         var s=Summary(events:events,photos:json(photos),letters:json(notes),voices:clips.count,family:!tree.isEmpty,settings:true)
         if !s.family,let old=try? KinStorage.load() {s.family = !old.people.isEmpty}
         s.designs=((try? PrivateArchive.works()) ?? []).count
-        for group in [photos,notes,clips,studio,tree,files(.events),files(.tet)] {
+        for group in [photos,notes,clips,studio,tree,files(.events),files(.tet),files(.stories)] {
             for (_,url) in group {s.bytes+=size(url)}
         }
         return s
@@ -101,7 +103,7 @@ struct BackupStore {
             case .voices:s.voices+=1
             case .family:s.family=true
             case .settings:s.settings=true
-            case .events,.studio,.tet:break
+            case .events,.studio,.tet,.stories:break
             }
         }
         return s
@@ -177,6 +179,10 @@ struct BackupStore {
         if pack.entries.contains(where:{$0.path=="tet/SoTet.json"}) {
             let old=try JSONDecoder().decode(TetBook.self,from:Data(contentsOf:pack.file("tet/SoTet.json")))
             try TetStorage.write(TetStorage.load().adding(old))
+        }
+        if pack.entries.contains(where:{$0.path=="chuyen/ChuyenKe.json"}) {
+            let old=try JSONDecoder().decode(StoryBook.self,from:Data(contentsOf:pack.file("chuyen/ChuyenKe.json")))
+            try StoryShelf.write(StoryShelf.read().adding(old))
         }
         if pack.entries.contains(where:{$0.path=="giapha/GiaPha-v2.json"}) {
             // Importing a family file replaces people with the same code; a restore must only add the missing ones.
@@ -262,6 +268,8 @@ struct FullBackup:View {
             if !fresh.isEmpty && !book.save(book.events+fresh) {throw BackupPack.Problem(book.error)}
             if settings {BackupStore.applySettings(content)}
             await FuturePost.remindAll()
+            await StoryStore.shared.load()
+            await StoryReminder.sync(ask:true)
             try? FileManager.default.removeItem(at:content.folder)
             pack=nil
             let parts:[String]=["\(fresh.count) sự kiện","\(added.photos) ảnh và video","\(added.letters) thư","\(added.voices) bản ghi"]

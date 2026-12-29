@@ -72,6 +72,7 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
         askForRefresh()
         refresh()
         await task?.value
+        await StoryReminder.sync()
     }
     func refresh() {
         if !readable {load()}
@@ -212,6 +213,7 @@ struct Home:View {
                 case "9": WidgetGallery(day:.today).task { exportWidgetProofs() }
                 case let tab? where TetProof.pages.contains(Int(tab) ?? 0):TetProof(page:Int(tab) ?? 0)
                 case let tab? where KeepsakeProof.pages.contains(Int(tab) ?? 0):KeepsakeProof(page:Int(tab) ?? 0)
+                case let tab? where StoryProof.pages.contains(Int(tab) ?? 0):StoryProof(page:Int(tab) ?? 0)
                 case let tab? where ToolProof.pages.contains(Int(tab) ?? 0):ToolProof(page:Int(tab) ?? 0)
                 default: LockStudio(selected:.today)
                 }
@@ -241,7 +243,7 @@ struct Home:View {
         .onReceive(NotificationCenter.default.publisher(for:OpenViePN.knock)) { _ in answer() }
         .onChange(of:b.day){_,_ in if phase == .active {Feel.page()}}
         .onChange(of:phase,initial:true) { _,p in
-            if p == .active { roll(); b.refresh(); finishWalks(); answer() }
+            if p == .active { roll(); b.refresh(); finishWalks(); answer(); Task {await StoryReminder.sync()} }
             if p == .background {b.askForRefresh()}
         }
         .onReceive(Timer.publish(every:60,on:.main,in:.common).autoconnect()) { _ in roll();finishWalks() }
