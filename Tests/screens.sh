@@ -24,7 +24,7 @@ if [ -n "${TABS:-}" ]; then
   data=$(xcrun simctl get_app_container "$UDID" vn.nguyendp911.viepnplus data)
   for tab in $TABS; do
     SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
-    sleep 14
+    sleep 22
     if [ "$tab" = 99 ]; then wait_keepsake; fi
     xcrun simctl io "$UDID" screenshot "Screens/$tab.png"
     sips -Z 1000 -s format jpeg -s formatOptions 72 "Screens/$tab.png" --out "$RUNNER_TEMP/frame.jpg" >/dev/null

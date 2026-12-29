@@ -155,6 +155,11 @@ struct AlarmPage:View {
     @State private var warning=false
     var family:[Kin]?
     private var on:[Reminder] {book.events.filter{($0.alarm ?? 0)>0 && $0.money==nil}}
+    /// A yearly day is listed once a year, so next year's repeats do not fill the page.
+    private var upcoming:[AlarmSlot] {
+        let year=slots.filter{$0.time.timeIntervalSinceNow<370*86_400}
+        return Array((year.isEmpty ? slots:year).prefix(8))
+    }
     private var slots:[AlarmSlot] {AlarmPlan.slots(book.events,now:Date(),hide:false)}
     /// Family days first, then the ones marked important.
     private var ideas:[Reminder] {
@@ -207,7 +212,7 @@ struct AlarmPage:View {
             ToolHero("Bell","Báo thức ngày quan trọng",status){
                 if let next=slots.first {
                     HStack(spacing:9) {
-                        FigureTile(value:planTime(Int(next.time.timeIntervalSince(Day(next.time).date)/60)),caption:"Lần tới",icon:"alarm.fill")
+                        FigureTile(value:planTime(Int(next.time.timeIntervalSince(Day(next.time).date)/60)),caption:"Lần tới",icon:"clock.fill")
                         FigureTile(value:Day(next.time).label,caption:next.title,icon:"calendar")
                     }
                 }
@@ -219,7 +224,7 @@ struct AlarmPage:View {
             if !note.isEmpty {Notice(note,warning:warning).bareRow().padding(.top,8)}
             if !slots.isEmpty {
                 Section {
-                    ForEach(slots.prefix(8),id:\.id){s in
+                    ForEach(upcoming,id:\.id){s in
                         Button {book.edit=book.events.first{$0.id==s.event}} label:{DateLine(day:Day(s.time),title:s.title,detail:when(s))}.buttonStyle(.plain)
                     }
                 } header:{PartTitle("Sắp kêu")}
