@@ -1,5 +1,6 @@
 import AVKit
 import Photos
+import SceneKit
 import SwiftUI
 
 /// The way out of the pet room.
