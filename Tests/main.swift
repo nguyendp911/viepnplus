@@ -530,3 +530,90 @@ do {
     precondition(coded==board)
     print("Widgets: lucky hours, moon days, plan rows, privacy, ticks and merge passed")
 }
+
+// Tet book: seasons, sums, notes, wallet lines and the way back, restore.
+do {
+    let first=TetBook.first(2027)!,today=first.id-39
+    precondition(first.label=="6/2/2027" && TetBook.season(Day(today))==2027 && TetBook.season(Day(first.id+14))==2027 && TetBook.season(Day(first.id+31))==2028)
+    for y in 1901...2099 {
+        let list=TetBook.starter(y)
+        precondition(list.count==18 && Set(list.map(\.id)).count==18)
+        let kitchen=Day(TetBook.first(y)!.id-list.first{$0.title.hasPrefix("Cúng ông Công")}!.before)
+        precondition(kitchen.ld==23 && kitchen.lm==12)
+    }
+    let need=TetBook.change([200_000,200_000,100_000,1_000_000,50_000,30_500])
+    precondition(need.notes.map{"\($0.note)x\($0.count)"}==["500000x2","200000x2","100000x1","50000x1","20000x1","10000x1"] && need.rest==500)
+    var book=TetBook()
+    var na=Lixi(year:2027,name:"Bé Na",amount:200_000)
+    let tom=Lixi(year:2026,name:"Bé Tôm",amount:100_000,done:true,day:today-330)
+    let hai=Lixi(year:2027,name:"Bác Hai",amount:300_000,received:true,done:true,day:first.id)
+    book.gifts=[na,tom,hai,Lixi(year:2026,name:" bé na ",amount:150_000,done:true,day:today-330)]
+    precondition(book.carried(to:2027).map(\.name)==["Bé Tôm"] && book.before("BÉ NA",2027,received:false)?.amount==150_000)
+    let other=Reminder(start:today,title:"Khám răng")
+    var events=book.written([na.id,hai.id],into:[other],today:today)
+    precondition(events.count==2 && events[0]==other && events[1].money==300_000 && events[1].spend==nil && events[1].id==hai.id)
+    na.done=true;na.day=first.id;book.gifts[0]=na
+    events=book.written([na.id],into:events,today:today)
+    precondition(events.count==3 && events[2].money == -200_000 && events[2].spend==7 && events[2].validPremiumFields && events[2].alerts.isEmpty)
+    precondition(Wallet.spent(Wallet.month(events,of:first))==200_000 && Wallet.earned(Wallet.month(events,of:first))==300_000)
+    events[2].money = -250_000;events[2].start=first.id+1
+    book=book.following(events)
+    precondition(book.gifts[0].amount==250_000 && book.gifts[0].day==first.id+1 && book.given(2027)==250_000 && book.received(2027)==300_000)
+    book.gifts.removeFirst()
+    events=book.written([na.id],into:events,today:today)
+    precondition(!events.contains{$0.id==na.id})
+    // A chore: reminded, ticked in the plan, paid, undone.
+    var tree=TetTask(year:2027,title:"Mua đào",group:1,before:5,cost:400_000,remind:true)
+    book.tasks=[tree]
+    events=book.written([tree.id],into:events,today:today)
+    var row=events.firstIndex{$0.id==tree.id}!
+    precondition(events[row].start==first.id-5 && events[row].money==nil && events[row].alerts==[0] && events[row].category==7)
+    events[row].completed=[first.id-5]
+    book=book.following(events)
+    precondition(book.tasks[0].done && book.tasks[0].day==first.id-5)
+    events=book.written([tree.id],into:events,today:first.id-5)
+    row=events.firstIndex{$0.id==tree.id}!
+    precondition(events[row].money == -400_000 && events[row].spend==8 && events[row].alerts.isEmpty && book.shopping(2027,done:true)==400_000)
+    precondition(book.following(events)==book)
+    book.tasks[0].done=false;book.tasks[0].day=nil
+    events=book.written([tree.id],into:events,today:today)
+    precondition(events.first{$0.id==tree.id}!.money==nil && events.first{$0.id==tree.id}!.start==first.id-5 && events.first{$0.id==tree.id}!.alerts==[0])
+    events.removeAll{$0.id==tree.id}
+    precondition(!book.following(events).tasks[0].remind)
+    tree=book.tasks[0];book.wallet=false
+    precondition(book.written([hai.id],into:events,today:today).allSatisfy{$0.id != hai.id})
+    let copy=try! JSONDecoder().decode(TetBook.self,from:JSONEncoder().encode(book))
+    precondition(copy==book && TetBook().adding(book).gifts==book.gifts && book.adding(book)==book)
+    precondition((try? JSONDecoder().decode(TetBook.self,from:Data(#"{"gifts":[{"id":"\#(UUID().uuidString)","year":2027,"name":"x","group":9,"amount":1,"received":false,"done":false}]}"#.utf8)))==nil)
+    precondition((try? JSONDecoder().decode(TetBook.self,from:Data("{}".utf8)))==TetBook())
+    print("Tet book: seasons, notes, wallet, plan, undo and restore passed")
+}
+// Tet card: every second can be drawn, the same second is the same picture, the music fits.
+do {
+    for photos in 0...6 {
+        let show=TetShow(photos:photos)
+        precondition(show.bursts.allSatisfy{$0.time>TetShow.Burst.rise && $0.time<show.length-1} && show.cues(3).allSatisfy{$0.time<show.length})
+        var seen=Set<Int>()
+        for n in 0...Int(show.length*20) {
+            let t=Double(n)/20
+            for p in [show.title(t),show.year(t),show.frame(t),show.wish(t),show.branch(t),show.lantern(t)] {
+                precondition([p.x,p.y,p.scale,p.turn].allSatisfy(\.isFinite) && (0...1).contains(p.alpha))
+            }
+            let now=show.photo(t)
+            precondition((0...1).contains(now.mix) && now.next<max(1,photos) && now.now<=now.next)
+            if show.frame(t).alpha==1 {seen.insert(now.now)}
+            precondition(show.fireworks(t).allSatisfy{$0.x.isFinite && $0.y.isFinite && $0.r>=0 && $0.wide>0})
+        }
+        precondition(seen.count==photos)
+        precondition(show.fireworks(2).count==show.fireworks(2).count && show.fireworks(show.length).count<900)
+        precondition(show.wish(show.length).alpha==1 && show.title(show.length).alpha==1 && show.frame(show.length).alpha==0)
+    }
+    let show=TetShow(photos:1)
+    let tune=FilmMusic.festive(seconds:show.length,bursts:show.bursts.map{($0.time,$0.reach/380)})
+    precondition(tune.count==Int(show.length*Double(FilmMusic.rate)) && tune.allSatisfy{$0.isFinite && abs($0)<=0.87} && abs(tune.last!)<0.001)
+    for s in 0..<Int(show.length)-1 {
+        let part=tune[(s*FilmMusic.rate)..<((s+1)*FilmMusic.rate)]
+        precondition((part.reduce(Float(0)){$0+$1*$1}/Float(part.count)).squareRoot()>0.05)
+    }
+    print("Tet card: running order, photos, fireworks and music passed")
+}

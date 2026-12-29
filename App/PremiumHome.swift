@@ -69,6 +69,10 @@ struct PremiumHome:View {
                             .background(LinearGradient(colors:[pine,Color(red:0.03,green:0.12,blue:0.22)],startPoint:.topLeading,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:25))
                     }.buttonStyle(.plain).accessibilityIdentifier("premium.island")
                 }
+                if query.isEmpty || ["Sổ lì xì sắm Tết","Thiệp Tết"].contains(where:{$0.localizedCaseInsensitiveContains(query)}) {
+                    Text("Đón Tết").font(titleFace(22))
+                    TetDoor()
+                }
                 ForEach(sections.indices,id:\.self){section in
                     let entries=group(section)
                     if !entries.isEmpty {

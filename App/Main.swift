@@ -200,6 +200,7 @@ struct Home:View {
                 case "31":AtelierGifts()
                 case "32":AtelierDetail(kind:.studio)
                 case "9": WidgetGallery(day:.today).task { exportWidgetProofs() }
+                case let tab? where TetProof.pages.contains(Int(tab) ?? 0):TetProof(page:Int(tab) ?? 0)
                 case let tab? where ToolProof.pages.contains(Int(tab) ?? 0):ToolProof(page:Int(tab) ?? 0)
                 default: LockStudio(selected:.today)
                 }

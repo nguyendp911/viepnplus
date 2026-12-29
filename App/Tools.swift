@@ -293,6 +293,7 @@ struct Tools:View {
                 NavigationLink {PetRoom()} label:{
                     ArtRow(art:"VieBuddy1",title:"Thú cưng",subtitle:"Dynamic Island · Màn hình khóa").tile()
                 }.buttonStyle(.plain)
+                TetDoor()
                 NavigationLink {OfferingCalendar()} label:{ArtRow(art:"Ancestor",title:"Lịch cúng",subtitle:"Rằm, mùng một, ngày giỗ và đồ cần chuẩn bị").tile()}.buttonStyle(.plain)
                 PremiumDoor()
                 AtelierLink()

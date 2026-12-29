@@ -17,6 +17,9 @@ if [ -n "${TABS:-}" ]; then
   for tab in $TABS; do
     SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
     sleep 14
+    # Pages that draw for longer keep this file until they are done.
+    for attempt in {1..240}; do [ -e "$data/Documents/ProofBusy" ] || break; sleep 1; done
+    if [ -s "$data/Documents/TetFilm.txt" ]; then cat "$data/Documents/TetFilm.txt"; echo; rm "$data/Documents/TetFilm.txt"; fi
     xcrun simctl io "$UDID" screenshot "Screens/$tab.png"
     sips -Z 1000 -s format jpeg -s formatOptions 72 "Screens/$tab.png" --out "$RUNNER_TEMP/frame.jpg" >/dev/null
     echo "SHOT$tab"
