@@ -146,6 +146,7 @@ struct Today:View {
             VStack(spacing:13) {
                 quickActions.zIndex(3)
                 MorningBrief(day:x).riseIntoView(0.04).zIndex(2)
+                StoryNudge()
                 HStack {
                     NavigationLink {VietHelper().toolbar(.visible,for:.navigationBar)} label:{Label("Hỏi ViePN",systemImage:"sparkles")}
                     Spacer()

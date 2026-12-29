@@ -31,6 +31,7 @@ if [ -n "${TABS:-}" ]; then
     # Pages that draw for longer keep this file until they are done.
     for attempt in {1..240}; do [ -e "$data/Documents/ProofBusy" ] || break; sleep 1; done
     if [ -s "$data/Documents/TetFilm.txt" ]; then cat "$data/Documents/TetFilm.txt"; echo; rm "$data/Documents/TetFilm.txt"; fi
+    if [ "$tab" = 144 ]; then cat "$data/Documents/StoryReport.txt"; echo; grep -q Xong "$data/Documents/StoryReport.txt"; fi
     xcrun simctl io "$UDID" screenshot "Screens/$tab.png"
     sips -Z 1000 -s format jpeg -s formatOptions 72 "Screens/$tab.png" --out "$RUNNER_TEMP/frame.jpg" >/dev/null
     echo "SHOT$tab"
@@ -117,7 +118,16 @@ for tab in 90 91 92 93 94 95; do
   echo ENDSHOT
 done
 
-for tab in 82 83 85 99 96 97 98 100 101 47 48 80 81 77 40 41 42 43 44 45 29 30 31 32 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7 8 9; do
+# Stories: a recording cut off in the middle is saved, joined with others and written as one file.
+SIMCTL_CHILD_PREVIEW_TAB=144 xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
+for attempt in {1..150}; do
+  if [ -s "$data/Documents/StoryReport.txt" ]; then break; fi
+  sleep 1
+done
+cat "$data/Documents/StoryReport.txt"; echo
+grep -q Xong "$data/Documents/StoryReport.txt"
+
+for tab in 140 141 142 143 82 83 85 99 96 97 98 100 101 47 48 80 81 77 40 41 42 43 44 45 29 30 31 32 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7 8 9; do
   SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
   if [ "$tab" = 43 ]; then
     for attempt in {1..150}; do

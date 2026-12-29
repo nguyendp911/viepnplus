@@ -761,3 +761,61 @@ do {
     precondition(HomeLight.at(50).under(HomeWeather(95)).sun.max()<0.1 && HomeWeather(95).storm && HomeWeather(nil).rain==0)
     print("Memory house: light, moon, blossoms, New Year's Eve, memorial days and fireworks passed")
 }
+do {
+    precondition(StoryAsk.all.count==70 && StoryAsk.byKey.count==70 && Set(StoryAsk.all.map(\.ask)).count==70)
+    precondition(StoryAsk.chapters.count==StoryAsk.icons.count && StoryAsk.all.allSatisfy{$0.ask.hasSuffix("?") && $0.hint.hasSuffix("?") && !$0.text("bà").contains("{")})
+    func date(_ y:Int,_ m:Int,_ d:Int)->Int {Day(vn.date(from:DateComponents(year:y,month:m,day:d))!).id}
+    var ong=Kin(name:"Trần Văn Sơn",birthday:date(1950,3,1),sex:.male),ba=Kin(name:"Nguyễn Thu Hà",birthday:date(1954,3,1),sex:.female)
+    var con=Kin(name:"Trần Minh An",birthday:date(1985,3,1),sex:.male),chau=Kin(name:"Bảo",birthday:date(2018,3,1))
+    ong.spouse=ba.id;ba.spouse=ong.id
+    con.parents=[KinParent(id:ong.id,role:.father),KinParent(id:ba.id,role:.mother)]
+    chau.parents=[KinParent(id:con.id,role:.father)]
+    let graph=try KinGraph([con,ong,ba,chau]),today=date(2026,9,29),week=StoryBook.week(today)
+    precondition(Day(StoryBook.monday(week)).week==0 && (0..<7).contains(today-StoryBook.monday(week)))
+    var book=StoryBook()
+    precondition(book.asked(graph,today:today)==[ong.id,ba.id])
+    precondition([ong,ba,con].map{book.call($0,graph,today:today)}==["ông","bà","ba"] && book.call(chau,graph,today:today)=="Bảo")
+    book.setCall(ba.id," bà nội ");precondition(book.call(ba,graph,today:today)=="bà nội");book.setCall(ba.id,"");precondition(book.calls.isEmpty)
+    // Everybody can be asked for a year without hearing a question twice, spread over all chapters.
+    var seen=Set<String>(),chapters=[Int]()
+    for w in week..<week+70 {
+        let q=book.prompt(ba,graph,week:w)!
+        precondition(q==book.prompt(ba,graph,week:w) && !seen.contains(q.key))
+        seen.insert(q.key);chapters.append(q.chapter)
+        book.add(StoryTake(file:StoryTake.name(ba.id,Int(Day(StoryBook.monday(w)).date.timeIntervalSince1970)+90_000),person:ba.id,key:q.key,ask:q.ask,title:q.title,seconds:60))
+        precondition(book.told(ba.id,in:w))
+    }
+    precondition(seen.count==70 && Set(chapters.prefix(10)).count>=8 && book.prompt(ba,graph,week:week+80)==nil)
+    precondition(StoryBook.ordered(book.takes.shuffled()).map{$0.key!}==StoryAsk.all.map(\.key))
+    // Tết questions come up before and during Tết.
+    let tet=StoryBook().prompt(ong,graph,week:StoryBook.week(date(2027,2,4)))!
+    precondition(StoryAsk.byKey[tet.key]!.season.contains(12) || StoryAsk.byKey[tet.key]!.season.contains(1))
+    var skip=StoryBook()
+    var heard=[skip.prompt(ong,graph,week:week)!.key]
+    for _ in 0..<5 {skip.pass(ong.id,heard.last!,week:week);heard.append(skip.prompt(ong,graph,week:week)!.key)}
+    precondition(Set(heard).count==6)
+    precondition(StoryBook().prompt(chau,graph,week:week).map{!StoryAsk.byKey[$0.key]!.parent}==true)
+    skip.own=[.init(person:ong.id,ask:"Con trâu tên gì?")]
+    precondition(skip.prompt(ong,graph,week:week)!.key=="own")
+    skip.add(StoryTake(file:StoryTake.name(ong.id,1_790_000_000),person:ong.id,key:"own",ask:"Con trâu tên gì?"))
+    precondition(skip.own.isEmpty && skip.prompt(ong,graph,week:week)!.key != "own")
+    skip.add(StoryTake(file:StoryTake.name(ong.id,1_790_000_100),person:ong.id))
+    skip.mark(skip.takes[0].file,true);skip.mark(skip.takes[1].file,true)
+    precondition(skip.takes.map(\.keepsake)==[false,true] && StoryBook.keepsake(skip.takes)?.file==skip.takes[1].file)
+    // Reminders take turns, name the same question the page will show, and skip a week that is done.
+    let now=Day(today).date.addingTimeInterval(8*3600)
+    let list=StoryBook().nudges(graph,now:now,weekday:6,hour:9)
+    precondition(list.count==6 && list.allSatisfy{$0.time>now && Day($0.time).week==6} && Set(list.map(\.person)).count==2 && list[0].person != list[1].person)
+    for n in list {precondition(StoryBook().prompt(graph.byID[n.person]!,graph,week:StoryBook.week(Day(n.time).id))!.ask==n.ask)}
+    var told=StoryBook();told.add(StoryTake(file:StoryTake.name(list[0].person,Int(now.timeIntervalSince1970)),person:list[0].person))
+    precondition(told.nudges(graph,now:now,weekday:6,hour:9)[0].time>list[0].time)
+    told.tellers=[];precondition(told.nudges(graph,now:now,weekday:6,hour:9).isEmpty)
+    for bad in ["x.m4a",ong.id.uuidString+".m4a",ong.id.uuidString+"-.m4a",ong.id.uuidString+"-12.mp3",ong.id.uuidString+"-1a.m4a"] {precondition(StoryTake.owner(bad)==nil)}
+    let old=ong.id.uuidString+"-1700000000.m4a"
+    precondition(skip.shelf([old,skip.takes[0].file,"rác.m4a"]).map(\.ask)==["","Con trâu tên gì?"])
+    let copy=try JSONDecoder().decode(StoryBook.self,from:JSONEncoder().encode(skip))
+    precondition(copy==skip && skip.adding(copy)==skip && StoryBook().adding(skip).takes==skip.takes)
+    precondition(BackupPack.parse("chuyen/ChuyenKe.json")?.part == .stories && BackupPack.parse("chuyen/a.m4a")==nil)
+    precondition((try? JSONDecoder().decode(StoryBook.self,from:Data("{}".utf8)))==StoryBook())
+    print("Stories: 70 questions, one a week, own questions, reminders, audio book order and restore passed")
+}
