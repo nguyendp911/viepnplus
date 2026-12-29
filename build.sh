@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 python3 Tests/generate.py
-swiftc -O Shared/Day.swift Shared/DeskModel.swift Shared/AtelierModel.swift Shared/Planning.swift Shared/PlanBoard.swift Shared/LunarDay.swift App/PremiumLogic.swift App/KinGraph.swift App/TreeCare.swift App/KoreanPhrases.swift App/PawMotion.swift Shared/PetModel.swift App/OfferingLogic.swift App/BackupPack.swift App/FilmMusic.swift Tests/main.swift -o /tmp/viepn-tests
+swiftc -O Shared/Day.swift Shared/DeskModel.swift Shared/AtelierModel.swift Shared/Planning.swift Shared/PlanBoard.swift Shared/LunarDay.swift App/PremiumLogic.swift App/KinGraph.swift App/TreeCare.swift App/KoreanPhrases.swift App/PawMotion.swift Shared/PetModel.swift App/OfferingLogic.swift App/BackupPack.swift App/FilmMusic.swift App/TetLogic.swift App/TetShow.swift App/PrintKit.swift App/BookPlan.swift App/TreePlan.swift App/AlarmPlan.swift App/HomeLogic.swift App/StoryLogic.swift App/CapsuleLogic.swift Tests/main.swift -o /tmp/viepn-tests
 /tmp/viepn-tests
 sips -z 1024 1024 Icon.png --out App/Assets.xcassets/AppIcon.appiconset/Icon.png
 swift Tests/Artwork.swift
@@ -23,10 +23,11 @@ test -x Payload/ViePNPlus.app/PlugIns/LichViet.appex/LichViet
 test -s Payload/ViePNPlus.app/Viet.json
 test -s Payload/ViePNPlus.app/PlugIns/LichViet.appex/Viet.json
 test -s Payload/ViePNPlus.app/Assets.car
-for file in Cat.vpet Corgi.vpet Rabbit.vpet Props.vpet Cat.jpg Corgi.jpg Rabbit.jpg Studio.hdr; do
+for file in Cat.vpet Corgi.vpet Rabbit.vpet Props.vpet Cat.jpg Corgi.jpg Rabbit.jpg Studio.hdr House.vhus House.jpg HouseWood.jpg HouseClay.jpg; do
   test -s "Payload/ViePNPlus.app/$file"
 done
 test -s Payload/ViePNPlus.app/PlugIns/LichViet.appex/Assets.car
+for file in App/Sounds/*.wav; do test -s "Payload/ViePNPlus.app/$(basename "$file")"; done
 zip -qry ViePNPlus.ipa Payload
 zip -qry ViePNPlus-Core.ipa Payload -x 'Payload/ViePNPlus.app/PlugIns/*'
 unzip -tq ViePNPlus.ipa

@@ -50,7 +50,7 @@ enum FilmMixer {
         if reader.status == .failed {throw reader.error ?? CocoaError(.fileReadCorruptFile)}
         return Array(all.prefix(most))
     }
-    private static func write(_ samples:[Float],to url:URL)throws {
+    static func write(_ samples:[Float],to url:URL)throws {
         let rate=Double(FilmMusic.rate)
         let file=try AVAudioFile(forWriting:url,settings:[AVFormatIDKey:kAudioFormatMPEG4AAC,AVSampleRateKey:rate,AVNumberOfChannelsKey:1,AVEncoderBitRateKey:128_000])
         let step=65_536
@@ -70,7 +70,11 @@ enum FilmMixer {
         let length=try await source.load(.duration)
         var voice:[Float]?
         if case .voice(let url)=sound {voice=try await samples(url,limit:length.seconds)}
-        let mixed=FilmMusic.blend(seconds:length.seconds,voice:voice,music:true)
+        return try await lay(FilmMusic.blend(seconds:length.seconds,voice:voice,music:true),under:film)
+    }
+    static func lay(_ mixed:[Float],under film:URL) async throws->URL {
+        let source=AVURLAsset(url:film)
+        let length=try await source.load(.duration)
         try Task.checkCancellation()
         let folder=FileManager.default.temporaryDirectory
         let audio=folder.appendingPathComponent("Nhac-"+UUID().uuidString+".m4a")

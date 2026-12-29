@@ -94,7 +94,7 @@ enum PalLook {
         UIColor(red:CGFloat(rgb>>16)/255,green:CGFloat((rgb>>8)&255)/255,blue:CGFloat(rgb&255)/255,alpha:1)
     }
     /// A soft edge light for fur, then the ACES curve.
-    private static func film(_ sheen:(Double,Double,Double)?)->String {
+    static func film(_ sheen:(Double,Double,Double)?)->String {
         var code="float3 tone=_output.color.rgb;\n"
         if let s=sheen {
             code+="float edge=pow(1.0-saturate(dot(normalize(_surface.normal),normalize(_surface.view))),3.0);\n"

@@ -20,7 +20,7 @@ struct PrivateVault:View {
             if let pack=preview {
                 Section {
                     ArtRow(art:"Palette",title:"\(pack.studio.count) thiết kế trong tệp",subtitle:"Chỉ thêm thiết kế chưa có trên máy")
-                    Button("Thêm vào máy") {Task{await restore(pack)}}.buttonStyle(SolidAction()).disabled(busy).bareRow(10)
+                    Button("Thêm vào máy") {Task{await restore(pack)}}.buttonStyle(SolidAction()).disabled(busy).cardRow()
                     Button("Hủy"){preview=nil}.disabled(busy)
                 } header:{PartTitle("Xem trước")}
             }

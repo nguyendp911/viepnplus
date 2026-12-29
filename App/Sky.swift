@@ -138,7 +138,6 @@ struct TearSheet:View {
                 book.day=target;offset=0;finishing=false
             }
         })
-        .sensoryFeedback(.impact(weight:.light),trigger:day.id){_,_ in enabled && !reduced}
     }
 }
 

@@ -31,6 +31,30 @@ final class TodayButtons:XCTestCase {
         if !app.buttons["Lưu 1 việc vào Kế hoạch"].waitForExistence(timeout:3) {app.swipeUp()}
         XCTAssertTrue(app.buttons["Lưu 1 việc vào Kế hoạch"].waitForExistence(timeout:20))
     }
+    @MainActor func testCapsule() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="131"
+        // The test runner waits for a page to rest, which a ticking countdown never does.
+        app.launchArguments+=["-motion","NO"]
+        app.launch()
+        let write=app.buttons["capsule.write"].firstMatch
+        XCTAssertTrue(write.waitForExistence(timeout:45))
+        if !write.isHittable {app.swipeUp()}
+        write.tap()
+        let who=app.textFields["capsule.who"].firstMatch
+        XCTAssertTrue(who.waitForExistence(timeout:25))
+        who.tap()
+        // Return moves on to the wish, so no tap has to find a field behind the keyboard.
+        who.typeText("Me\n")
+        app.typeText("Binh an")
+        app.buttons["Xong"].firstMatch.tap()
+        let save=app.buttons["capsule.save"].firstMatch
+        for _ in 0..<3 where !save.isHittable {app.swipeUp()}
+        save.tap()
+        XCTAssertTrue(app.buttons["capsule.send"].waitForExistence(timeout:25))
+        app.buttons["capsule.send"].tap()
+        XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout:40))
+    }
     @MainActor func testAtelier() {
         let app=XCUIApplication()
         app.launchEnvironment["PREVIEW_TAB"]="30"
@@ -44,6 +68,25 @@ final class TodayButtons:XCTestCase {
         save.tap()
         XCTAssertTrue(app.buttons["atelier.save"].firstMatch.waitForExistence(timeout:15))
         expectLabel(app.buttons["atelier.save"].firstMatch,"Đã lưu")
+    }
+    @MainActor func testStories() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="140"
+        app.launch()
+        let question=app.staticTexts["story.question"].firstMatch
+        XCTAssertTrue(question.waitForExistence(timeout:60))
+        let first=question.label
+        let other=app.buttons["story.other"].firstMatch
+        if !other.isHittable {app.swipeUp()}
+        other.tap()
+        let changed=XCTNSPredicateExpectation(predicate:NSPredicate(format:"label != %@",first),object:question)
+        XCTAssertEqual(XCTWaiter.wait(for:[changed],timeout:20),.completed)
+        app.buttons["story.write"].firstMatch.tap()
+        let field=app.alerts.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout:20))
+        field.typeText("Con trau ten gi?")
+        app.alerts.buttons["Thêm"].tap()
+        expectLabel(question,"Con trau ten gi?")
     }
     @MainActor func testDailyKorean() {
         let app=XCUIApplication()
@@ -149,6 +192,64 @@ final class TodayButtons:XCTestCase {
         }
         XCTAssertTrue(app.staticTexts["Đang ngủ ngon"].waitForExistence(timeout:15))
     }
+    @MainActor func testWelcome() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="0"
+        app.launchEnvironment["WELCOME"]="1"
+        app.launch()
+        let next=app.buttons["welcome.next"]
+        XCTAssertTrue(next.waitForExistence(timeout:60))
+        next.tap()
+        XCTAssertTrue(app.staticTexts["Cả nhà trong một cuốn lịch"].waitForExistence(timeout:20))
+        next.tap()
+        let rabbit=app.buttons["welcome.pet.2"]
+        XCTAssertTrue(rabbit.waitForExistence(timeout:20))
+        rabbit.tap()
+        expectLabel(next,"Chọn Bông")
+        next.tap()
+        let jade=app.buttons["welcome.ink.1"]
+        XCTAssertTrue(jade.waitForExistence(timeout:20))
+        jade.tap()
+        XCTAssertTrue(jade.isSelected)
+        next.tap()
+        XCTAssertTrue(next.waitForNonExistence(timeout:20))
+        XCTAssertTrue(app.descendants(matching:.any).matching(identifier:"home.pet").firstMatch.isHittable)
+    }
+    @MainActor func testOutdoors() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="19"
+        app.launch()
+        let door=app.buttons["pet.outdoors"]
+        XCTAssertTrue(door.waitForExistence(timeout:45))
+        if !door.isHittable {app.swipeUp()}
+        door.tap()
+        let place=app.buttons["life.place"]
+        XCTAssertTrue(place.waitForExistence(timeout:30))
+        place.tap()
+        let shutter=app.buttons["life.shutter"]
+        XCTAssertTrue(shutter.waitForExistence(timeout:20))
+        app.buttons["life.pet.1"].tap()
+        XCTAssertTrue(app.buttons["life.pet.1"].isSelected)
+        app.buttons["life.trick.5"].tap()
+        shutter.tap()
+        let album=app.buttons["shot.album"]
+        XCTAssertTrue(album.waitForExistence(timeout:30))
+        album.tap()
+        expectLabel(album,"Đã vào Album")
+        app.buttons["shot.close"].tap()
+        XCTAssertTrue(shutter.waitForExistence(timeout:20))
+        app.buttons["life.mode"].tap()
+        expectLabel(shutter,"Bắt đầu quay")
+        shutter.tap()
+        expectLabel(shutter,"Dừng quay")
+        sleep(4)
+        shutter.tap()
+        XCTAssertTrue(app.staticTexts["Phim quay chung"].waitForExistence(timeout:40))
+        app.buttons["shot.close"].tap()
+        XCTAssertTrue(app.buttons["life.lift"].waitForExistence(timeout:20))
+        app.buttons["life.close"].tap()
+        XCTAssertTrue(door.waitForExistence(timeout:20))
+    }
     @MainActor func testPhotos() {
         let app = open("home.photos")
         XCTAssertTrue(app.buttons["Đổi tranh"].waitForExistence(timeout:15))
@@ -181,5 +282,55 @@ final class TodayButtons:XCTestCase {
     @MainActor func testFamily() {
         let app = open("home.family")
         XCTAssertTrue(app.navigationBars["Lịch gia đình"].waitForExistence(timeout:15))
+    }
+    @MainActor func testHouse() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="124"
+        app.launch()
+        XCTAssertTrue(app.staticTexts["house.title"].waitForExistence(timeout:60))
+        let letters=app.buttons["house.place.3"].firstMatch
+        XCTAssertTrue(letters.waitForExistence(timeout:40))
+        // The places sit in a row that slides sideways; the mailbox starts past its edge.
+        for _ in 0..<4 where letters.frame.maxX>app.frame.maxX {app.buttons["house.place.1"].firstMatch.swipeLeft()}
+        letters.tap()
+        let door=app.buttons["house.open"].firstMatch
+        XCTAssertTrue(door.waitForExistence(timeout:40))
+        door.tap()
+        XCTAssertTrue(app.navigationBars["Thư tương lai"].waitForExistence(timeout:40))
+    }
+    @MainActor func testTetBook() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="84"
+        app.launch()
+        let door=app.descendants(matching:.any).matching(identifier:"tet.book").firstMatch
+        XCTAssertTrue(door.waitForExistence(timeout:45))
+        door.tap()
+        let add=app.buttons["tet.addGift"].firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout:25))
+        for _ in 0..<3 where !add.isHittable {app.swipeUp()}
+        add.tap()
+        let field=app.textFields["tet.name"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout:25))
+        field.tap()
+        field.typeText("ViePN")
+        let save=app.buttons["tet.save"].firstMatch
+        for _ in 0..<3 where !save.isHittable {app.swipeUp()}
+        save.tap()
+        XCTAssertTrue(app.staticTexts["ViePN"].firstMatch.waitForExistence(timeout:20))
+    }
+    @MainActor func testTetCard() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="84"
+        app.launch()
+        let door=app.descendants(matching:.any).matching(identifier:"tet.card").firstMatch
+        XCTAssertTrue(door.waitForExistence(timeout:45))
+        door.tap()
+        let export=app.buttons["tet.export"].firstMatch
+        XCTAssertTrue(export.waitForExistence(timeout:40))
+        for _ in 0..<3 where !export.isHittable {app.swipeUp()}
+        export.tap()
+        XCTAssertTrue(app.staticTexts["Đang dựng thiệp"].waitForExistence(timeout:30))
+        app.buttons["Hủy"].firstMatch.tap()
+        XCTAssertTrue(export.waitForExistence(timeout:60))
     }
 }

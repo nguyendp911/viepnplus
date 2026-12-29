@@ -21,6 +21,12 @@ struct LunarPaper:View {
     let gold = Color(red:0.77,green:0.56,blue:0.26)
     let cream = Color(red:1,green:0.984,blue:0.938)
     var radius:CGFloat { u*0.045 }
+    private var monthLine:String {
+        let tail="  ·  "+x.yearName
+        if isBloc {return "Âm "+x.lunar+tail}
+        let name=x.leap ? "Tháng \(x.lm) nhuận":"Tháng \(x.lm)"
+        return name+tail
+    }
     var body:some View {
         ZStack {
             ForEach(1...3,id:\.self) { i in
@@ -90,7 +96,7 @@ struct LunarPaper:View {
                     .tracking(-u*0.009).foregroundStyle(red)
                     .frame(width:w*0.47,height:h*0.294)
                     .shadow(color:cream,radius:3)
-                Text(isBloc ? "Âm "+x.lunar+"  ·  "+x.yearName : "Tháng \(x.lm)"+(x.leap ? " nhuận" : "")+"  ·  "+x.yearName)
+                Text(monthLine)
                     .font(titleFace(min(w*0.052,h*0.067))).foregroundStyle(ink)
                     .frame(width:w*0.64)
             }.padding(.top,h*0.008)
