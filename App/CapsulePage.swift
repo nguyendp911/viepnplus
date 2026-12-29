@@ -31,12 +31,17 @@ struct CapsulePage:View {
         given=year
         self.shift=shift
         self.still=still
-        _store=ObservedObject(wrappedValue:store ?? .shared)
+        let box=store ?? .shared,now=Date().addingTimeInterval(shift)
+        _store=ObservedObject(wrappedValue:box)
+        // Right from the first frame, so that an opened box never flashes its lock.
+        let season=year ?? CapsuleBox.season(now),passed=CapsuleBox.isOpen(season,now),open=passed && box.openedYears.contains(season)
+        _due=State(initialValue:passed)
+        _shown=State(initialValue:open)
+        _lid=State(initialValue:open ? 1:0)
     }
     private func clock()->Date {Date().addingTimeInterval(shift)}
     private var year:Int {given ?? CapsuleBox.season(clock())}
     private var notes:[CapsuleNote] {store.list(year)}
-    private var opened:Bool {due && store.openedYears.contains(year)}
 
     // MARK: Opening
     /// Waits for midnight while the page is in front.
@@ -98,7 +103,7 @@ struct CapsulePage:View {
                     HStack(spacing:8) {tile(left.days,"ngày");tile(left.hours,"giờ");tile(left.minutes,"phút");tile(left.seconds,"giây")}
                 }
             }
-            .frame(height:78).animation(reduce ? nil:.snappy,value:left.seconds)
+            .frame(height:78).animation(motion && !reduce ? .snappy:nil,value:left.seconds)
             .accessibilityElement(children:.ignore).accessibilityLabel("Còn \(left.days) ngày \(left.hours) giờ \(left.minutes) phút")
         }
     }

@@ -34,6 +34,8 @@ final class TodayButtons:XCTestCase {
     @MainActor func testCapsule() {
         let app=XCUIApplication()
         app.launchEnvironment["PREVIEW_TAB"]="131"
+        // The test runner waits for a page to rest, which a ticking countdown never does.
+        app.launchArguments+=["-motion","NO"]
         app.launch()
         let write=app.buttons["capsule.write"].firstMatch
         XCTAssertTrue(write.waitForExistence(timeout:45))
