@@ -371,7 +371,8 @@ struct LifeShot:Identifiable {
         drawn=now
         if let image=view.snapshot().cgImage {film.add(image,at:now)}
         // An older phone films a smaller picture rather than a jerky one.
-        cost+=(CACurrentMediaTime()-now-cost)*0.1
+        let took=CACurrentMediaTime()-now
+        cost=cost==0 ? took:cost+(took-cost)*0.1
         if cost>0.026,view.contentScaleFactor>2,now-started>1 {view.contentScaleFactor=2;cost=0}
         let whole=Int(now-started)
         if whole != seconds {seconds=whole}
