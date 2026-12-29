@@ -6,7 +6,8 @@ struct BackupStore {
     static let keys=["ink","style","motion","wall","landscape","city","guideYear","favorites","life.born","world.theme","world.collection","world.display",
         "posterArt","posterMode","posterWidth","posterHeight","posterBottom","posterShade","posterSticker","posterShowTitles","decalX","decalY","decalSize","lunarBinding",
         "riverScene","riverDensity","tiltScene","todayPaper","timelineSeconds","albumBranchEffect","timeline.care.v1","korean.favorites","korean.slow",
-        "pet.trick","pet.walkMinutes","kinFocus.v2","wallet.budget","rites.done","rites.extra","power.saver","sharedShortcutLink",AuraLook.key]
+        "pet.trick","pet.walkMinutes","kinFocus.v2","wallet.budget","rites.done","rites.extra","power.saver","sharedShortcutLink",AuraLook.key,
+        BookDraft.key,"tree.print.title","tree.print.style","tree.print.portraits","tree.print.memorials","tree.print.couplet"]
     static let sharedKeys=["pet.selected","pet.v1.0","pet.v1.1","pet.v1.2","atelier.v1","atelier.costume","atelier.faces"]
     private static let fm=FileManager.default
     static var album:URL {URL.documentsDirectory.appendingPathComponent("AlbumTimeline",isDirectory:true)}

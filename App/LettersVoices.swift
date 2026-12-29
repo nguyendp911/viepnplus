@@ -3,7 +3,7 @@ import PhotosUI
 import AVFoundation
 import UserNotifications
 
-private struct SealedNote:Codable,Identifiable {
+struct SealedNote:Codable,Identifiable {
     var id=UUID()
     var who:String
     var body:String
@@ -12,6 +12,11 @@ private struct SealedNote:Codable,Identifiable {
     var attachment:String?
     static var folder:URL {URL.applicationSupportDirectory.appendingPathComponent("Letters",isDirectory:true)}
     var file:URL {Self.folder.appendingPathComponent(id.uuidString+".json")}
+    /// Letters whose day has come. The others stay sealed and are never read by the memory book.
+    static func opened(_ now:Date=Date())->[SealedNote] {
+        let files=(try? FileManager.default.contentsOfDirectory(at:folder,includingPropertiesForKeys:nil)) ?? []
+        return files.filter{$0.pathExtension=="json"}.compactMap{try? JSONDecoder().decode(SealedNote.self,from:Data(contentsOf:$0))}.filter{$0.release<=now}
+    }
     var media:URL? {
         guard let ext=attachment,["jpg","mov","mp4","m4v"].contains(ext) else{return nil}
         return Self.folder.appendingPathComponent(id.uuidString+"."+ext)

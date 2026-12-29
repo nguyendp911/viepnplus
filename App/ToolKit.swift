@@ -45,6 +45,32 @@ extension View {
     }
 }
 
+extension View {
+    /// Surface of a control: Liquid Glass on iOS 26, the flat colour on older phones.
+    /// The system turns glass solid by itself when the person asks for less transparency.
+    @ViewBuilder func surface<S:Shape,F:ShapeStyle>(_ flat:F,glass tint:Color?,in shape:S)->some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0,*) {glassEffect(.regular.tint(tint).interactive(),in:shape)}
+        else {background(flat,in:shape)}
+        #else
+        background(flat,in:shape)
+        #endif
+    }
+    /// Lets the floating tab bar shrink while reading.
+    @ViewBuilder func quietTabs()->some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0,*) {tabBarMinimizeBehavior(.onScrollDown)} else {self}
+        #else
+        self
+        #endif
+    }
+}
+/// Corners follow the rounder shapes of iOS 26.
+var controlCorner:CGFloat {
+    if #available(iOS 26.0,*) {return 25}
+    return 16
+}
+
 /// The one main action of a page.
 struct SolidAction:ButtonStyle {
     @Environment(\.isEnabled) private var on
@@ -52,7 +78,7 @@ struct SolidAction:ButtonStyle {
         configuration.label.font(.headline).multilineTextAlignment(.center)
             .foregroundStyle(on ? Color.white:Color.secondary)
             .padding(.horizontal,16).frame(maxWidth:.infinity,minHeight:50)
-            .background(on ? AnyShapeStyle(LinearGradient(colors:[pine.opacity(0.88),pine],startPoint:.top,endPoint:.bottom)):AnyShapeStyle(Color.gray.opacity(0.16)),in:RoundedRectangle(cornerRadius:16,style:.continuous))
+            .surface(on ? AnyShapeStyle(LinearGradient(colors:[pine.opacity(0.88),pine],startPoint:.top,endPoint:.bottom)):AnyShapeStyle(Color.gray.opacity(0.16)),glass:on ? pine:nil,in:RoundedRectangle(cornerRadius:controlCorner,style:.continuous))
             .contentShape(Rectangle())
             .scaleEffect(configuration.isPressed ? 0.98:1).opacity(configuration.isPressed ? 0.88:1)
     }
@@ -67,7 +93,7 @@ struct SoftAction:ButtonStyle {
         return configuration.label.font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
             .foregroundStyle(color).padding(.horizontal,14)
             .frame(maxWidth:wide ? .infinity:nil,minHeight:40)
-            .background(color.opacity(configuration.isPressed ? 0.24:0.12),in:Capsule())
+            .surface(color.opacity(configuration.isPressed ? 0.24:0.12),glass:color.opacity(0.14),in:Capsule())
             .contentShape(Capsule())
     }
 }
@@ -78,7 +104,7 @@ struct RoundAction:ButtonStyle {
     func makeBody(configuration:Configuration)->some View {
         let color=on ? (tone ?? jadeText):Color.secondary
         return configuration.label.labelStyle(.iconOnly).font(.body.weight(.semibold)).foregroundStyle(color)
-            .frame(width:38,height:38).background(color.opacity(configuration.isPressed ? 0.26:0.12),in:Circle())
+            .frame(width:38,height:38).surface(color.opacity(configuration.isPressed ? 0.26:0.12),glass:color.opacity(0.14),in:Circle())
             .frame(width:44,height:44).contentShape(Rectangle())
     }
 }

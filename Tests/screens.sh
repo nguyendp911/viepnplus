@@ -12,11 +12,20 @@ echo "Simulator build complete"
 xcrun simctl bootstatus "$UDID" -b
 xcrun simctl install "$UDID" simbuild/Build/Products/Debug-iphonesimulator/ViePNPlus.app
 mkdir -p Screens
+wait_keepsake() {
+  for attempt in {1..150}; do
+    if [ -s "$data/Documents/KeepsakeReady" ]; then break; fi
+    sleep 1
+  done
+  grep -q Xong "$data/Documents/KeepsakeReady"
+  echo "Keepsake: book, family sheet and A4 tiles written and read back"
+}
 if [ -n "${TABS:-}" ]; then
   data=$(xcrun simctl get_app_container "$UDID" vn.nguyendp911.viepnplus data)
   for tab in $TABS; do
     SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
     sleep 14
+    if [ "$tab" = 99 ]; then wait_keepsake; fi
     xcrun simctl io "$UDID" screenshot "Screens/$tab.png"
     sips -Z 1000 -s format jpeg -s formatOptions 72 "Screens/$tab.png" --out "$RUNNER_TEMP/frame.jpg" >/dev/null
     echo "SHOT$tab"
@@ -83,7 +92,7 @@ echo SHOT46
 base64 -i "$RUNNER_TEMP/steps.jpg" -b 16000
 echo ENDSHOT
 
-for tab in 47 48 80 81 77 40 41 42 43 44 45 29 30 31 32 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7 8 9; do
+for tab in 99 96 97 98 100 101 47 48 80 81 77 40 41 42 43 44 45 29 30 31 32 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7 8 9; do
   SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
   if [ "$tab" = 43 ]; then
     for attempt in {1..150}; do
@@ -135,6 +144,11 @@ for tab in 47 48 80 81 77 40 41 42 43 44 45 29 30 31 32 26 27 25 23 24 20 19 18 
       touch "$data/Documents/PawNext$n"
     done
     echo 'Pet care: iOS loaded three Live Photo pairs and captured three automatic pet clock samples'
+    continue
+  fi
+  if [ "$tab" = 99 ]; then
+    wait_keepsake
+    for extra in "$data"/Documents/Proof-*.jpg; do cp "$extra" Screens/; done
     continue
   fi
   if [ "$tab" = 5 ]; then sleep 48; elif [ "$tab" -ge 47 ]; then sleep 12; elif [ "$tab" = 0 ] || [ "$tab" = 25 ] || [ "$tab" = 1 ] || [ "$tab" = 8 ] || [ "$tab" = 23 ] || [ "$tab" = 24 ]; then sleep 14; elif [ "$tab" = 9 ]; then

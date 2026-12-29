@@ -293,6 +293,7 @@ struct Tools:View {
                 NavigationLink {PetRoom()} label:{
                     ArtRow(art:"VieBuddy1",title:"Thú cưng",subtitle:"Dynamic Island · Màn hình khóa").tile()
                 }.buttonStyle(.plain)
+                NavigationLink {MemoryBook()} label:{ArtRow(art:"Journal",title:"Sách kỷ niệm",subtitle:"Gom ảnh, ngày nhớ và thư cả năm để in").tile()}.buttonStyle(.plain)
                 NavigationLink {OfferingCalendar()} label:{ArtRow(art:"Ancestor",title:"Lịch cúng",subtitle:"Rằm, mùng một, ngày giỗ và đồ cần chuẩn bị").tile()}.buttonStyle(.plain)
                 PremiumDoor()
                 AtelierLink()
@@ -359,6 +360,7 @@ struct Settings:View {
             Section {
                 NavigationLink {Lineage()} label:{ArtRow(art:"MemoryTree",title:"Gia phả",subtitle:"Chân dung, các thế hệ và quan hệ họ hàng")}
                 NavigationLink {AlbumTimeline()} label:{ArtRow(art:"Frame",title:"Album Timeline",subtitle:"Ảnh và video trên cây kỷ niệm")}
+                NavigationLink {MemoryBook()} label:{ArtRow(art:"Journal",title:"Sách kỷ niệm",subtitle:"Ảnh, ngày nhớ và thư trong năm, in thành sách")}
                 NavigationLink {PetRoom()} label:{ArtRow(art:"VieBuddy1",title:"Thú cưng",subtitle:"Chăm bé, sân chơi và hào quang")}
             } header:{PartTitle("Gia đình và kỷ niệm")}
             Section {
