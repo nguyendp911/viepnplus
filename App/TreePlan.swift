@@ -493,9 +493,10 @@ struct TreePlan {
         // Couplet on two hanging scrolls, one word above the other
         if options.couplet {
             let pair=["Cây có gốc mới nở cành xanh ngọn","Nước có nguồn mới bể rộng sông sâu"]
-            let wide=u*6.4,x0=u*3.9
+            let x0=u*3.9
             let words=pair.map{$0.components(separatedBy:" ")}
             let face=PrintType(size:u*1.95,weight:1)
+            let wide=max(u*6.4,(words.joined().map{measure($0,face,1000).width}.max() ?? 0)+u*2)
             let line=measure("Ăg",face,1000).height*1.18
             let high=line*8+u*3.2,top=max(u*9,(size.height-high)/2)
             for (i,list) in words.enumerated() {
@@ -605,7 +606,16 @@ struct TreePlan {
     struct Tile {let origin:CGPoint;let column:Int;let row:Int}
     static let tilePaper=CGSize(width:mm(210),height:mm(297)),tileEdge=mm(9)
     /// The large sheet cut into A4 pages. Neighbours share a strip of 9 mm for glue.
-    static func tiles(_ size:CGSize)->(turned:Bool,columns:Int,rows:Int,list:[Tile]) {
+    /// The sheet may shrink by up to an eighth when that saves pages that would carry only a thin strip.
+    static func tiles(_ full:CGSize)->(turned:Bool,columns:Int,rows:Int,scale:CGFloat,list:[Tile]) {
+        var best=cut(full),scale:CGFloat=1
+        for step in 1...12 {
+            let k=1-CGFloat(step)/100,next=cut(CGSize(width:full.width*k,height:full.height*k))
+            if next.list.count*6<=best.list.count*5 {best=next;scale=k}
+        }
+        return (best.turned,best.columns,best.rows,scale,best.list)
+    }
+    private static func cut(_ size:CGSize)->(turned:Bool,columns:Int,rows:Int,list:[Tile]) {
         func count(_ w:CGFloat,_ h:CGFloat)->(Int,Int) {
             let a=w-2*tileEdge,b=h-2*tileEdge
             return (max(1,Int(ceil((size.width-tileEdge)/(a-tileEdge)))),max(1,Int(ceil((size.height-tileEdge)/(b-tileEdge)))))
