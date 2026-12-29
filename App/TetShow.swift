@@ -246,7 +246,8 @@ extension FilmMusic {
         var s=seed &* 0x9E37_79B9_7F4A_7C15 | 1,last:Float=0
         for n in 0..<count where start+n<mix.count {
             s^=s<<13;s^=s>>7;s^=s<<17
-            let white=Float(Double(s>>11)/Double(1<<53)*2-1)
+            let unit:Double=Double(s>>11)/9_007_199_254_740_992
+            let white=Float(2*unit-1)
             last+=(white-last)*0.35
             let tone=(white-last)*bright+last*(1-bright)
             mix[start+n]+=tone*force*Float(exp(-Double(n)/Double(rate)*4.6/length))*min(1,Float(n)/40)
