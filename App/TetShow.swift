@@ -121,7 +121,8 @@ struct TetShow {
     private static func spark(_ x:Double,_ y:Double,_ dx:Double,_ dy:Double,_ wide:Double,_ c:(Double,Double,Double),_ light:Double)->Spark {
         Spark(x:x,y:y,dx:dx,dy:dy,wide:wide,r:c.0*c.0*light,g:c.1*c.1*light,b:c.2*c.2*light)
     }
-    func fireworks(_ t:Double)->[Spark] {
+    func fireworks(_ t:Double)->[Spark] {Self.sparks(bursts,t)}
+    static func sparks(_ bursts:[Burst],_ t:Double)->[Spark] {
         var out=[Spark]()
         for b in bursts {
             let u=t-b.time,tone=Self.tones[b.tone]

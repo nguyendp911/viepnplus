@@ -56,6 +56,7 @@ struct PremiumHome:View {
         ScrollView {
             VStack(alignment:.leading,spacing:18) {
                 if query.isEmpty {
+                    HouseDoor()
                     NavigationLink {LivingWorld()} label:{
                         HStack(spacing:2) {
                             VStack(alignment:.leading,spacing:8) {

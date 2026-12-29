@@ -168,6 +168,7 @@ struct Today:View {
                         Image(systemName:"chevron.right")
                     }.padding(14).foregroundStyle(.white).background(pine,in:RoundedRectangle(cornerRadius:18))
                 }.buttonStyle(.plain).accessibilityIdentifier("home.album")
+                HouseDoor()
                 PremiumDoor()
                 AtelierLink()
                 if paperView {

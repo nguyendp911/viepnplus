@@ -165,6 +165,7 @@ struct Home:View {
     @EnvironmentObject var b:Book
     @Environment(\.scenePhase) var phase
     @State private var showPet=false
+    @State private var showHouse=false
     @State private var atelier:AtelierKind?
     @State private var koreanLesson:Day?
     @AppStorage("korean.slow") private var slowKorean=false
@@ -210,6 +211,7 @@ struct Home:View {
                 case "91":LifeProof(page:91)
                 case let tab? where ["92","93","94","95"].contains(tab):WelcomeProof(page:(Int(tab) ?? 92)-92)
                 case "9": WidgetGallery(day:.today).task { exportWidgetProofs() }
+                case let tab? where HomeProof.pages.contains(Int(tab) ?? 0):HomeProof(page:Int(tab) ?? 0)
                 case let tab? where TetProof.pages.contains(Int(tab) ?? 0):TetProof(page:Int(tab) ?? 0)
                 case let tab? where KeepsakeProof.pages.contains(Int(tab) ?? 0):KeepsakeProof(page:Int(tab) ?? 0)
                 case let tab? where ToolProof.pages.contains(Int(tab) ?? 0):ToolProof(page:Int(tab) ?? 0)
@@ -224,6 +226,11 @@ struct Home:View {
         .sheet(isPresented:$showPet) {
             NavigationStack {PetRoom().toolbar{
                 ToolbarItem(placement:.cancellationAction){Button("Đóng"){showPet=false}}
+            }}
+        }
+        .fullScreenCover(isPresented:$showHouse) {
+            NavigationStack {MemoryHouse().toolbar{
+                ToolbarItem(placement:.cancellationAction){Button("Đóng"){showHouse=false}}
             }}
         }
         .sheet(item:$atelier){kind in
@@ -261,6 +268,7 @@ struct Home:View {
         }
         if url.host == "today" {b.tab = 0;b.day = .today;return}
         if url.host == "pet" {showPet=true;return}
+        if url.host == "house" {showHouse=true;return}
         if url.host == "agenda" {
             b.tab = 2
             b.day = .today

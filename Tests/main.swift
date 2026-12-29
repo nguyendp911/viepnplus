@@ -728,3 +728,36 @@ do {
     precondition(old.alarm==nil && old==plain)
     print("Alarms: lunar days, evening before, limit, repeat setting and old files passed")
 }
+do {
+    func at(_ y:Int,_ m:Int,_ d:Int,_ h:Double)->HomeMoment {HomeMoment(Day(vn.date(from:DateComponents(year:y,month:m,day:d))!).date.addingTimeInterval(h*3600))}
+    let eve=at(2027,2,5,23.9),first=at(2027,2,6,0.01)
+    precondition(eve.newYear<0 && eve.newYear > -400 && !eve.fireworks && first.fireworks && !at(2027,2,6,0.3).fireworks)
+    precondition(eve.festive && first.festive && at(2027,2,12,9).festive && !at(2027,2,13,9).festive && !at(2027,1,20,9).festive)
+    precondition(at(2027,2,4,20).cooking && at(2027,2,5,5).cooking && !at(2027,2,5,20).cooking && !at(2027,1,4,20).cooking)
+    precondition(at(2026,12,29,9).bloom==0 && at(2027,1,20,9).bloom<0.5 && at(2027,2,5,9).bloom>0.9 && at(2027,2,6,9).bloom==1 && at(2027,3,20,9).bloom==0)
+    // Blossoms only ever open further until the first day.
+    let opening=(0...40).map{at(2026,12,29+$0,8).bloom}
+    precondition(zip(opening,opening.dropFirst()).allSatisfy{$0<=$1+0.0001})
+    precondition(at(2027,3,1,12).height>55 && at(2027,3,1,0).height < -35 && abs(at(2027,3,1,6).height)<0.1)
+    // The day has no jump in its light, not even around sunrise and sunset.
+    for i in 0..<1439 {
+        let a=at(2027,3,1,Double(i)/60).light,b=at(2027,3,1,Double(i+1)/60).light
+        precondition(abs(a.lamp-b.lamp)<0.03 && ((a.top-b.top)*(a.top-b.top)).sum()<0.001)
+    }
+    let full=(0..<30).map{Day(Day.from(2027,8,15,false)!.id-14+$0)}
+    precondition(HomeMoment(full[14].date).moon != nil && HomeMoment(full[0].date.addingTimeInterval(3600)).moon==nil)
+    precondition(abs(HomeMoment(full[14].date.addingTimeInterval(86_000)).moon!-0.5)<0.08)
+    let granddad=Kin(name:"Ông Nội",memorial:Day.from(2015,11,21,false)!.id),other=Kin(name:"Bà",memorial:nil)
+    let rite=HomeRite([granddad,other],Day.from(2026,11,21,false)!)
+    precondition(rite.today==[granddad.id] && rite.tomorrow.isEmpty && HomeRite([granddad],Day.from(2026,11,20,false)!).tomorrow==[granddad.id])
+    precondition(!HomeRite([granddad],Day(granddad.memorial!)).lit)
+    for i in 0..<9000 {
+        let t=Double(i)*0.1,list=HomeFire.bursts(t)
+        precondition(list.count<14 && list.allSatisfy{(0...1080).contains($0.x) && (0...600).contains($0.y)} && HomeFire.flash(t).max()<4)
+    }
+    precondition(TetShow.sparks(HomeFire.bursts(60),60).count>100 && HomeFire.bursts(910).isEmpty)
+    let words=HomeWords.line(at(2026,12,29,9),rite:HomeRite([],.today),names:[:],letters:0,weather:HomeWeather(0),degrees:21)
+    precondition(words=="Còn 39 ngày nữa là Tết")
+    precondition(HomeLight.at(50).under(HomeWeather(95)).sun.max()<0.1 && HomeWeather(95).storm && HomeWeather(nil).rain==0)
+    print("Memory house: light, moon, blossoms, New Year's Eve, memorial days and fireworks passed")
+}

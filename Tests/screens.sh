@@ -26,7 +26,7 @@ if [ -n "${TABS:-}" ]; then
     SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
     sleep 22
     # Pages with a 3D scene need longer on a slow machine.
-    case $tab in 85|9[0-5]) sleep 25;; esac
+    case $tab in 85|9[0-5]|11[0-9]|12[0-9]) sleep 25;; esac
     if [ "$tab" = 99 ]; then wait_keepsake; fi
     # Pages that draw for longer keep this file until they are done.
     for attempt in {1..240}; do [ -e "$data/Documents/ProofBusy" ] || break; sleep 1; done
