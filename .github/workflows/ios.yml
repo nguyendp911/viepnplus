@@ -54,7 +54,7 @@ jobs:
   screens:
     if: ${{ !inputs.only }}
     runs-on: ${{ inputs.runner || (contains(github.event.head_commit.message, '[intel]') && 'macos-15-intel') || 'macos-15' }}
-    timeout-minutes: 100
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - name: Use the iOS 26 SDK
