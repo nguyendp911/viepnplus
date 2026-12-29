@@ -63,7 +63,7 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
     }
     static let refreshTask="vn.nguyendp911.viepnplus.nhac"
     func askForRefresh() {
-        guard events.contains(where:{!$0.alerts.isEmpty}) else{return}
+        guard events.contains(where:{!$0.alerts.isEmpty || ($0.alarm ?? 0)>0}) else{return}
         let request=BGAppRefreshTaskRequest(identifier:Self.refreshTask)
         request.earliestBeginDate=Date().addingTimeInterval(12*3600)
         try? BGTaskScheduler.shared.submit(request)
@@ -91,9 +91,12 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
         task = Task {
             await previous?.value
             guard !Task.isCancelled else{return}
+            await RealAlarm.sync(events,hide:UserDefaults.standard.bool(forKey:"hideReminderTitles"))
+            guard !Task.isCancelled else{return}
+            let nudge = !RealAlarm.supported
             let center = UNUserNotificationCenter.current()
             do {
-                if events.contains(where:{ !$0.alerts.isEmpty || ($0.leadMinutes ?? 0) > 0 || ($0.leaveBefore ?? 0)>0 }) {
+                if events.contains(where:{ !$0.alerts.isEmpty || ($0.leadMinutes ?? 0) > 0 || ($0.leaveBefore ?? 0)>0 || (nudge && ($0.alarm ?? 0)>0) }) {
                     let ok = try await center.requestAuthorization(options:[.alert,.sound])
                     if !ok { return }
                 }
@@ -101,7 +104,7 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
                 let hide = UserDefaults.standard.bool(forKey:"hideReminderTitles")
                 var queue=[(slot:AlertSlot,title:String,body:String)]()
                 let now=Date()
-                for item in events where !item.alerts.isEmpty || (item.leadMinutes ?? 0) > 0 || (item.leaveBefore ?? 0)>0 {
+                for item in events where !item.alerts.isEmpty || (item.leadMinutes ?? 0) > 0 || (item.leaveBefore ?? 0)>0 || (nudge && (item.alarm ?? 0)>0) {
                     var n = Day.today.id
                     for _ in 0..<68 {
                         guard let day = item.nextOpen(Day(n)),Day.range.contains(day) else { break }
@@ -109,12 +112,16 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
                         var leads = Set(item.alerts.map { $0 * 1440 })
                         if let lead = item.leadMinutes, lead > 0 { leads.insert(lead) }
                         if let t=item.leaveBefore,t>0 {leads.insert(t)}
+                        if nudge && (item.alarm ?? 0)>0 {
+                            leads.formUnion(AlarmPlan.nudges)
+                            if item.alarm==2 {leads.insert(1440+item.clock-AlarmPlan.eveHour*60)}
+                        }
                         for lead in leads {
                             let time = due.addingTimeInterval(-Double(lead*60))
                             guard time>now else{continue}
                             let kind = item.category == 7 ? "Nhắc việc" : "Nhắc lịch"
                             let when = String(format:"%02d:%02d",item.hour,item.minute)+" · "+Day(day).label
-                            let prefix = lead==item.leaveBefore ? "Đến giờ xuất phát" : lead == 0 ? "Đến giờ" : (lead < 1440 ? "Còn \(lead) phút" : "Còn \(lead/1440) ngày")
+                            let prefix = lead==item.leaveBefore ? "Đến giờ xuất phát" : lead <= 0 ? "Đến giờ" : (lead < 1440 ? "Còn \(lead) phút" : lead%1440 != 0 ? "Ngày mai" : "Còn \(lead/1440) ngày")
                             queue.append((AlertSlot(time:time,item:item.id,day:day,vital:item.badge<=2 && [4,6].contains(item.mode)),hide ? kind : item.title,prefix+" · "+when))
                         }
                         if item.mode==0 { break }
@@ -170,7 +177,7 @@ struct Home:View {
             NavigationStack { Events() }.tabItem { Label("Kế hoạch",systemImage:"bell") }.tag(2)
             NavigationStack { Tools() }.tabItem { Label("Khám phá",systemImage:"square.grid.2x2") }.tag(3)
             NavigationStack { Settings() }.tabItem { Label("Cá nhân",systemImage:"gearshape") }.tag(4)
-        }
+        }.quietTabs()
         #if targetEnvironment(simulator)
         .fullScreenCover(isPresented:.constant((Int(ProcessInfo.processInfo.environment["PREVIEW_TAB"] ?? "") ?? 0) >= 5)){
             NavigationStack {
@@ -200,6 +207,7 @@ struct Home:View {
                 case "31":AtelierGifts()
                 case "32":AtelierDetail(kind:.studio)
                 case "9": WidgetGallery(day:.today).task { exportWidgetProofs() }
+                case let tab? where KeepsakeProof.pages.contains(Int(tab) ?? 0):KeepsakeProof(page:Int(tab) ?? 0)
                 case let tab? where ToolProof.pages.contains(Int(tab) ?? 0):ToolProof(page:Int(tab) ?? 0)
                 default: LockStudio(selected:.today)
                 }
@@ -276,6 +284,7 @@ struct Events:View {
             AgendaProgress(events:b.events).listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
             Section {
                 NavigationLink { SentenceEntry() } label: { ArtRow(art:"Bell",title:"Nhập lịch bằng một câu",subtitle:"“Họp ngày mai lúc 9 giờ”") }
+                NavigationLink {AlarmPage()} label:{ ArtRow(art:"Bell",title:"Báo thức ngày quan trọng",subtitle:"Giỗ và việc lớn, kêu cả khi máy im lặng") }
                 NavigationLink {IslandPanel()} label:{ ArtRow(art:"Watch",title:"Đếm ngược trực tiếp",subtitle:"Màn hình khóa và Dynamic Island") }
             }
             SavedAgenda(query:query)
@@ -359,6 +368,7 @@ struct Editor:View {
                         ForEach([0,5,15,30,60],id:\.self) { m in Text(m == 0 ? "Tắt" : "\(m) phút").tag(m) }
                     }
                 } header:{PartTitle("Thông báo")}
+                AlarmField(item:$item)
                 Section {
                     OccasionGrid(selected:item.badge){i in item.category = i}
                     ScrollView(.horizontal,showsIndicators:false) {

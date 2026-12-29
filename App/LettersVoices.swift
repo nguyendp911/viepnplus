@@ -3,7 +3,7 @@ import PhotosUI
 import AVFoundation
 import UserNotifications
 
-private struct SealedNote:Codable,Identifiable {
+struct SealedNote:Codable,Identifiable {
     var id=UUID()
     var who:String
     var body:String
@@ -12,6 +12,11 @@ private struct SealedNote:Codable,Identifiable {
     var attachment:String?
     static var folder:URL {URL.applicationSupportDirectory.appendingPathComponent("Letters",isDirectory:true)}
     var file:URL {Self.folder.appendingPathComponent(id.uuidString+".json")}
+    /// Letters whose day has come. The others stay sealed and are never read by the memory book.
+    static func opened(_ now:Date=Date())->[SealedNote] {
+        let files=(try? FileManager.default.contentsOfDirectory(at:folder,includingPropertiesForKeys:nil)) ?? []
+        return files.filter{$0.pathExtension=="json"}.compactMap{try? JSONDecoder().decode(SealedNote.self,from:Data(contentsOf:$0))}.filter{$0.release<=now}
+    }
     var media:URL? {
         guard let ext=attachment,["jpg","mov","mp4","m4v"].contains(ext) else{return nil}
         return Self.folder.appendingPathComponent(id.uuidString+"."+ext)
@@ -146,8 +151,8 @@ struct FuturePost:View {
                 DatePicker("Ngày mở",selection:$date)
                 Button {Task{await seal()}} label:{
                     if working {ProgressView().tint(.white)} else {Label("Niêm phong",systemImage:"seal.fill")}
-                }.buttonStyle(SolidAction()).disabled(date<=Date() || letter.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty).bareRow(10)
-                if !status.isEmpty {Notice(status).bareRow().padding(.top,8)}
+                }.buttonStyle(SolidAction()).disabled(date<=Date() || letter.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty).cardRow()
+                if !status.isEmpty {Notice(status).cardRow()}
             } header:{PartTitle("Viết thư mới")} footer:{Text("Thư nằm trên máy này và mở theo đồng hồ thiết bị. Đến hẹn, bạn mở và tự chia sẻ cho người nhận.")}
                 .disabled(working)
         }.paper().navigationTitle("Thư tương lai").onAppear{refresh()}
@@ -342,7 +347,7 @@ struct FamilyVoices:View {
                             ForEach(store.graph.people){p in Text(p.name).tag(Optional(p.id))}
                         }.disabled(audio.active || working)
                         studio(p)
-                        if !audio.error.isEmpty {Notice(audio.error,warning:true).bareRow()}
+                        if !audio.error.isEmpty {Notice(audio.error,warning:true).cardRow()}
                     }
                     Section {
                         if clips.isEmpty {Text("Bản ghi đầu tiên sẽ nằm ở đây.").foregroundStyle(.secondary)}
@@ -358,8 +363,8 @@ struct FamilyVoices:View {
                                     status="Đã lưu vào Gia phả."
                                 }catch{status=error.localizedDescription}
                             }
-                        }.buttonStyle(SolidAction()).bareRow(10)
-                        if !status.isEmpty {Notice(status).bareRow().padding(.top,8)}
+                        }.buttonStyle(SolidAction()).cardRow()
+                        if !status.isEmpty {Notice(status).cardRow()}
                     } header:{PartTitle("Tiểu sử và những câu chuyện")}
                 } else {
                     Picker("Người kể",selection:$selected){

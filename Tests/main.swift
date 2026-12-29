@@ -530,3 +530,113 @@ do {
     precondition(coded==board)
     print("Widgets: lucky hours, moon days, plan rows, privacy, ticks and merge passed")
 }
+
+// Printed pages. Real fonts live on the phone; here letters have a rough width.
+let ruler:PrintMeasure={text,l,width in
+    let letter=l.size*0.52+l.track
+    var lines=0,widest:CGFloat=0
+    for part in text.components(separatedBy:"\n") {
+        var used:CGFloat=0;lines+=1
+        for word in part.split(separator:" ") {
+            let w=CGFloat(word.count)*letter
+            if used>0 && used+letter+w>width {widest=max(widest,used);used=w;lines+=1} else {used+=(used>0 ? letter:0)+w}
+        }
+        widest=max(widest,used)
+    }
+    return CGSize(width:widest,height:CGFloat(lines)*l.size*1.2+CGFloat(max(0,lines-1))*l.lead)
+}
+do {
+    func at(_ m:Int,_ d:Int,_ y:Int=2026)->Int {Day(vn.date(from:DateComponents(year:y,month:m,day:d))!).id}
+    let long=String(repeating:"Một ngày rất dài với nhiều chuyện để kể. ",count:120)
+    var photos=[BookPhoto]()
+    for i in 0..<73 {photos.append(BookPhoto(key:.album(UUID()),day:at(1+i%11,1+i%27),caption:i%4==0 ? String(long.prefix(180)):"",aspect:[0.45,0.75,1,1.33,1.78,2.4][i%6],favorite:i%9==0))}
+    photos.append(BookPhoto(key:.album(UUID()),day:at(5,5,2025)))
+    let notes=(0..<9).map{BookNote(day:at(3,1+$0),title:"Ngày thứ \($0)",body:$0==4 ? long:"Ghi chú ngắn")}+[BookNote(day:at(12,24),title:"Chỉ có ghi chú")]
+    let letters=[BookLetter(who:"",body:long+"\n\n"+long,day:at(6,1)),BookLetter(who:"Bắp",body:"Một dòng",day:at(1,1,2027))]
+    for size in BookSize.allCases {
+        let plan=MemoryBookPlan(year:2026,options:BookOptions(title:String(repeating:"Tên sách dài ",count:6),owner:"Nhà An",preface:String(long.prefix(900)),size:size),photos:photos,notes:notes,letters:letters,measure:ruler)
+        let pages=plan.pages(),sheet=CGRect(origin:.zero,size:size.points)
+        precondition(pages.count%4==0)
+        var shown=[PictureKey:Int](),words=""
+        for (n,page) in pages.enumerated() {
+            for op in page.ops {
+                if case .picture(let key,let box,_)=op {
+                    if n>0 {shown[key,default:0]+=1;precondition(sheet.contains(box) && box.width>20 && box.height>20)}
+                }
+                if case .text(let text,_,_,let box,_)=op {
+                    precondition(sheet.insetBy(dx:-0.6,dy:-0.6).contains(box),"Chữ ra ngoài trang \(n): "+text.prefix(40))
+                    words+=text+" "
+                }
+            }
+        }
+        // Every photo of the year once, none from another year, and no letter loses a sentence.
+        precondition(shown.count==73 && shown.values.allSatisfy{$0==1})
+        precondition(words.components(separatedBy:"nhiều chuyện").count-1>=3*120-3)
+        precondition(!words.contains("Một dòng") && words.contains("Chỉ có ghi chú"))
+    }
+    let empty=MemoryBookPlan(year:2026,options:BookOptions(),photos:[],notes:[],letters:[],measure:ruler).pages()
+    precondition(empty.count%4==0)
+    print("Memory book: every photo once, text inside the page, pages in fours passed")
+}
+do {
+    var people=[UUID:Kin](),order=[UUID]()
+    func person(_ name:String,_ year:Int,_ sex:KinSex)->UUID {
+        let p=Kin(name:name,birthday:Day(vn.date(from:DateComponents(year:year,month:3,day:4))!).id,sex:sex);people[p.id]=p;order.append(p.id);return p.id
+    }
+    func wed(_ a:UUID,_ b:UUID) {people[a]!.spouse=b;people[b]!.spouse=a}
+    func grow(_ a:UUID,_ b:UUID,_ year:Int,_ depth:Int) {
+        guard depth>0 else{return}
+        for i in 0..<(2+(order.count*7)%5) {
+            let boy=(order.count+i)%2==0,c=person("Nguyễn \(order.count)",year+25+i,boy ? .male:.female)
+            people[c]!.parents=[KinParent(id:a,role:.father),KinParent(id:b,role:.mother)]
+            if (order.count+i)%3 != 0 {let w=person("Lê \(order.count)",year+26+i,boy ? .female:.male);wed(c,w);grow(boy ? c:w,boy ? w:c,year+25+i,depth-1)}
+        }
+    }
+    let first=person("Nguyễn Cả",1902,.male),wife=person("Trần Hai",1904,.female)
+    wed(first,wife);grow(first,wife,1902,4)
+    let lone=person("Người chưa nối",1950,.unspecified)
+    _=lone
+    let graph=try KinGraph(order.map{people[$0]!})
+    for options in [TreeOptions(),TreeOptions(paper:.a1,portraits:false,couplet:false),TreeOptions(style:.jade,paper:.roll)] {
+        let plan=TreePlan(graph,options:options,measure:ruler)
+        precondition(plan.cards.count==graph.people.count && Set(plan.cards.map{$0.person.id}).count==graph.people.count)
+        for (i,a) in plan.cards.enumerated() {for b in plan.cards.dropFirst(i+1) where abs(a.y-b.y)<20 {precondition(abs(a.x-b.x)>=TreePlan.cardWidth,"Hai thẻ chồng nhau")}}
+        let level=Dictionary(uniqueKeysWithValues:plan.cards.map{($0.person.id,$0.y)})
+        for p in graph.people {for q in p.parents {precondition(level[q.id]!<level[p.id]!)}}
+        let sheet=plan.sheet(),size=sheet.page.size,edge=TreePlan.tileEdge
+        precondition(max(size.width,size.height)<=14_400)
+        let t=TreePlan.tiles(size),paper=t.turned ? CGSize(width:TreePlan.tilePaper.height,height:TreePlan.tilePaper.width):TreePlan.tilePaper
+        precondition(t.list.count==t.rows*t.columns)
+        precondition(t.scale>=0.88 && t.scale<=1)
+        precondition(t.list.map{$0.origin.x}.max()!+paper.width-2*edge>=size.width*t.scale-0.01 && t.list.map{$0.origin.y}.max()!+paper.height-2*edge>=size.height*t.scale-0.01)
+    }
+    let wall=TreePlan.tiles(CGSize(width:mm(594),height:mm(420)))
+    precondition(wall.list.count==4 && wall.scale<0.9)
+    let part=TreePlan.branch(graph,graph.children[first]!.first!)!
+    precondition(part.people.count<graph.people.count && !part.people.contains{$0.id==first})
+    print("Family sheet: \(graph.people.count) people, no overlap, parents above children, A4 tiles cover it")
+}
+do {
+    let now=Day(vn.date(from:DateComponents(year:2026,month:12,day:29))!).date.addingTimeInterval(20*3600)
+    let today=Day(now).id
+    var rite=Reminder(start:Day.from(1999,11,22,false)!.id,title:"Giỗ ông",mode:6,hour:8,category:0)
+    rite.alarm=2
+    var daily=Reminder(start:today-3,title:"Uống thuốc",mode:1,hour:21);daily.alarm=1
+    var once=Reminder(start:today,title:"Đã qua",hour:7);once.alarm=1
+    let plain=Reminder(start:today+1,title:"Không báo",hour:7)
+    let list=AlarmPlan.slots([rite,daily,once,plain],now:now,hide:false)
+    // 22/11 âm is 30/12/2026: the evening before has just passed, so only the morning rings this year.
+    precondition(list.filter{$0.event==rite.id}.map(\.eve)==[false,true,false,true,false])
+    precondition(list.filter{$0.event==daily.id}.count==8 && !list.contains{$0.event==once.id || $0.event==plain.id})
+    precondition(list==AlarmPlan.slots([rite,daily,once,plain],now:now,hide:false) && Set(list.map(\.id)).count==list.count)
+    precondition(AlarmPlan.slots([rite],now:now,hide:true).allSatisfy{!$0.title.contains("ông")})
+    var done=daily;done.completed=[today]
+    precondition(AlarmPlan.slots([done],now:now,hide:false).first?.day==today+1)
+    let ringing=UUID(),stale=UUID()
+    let step=AlarmPlan.change(held:[list[0].id,ringing,stale],busy:[ringing],wanted:list)
+    precondition(step.cancel==[stale] && step.add.count==list.count-1)
+    precondition(AlarmPlan.slots((0..<50).map{var r=Reminder(start:today+1+$0,title:"\($0)");r.alarm=1;return r},now:now,hide:false).count==AlarmPlan.limit)
+    let old=try JSONDecoder().decode(Reminder.self,from:JSONEncoder().encode(plain))
+    precondition(old.alarm==nil && old==plain)
+    print("Alarms: lunar days, evening before, limit, repeat setting and old files passed")
+}
