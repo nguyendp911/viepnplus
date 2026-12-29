@@ -234,9 +234,9 @@ struct TreePlan {
             while let v=queue.popLast() {if found.insert(v).inserted {queue+=below[v].map{edges[$0].to}}}
             return found.count
         }
-        let tops:[Int]=units.indices.filter{above[$0].isEmpty}
-        let sizes:[Int:Int]=Dictionary(uniqueKeysWithValues:tops.map{($0,reach($0))})
-        let roots:[Int]=tops.sorted{(a:Int,b:Int)->Bool in
+        let heads:[Int]=units.indices.filter{above[$0].isEmpty}
+        let sizes:[Int:Int]=Dictionary(uniqueKeysWithValues:heads.map{($0,reach($0))})
+        let roots:[Int]=heads.sorted{(a:Int,b:Int)->Bool in
             let x=sizes[a] ?? 0,y=sizes[b] ?? 0
             return x==y ? a<b:x>y
         }
@@ -387,10 +387,15 @@ struct TreePlan {
                 let f=forks[i],unit=units[f.from]
                 let couple = !unit.block && unit.people.count==2 && f.out==0
                 let floor=tops[level]+(rows[level].map{units[$0].height}.max() ?? 0)
-                let from=CGPoint(x:unit.x+f.out,y:couple ? tops[level]+rise+(unit.people.compactMap{tall[$0]}.max() ?? 0)*0.5:tops[level]+unit.height)
+                let tallest:CGFloat=unit.people.compactMap{tall[$0]}.max() ?? 0
+                let drop:CGFloat=couple ? rise+tallest*0.5:unit.height
+                let from=CGPoint(x:unit.x+f.out,y:tops[level]+drop)
                 let bar=floor+Self.levelGap*(0.22+0.42*CGFloat(f.lane+1)/CGFloat(ends.count+1))
                 var trace=Trace.lines([from,CGPoint(x:from.x,y:bar)])
-                let kids=f.kids.map{(units[edges[$0].to].x+edges[$0].into,units[edges[$0].to].level,units[edges[$0].to].block)}
+                let kids=f.kids.map{(k:Int)->(CGFloat,Int,Bool) in
+                    let child=units[edges[k].to]
+                    return (child.x+edges[k].into,child.level,child.block)
+                }
                 let r:CGFloat=6
                 for (x,to,block) in kids {
                     let end=CGPoint(x:x,y:tops[to]-(block ? 7:0))
