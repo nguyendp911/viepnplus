@@ -21,6 +21,7 @@ struct BuddyStage:View {
         reaction=Date()
         mode=action
         feedback+=1
+        if pet.asleep {Feel.tick()} else {Feel.pet(pet.kind,action)}
     }
     private func stroke() {
         respond(1)
@@ -87,7 +88,6 @@ struct BuddyStage:View {
                 Text(reduced ? "Đang bật Giảm chuyển động":"Vuốt đầu, gãi bụng, chạm mũi, đuôi, bàn chân · Kéo nền để xoay").font(.caption).lineLimit(1).minimumScaleFactor(0.75)
             }
         }
-        .sensoryFeedback(.selection,trigger:feedback)
         .onAppear{visible=true}
         .onDisappear{visible=false}
         .onChange(of:pet.last[3]){_,v in if v != nil && ![1,7].contains(mode) {respond(1)}}

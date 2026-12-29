@@ -143,6 +143,29 @@ final class CompanionRig {
         }
         PalLook.surround(world,0.72*power)
     }
+    /// Stands among other companions. One of them brings the lamps for all, the others leave theirs behind.
+    func stand(on home:SCNNode,lamps stage:SCNNode?) {
+        for n in [root,shadow,ball,dish,flair.node,aura.node] {
+            n.removeFromParentNode()
+            home.addChildNode(n)
+        }
+        lamps.removeFromParentNode()
+        stage?.addChildNode(lamps)
+    }
+    /// Follows the light of the real room: 1 is a bright living room, 6500 is daylight.
+    func shine(_ power:CGFloat,_ kelvin:CGFloat) {
+        for (n,full) in zip(lamps.childNodes,[CGFloat(800),600]) {
+            n.light?.intensity=full*power
+            n.light?.temperature=kelvin
+        }
+    }
+    /// Eyes, head and ears turn to a place of the scene, such as the phone that is filming.
+    func watch(_ place:SCNVector3?,_ care:Double) {
+        guard let place=place else{pose.reach=0;return}
+        let p=root.convertPosition(place,from:nil)
+        pose.finger=PawVec(Double(p.x),Double(p.y),Double(p.z))
+        pose.reach=care
+    }
     /// Turns the camera around the companion. A zoom of 1 shows the whole playground.
     func look(_ turn:Double,_ zoom:Double) {
         orbit.eulerAngles.y=Float(turn)

@@ -35,7 +35,8 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSFaceIDUsageDescription: Mở khóa ViePN Plus để xem lịch, album và gia phả.
-        NSMicrophoneUsageDescription: Thu lời kể gia đình hoặc đọc lệnh tạo lịch khi bạn nhấn ghi âm.
+        NSCameraUsageDescription: Đưa thú cưng ra bàn thật để chụp ảnh và quay phim cùng bé. Hình chỉ lưu khi bạn chọn.
+        NSMicrophoneUsageDescription: Thu lời kể gia đình, đọc lệnh tạo lịch khi bạn nhấn ghi âm, hoặc thu tiếng khi quay phim cùng thú cưng.
         NSSpeechRecognitionUsageDescription: Chuyển lời nói tiếng Việt thành văn bản để xem và sửa lịch.
         NSLocationWhenInUseUsageDescription: Xem dự báo thời tiết tại nơi bạn đang ở khi bạn chọn vị trí của tôi.
         UIBackgroundModes: [fetch]

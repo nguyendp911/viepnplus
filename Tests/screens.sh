@@ -83,6 +83,26 @@ echo SHOT46
 base64 -i "$RUNNER_TEMP/steps.jpg" -b 16000
 echo ENDSHOT
 
+# The camera page on its drawn table, a film made there, and the four pages of the welcome.
+for tab in 90 91 92 93 94 95; do
+  SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
+  if [ "$tab" = 91 ]; then
+    for attempt in {1..120}; do
+      if [ -s "$data/Documents/LifeError" ]; then cat "$data/Documents/LifeError"; exit 1; fi
+      if [ -s "$data/Documents/LifeReady" ]; then break; fi
+      sleep 1
+    done
+    test -s "$data/Documents/LifeReady"
+    cat "$data/Documents/LifeReady"; echo " · pets on the table: picture, film and music passed"
+    sleep 3
+  else sleep 14; fi
+  xcrun simctl io "$UDID" screenshot "Screens/$tab.png"
+  sips -Z 900 -s format jpeg -s formatOptions 72 "Screens/$tab.png" --out "$RUNNER_TEMP/frame.jpg" >/dev/null
+  echo "SHOT$tab"
+  base64 -i "$RUNNER_TEMP/frame.jpg" -b 16000
+  echo ENDSHOT
+done
+
 for tab in 47 48 80 81 77 40 41 42 43 44 45 29 30 31 32 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7 8 9; do
   SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
   if [ "$tab" = 43 ]; then

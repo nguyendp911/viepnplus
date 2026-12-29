@@ -51,7 +51,7 @@ struct ProtectedHome:View {
             } else {
                 Home().task(id:phase) {
                     if phase == .active && syncing {await book.cloudSync()}
-                }
+                }.overlay {WelcomeGate()}
             }
         }.onChange(of:phase,initial:true){_,p in
             curtain(enabled && p != .active && unlocked)
