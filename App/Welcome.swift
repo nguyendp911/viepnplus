@@ -77,8 +77,11 @@ struct WelcomeGate:View {
             switch page {
             case 2:
                 let away=Double(i-chosen)
-                m.spot=i==chosen ? SCNVector3(0,0,1.6):SCNVector3(Float(away>0 ? min(2.5,away*2.35):max(-2.5,away*2.35)),0,-1.5)
-            case 3:m.spot=i==chosen ? SCNVector3(0,0,1.0):SCNVector3(Float(i<chosen || (chosen==0 && i==2) ? -6.5:6.5),0,-2)
+                let side:Double=min(2.5,max(-2.5,away*2.35))
+                m.spot=i==chosen ? SCNVector3(0,0,1.6):SCNVector3(Float(side),0,-1.5)
+            case 3:
+                let side:Float=i<chosen ? -6.5:6.5
+                m.spot=i==chosen ? SCNVector3(0,0,1.0):SCNVector3(side,0,-2)
             default:m.spot=SCNVector3(Float(x),0,i==1 ? 0.45:0)
             }
             m.motion.radius=page==3 && i==chosen ? 0.9:0.40
@@ -86,15 +89,18 @@ struct WelcomeGate:View {
         if changed && page>=2 {crowd.command(page==2 ? 5:6,chosen)}
     }
     private func aim(_ k:Double) {
-        let wide:Double=[5.9,5.9,4.5,3.6][min(3,max(0,page))]
-        let middle=SCNVector3(0,Float([1.35,1.35,1.45,1.6][min(3,max(0,page))]),Float(page==2 ? 0.8:0.3))
+        let widths:[Double]=[5.9,5.9,4.5,3.6],heights:[Float]=[1.35,1.35,1.45,1.6]
+        let n=min(3,max(0,page)),wide=widths[n]
+        let middle=SCNVector3(0,heights[n],page==2 ? 0.8:0.3)
         spread+=(wide-spread)*k
-        target=SCNVector3(target.x+(middle.x-target.x)*Float(k),target.y+(middle.y-target.y)*Float(k),target.z+(middle.z-target.z)*Float(k))
+        target=PetCrowd.between(target,middle,Float(k))
         let shape=view.bounds.height>0 ? Double(view.bounds.width/view.bounds.height):1
         // The width has to hold everybody, the height has to hold the ears.
-        let far=max(spread/2/shape,3.9/2)/tan(13*Double.pi/180)
-        let sway=crowd.still ? 0:0.05*sin(pace*0.42)
-        camera.position=SCNVector3(Float(Double(target.x)+far*sin(sway)*cos(0.12)),target.y+Float(far*sin(0.12)),Float(Double(target.z)+far*cos(sway)*cos(0.12)))
+        let half:Double=max(spread/2/shape,1.95)
+        let far:Double=half/tan(13*Double.pi/180)
+        let sway:Double=crowd.still ? 0:0.05*sin(pace*0.42)
+        let flat:Double=far*cos(0.12),rise:Double=far*sin(0.12)
+        camera.position=SCNVector3(target.x+Float(flat*sin(sway)),target.y+Float(rise),target.z+Float(flat*cos(sway)))
         camera.look(at:target)
     }
     @objc private func frame(_ timer:CADisplayLink) {

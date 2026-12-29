@@ -39,6 +39,10 @@ import SwiftUI
         }
         update(0,watching:nil)
     }
+    static func between(_ a:SCNVector3,_ b:SCNVector3,_ k:Float)->SCNVector3 {
+        let x:Float=a.x+(b.x-a.x)*k,y:Float=a.y+(b.y-a.y)*k,z:Float=a.z+(b.z-a.z)*k
+        return SCNVector3(x,y,z)
+    }
     private func kind(_ m:Member)->Int {m.rig.kind}
     func update(_ dt:Double,watching place:SCNVector3?) {
         SCNTransaction.begin()
@@ -47,7 +51,7 @@ import SwiftUI
             m.motion.advance(dt,asleep:m.asleep,still:still,rabbit:m.rig.kind==2,dog:m.rig.kind==1)
             let k=Float(still ? 1:1-exp(-6*dt))
             let at=m.home.position
-            m.home.position=SCNVector3(at.x+(m.spot.x-at.x)*k,at.y+(m.spot.y-at.y)*k,at.z+(m.spot.z-at.z)*k)
+            m.home.position=PetCrowd.between(at,m.spot,k)
             m.rig.watch(m.asleep ? nil:place,0.75)
             m.rig.update(m.motion,dt,sleep:m.asleep,still:still)
         }
@@ -61,7 +65,7 @@ import SwiftUI
             let part=m.rig.zone(point,in:view)
             guard part != 0 else{continue}
             let p=m.home.worldPosition
-            let d=(p.x-eye.x)*(p.x-eye.x)+(p.y-eye.y)*(p.y-eye.y)+(p.z-eye.z)*(p.z-eye.z)
+            let d=simd_distance(p.simd,eye.simd)
             if d<near {near=d;best=(i,part)}
         }
         return best
@@ -92,4 +96,7 @@ import SwiftUI
         }
     }
     func shine(_ power:CGFloat,_ kelvin:CGFloat) {members.first?.rig.shine(power,kelvin)}
+}
+private extension SCNVector3 {
+    var simd:SIMD3<Float> {SIMD3<Float>(x,y,z)}
 }

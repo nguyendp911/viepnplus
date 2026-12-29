@@ -161,7 +161,8 @@ struct LifeShot:Identifiable {
         crowd.stage.position=goal
         crowd.stage.eulerAngles=SCNVector3(0,spin,0)
         // A small overshoot, so that they land rather than fade in.
-        let u=min(1,grown),swell=u>=1 ? 1:1+2.2*pow(u-1,3)+1.2*pow(u-1,2)
+        let u:Double=min(1,grown)-1
+        let swell:Double=1+2.2*u*u*u+1.2*u*u
         let s=max(0.0005,size*Float(swell))
         crowd.stage.scale=SCNVector3(s,s,s)
     }
@@ -247,7 +248,7 @@ struct LifeShot:Identifiable {
                 crowd.members[i].motion.hold(action==7 ? 1.5:1.1)
             }
             let at=crowd.stage.position,k=Float(1-exp(-14*dt)),wanted=goal
-            goal=SCNVector3(at.x+(wanted.x-at.x)*k,at.y+(wanted.y-at.y)*k,at.z+(wanted.z-at.z)*k)
+            goal=PetCrowd.between(at,wanted,k)
             settle()
             goal=wanted
         }
