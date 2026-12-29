@@ -71,7 +71,7 @@ struct BuddyStage:View {
                     Button {respond(6)}label:{
                         Label("Biểu diễn",systemImage:"sparkles").font(.caption.bold()).foregroundStyle(wheat)
                             .padding(.horizontal,11).padding(.vertical,7)
-                            .surface(.black.opacity(0.29),glass:nil,in:Capsule()).frame(minHeight:44)
+                            .background(.black.opacity(0.29),in:Capsule()).frame(minHeight:44)
                     }.buttonStyle(.plain).accessibilityIdentifier("pet.perform")
                 }
             }.frame(height:300).clipShape(RoundedRectangle(cornerRadius:17))
