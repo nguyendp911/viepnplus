@@ -366,7 +366,8 @@ struct LifeShot:Identifiable {
     private func roll() {
         guard let film=film else{return}
         let now=CACurrentMediaTime()
-        guard now-drawn>=1/32.0,film.ready else{return}
+        // A slow machine keeps at least half of its time for the fingers.
+        guard now-drawn>=max(1/32.0,cost*2),film.ready else{return}
         drawn=now
         if let image=view.snapshot().cgImage {film.add(image,at:now)}
         // An older phone films a smaller picture rather than a jerky one.
@@ -378,6 +379,7 @@ struct LifeShot:Identifiable {
     }
     func stopFilm() async {
         guard recording,let done=film else{return}
+        let end=CACurrentMediaTime()
         recording=false
         film=nil
         if active {
@@ -386,7 +388,7 @@ struct LifeShot:Identifiable {
         }
         view.contentScaleFactor=view.window?.screen.scale ?? 3
         Feel.shutter()
-        do {shot=LifeShot(film:try await done.finish(),hasVoice:done.hasVoice)}
+        do {shot=LifeShot(film:try await done.finish(at:end),hasVoice:done.hasVoice)}
         catch {trouble="Không lưu được đoạn phim. "+error.localizedDescription}
     }
 
