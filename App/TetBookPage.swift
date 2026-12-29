@@ -102,6 +102,7 @@ struct TetDoor:View {
         let year=TetBook.season(.today)
         let left=(TetBook.first(year)?.id ?? Day.today.id)-Day.today.id
         VStack(spacing:10) {
+            CapsuleDoor()
             NavigationLink {TetBookPage()} label:{
                 TetBanner(scene:1,over:"TẾT "+lunarYearName(year).uppercased(),title:"Sổ lì xì, sắm Tết",note:left>0 ? "Còn \(left) ngày tới mùng một":"Chúc mừng năm mới")
             }.buttonStyle(PressDepth()).accessibilityIdentifier("tet.book")

@@ -179,7 +179,7 @@ struct Home:View {
             NavigationStack { Events() }.tabItem { Label("Kế hoạch",systemImage:"bell") }.tag(2)
             NavigationStack { Tools() }.tabItem { Label("Khám phá",systemImage:"square.grid.2x2") }.tag(3)
             NavigationStack { Settings() }.tabItem { Label("Cá nhân",systemImage:"gearshape") }.tag(4)
-        }.quietTabs()
+        }.quietTabs().background {CapsuleGate()}
         #if targetEnvironment(simulator)
         .fullScreenCover(isPresented:.constant((Int(ProcessInfo.processInfo.environment["PREVIEW_TAB"] ?? "") ?? 0) >= 5)){
             NavigationStack {
@@ -214,6 +214,7 @@ struct Home:View {
                 case "9": WidgetGallery(day:.today).task { exportWidgetProofs() }
                 case let tab? where HomeProof.pages.contains(Int(tab) ?? 0):HomeProof(page:Int(tab) ?? 0)
                 case let tab? where TetProof.pages.contains(Int(tab) ?? 0):TetProof(page:Int(tab) ?? 0)
+                case let tab? where CapsuleProof.pages.contains(Int(tab) ?? 0):CapsuleProof(page:Int(tab) ?? 0)
                 case let tab? where KeepsakeProof.pages.contains(Int(tab) ?? 0):KeepsakeProof(page:Int(tab) ?? 0)
                 case let tab? where StoryProof.pages.contains(Int(tab) ?? 0):StoryProof(page:Int(tab) ?? 0)
                 case let tab? where ToolProof.pages.contains(Int(tab) ?? 0):ToolProof(page:Int(tab) ?? 0)

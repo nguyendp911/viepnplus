@@ -46,6 +46,18 @@ targets:
         NSPhotoLibraryAddUsageDescription: Lưu hình nền lịch bạn vừa tạo vào thư viện Ảnh.
         NSCalendarsFullAccessUsageDescription: Xem và chỉnh sửa sự kiện trên lịch gia đình bạn chọn khi kết nối Lịch Apple.
         NSCalendarsWriteOnlyAccessUsageDescription: Chép sự kiện bạn chọn vào Lịch Apple.
+        LSSupportsOpeningDocumentsInPlace: false
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: vn.nguyendp911.viepnplus.hop
+            UTTypeDescription: Hộp thời gian ViePN
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [viepnhop]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Hộp thời gian ViePN
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Owner
+            LSItemContentTypes: [vn.nguyendp911.viepnplus.hop]
         CFBundleURLTypes:
           - CFBundleURLSchemes: [viepn]
     dependencies:
