@@ -56,6 +56,11 @@ extension View {
         background(flat,in:shape)
         #endif
     }
+    /// A white button that floats over a picture. Older phones keep the dark disc with a thin ring.
+    @ViewBuilder func floating<S:Shape>(_ flat:Color,in shape:S)->some View {
+        if #available(iOS 26.0,*) {surface(flat,glass:.black.opacity(0.22),in:shape)}
+        else {background(flat,in:shape).overlay(shape.stroke(.white.opacity(0.38)))}
+    }
     /// Lets the floating tab bar shrink while reading.
     @ViewBuilder func quietTabs()->some View {
         #if compiler(>=6.2)

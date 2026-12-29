@@ -35,7 +35,7 @@ struct Lineage:View {
                     KinChooser(people:graph.people,title:"Tìm thành viên"){select($0)}
                 } label:{
                     Image(systemName:"magnifyingglass").font(.headline).foregroundStyle(.white).frame(width:44,height:44)
-                        .background(.black.opacity(0.25),in:Circle()).overlay(Circle().stroke(.white.opacity(0.4)))
+                        .floating(.black.opacity(0.25),in:Circle())
                 }.accessibilityLabel("Tìm thành viên")
             }
         }.padding(17).frame(minHeight:99).background {
