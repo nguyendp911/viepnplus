@@ -100,7 +100,7 @@ struct HomeSky:View {
         let count=Int(5+24*weather.cover)
         guard weather.cover>0.02 else{return}
         let bright=min(1,max(0.10,(l.mid.x+l.mid.y+l.mid.z)/2.35))
-        let top=(l.edge*0.35+Tint(repeating:0.70*bright))*(1-0.22*weather.cover),foot=(l.mid*0.72+Tint(repeating:0.12*bright))*(1-0.20*weather.cover)
+        let top=(l.edge*0.35+Tint(repeating:0.70*bright))*(1-0.22*weather.cover),foot=(l.mid*0.84+Tint(repeating:0.15*bright))*(1-0.20*weather.cover)
         for i in 0..<count {
             let speed=0.0006+0.0009*TetShow.noise(i,51)
             let u=(TetShow.noise(i,52)+(still ? 0:time*speed)).truncatingRemainder(dividingBy:1)

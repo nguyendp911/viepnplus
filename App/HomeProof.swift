@@ -19,7 +19,7 @@ struct HomeProof:View {
     }
     private func make() async->MemoryHouse.Sample {
         typealias S=MemoryHouse.Sample
-        let files=try? await KeepsakeProof.album()
+        let files=[110,116].contains(page) ? try? await KeepsakeProof.album():nil
         func s(_ d:Date,_ weather:Int=1,_ place:HomePlace = .yard,letters:Int=0,rite:Bool=false)->S {
             S(moment:d,weather:weather,place:place,people:Self.family(rite ? d:nil),files:files,letters:letters)
         }

@@ -23,6 +23,15 @@ wait_keepsake() {
 # A page that closes the app would otherwise only show up as a picture of the home screen.
 fallen() {
   local report
+  if xcrun simctl spawn "$UDID" launchctl list | grep -q "vn.nguyendp911.viepnplus"; then
+    grep -iE "error|fatal|shader|assert" "$RUNNER_TEMP/app.txt" | cut -c1-900 | head -40 || true
+    return 0
+  fi
+  echo "CLOSED page $1"
+  broken="${broken:-} $1"
+  tail -c 6000 "$RUNNER_TEMP/app.txt" || true
+  sleep 15
+  xcrun simctl spawn "$UDID" log show --last 2m --style compact --predicate 'eventMessage CONTAINS "viepnplus" AND (process == "SpringBoard" OR process == "runningboardd" OR process == "ReportCrash" OR process == "launchd_sim")' | grep -iE "exit|terminat|crash|signal|kill" | cut -c1-600 | tail -15 || true
   report=$(ls -t "$HOME"/Library/Logs/DiagnosticReports/ViePNPlus*.ips 2>/dev/null | head -1 || true)
   [ -n "$report" ] || return 0
   echo "CRASH on page $1"
@@ -38,12 +47,13 @@ for t in d.get("threads",[]):
 PY
   xcrun simctl spawn "$UDID" log show --last 2m --style compact --predicate 'process == "ViePNPlus" AND messageType >= 16' | grep -iE "scenekit|fatal|shader|error:" | cut -c1-1200 | tail -30 || true
   rm -f "$HOME"/Library/Logs/DiagnosticReports/ViePNPlus*.ips
-  broken="${broken:-} $1"
 }
 if [ -n "${TABS:-}" ]; then
   data=$(xcrun simctl get_app_container "$UDID" vn.nguyendp911.viepnplus data)
   for tab in $TABS; do
-    SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
+    rm -f "$RUNNER_TEMP/app.txt"
+    SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process --stdout="$RUNNER_TEMP/app.txt" --stderr="$RUNNER_TEMP/app.txt" "$UDID" vn.nguyendp911.viepnplus
+    touch "$RUNNER_TEMP/app.txt"
     sleep 22
     # Pages with a 3D scene need longer on a slow machine.
     case $tab in 85|9[0-5]|11[0-9]|12[0-9]) sleep 25;; esac

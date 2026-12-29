@@ -10,7 +10,7 @@ enum HomePlace:Int,CaseIterable,Identifiable {
     /// The eye, what it looks at, and how much width has to fit there.
     fileprivate var view:(eye:SIMD3<Float>,at:SIMD3<Float>,wide:Float) {
         switch self {
-        case .yard:return (SIMD3(0,6.6,24),SIMD3(0,2.7,0),7.7)
+        case .yard:return (SIMD3(0,4.7,24),SIMD3(0,3.55,0),7.7)
         case .altar:return (SIMD3(0,2.45,1.7),SIMD3(0,1.42,-3.9),1.95)
         case .photos:return (SIMD3(-2.1,2.15,1.5),SIMD3(-2.1,1.38,-4.2),1.95)
         case .letters:return (SIMD3(3.1,2.1,7.6),SIMD3(2.5,0.72,3.3),1.9)

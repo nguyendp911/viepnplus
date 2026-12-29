@@ -359,14 +359,14 @@ struct MemoryHouse:View {
                 Button("Đêm"){hour(21)}
             }
             Toggle("Nhắc trước giao thừa 5 phút",isOn:$call)
-        } label:{Image(systemName:"ellipsis.circle").accessibilityLabel("Tùy chọn")}.accessibilityIdentifier("house.menu")
+        } label:{Image(systemName:"ellipsis.circle").accessibilityLabel("Tùy chọn")}.tint(.white).accessibilityIdentifier("house.menu")
     }
     var body:some View {
         ZStack {
             HomeSky(stage:stage,moment:moment,weather:weather,still:still,active:active){real in HomeMoment(clock.now(real)).newYear}
             HomeScreen(stage:stage,active:active,still:still).opacity(stage.ready ? 1:0).accessibilityLabel("Căn nhà Việt 3D. Chọn từng góc nhà ở hàng nút phía dưới.")
             HomeAir(moment:moment,weather:weather,still:still,active:active)
-            LinearGradient(stops:[.init(color:.black.opacity(0.42),location:0),.init(color:.clear,location:0.24),.init(color:.clear,location:0.74),.init(color:.black.opacity(0.46),location:1)],startPoint:.top,endPoint:.bottom).allowsHitTesting(false)
+            LinearGradient(stops:[.init(color:.black.opacity(0.26),location:0),.init(color:.clear,location:0.22),.init(color:.clear,location:0.74),.init(color:.black.opacity(0.46),location:1)],startPoint:.top,endPoint:.bottom).allowsHitTesting(false)
         }.ignoresSafeArea()
         .overlay(alignment:.top){heading.padding(.top,2)}
         .overlay(alignment:.center){countdown.offset(y:-150).animation(still ? nil:.snappy(duration:0.35),value:Int(moment.newYear.rounded(.down))).allowsHitTesting(false)}
