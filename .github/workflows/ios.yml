@@ -24,7 +24,7 @@ permissions:
   contents: read
 jobs:
   build:
-    if: ${{ !inputs.tabs && !inputs.only }}
+    if: ${{ inputs.tabs || !inputs.only }}
     runs-on: ${{ inputs.runner || (contains(github.event.head_commit.message, '[intel]') && 'macos-15-intel') || 'macos-15' }}
     timeout-minutes: 60
     steps:
@@ -52,7 +52,7 @@ jobs:
 
   # Every page is opened in the simulator, which is slow on Intel machines.
   screens:
-    if: ${{ !inputs.only }}
+    if: ${{ inputs.tabs || !inputs.only }}
     runs-on: ${{ inputs.runner || (contains(github.event.head_commit.message, '[intel]') && 'macos-15-intel') || 'macos-15' }}
     timeout-minutes: 150
     steps:
@@ -90,7 +90,7 @@ jobs:
 
   # Tapping through the app takes as long as the pictures do, so it runs on its own machine.
   taps:
-    if: ${{ !inputs.tabs }}
+    if: ${{ inputs.only || !inputs.tabs }}
     runs-on: ${{ inputs.runner || (contains(github.event.head_commit.message, '[intel]') && 'macos-15-intel') || 'macos-15' }}
     timeout-minutes: 90
     steps:

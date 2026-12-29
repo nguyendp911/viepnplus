@@ -126,7 +126,7 @@ enum HomeCall {
             // Loved pictures first, then the newest ones.
             let order=list.filter(\.favorite).sorted{$0.stamp>$1.stamp}+list.filter{!$0.favorite}.sorted{$0.stamp>$1.stamp}
             for photo in order.prefix(6) {
-                if let data=try? await files.display(photo,large:false,pixels:512),let image=UIImage(data:data) {t.photos.append(image)}
+                if let data=try? await files.display(photo,large:false,pixels:512),let image=UIImage(data:data) {t.photos.append(HomePrint.plain(image))}
             }
         }
         guard !Task.isCancelled else{return}

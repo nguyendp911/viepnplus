@@ -172,7 +172,7 @@ final class HomeModel {
         "iron":Finish(rough:0.35,metal:0.9),"art":Finish(rough:0.60,image:"House",both:true),"leaf":Finish(rough:0.60,both:true),"petal":Finish(rough:0.60,both:true),"fruit":Finish(rough:0.35),
         "cloth":Finish(rough:0.90,both:true),"matte":Finish(rough:0.80),"water":Finish(rough:0.05),"lantern":Finish(rough:0.60),"shade":Finish(rough:0.70,both:true),"pane":Finish(rough:1)]
     private static func dot(_ c:UIColor)->UIImage {
-        let f=UIGraphicsImageRendererFormat();f.scale=1;f.opaque=true
+        let f=UIGraphicsImageRendererFormat();f.scale=1;f.opaque=true;f.preferredRange = .standard
         return UIGraphicsImageRenderer(size:CGSize(width:4,height:4),format:f).image{c.setFill();$0.fill(CGRect(x:0,y:0,width:4,height:4))}
     }
     private static let white=dot(.white),black=dot(.black)

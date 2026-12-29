@@ -45,7 +45,7 @@ if d.get("lastExceptionBacktrace"):print("exception:");show(d["lastExceptionBack
 for t in d.get("threads",[]):
     if t.get("triggered"):print("thread",t.get("queue") or t.get("name"));show(t["frames"])
 PY
-  xcrun simctl spawn "$UDID" log show --last 2m --style compact --predicate 'process == "ViePNPlus" AND messageType >= 16' | grep -iE "scenekit|fatal|shader|error:" | cut -c1-1200 | tail -30 || true
+  xcrun simctl spawn "$UDID" log show --last 2m --style compact --predicate 'process == "ViePNPlus" AND messageType >= 16' | grep -iE "scenekit|fatal|shader|error:" | cut -c1-500 | tail -8 || true
   rm -f "$HOME"/Library/Logs/DiagnosticReports/ViePNPlus*.ips
 }
 if [ -n "${TABS:-}" ]; then

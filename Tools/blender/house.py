@@ -540,7 +540,7 @@ def tiles(out):
     warp = norm(wrap(r.normal(size=(n, n)), (60, 14))) * 9; y, x = np.mgrid[0:n, 0:n]; base = norm(wrap(r.normal(size=(1, n)), (0, 2.2)))[0] + .6 * norm(wrap(r.normal(size=(1, n)), (0, 7)))[0]
     g = ndimage.map_coordinates(np.tile(base, (n, 1)), [y, x + warp], order=1, mode="wrap") + .5 * norm(wrap(r.normal(size=(n, n)), (22, .7))); g = np.clip(.88 + .075 * norm(g), 0, 1)
     c = np.clip(.90 + .045 * norm(wrap(r.normal(size=(n, n)), 1.1)) + .035 * norm(wrap(r.normal(size=(n, n)), 9)), 0, 1)
-    for name, a in (("HouseWood", g), ("HouseClay", c)): Image.fromarray((a * 255).astype(np.uint8)).save(os.path.join(out, name + ".jpg"), quality=85)
+    for name, a in (("HouseWood", g), ("HouseClay", c)): Image.fromarray((a * 255).astype(np.uint8)).convert("RGB").save(os.path.join(out, name + ".jpg"), quality=85)
 
 
 # ---------------------------------------------------------------- light and file

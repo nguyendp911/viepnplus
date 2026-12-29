@@ -152,7 +152,7 @@ struct HomeThings {
         ready=true
     }
     private static func puff(_ colours:[UIColor],_ stops:[CGFloat],drop:Bool)->UIImage {
-        let f=UIGraphicsImageRendererFormat();f.scale=1;f.opaque=false
+        let f=UIGraphicsImageRendererFormat();f.scale=1;f.opaque=false;f.preferredRange = .standard
         return UIGraphicsImageRenderer(size:CGSize(width:64,height:drop ? 128:64),format:f).image{r in
             guard let g=CGGradient(colorsSpace:CGColorSpaceCreateDeviceRGB(),colors:colours.map(\.cgColor) as CFArray,locations:stops) else{return}
             let c=r.cgContext
@@ -526,6 +526,10 @@ enum HomePrint {
         p.alignment = .center
         p.lineBreakMode = .byTruncatingTail
         (text as NSString).draw(in:box,withAttributes:[.font:font,.foregroundColor:colour,.paragraphStyle:p])
+    }
+    /// A black and white photo in a colour format, which every graphics chip accepts.
+    static func plain(_ image:UIImage)->UIImage {
+        canvas(max(1,image.size.width),max(1,image.size.height)){_ in image.draw(at:.zero)}
     }
     private static let ink=UIColor(red:0.20,green:0.14,blue:0.10,alpha:1),red=UIColor(red:0.76,green:0.17,blue:0.12,alpha:1),paper=UIColor(red:0.98,green:0.95,blue:0.88,alpha:1)
     /// Today's leaf of the calendar on the wall.
