@@ -31,6 +31,30 @@ final class TodayButtons:XCTestCase {
         if !app.buttons["Lưu 1 việc vào Kế hoạch"].waitForExistence(timeout:3) {app.swipeUp()}
         XCTAssertTrue(app.buttons["Lưu 1 việc vào Kế hoạch"].waitForExistence(timeout:20))
     }
+    @MainActor func testCapsule() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="131"
+        // The test runner waits for a page to rest, which a ticking countdown never does.
+        app.launchArguments+=["-motion","NO"]
+        app.launch()
+        let write=app.buttons["capsule.write"].firstMatch
+        XCTAssertTrue(write.waitForExistence(timeout:45))
+        if !write.isHittable {app.swipeUp()}
+        write.tap()
+        let who=app.textFields["capsule.who"].firstMatch
+        XCTAssertTrue(who.waitForExistence(timeout:25))
+        who.tap()
+        // Return moves on to the wish, so no tap has to find a field behind the keyboard.
+        who.typeText("Me\n")
+        app.typeText("Binh an")
+        app.buttons["Xong"].firstMatch.tap()
+        let save=app.buttons["capsule.save"].firstMatch
+        for _ in 0..<3 where !save.isHittable {app.swipeUp()}
+        save.tap()
+        XCTAssertTrue(app.buttons["capsule.send"].waitForExistence(timeout:25))
+        app.buttons["capsule.send"].tap()
+        XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout:40))
+    }
     @MainActor func testAtelier() {
         let app=XCUIApplication()
         app.launchEnvironment["PREVIEW_TAB"]="30"

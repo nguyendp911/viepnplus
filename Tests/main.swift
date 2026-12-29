@@ -728,3 +728,58 @@ do {
     precondition(old.alarm==nil && old==plain)
     print("Alarms: lunar days, evening before, limit, repeat setting and old files passed")
 }
+do {
+    let fs=FileManager.default,root=fs.temporaryDirectory.appendingPathComponent("hop-"+UUID().uuidString)
+    defer{try? fs.removeItem(at:root)}
+    // 1/1 Đinh Mùi is 6/2/2027; the box opens at 0:00 in Vietnam, 17:00 UTC the day before.
+    let opening=CapsuleBox.opening(2027)!
+    precondition(opening==ISO8601DateFormatter().date(from:"2027-02-05T17:00:00Z")!)
+    precondition(!CapsuleBox.isOpen(2027,opening.addingTimeInterval(-1)) && CapsuleBox.isOpen(2027,opening))
+    precondition(CapsuleBox.season(opening.addingTimeInterval(-1))==2027 && CapsuleBox.season(opening)==2027 && CapsuleBox.season(opening.addingTimeInterval(40*86400))==2028)
+    precondition(CapsuleBox.left(2027,opening.addingTimeInterval(-90061))==(1,1,1,1) && CapsuleBox.left(2027,opening.addingTimeInterval(5))==(0,0,0,0))
+    precondition(CapsuleBox.left(2027,opening.addingTimeInterval(-0.4))==(0,0,0,1))
+    let jpg=Data([0xFF,0xD8,0xFF,0xE0,1,2,3,4])
+    let mum=CapsuleShelf(folder:root.appendingPathComponent("me")),son=CapsuleShelf(folder:root.appendingPathComponent("con"))
+    var a=CapsuleNote(year:2027,who:"Mẹ",words:"Năm mới bình an",photos:["AAAAAAAA","BBBBBBBB"],edited:Date(timeIntervalSince1970:1000))
+    try mum.write(a,adding:["AAAAAAAA":jpg,"BBBBBBBB":jpg+jpg])
+    let b=CapsuleNote(year:2027,who:"Đặng Bảo",words:"",photos:["CCCCCCCC"],edited:Date(timeIntervalSince1970:2000))
+    try son.write(b,adding:["CCCCCCCC":jpg])
+    // Both send what they have; both end with the same box, and a file opened twice changes nothing.
+    let fromMum=try mum.pack(mum.read(),named:CapsuleBox.fileName(2027,"Mẹ"))
+    precondition(fromMum.lastPathComponent=="HopTet-2027-Me.viepnhop" && CapsuleBox.fileName(2027,"Đặng Bảo & 🐱")=="HopTet-2027-Dang-Bao.viepnhop")
+    let first=try son.take(fromMum),again=try son.take(fromMum)
+    precondition(first==[a] && again.isEmpty)
+    let all=root.appendingPathComponent("ca-nha.viepnhop");try fs.moveItem(at:son.pack(son.read(),named:"x.viepnhop"),to:all)
+    let back=try mum.take(all)
+    precondition(back==[b] && mum.read()==son.read() && mum.read().count==2)
+    let second=try Data(contentsOf:son.pictures(a)[1])
+    precondition(second==jpg+jpg)
+    // A newer version replaces the old one with its pictures, an older one is ignored.
+    let old=try mum.pack([a],named:"old.viepnhop"),kept=root.appendingPathComponent("old");try fs.moveItem(at:old,to:kept)
+    a.words="Sửa lại";a.photos=["BBBBBBBB"];a.edited=CapsuleNote.after(a.edited,Date(timeIntervalSince1970:5));precondition(a.edited.timeIntervalSince1970==1001)
+    try mum.write(a)
+    precondition(!fs.fileExists(atPath:mum.url(a.file("AAAAAAAA")).path))
+    let edit=try son.take(mum.pack([a],named:"n.viepnhop")),stale=try son.take(kept)
+    precondition(edit==[a] && stale.isEmpty && son.read().contains(a) && !fs.fileExists(atPath:son.url(a.file("AAAAAAAA")).path))
+    // Taking a wish back reaches the other phone.
+    let none=a.taken(Date());try mum.write(none)
+    let gone=try son.take(mum.pack([none],named:"n.viepnhop"))
+    precondition(gone==[none] && !fs.fileExists(atPath:son.url(a.file("BBBBBBBB")).path))
+    // Bad files leave the box alone.
+    let before=son.read()
+    func refused(_ name:String,_ fill:(BackupPack.Writer)throws->Void)throws {
+        let f=root.appendingPathComponent(name),w=try BackupPack.Writer(f);try fill(w);try w.finish()
+        do {_=try son.take(f);preconditionFailure(name)} catch is BackupPack.Problem {}
+        precondition(son.read()==before)
+    }
+    let c=CapsuleNote(year:2027,who:"Lạ",words:"x",photos:["DDDDDDDD"])
+    try refused("backup"){try $0.add("lich/ViePN.json",data:Data("[]".utf8))}
+    try refused("no-picture"){try $0.add("hop/"+c.file,data:JSONEncoder().encode(c))}
+    try refused("not-jpeg"){try $0.add("hop/"+c.file("DDDDDDDD"),data:Data("<html>".utf8));try $0.add("hop/"+c.file,data:JSONEncoder().encode(c))}
+    try refused("other-name"){try $0.add("hop/khac.json",data:JSONEncoder().encode(b))}
+    try refused("empty"){_ in}
+    let cut=root.appendingPathComponent("cut");try Data(contentsOf:all).dropLast(9).write(to:cut)
+    precondition((try? son.take(cut))==nil && son.read()==before)
+    for bad in [CapsuleNote(year:2027,who:" ",words:"x"),CapsuleNote(year:2027,who:"A"),CapsuleNote(year:1700,who:"A",words:"x"),CapsuleNote(year:2027,who:"A",photos:["../../ab"]),CapsuleNote(year:2027,who:"A",words:String(repeating:"x",count:1201))] {precondition(!bad.valid)}
+    print("Time capsule: opens at Tet midnight, parts from two phones merge both ways, edits, taking back and bad files passed")
+}

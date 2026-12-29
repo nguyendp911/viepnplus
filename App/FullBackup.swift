@@ -8,7 +8,7 @@ struct BackupStore {
         "riverScene","riverDensity","tiltScene","todayPaper","timelineSeconds","albumBranchEffect","timeline.care.v1","korean.favorites","korean.slow",
         "pet.trick","pet.walkMinutes","kinFocus.v2","wallet.budget","rites.done","rites.extra","power.saver","tet.card.scene","tet.card.title","tet.card.wish","tet.card.from","tet.card.pets","sharedShortcutLink",AuraLook.key,
         "feel.sound","feel.touch","welcome.v1",
-        BookDraft.key,"tree.print.title","tree.print.style","tree.print.portraits","tree.print.memorials","tree.print.couplet"]
+        BookDraft.key,"tree.print.title","tree.print.style","tree.print.portraits","tree.print.memorials","tree.print.couplet",CapsuleStore.mineKey,CapsuleStore.nameKey,CapsuleStore.openedKey]
     static let sharedKeys=["pet.selected","pet.v1.0","pet.v1.1","pet.v1.2","atelier.v1","atelier.costume","atelier.faces"]
     private static let fm=FileManager.default
     static var album:URL {URL.documentsDirectory.appendingPathComponent("AlbumTimeline",isDirectory:true)}
@@ -34,6 +34,7 @@ struct BackupStore {
         case .album:return inside(album)
         case .letters:return inside(letters)
         case .voices:return inside(voices)
+        case .box:return inside(CapsuleStore.home)
         case .settings:return []
         }
     }
@@ -44,7 +45,7 @@ struct BackupStore {
         var s=Summary(events:events,photos:json(photos),letters:json(notes),voices:clips.count,family:!tree.isEmpty,settings:true)
         if !s.family,let old=try? KinStorage.load() {s.family = !old.people.isEmpty}
         s.designs=((try? PrivateArchive.works()) ?? []).count
-        for group in [photos,notes,clips,studio,tree,files(.events),files(.tet)] {
+        for group in [photos,notes,clips,studio,tree,files(.events),files(.tet),files(.box)] {
             for (_,url) in group {s.bytes+=size(url)}
         }
         return s
@@ -101,7 +102,7 @@ struct BackupStore {
             case .voices:s.voices+=1
             case .family:s.family=true
             case .settings:s.settings=true
-            case .events,.studio,.tet:break
+            case .events,.studio,.tet,.box:break
             }
         }
         return s
@@ -158,6 +159,7 @@ struct BackupStore {
             case .album:folder=album
             case .letters:folder=letters
             case .voices:folder=voices
+            case .box:folder=CapsuleStore.home
             default:continue
             }
             let target=folder.appendingPathComponent(item.name)
@@ -262,6 +264,7 @@ struct FullBackup:View {
             if !fresh.isEmpty && !book.save(book.events+fresh) {throw BackupPack.Problem(book.error)}
             if settings {BackupStore.applySettings(content)}
             await FuturePost.remindAll()
+            await CapsuleStore.shared.restored()
             try? FileManager.default.removeItem(at:content.folder)
             pack=nil
             let parts:[String]=["\(fresh.count) sự kiện","\(added.photos) ảnh và video","\(added.letters) thư","\(added.voices) bản ghi"]
