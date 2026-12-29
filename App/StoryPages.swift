@@ -171,7 +171,6 @@ struct StoryHome:View {
         .padding(18).frame(maxWidth:.infinity,alignment:.leading)
         .background {
             RoundedRectangle(cornerRadius:24,style:.continuous).fill(leaf)
-                .overlay(alignment:.bottomTrailing) {PrintMark("Teapot",120).opacity(0.10).padding(8)}
                 .overlay(RoundedRectangle(cornerRadius:24,style:.continuous).stroke(brass.opacity(0.45),lineWidth:1))
                 .shadow(color:.black.opacity(0.08),radius:8,y:4)
         }
