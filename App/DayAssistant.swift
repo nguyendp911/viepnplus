@@ -47,9 +47,9 @@ struct SentenceEntry:View {
                         if let lead=item.leadMinutes {Chip("Báo trước \(lead) phút")}
                     }
                     if Day(item.start).date.addingTimeInterval(Double(item.clock)*60) < Date() {
-                        Notice("Giờ này đã qua. Chỉnh lại giờ trước khi lưu.",warning:true).bareRow()
+                        Notice("Giờ này đã qua. Chỉnh lại giờ trước khi lưu.",warning:true).cardRow()
                     }
-                    Button("Xem lại và chỉnh sửa") { b.edit = item }.buttonStyle(SolidAction()).bareRow(10)
+                    Button("Xem lại và chỉnh sửa") { b.edit = item }.buttonStyle(SolidAction()).cardRow()
                 } else if !phrase.isEmpty { Text("Chưa nhận ra ngày hoặc giờ. Thử một mẫu dưới đây.").foregroundStyle(.secondary) }
             } footer:{Text("Bạn có thể dùng micro trên bàn phím. Nếu thiếu giờ, ViePN dùng 08:00.")}
             Section {
@@ -348,7 +348,7 @@ struct FamilyBoard:View {
                         }
                     }
                 }
-                if !status.isEmpty {Notice(status).bareRow()}
+                if !status.isEmpty {Notice(status).cardRow()}
             } header:{PartTitle("Lịch Apple dùng chung")} footer:{Text("Chọn lịch đã chia sẻ với gia đình trong Lịch Apple. Các thành viên có quyền sửa sẽ thấy thay đổi sau khi đồng bộ. ViePN chỉ chép kỳ bạn chọn, không tự gửi ghi chú hay ảnh.")}
         }.paper().navigationTitle("Lịch gia đình")
         .sheet(item:$editing,onDismiss:{reload()}){ edit in CalendarEditor(store:store,event:edit.event) }

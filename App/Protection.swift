@@ -51,7 +51,7 @@ struct ProtectedHome:View {
             } else {
                 Home().task(id:phase) {
                     if phase == .active && syncing {await book.cloudSync()}
-                }
+                }.overlay {WelcomeGate()}
             }
         }.onChange(of:phase,initial:true){_,p in
             curtain(enabled && p != .active && unlocked)
@@ -98,17 +98,17 @@ struct DeviceSafety:View {
                             status=lock ? "Đã bật khóa khi rời ứng dụng.":"Đã tắt khóa."
                         }catch{status="Chưa xác thực được. Hãy kiểm tra mật mã thiết bị."}
                     }
-                }.buttonStyle(SolidAction()).disabled(busy).bareRow(10)
-                if !status.isEmpty {Notice(status).bareRow().padding(.top,8)}
+                }.buttonStyle(SolidAction()).disabled(busy).cardRow()
+                if !status.isEmpty {Notice(status).cardRow()}
             } header:{PartTitle("Face ID và mật mã máy")} footer:{Text("Khóa cả album, lịch và gia phả. Khi bật sẽ ẩn tên thông báo và ngắt chia sẻ tên, ảnh của bộ widget cá nhân. Nếu cần, hãy gỡ các widget ảnh riêng đã cấu hình độc lập.")}
             Section {NavigationLink {FullBackup()} label:{ArtRow(art:"Backup",title:"Sao lưu toàn bộ",subtitle:"Một tệp gồm ảnh, thư, giọng nói, lịch và gia phả")}}
             Section {
                 if sync {
-                    Button("Đồng bộ ngay",systemImage:"arrow.triangle.2.circlepath"){Task{await book.cloudSync()}}.buttonStyle(SolidAction()).disabled(book.cloudBusy).bareRow(10)
+                    Button("Đồng bộ ngay",systemImage:"arrow.triangle.2.circlepath"){Task{await book.cloudSync()}}.buttonStyle(SolidAction()).disabled(book.cloudBusy).cardRow()
                     Button("Dừng đồng bộ",role:.destructive){sync=false}
-                }else{Button("Kết nối iCloud",systemImage:"icloud.fill"){consent=true}.buttonStyle(SolidAction()).bareRow(10)}
+                }else{Button("Kết nối iCloud",systemImage:"icloud.fill"){consent=true}.buttonStyle(SolidAction()).cardRow()}
                 if book.cloudBusy {HStack(spacing:10) {ProgressView();Text("Đang đồng bộ…").foregroundStyle(.secondary)}}
-                if !book.cloudStatus.isEmpty {Notice(book.cloudStatus).bareRow().padding(.top,8)}
+                if !book.cloudStatus.isEmpty {Notice(book.cloudStatus).cardRow()}
             } header:{PartTitle("Lịch và Kế hoạch trên iCloud")} footer:{Text("Đồng bộ khi mở ứng dụng và sau khi lưu lịch. Cần đăng nhập iCloud Drive và bản ký có quyền iCloud. Tắt đồng bộ không xóa tệp trên iCloud.")}
             NavigationLink{PrivateVault()} label:{ArtRow(art:"Backup",title:"Sao lưu thiết kế ra tệp",subtitle:"Các mẫu trong Studio")}
         }.paper().navigationTitle("Bảo mật và iCloud")

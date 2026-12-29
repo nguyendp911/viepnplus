@@ -35,7 +35,7 @@ struct Lineage:View {
                     KinChooser(people:graph.people,title:"Tìm thành viên"){select($0)}
                 } label:{
                     Image(systemName:"magnifyingglass").font(.headline).foregroundStyle(.white).frame(width:44,height:44)
-                        .background(.black.opacity(0.25),in:Circle()).overlay(Circle().stroke(.white.opacity(0.4)))
+                        .floating(.black.opacity(0.25),in:Circle())
                 }.accessibilityLabel("Tìm thành viên")
             }
         }.padding(17).frame(minHeight:99).background {
@@ -142,6 +142,14 @@ struct Lineage:View {
                     }.tile(15)
                 }.buttonStyle(.plain).accessibilityIdentifier("kin.trace")
             }
+            NavigationLink {TreePrint(graph:graph,focus:p)} label:{
+                HStack {
+                    Image(systemName:"printer.fill")
+                    Text("In gia phả treo tường").font(.subheadline.bold())
+                    Spacer()
+                    Image(systemName:"chevron.right").font(.caption)
+                }.tile(15)
+            }.buttonStyle(.plain).accessibilityIdentifier("kin.print")
             profile(p)
             if !graph.direct(p).isEmpty {relatives(p)}
         }
@@ -199,6 +207,7 @@ struct Lineage:View {
         Menu {
             Button {importing=true}label:{Label("Nhập gia phả",systemImage:"folder")}
             if !graph.people.isEmpty {
+                NavigationLink {TreePrint(graph:graph,focus:store.active)} label:{Label("In gia phả khổ lớn",systemImage:"printer")}
                 Button {export(false)}label:{Label("Xuất không kèm ảnh",systemImage:"square.and.arrow.up")}
                 Button {export(true)}label:{Label("Xuất kèm chân dung",systemImage:"person.crop.square")}
             }

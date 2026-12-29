@@ -75,7 +75,7 @@ struct DateStrip:View {
                     .background(x==a ? vermilion : Color.clear,in:Capsule())
                 }.disabled(!Day.range.contains(a.id)).accessibilityLabel(weekdays[n]+" "+a.label)
             }
-        }.buttonStyle(.plain).sensoryFeedback(.selection,trigger:x.id)
+        }.buttonStyle(.plain)
     }
 }
 struct ArtRow:View {
@@ -289,8 +289,7 @@ struct CalendarPage:View {
     private func arrow(_ n:Int)->some View {
         Button {move(n)} label:{
             Image(systemName:n<0 ? "chevron.left":"chevron.right").font(.subheadline.bold())
-                .frame(width:34,height:34).background(.black.opacity(0.28),in:Circle())
-                .overlay(Circle().stroke(.white.opacity(0.35)))
+                .frame(width:34,height:34).floating(.black.opacity(0.28),in:Circle())
                 .frame(width:44,height:44).contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityLabel(n<0 ? "Trước":"Sau")
     }
