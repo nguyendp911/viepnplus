@@ -18,11 +18,6 @@ struct HomeClock:Equatable {
     private var player:AVAudioPlayer?,music:AVAudioPlayer?
     private var composing:Task<Void,Never>?
     private var watch:Task<Void,Never>?
-    static func clip(_ person:UUID)->URL? {
-        let folder=URL.applicationSupportDirectory.appendingPathComponent("Voices",isDirectory:true)
-        let files=(try? FileManager.default.contentsOfDirectory(at:folder,includingPropertiesForKeys:nil)) ?? []
-        return files.filter{$0.pathExtension=="m4a" && $0.lastPathComponent.hasPrefix(person.uuidString+"-")}.max{$0.lastPathComponent<$1.lastPathComponent}
-    }
     /// By itself the house respects the silent switch. When somebody asks for the voice it is always heard.
     func speak(_ person:UUID,_ url:URL,asked:Bool) {
         hush()
@@ -176,6 +171,8 @@ private struct HomeScreen:UIViewRepresentable {
 
 /// The memory house. It lives by the family's own calendar.
 struct MemoryHouse:View {
+    /// While the house is open it leads the family through midnight itself.
+    @MainActor static var onScreen=false
     /// Samples for the pictures of the automatic check.
     struct Sample {
         var moment:Date?
@@ -189,6 +186,8 @@ struct MemoryHouse:View {
     @StateObject private var stage:HomeStage
     @StateObject private var shelf=HomeShelf()
     @StateObject private var sound=HomeSound()
+    @ObservedObject private var box=CapsuleStore.shared
+    @State private var led=false
     @State private var clock:HomeClock
     @State private var now:Date
     @State private var open:HomePlace?
@@ -294,7 +293,10 @@ struct MemoryHouse:View {
         case .letters:return letters>0 ? Card(title:letters==1 ? "Bạn có một lá thư":"Bạn có \(letters) lá thư",text:"Thư gửi từ ngày trước đã đến ngày mở.",action:"Mở thư"):Card(title:"Hòm thư tương lai",text:"Viết cho ngày mai. Đến ngày, lá cờ trên hòm thư sẽ bật lên.",action:"Viết thư")
         case .tree:return shelf.people.isEmpty ? Card(title:"Cây gia phả",text:"Thêm người đầu tiên, tấm thẻ của họ sẽ treo lên cành.",action:"Mở gia phả"):Card(title:"Cây gia phả",text:"\(shelf.people.count) người trong nhà mình.",action:"Mở gia phả")
         case .stories:return Card(title:"Chuyện ông bà",text:"Giọng kể của ông bà, cha mẹ, giữ lại cho con cháu nghe.",action:"Nghe chuyện")
-        case .chest:return Card(title:"Rương thời gian",text:"Mỗi người gửi một món, cả nhà cùng mở đúng giao thừa.",action:"Mở rương")
+        case .chest:
+            let year=CapsuleBox.season(now),n=box.list(year).count
+            if n==0 {return Card(title:"Rương thời gian",text:"Mỗi người gửi ảnh và lời chúc, cả nhà cùng mở đúng giao thừa.",action:"Gửi lời chúc")}
+            return CapsuleBox.isOpen(year,now) ? Card(title:"Rương đã mở được",text:"\(n) lời chúc của cả nhà đang chờ bên trong.",action:"Mở rương"):Card(title:"Rương thời gian",text:"\(n) lời chúc đã cất. Rương mở đúng 0 giờ đêm giao thừa.",action:"Xem rương")
         case .yard:return Card(title:"",text:"",action:"")
         }
     }
@@ -407,6 +409,11 @@ struct MemoryHouse:View {
                 now=clock.now()
                 tell()
                 sound.celebrate(moment.newYear)
+                // After the first volleys the chest with the wishes of the family can be opened.
+                if clock.shown==nil,!led,moment.newYear>45,moment.newYear<HomeMoment.showLength,stage.place == .yard {
+                    let year=CapsuleBox.season(now)
+                    if !box.list(year).isEmpty,!box.openedYears.contains(year) {led=true;go(.chest)}
+                }
                 // Wakes exactly on the second, so that the count and the fireworks meet at midnight.
                 let part=now.timeIntervalSinceReferenceDate
                 try? await Task.sleep(for:.seconds(1.002-(part-floor(part))))
@@ -427,25 +434,26 @@ struct MemoryHouse:View {
                 note=""
             }
         }
-        .onAppear {visible=true}
-        .onDisappear {visible=false;sound.close();stage.run(false,still:true)}
+        .onAppear {visible=true;Self.onScreen=true}
+        .onDisappear {visible=false;Self.onScreen=false;sound.close();stage.run(false,still:true)}
     }
 }
 
 /// Which page waits behind each corner of the house.
 enum HomeDoors {
-    static func has(_ p:HomePlace)->Bool {p != .chest}
+    static func has(_ p:HomePlace)->Bool {true}
     @ViewBuilder @MainActor static func page(_ p:HomePlace)->some View {
         switch p {
         case .altar:OfferingCalendar()
         case .photos:AlbumTimeline()
         case .letters:FuturePost()
         case .tree:Lineage()
-        case .stories:FamilyVoices()
-        default:EmptyView()
+        case .stories:StoryHome()
+        case .chest:CapsulePage()
+        case .yard:EmptyView()
         }
     }
-    @MainActor static func voice(_ person:UUID)->URL? {HomeSound.clip(person)}
+    @MainActor static func voice(_ person:UUID)->URL? {StoryShelf.keepsake(of:person)?.url}
 }
 
 /// The card that leads to the house, dressed for the hour.

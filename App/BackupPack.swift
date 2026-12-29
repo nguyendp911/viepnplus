@@ -22,11 +22,7 @@ enum BackupPack {
     }
     /// Folders inside the pack. Anything else in a file is refused.
     enum Part:String,CaseIterable {
-<<<<<<< HEAD
-        case events="lich",studio="studio",album="album",letters="thu",voices="giong",family="giapha",tet="tet",stories="chuyen",settings="caidat"
-=======
-        case events="lich",studio="studio",album="album",letters="thu",voices="giong",family="giapha",tet="tet",box="hop",settings="caidat"
->>>>>>> origin/claude/project-thread-wwu87c
+        case events="lich",studio="studio",album="album",letters="thu",voices="giong",family="giapha",tet="tet",stories="chuyen",box="hop",settings="caidat"
         var kinds:Set<String> {
             switch self {
             case .events,.studio,.family,.tet,.stories:return ["json"]

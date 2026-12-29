@@ -145,7 +145,8 @@ struct CapsuleGate:View {
             guard !store.list(year).isEmpty,!store.openedYears.contains(year),let time=CapsuleBox.opening(year) else{return}
             if time<=now {
                 // Only the first days, so that a box left closed on purpose does not come up all month.
-                if now.timeIntervalSince(time)<3*86400,!CapsulePage.onScreen {showing=true}
+                // In the house the family is watching the fireworks, and the chest there opens on its own.
+                if now.timeIntervalSince(time)<3*86400,!CapsulePage.onScreen,!MemoryHouse.onScreen {showing=true}
                 return
             }
             guard time.timeIntervalSince(now)<86400 else{return}
