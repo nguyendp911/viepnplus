@@ -266,9 +266,12 @@ struct MicButton:View {
                 if active {
                     TimelineView(.animation(minimumInterval:1.0/24.0,paused:!motion || reduce)){tick in
                         let u=(tick.date.timeIntervalSinceReferenceDate/1.6).truncatingRemainder(dividingBy:1)
-                        ForEach(0..<2,id:\.self){i in
-                            let v=(u+Double(i)*0.5).truncatingRemainder(dividingBy:1)
-                            Circle().fill(vermilion.opacity(0.30*(1-v))).frame(width:88+58*v,height:88+58*v)
+                        // Without the stack the two rings would stand one below the other.
+                        ZStack {
+                            ForEach(0..<2,id:\.self){i in
+                                let v=(u+Double(i)*0.5).truncatingRemainder(dividingBy:1)
+                                Circle().fill(vermilion.opacity(0.30*(1-v))).frame(width:88+58*v,height:88+58*v)
+                            }
                         }
                     }
                 }
