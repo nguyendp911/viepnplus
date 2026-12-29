@@ -3,7 +3,7 @@ import PhotosUI
 import AVFoundation
 import UserNotifications
 
-private struct SealedNote:Codable,Identifiable {
+struct SealedNote:Codable,Identifiable {
     var id=UUID()
     var who:String
     var body:String
@@ -12,6 +12,11 @@ private struct SealedNote:Codable,Identifiable {
     var attachment:String?
     static var folder:URL {URL.applicationSupportDirectory.appendingPathComponent("Letters",isDirectory:true)}
     var file:URL {Self.folder.appendingPathComponent(id.uuidString+".json")}
+    /// Letters whose day has come. The others stay sealed and are never read by the memory book.
+    static func opened(_ now:Date=Date())->[SealedNote] {
+        let files=(try? FileManager.default.contentsOfDirectory(at:folder,includingPropertiesForKeys:nil)) ?? []
+        return files.filter{$0.pathExtension=="json"}.compactMap{try? JSONDecoder().decode(SealedNote.self,from:Data(contentsOf:$0))}.filter{$0.release<=now}
+    }
     var media:URL? {
         guard let ext=attachment,["jpg","mov","mp4","m4v"].contains(ext) else{return nil}
         return Self.folder.appendingPathComponent(id.uuidString+"."+ext)
@@ -146,8 +151,8 @@ struct FuturePost:View {
                 DatePicker("Ngày mở",selection:$date)
                 Button {Task{await seal()}} label:{
                     if working {ProgressView().tint(.white)} else {Label("Niêm phong",systemImage:"seal.fill")}
-                }.buttonStyle(SolidAction()).disabled(date<=Date() || letter.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty).bareRow(10)
-                if !status.isEmpty {Notice(status).bareRow().padding(.top,8)}
+                }.buttonStyle(SolidAction()).disabled(date<=Date() || letter.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty).cardRow()
+                if !status.isEmpty {Notice(status).cardRow()}
             } header:{PartTitle("Viết thư mới")} footer:{Text("Thư nằm trên máy này và mở theo đồng hồ thiết bị. Đến hẹn, bạn mở và tự chia sẻ cho người nhận.")}
                 .disabled(working)
         }.paper().navigationTitle("Thư tương lai").onAppear{refresh()}
@@ -221,6 +226,7 @@ struct FuturePost:View {
         guard await AVAudioApplication.requestRecordPermission() else{error="Hãy cấp quyền micro để ghi lời kể.";return}
         do {
             stop()
+            StoryPlayer.shared.pause()
             let session=AVAudioSession.sharedInstance()
             try session.setCategory(.playAndRecord,mode:.default,options:.defaultToSpeaker)
             try session.setActive(true)
@@ -234,6 +240,7 @@ struct FuturePost:View {
     }
     func play(_ url:URL){
         stop()
+        StoryPlayer.shared.pause()
         do {
             try AVAudioSession.sharedInstance().setCategory(.playback)
             let p=try AVAudioPlayer(contentsOf:url)
@@ -248,7 +255,7 @@ struct FuturePost:View {
         recorder?.stop();recorder=nil
         player?.stop();player=nil
         active=false
-        try? AVAudioSession.sharedInstance().setActive(false,options:.notifyOthersOnDeactivation)
+        if !StoryPlayer.shared.playing {try? AVAudioSession.sharedInstance().setActive(false,options:.notifyOthersOnDeactivation)}
     }
 }
 
@@ -262,12 +269,15 @@ struct FamilyVoices:View {
     @State private var pending:URL?
     @State private var working=false
     @State private var biography=""
+    /// Names given in the audio book.
+    @State private var titles=[String:String]()
     @State private var status=""
     private var folder:URL {URL.applicationSupportDirectory.appendingPathComponent("Voices",isDirectory:true)}
     private func refresh(){
         guard let id=selected else{return}
         audio.stop()
         biography=store.graph.byID[id]?.notes ?? ""
+        titles=Dictionary(((try? StoryShelf.read())?.takes ?? []).map{($0.file,$0.shown)},uniquingKeysWith:{a,_ in a})
         do {
             try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true,attributes:[.protectionKey:FileProtectionType.complete])
             clips=try FileManager.default.contentsOfDirectory(at:folder,includingPropertiesForKeys:nil).filter{$0.lastPathComponent.hasPrefix(id.uuidString+"-") && $0.pathExtension=="m4a"}.sorted{$0.lastPathComponent>$1.lastPathComponent}
@@ -313,7 +323,8 @@ struct FamilyVoices:View {
                 if on {audio.stop()} else {audio.play(file)}
             }.buttonStyle(RoundAction(tone:on ? vermilion:nil))
             VStack(alignment:.leading,spacing:5) {
-                Text(stamp(file).formatted(date:.abbreviated,time:.shortened)).font(.subheadline.weight(.semibold))
+                if let name=titles[file.lastPathComponent] {Text(name).font(.subheadline.weight(.semibold)).lineLimit(2)}
+                Text(stamp(file).formatted(date:.abbreviated,time:.shortened)).font(titles[file.lastPathComponent]==nil ? .subheadline.weight(.semibold):.caption)
                 if on {
                     ProgressView(value:min(audio.clock,max(0.1,audio.length)),total:max(0.1,audio.length)).tint(vermilion)
                     Text(time(audio.clock)+" / "+time(audio.length)).font(.caption).monospacedDigit().foregroundStyle(.secondary)
@@ -342,7 +353,7 @@ struct FamilyVoices:View {
                             ForEach(store.graph.people){p in Text(p.name).tag(Optional(p.id))}
                         }.disabled(audio.active || working)
                         studio(p)
-                        if !audio.error.isEmpty {Notice(audio.error,warning:true).bareRow()}
+                        if !audio.error.isEmpty {Notice(audio.error,warning:true).cardRow()}
                     }
                     Section {
                         if clips.isEmpty {Text("Bản ghi đầu tiên sẽ nằm ở đây.").foregroundStyle(.secondary)}
@@ -358,8 +369,8 @@ struct FamilyVoices:View {
                                     status="Đã lưu vào Gia phả."
                                 }catch{status=error.localizedDescription}
                             }
-                        }.buttonStyle(SolidAction()).bareRow(10)
-                        if !status.isEmpty {Notice(status).bareRow().padding(.top,8)}
+                        }.buttonStyle(SolidAction()).cardRow()
+                        if !status.isEmpty {Notice(status).cardRow()}
                     } header:{PartTitle("Tiểu sử và những câu chuyện")}
                 } else {
                     Picker("Người kể",selection:$selected){
@@ -373,7 +384,19 @@ struct FamilyVoices:View {
             .onChange(of:phase){_,p in if p == .background {audio.stop();refresh()}}
             .onDisappear{audio.stop()}
             .confirmationDialog("Xóa bản ghi âm?",isPresented:Binding(get:{pending != nil},set:{if !$0 {pending=nil}}),presenting:pending){url in
-                Button("Xóa",role:.destructive){audio.stop();do{try FileManager.default.removeItem(at:url);refresh()}catch{status=error.localizedDescription}}
+                Button("Xóa",role:.destructive){
+                    audio.stop()
+                    do {
+                        try FileManager.default.removeItem(at:url)
+                        refresh()
+                        // The question may be asked again.
+                        Task {
+                            await StoryStore.shared.load()
+                            StoryPlayer.shared.forget(url.lastPathComponent)
+                            StoryStore.shared.change{b in b.takes.removeAll{$0.file==url.lastPathComponent}}
+                        }
+                    } catch{status=error.localizedDescription}
+                }
             }
     }
 }

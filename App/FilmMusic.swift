@@ -10,14 +10,14 @@ enum FilmMusic {
         let octave=Int((Double(step)/5).rounded(.down))
         return 196*pow(2,Double(scale[step-octave*5]+12*octave)/12)
     }
-    private struct Noise {
+    struct Noise {
         var seed:UInt64
         mutating func next()->Double {
             seed^=seed<<13;seed^=seed>>7;seed^=seed<<17
             return Double(seed>>11)/Double(1<<53)
         }
     }
-    private static func pluck(_ step:Int,_ time:Double,_ force:Float,into mix:inout [Float],_ noise:inout Noise) {
+    static func pluck(_ step:Int,_ time:Double,_ force:Float,into mix:inout [Float],_ noise:inout Noise) {
         let start=Int(time*Double(rate))
         guard start<mix.count else{return}
         let period=Double(rate)/pitch(step)

@@ -94,6 +94,10 @@ struct Reminder: Codable, Identifiable, Equatable {
     var leaveBefore:Int?
     var lifeArea:Int?
     var spend:Int?
+    /// 1 rings a real alarm at the hour, 2 also rings the evening before.
+    var alarm:Int?
+    /// Shared with the family group. Nothing means the usual: days of remembrance and birthdays are.
+    var family:Bool?
     static let modes = ["Một lần","Hằng ngày","Hằng tuần","Hằng tháng","Hằng năm","Tháng âm","Năm âm"]
     func occurs(_ x:Day) -> Bool {
         guard x.id >= start else { return false }

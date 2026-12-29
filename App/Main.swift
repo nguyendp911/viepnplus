@@ -49,6 +49,7 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
             try JSONEncoder().encode(a).write(to:path,options:.atomic)
             events = a
             refresh()
+            FamilyGroup.shared.nudge()
             if upload && UserDefaults.standard.bool(forKey:"cloud.v3") {Task{await self.cloudSync()}}
             return true
         } catch { self.error = error.localizedDescription;return false }
@@ -63,15 +64,18 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
     }
     static let refreshTask="vn.nguyendp911.viepnplus.nhac"
     func askForRefresh() {
-        guard events.contains(where:{!$0.alerts.isEmpty}) else{return}
+        let family=FamilyGroup.exists
+        guard family || events.contains(where:{!$0.alerts.isEmpty || ($0.alarm ?? 0)>0}) else{return}
         let request=BGAppRefreshTaskRequest(identifier:Self.refreshTask)
-        request.earliestBeginDate=Date().addingTimeInterval(12*3600)
+        request.earliestBeginDate=Date().addingTimeInterval(family ? 3600:12*3600)
         try? BGTaskScheduler.shared.submit(request)
     }
     func refreshQuietly() async {
         askForRefresh()
         refresh()
         await task?.value
+        await StoryReminder.sync()
+        await FamilyGroup.peek()
     }
     func refresh() {
         if !readable {load()}
@@ -91,9 +95,12 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
         task = Task {
             await previous?.value
             guard !Task.isCancelled else{return}
+            await RealAlarm.sync(events,hide:UserDefaults.standard.bool(forKey:"hideReminderTitles"))
+            guard !Task.isCancelled else{return}
+            let nudge = !RealAlarm.supported
             let center = UNUserNotificationCenter.current()
             do {
-                if events.contains(where:{ !$0.alerts.isEmpty || ($0.leadMinutes ?? 0) > 0 || ($0.leaveBefore ?? 0)>0 }) {
+                if events.contains(where:{ !$0.alerts.isEmpty || ($0.leadMinutes ?? 0) > 0 || ($0.leaveBefore ?? 0)>0 || (nudge && ($0.alarm ?? 0)>0) }) {
                     let ok = try await center.requestAuthorization(options:[.alert,.sound])
                     if !ok { return }
                 }
@@ -101,7 +108,7 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
                 let hide = UserDefaults.standard.bool(forKey:"hideReminderTitles")
                 var queue=[(slot:AlertSlot,title:String,body:String)]()
                 let now=Date()
-                for item in events where !item.alerts.isEmpty || (item.leadMinutes ?? 0) > 0 || (item.leaveBefore ?? 0)>0 {
+                for item in events where !item.alerts.isEmpty || (item.leadMinutes ?? 0) > 0 || (item.leaveBefore ?? 0)>0 || (nudge && (item.alarm ?? 0)>0) {
                     var n = Day.today.id
                     for _ in 0..<68 {
                         guard let day = item.nextOpen(Day(n)),Day.range.contains(day) else { break }
@@ -109,12 +116,16 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
                         var leads = Set(item.alerts.map { $0 * 1440 })
                         if let lead = item.leadMinutes, lead > 0 { leads.insert(lead) }
                         if let t=item.leaveBefore,t>0 {leads.insert(t)}
+                        if nudge && (item.alarm ?? 0)>0 {
+                            leads.formUnion(AlarmPlan.nudges)
+                            if item.alarm==2 {leads.insert(1440+item.clock-AlarmPlan.eveHour*60)}
+                        }
                         for lead in leads {
                             let time = due.addingTimeInterval(-Double(lead*60))
                             guard time>now else{continue}
                             let kind = item.category == 7 ? "Nhắc việc" : "Nhắc lịch"
                             let when = String(format:"%02d:%02d",item.hour,item.minute)+" · "+Day(day).label
-                            let prefix = lead==item.leaveBefore ? "Đến giờ xuất phát" : lead == 0 ? "Đến giờ" : (lead < 1440 ? "Còn \(lead) phút" : "Còn \(lead/1440) ngày")
+                            let prefix = lead==item.leaveBefore ? "Đến giờ xuất phát" : lead <= 0 ? "Đến giờ" : (lead < 1440 ? "Còn \(lead) phút" : lead%1440 != 0 ? "Ngày mai" : "Còn \(lead/1440) ngày")
                             queue.append((AlertSlot(time:time,item:item.id,day:day,vital:item.badge<=2 && [4,6].contains(item.mode)),hide ? kind : item.title,prefix+" · "+when))
                         }
                         if item.mode==0 { break }
@@ -158,6 +169,7 @@ struct Home:View {
     @EnvironmentObject var b:Book
     @Environment(\.scenePhase) var phase
     @State private var showPet=false
+    @State private var showHouse=false
     @State private var atelier:AtelierKind?
     @State private var koreanLesson:Day?
     @AppStorage("korean.slow") private var slowKorean=false
@@ -170,7 +182,7 @@ struct Home:View {
             NavigationStack { Events() }.tabItem { Label("Kế hoạch",systemImage:"bell") }.tag(2)
             NavigationStack { Tools() }.tabItem { Label("Khám phá",systemImage:"square.grid.2x2") }.tag(3)
             NavigationStack { Settings() }.tabItem { Label("Cá nhân",systemImage:"gearshape") }.tag(4)
-        }
+        }.quietTabs().background {CapsuleGate()}.background {GroupGate()}
         #if targetEnvironment(simulator)
         .fullScreenCover(isPresented:.constant((Int(ProcessInfo.processInfo.environment["PREVIEW_TAB"] ?? "") ?? 0) >= 5)){
             NavigationStack {
@@ -199,7 +211,16 @@ struct Home:View {
                 case "30":AtelierHub()
                 case "31":AtelierGifts()
                 case "32":AtelierDetail(kind:.studio)
+                case "90":LifeProof(page:90)
+                case "91":LifeProof(page:91)
+                case let tab? where ["92","93","94","95"].contains(tab):WelcomeProof(page:(Int(tab) ?? 92)-92)
                 case "9": WidgetGallery(day:.today).task { exportWidgetProofs() }
+                case let tab? where HomeProof.pages.contains(Int(tab) ?? 0):HomeProof(page:Int(tab) ?? 0)
+                case let tab? where TetProof.pages.contains(Int(tab) ?? 0):TetProof(page:Int(tab) ?? 0)
+                case let tab? where CapsuleProof.pages.contains(Int(tab) ?? 0):CapsuleProof(page:Int(tab) ?? 0)
+                case let tab? where KeepsakeProof.pages.contains(Int(tab) ?? 0):KeepsakeProof(page:Int(tab) ?? 0)
+                case let tab? where StoryProof.pages.contains(Int(tab) ?? 0):StoryProof(page:Int(tab) ?? 0)
+                case let tab? where GroupProof.pages.contains(Int(tab) ?? 0):GroupProof(page:Int(tab) ?? 0)
                 case let tab? where ToolProof.pages.contains(Int(tab) ?? 0):ToolProof(page:Int(tab) ?? 0)
                 default: LockStudio(selected:.today)
                 }
@@ -212,6 +233,11 @@ struct Home:View {
         .sheet(isPresented:$showPet) {
             NavigationStack {PetRoom().toolbar{
                 ToolbarItem(placement:.cancellationAction){Button("Đóng"){showPet=false}}
+            }}
+        }
+        .fullScreenCover(isPresented:$showHouse) {
+            NavigationStack {MemoryHouse().toolbar{
+                ToolbarItem(placement:.cancellationAction){Button("Đóng"){showHouse=false}}
             }}
         }
         .sheet(item:$atelier){kind in
@@ -227,8 +253,9 @@ struct Home:View {
         .alert("ViePN Plus",isPresented:Binding(get:{!b.error.isEmpty},set:{_ in b.error = ""})) { Button("Đóng"){} } message:{Text(b.error)}
         .onOpenURL { open($0) }
         .onReceive(NotificationCenter.default.publisher(for:OpenViePN.knock)) { _ in answer() }
+        .onChange(of:b.day){_,_ in if phase == .active {Feel.page()}}
         .onChange(of:phase,initial:true) { _,p in
-            if p == .active { roll(); b.refresh(); finishWalks(); answer() }
+            if p == .active { roll(); b.refresh(); finishWalks(); answer(); Task {await StoryReminder.sync()} }
             if p == .background {b.askForRefresh()}
         }
         .onReceive(Timer.publish(every:60,on:.main,in:.common).autoconnect()) { _ in roll();finishWalks() }
@@ -238,6 +265,10 @@ struct Home:View {
     }
     private func open(_ url:URL) {
         guard url.scheme == "viepn" else { return }
+        if url.host == "nhom" {
+            if !FamilyGroup.shared.open(url.absoluteString) {b.error="Liên kết nhóm gia đình không đúng hoặc bị thiếu. Hãy nhờ người gửi gửi lại."}
+            return
+        }
         if url.host == "atelier",let kind=AtelierKind(rawValue:url.lastPathComponent) {
             atelier=kind
             return
@@ -248,6 +279,7 @@ struct Home:View {
         }
         if url.host == "today" {b.tab = 0;b.day = .today;return}
         if url.host == "pet" {showPet=true;return}
+        if url.host == "house" {showHouse=true;return}
         if url.host == "agenda" {
             b.tab = 2
             b.day = .today
@@ -276,6 +308,7 @@ struct Events:View {
             AgendaProgress(events:b.events).listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
             Section {
                 NavigationLink { SentenceEntry() } label: { ArtRow(art:"Bell",title:"Nhập lịch bằng một câu",subtitle:"“Họp ngày mai lúc 9 giờ”") }
+                NavigationLink {AlarmPage()} label:{ ArtRow(art:"Bell",title:"Báo thức ngày quan trọng",subtitle:"Giỗ và việc lớn, kêu cả khi máy im lặng") }
                 NavigationLink {IslandPanel()} label:{ ArtRow(art:"Watch",title:"Đếm ngược trực tiếp",subtitle:"Màn hình khóa và Dynamic Island") }
             }
             SavedAgenda(query:query)
@@ -359,6 +392,8 @@ struct Editor:View {
                         ForEach([0,5,15,30,60],id:\.self) { m in Text(m == 0 ? "Tắt" : "\(m) phút").tag(m) }
                     }
                 } header:{PartTitle("Thông báo")}
+                AlarmField(item:$item)
+                GroupDayToggle(item:$item)
                 Section {
                     OccasionGrid(selected:item.badge){i in item.category = i}
                     ScrollView(.horizontal,showsIndicators:false) {

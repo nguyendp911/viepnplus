@@ -530,3 +530,347 @@ do {
     precondition(coded==board)
     print("Widgets: lucky hours, moon days, plan rows, privacy, ticks and merge passed")
 }
+
+// Tet book: seasons, sums, notes, wallet lines and the way back, restore.
+do {
+    let first=TetBook.first(2027)!,today=first.id-39
+    precondition(first.label=="6/2/2027" && TetBook.season(Day(today))==2027 && TetBook.season(Day(first.id+14))==2027 && TetBook.season(Day(first.id+31))==2028)
+    for y in 1901...2099 {
+        let list=TetBook.starter(y)
+        precondition(list.count==18 && Set(list.map(\.id)).count==18)
+        let kitchen=Day(TetBook.first(y)!.id-list.first{$0.title.hasPrefix("Cúng ông Công")}!.before)
+        precondition(kitchen.ld==23 && kitchen.lm==12)
+    }
+    precondition(TetBook.starter(2027,today:first.id-5).allSatisfy{(1...5).contains($0.before)})
+    let need=TetBook.change([200_000,200_000,100_000,1_000_000,50_000,30_500])
+    precondition(need.notes.map{"\($0.note)x\($0.count)"}==["500000x2","200000x2","100000x1","50000x1","20000x1","10000x1"] && need.rest==500)
+    var book=TetBook()
+    var na=Lixi(year:2027,name:"Bé Na",amount:200_000)
+    let tom=Lixi(year:2026,name:"Bé Tôm",amount:100_000,done:true,day:today-330)
+    let hai=Lixi(year:2027,name:"Bác Hai",amount:300_000,received:true,done:true,day:first.id)
+    book.gifts=[na,tom,hai,Lixi(year:2026,name:" bé na ",amount:150_000,done:true,day:today-330)]
+    precondition(book.carried(to:2027).map(\.name)==["Bé Tôm"] && book.before("BÉ NA",2027,received:false)?.amount==150_000)
+    let other=Reminder(start:today,title:"Khám răng")
+    var events=book.written([na.id,hai.id],into:[other],today:today)
+    precondition(events.count==2 && events[0]==other && events[1].money==300_000 && events[1].spend==nil && events[1].id==hai.id)
+    na.done=true;na.day=first.id;book.gifts[0]=na
+    events=book.written([na.id],into:events,today:today)
+    precondition(events.count==3 && events[2].money == -200_000 && events[2].spend==7 && events[2].validPremiumFields && events[2].alerts.isEmpty)
+    precondition(Wallet.spent(Wallet.month(events,of:first))==200_000 && Wallet.earned(Wallet.month(events,of:first))==300_000)
+    events[2].money = -250_000;events[2].start=first.id+1
+    book=book.following(events)
+    precondition(book.gifts[0].amount==250_000 && book.gifts[0].day==first.id+1 && book.given(2027)==250_000 && book.received(2027)==300_000)
+    book.gifts.removeFirst()
+    events=book.written([na.id],into:events,today:today)
+    precondition(!events.contains{$0.id==na.id})
+    // A chore: reminded, ticked in the plan, paid, undone.
+    var tree=TetTask(year:2027,title:"Mua đào",group:1,before:5,cost:400_000,remind:true)
+    book.tasks=[tree]
+    events=book.written([tree.id],into:events,today:today)
+    var row=events.firstIndex{$0.id==tree.id}!
+    precondition(events[row].start==first.id-5 && events[row].money==nil && events[row].alerts==[0] && events[row].category==7)
+    events[row].completed=[first.id-5]
+    book=book.following(events)
+    precondition(book.tasks[0].done && book.tasks[0].day==first.id-5)
+    events=book.written([tree.id],into:events,today:first.id-5)
+    row=events.firstIndex{$0.id==tree.id}!
+    precondition(events[row].money == -400_000 && events[row].spend==8 && events[row].alerts.isEmpty && book.shopping(2027,done:true)==400_000)
+    precondition(book.following(events)==book)
+    book.tasks[0].done=false;book.tasks[0].day=nil
+    events=book.written([tree.id],into:events,today:today)
+    precondition(events.first{$0.id==tree.id}!.money==nil && events.first{$0.id==tree.id}!.start==first.id-5 && events.first{$0.id==tree.id}!.alerts==[0])
+    events.removeAll{$0.id==tree.id}
+    precondition(!book.following(events).tasks[0].remind)
+    tree=book.tasks[0];book.wallet=false
+    precondition(book.written([hai.id],into:events,today:today).allSatisfy{$0.id != hai.id})
+    let copy=try! JSONDecoder().decode(TetBook.self,from:JSONEncoder().encode(book))
+    precondition(copy==book && TetBook().adding(book).gifts==book.gifts && book.adding(book)==book)
+    precondition((try? JSONDecoder().decode(TetBook.self,from:Data(#"{"gifts":[{"id":"\#(UUID().uuidString)","year":2027,"name":"x","group":9,"amount":1,"received":false,"done":false}]}"#.utf8)))==nil)
+    precondition((try? JSONDecoder().decode(TetBook.self,from:Data("{}".utf8)))==TetBook())
+    print("Tet book: seasons, notes, wallet, plan, undo and restore passed")
+}
+// Tet card: every second can be drawn, the same second is the same picture, the music fits.
+do {
+    for photos in 0...6 {
+        let show=TetShow(photos:photos)
+        precondition(show.bursts.allSatisfy{$0.time>TetShow.Burst.rise && $0.time<show.length-1} && show.cues(3).allSatisfy{$0.time<show.length})
+        var seen=Set<Int>()
+        for n in 0...Int(show.length*20) {
+            let t=Double(n)/20
+            for p in [show.title(t),show.year(t),show.frame(t),show.wish(t),show.branch(t),show.lantern(t)] {
+                precondition([p.x,p.y,p.scale,p.turn].allSatisfy(\.isFinite) && (0...1).contains(p.alpha))
+            }
+            let now=show.photo(t)
+            precondition((0...1).contains(now.mix) && now.next<max(1,photos) && now.now<=now.next)
+            if show.frame(t).alpha==1 {seen.insert(now.now)}
+            precondition(show.fireworks(t).allSatisfy{$0.x.isFinite && $0.y.isFinite && $0.r>=0 && $0.wide>0})
+        }
+        precondition(seen.count==photos)
+        precondition(show.fireworks(2).count==show.fireworks(2).count && show.fireworks(show.length).count<900)
+        precondition(show.wish(show.length).alpha==1 && show.title(show.length).alpha==1 && show.frame(show.length).alpha==0)
+    }
+    let show=TetShow(photos:1)
+    let tune=FilmMusic.festive(seconds:show.length,bursts:show.bursts.map{($0.time,$0.reach/380)})
+    precondition(tune.count==Int(show.length*Double(FilmMusic.rate)) && tune.allSatisfy{$0.isFinite && abs($0)<=0.87} && abs(tune.last!)<0.001)
+    for s in 0..<Int(show.length)-1 {
+        let part=tune[(s*FilmMusic.rate)..<((s+1)*FilmMusic.rate)]
+        precondition((part.reduce(Float(0)){$0+$1*$1}/Float(part.count)).squareRoot()>0.05)
+    }
+    print("Tet card: running order, photos, fireworks and music passed")
+}
+
+// Printed pages. Real fonts live on the phone; here letters have a rough width.
+let ruler:PrintMeasure={text,l,width in
+    let letter=l.size*0.52+l.track
+    var lines=0,widest:CGFloat=0
+    for part in text.components(separatedBy:"\n") {
+        var used:CGFloat=0;lines+=1
+        for word in part.split(separator:" ") {
+            let w=CGFloat(word.count)*letter
+            if used>0 && used+letter+w>width {widest=max(widest,used);used=w;lines+=1} else {used+=(used>0 ? letter:0)+w}
+        }
+        widest=max(widest,used)
+    }
+    return CGSize(width:widest,height:CGFloat(lines)*l.size*1.2+CGFloat(max(0,lines-1))*l.lead)
+}
+do {
+    func at(_ m:Int,_ d:Int,_ y:Int=2026)->Int {Day(vn.date(from:DateComponents(year:y,month:m,day:d))!).id}
+    let long=String(repeating:"Một ngày rất dài với nhiều chuyện để kể. ",count:120)
+    var photos=[BookPhoto]()
+    for i in 0..<73 {photos.append(BookPhoto(key:.album(UUID()),day:at(1+i%11,1+i%27),caption:i%4==0 ? String(long.prefix(180)):"",aspect:[0.45,0.75,1,1.33,1.78,2.4][i%6],favorite:i%9==0))}
+    photos.append(BookPhoto(key:.album(UUID()),day:at(5,5,2025)))
+    let notes=(0..<9).map{BookNote(day:at(3,1+$0),title:"Ngày thứ \($0)",body:$0==4 ? long:"Ghi chú ngắn")}+[BookNote(day:at(12,24),title:"Chỉ có ghi chú")]
+    let letters=[BookLetter(who:"",body:long+"\n\n"+long,day:at(6,1)),BookLetter(who:"Bắp",body:"Một dòng",day:at(1,1,2027))]
+    for size in BookSize.allCases {
+        let plan=MemoryBookPlan(year:2026,options:BookOptions(title:String(repeating:"Tên sách dài ",count:6),owner:"Nhà An",preface:String(long.prefix(900)),size:size),photos:photos,notes:notes,letters:letters,measure:ruler)
+        let pages=plan.pages(),sheet=CGRect(origin:.zero,size:size.points)
+        precondition(pages.count%4==0)
+        var shown=[PictureKey:Int](),words=""
+        for (n,page) in pages.enumerated() {
+            for op in page.ops {
+                if case .picture(let key,let box,_)=op {
+                    if n>0 {shown[key,default:0]+=1;precondition(sheet.contains(box) && box.width>20 && box.height>20)}
+                }
+                if case .text(let text,_,_,let box,_)=op {
+                    precondition(sheet.insetBy(dx:-0.6,dy:-0.6).contains(box),"Chữ ra ngoài trang \(n): "+text.prefix(40))
+                    words+=text+" "
+                }
+            }
+        }
+        // Every photo of the year once, none from another year, and no letter loses a sentence.
+        precondition(shown.count==73 && shown.values.allSatisfy{$0==1})
+        precondition(words.components(separatedBy:"nhiều chuyện").count-1>=3*120-3)
+        precondition(!words.contains("Một dòng") && words.contains("Chỉ có ghi chú"))
+    }
+    let empty=MemoryBookPlan(year:2026,options:BookOptions(),photos:[],notes:[],letters:[],measure:ruler).pages()
+    precondition(empty.count%4==0)
+    print("Memory book: every photo once, text inside the page, pages in fours passed")
+}
+do {
+    var people=[UUID:Kin](),order=[UUID]()
+    func person(_ name:String,_ year:Int,_ sex:KinSex)->UUID {
+        let p=Kin(name:name,birthday:Day(vn.date(from:DateComponents(year:year,month:3,day:4))!).id,sex:sex);people[p.id]=p;order.append(p.id);return p.id
+    }
+    func wed(_ a:UUID,_ b:UUID) {people[a]!.spouse=b;people[b]!.spouse=a}
+    func grow(_ a:UUID,_ b:UUID,_ year:Int,_ depth:Int) {
+        guard depth>0 else{return}
+        for i in 0..<(2+(order.count*7)%5) {
+            let boy=(order.count+i)%2==0,c=person("Nguyễn \(order.count)",year+25+i,boy ? .male:.female)
+            people[c]!.parents=[KinParent(id:a,role:.father),KinParent(id:b,role:.mother)]
+            if (order.count+i)%3 != 0 {let w=person("Lê \(order.count)",year+26+i,boy ? .female:.male);wed(c,w);grow(boy ? c:w,boy ? w:c,year+25+i,depth-1)}
+        }
+    }
+    let first=person("Nguyễn Cả",1902,.male),wife=person("Trần Hai",1904,.female)
+    wed(first,wife);grow(first,wife,1902,4)
+    let lone=person("Người chưa nối",1950,.unspecified)
+    _=lone
+    let graph=try KinGraph(order.map{people[$0]!})
+    for options in [TreeOptions(),TreeOptions(paper:.a1,portraits:false,couplet:false),TreeOptions(style:.jade,paper:.roll)] {
+        let plan=TreePlan(graph,options:options,measure:ruler)
+        precondition(plan.cards.count==graph.people.count && Set(plan.cards.map{$0.person.id}).count==graph.people.count)
+        for (i,a) in plan.cards.enumerated() {for b in plan.cards.dropFirst(i+1) where abs(a.y-b.y)<20 {precondition(abs(a.x-b.x)>=TreePlan.cardWidth,"Hai thẻ chồng nhau")}}
+        let level=Dictionary(uniqueKeysWithValues:plan.cards.map{($0.person.id,$0.y)})
+        for p in graph.people {for q in p.parents {precondition(level[q.id]!<level[p.id]!)}}
+        let sheet=plan.sheet(),size=sheet.page.size,edge=TreePlan.tileEdge
+        precondition(max(size.width,size.height)<=14_400)
+        let t=TreePlan.tiles(size),paper=t.turned ? CGSize(width:TreePlan.tilePaper.height,height:TreePlan.tilePaper.width):TreePlan.tilePaper
+        precondition(t.list.count==t.rows*t.columns)
+        precondition(t.scale>=0.88 && t.scale<=1)
+        precondition(t.list.map{$0.origin.x}.max()!+paper.width-2*edge>=size.width*t.scale-0.01 && t.list.map{$0.origin.y}.max()!+paper.height-2*edge>=size.height*t.scale-0.01)
+    }
+    let wall=TreePlan.tiles(CGSize(width:mm(594),height:mm(420)))
+    precondition(wall.list.count==4 && wall.scale<0.9)
+    let part=TreePlan.branch(graph,graph.children[first]!.first!)!
+    precondition(part.people.count<graph.people.count && !part.people.contains{$0.id==first})
+    print("Family sheet: \(graph.people.count) people, no overlap, parents above children, A4 tiles cover it")
+}
+do {
+    let now=Day(vn.date(from:DateComponents(year:2026,month:12,day:29))!).date.addingTimeInterval(20*3600)
+    let today=Day(now).id
+    var rite=Reminder(start:Day.from(1999,11,22,false)!.id,title:"Giỗ ông",mode:6,hour:8,category:0)
+    rite.alarm=2
+    var daily=Reminder(start:today-3,title:"Uống thuốc",mode:1,hour:21);daily.alarm=1
+    var once=Reminder(start:today,title:"Đã qua",hour:7);once.alarm=1
+    let plain=Reminder(start:today+1,title:"Không báo",hour:7)
+    let list=AlarmPlan.slots([rite,daily,once,plain],now:now,hide:false)
+    // 22/11 âm is 30/12/2026: the evening before has just passed, so only the morning rings this year.
+    precondition(list.filter{$0.event==rite.id}.map(\.eve)==[false,true,false,true,false])
+    precondition(list.filter{$0.event==daily.id}.count==8 && !list.contains{$0.event==once.id || $0.event==plain.id})
+    precondition(list==AlarmPlan.slots([rite,daily,once,plain],now:now,hide:false) && Set(list.map(\.id)).count==list.count)
+    precondition(AlarmPlan.slots([rite],now:now,hide:true).allSatisfy{!$0.title.contains("ông")})
+    var done=daily;done.completed=[today]
+    precondition(AlarmPlan.slots([done],now:now,hide:false).first?.day==today+1)
+    let ringing=UUID(),stale=UUID()
+    let step=AlarmPlan.change(held:[list[0].id,ringing,stale],busy:[ringing],wanted:list)
+    precondition(step.cancel==[stale] && step.add.count==list.count-1)
+    precondition(AlarmPlan.slots((0..<50).map{var r=Reminder(start:today+1+$0,title:"\($0)");r.alarm=1;return r},now:now,hide:false).count==AlarmPlan.limit)
+    let old=try JSONDecoder().decode(Reminder.self,from:JSONEncoder().encode(plain))
+    precondition(old.alarm==nil && old==plain)
+    print("Alarms: lunar days, evening before, limit, repeat setting and old files passed")
+}
+do {
+    func at(_ y:Int,_ m:Int,_ d:Int,_ h:Double)->HomeMoment {HomeMoment(Day(vn.date(from:DateComponents(year:y,month:m,day:d))!).date.addingTimeInterval(h*3600))}
+    let eve=at(2027,2,5,23.9),first=at(2027,2,6,0.01)
+    precondition(eve.newYear<0 && eve.newYear > -400 && !eve.fireworks && first.fireworks && !at(2027,2,6,0.3).fireworks)
+    precondition(eve.festive && first.festive && at(2027,2,12,9).festive && !at(2027,2,13,9).festive && !at(2027,1,20,9).festive)
+    precondition(at(2027,2,4,20).cooking && at(2027,2,5,5).cooking && !at(2027,2,5,20).cooking && !at(2027,1,4,20).cooking)
+    precondition(at(2026,12,29,9).bloom==0 && at(2027,1,20,9).bloom<0.5 && at(2027,2,5,9).bloom>0.9 && at(2027,2,6,9).bloom==1 && at(2027,3,20,9).bloom==0)
+    // Blossoms only ever open further until the first day.
+    let opening=(0...40).map{at(2026,12,29+$0,8).bloom}
+    precondition(zip(opening,opening.dropFirst()).allSatisfy{$0<=$1+0.0001})
+    precondition(at(2027,3,1,12).height>55 && at(2027,3,1,0).height < -35 && abs(at(2027,3,1,6).height)<0.1)
+    // The day has no jump in its light, not even around sunrise and sunset.
+    for i in 0..<1439 {
+        let a=at(2027,3,1,Double(i)/60).light,b=at(2027,3,1,Double(i+1)/60).light
+        precondition(abs(a.lamp-b.lamp)<0.03 && ((a.top-b.top)*(a.top-b.top)).sum()<0.001)
+    }
+    let full=(0..<30).map{Day(Day.from(2027,8,15,false)!.id-14+$0)}
+    precondition(HomeMoment(full[14].date).moon != nil && HomeMoment(full[0].date.addingTimeInterval(3600)).moon==nil)
+    precondition(abs(HomeMoment(full[14].date.addingTimeInterval(86_000)).moon!-0.5)<0.08)
+    let granddad=Kin(name:"Ông Nội",memorial:Day.from(2015,11,21,false)!.id),other=Kin(name:"Bà",memorial:nil)
+    let rite=HomeRite([granddad,other],Day.from(2026,11,21,false)!)
+    precondition(rite.today==[granddad.id] && rite.tomorrow.isEmpty && HomeRite([granddad],Day.from(2026,11,20,false)!).tomorrow==[granddad.id])
+    precondition(!HomeRite([granddad],Day(granddad.memorial!)).lit)
+    for i in 0..<9000 {
+        let t=Double(i)*0.1,list=HomeFire.bursts(t)
+        precondition(list.count<14 && list.allSatisfy{(0...1080).contains($0.x) && (0...600).contains($0.y)} && HomeFire.flash(t).max()<4)
+    }
+    precondition(TetShow.sparks(HomeFire.bursts(60),60).count>100 && HomeFire.bursts(910).isEmpty)
+    let words=HomeWords.line(at(2026,12,29,9),rite:HomeRite([],.today),names:[:],letters:0,weather:HomeWeather(0),degrees:21)
+    precondition(words=="Còn 39 ngày nữa là Tết")
+    precondition(HomeLight.at(50).under(HomeWeather(95)).sun.max()<0.1 && HomeWeather(95).storm && HomeWeather(nil).rain==0)
+    print("Memory house: light, moon, blossoms, New Year's Eve, memorial days and fireworks passed")
+}
+do {
+    precondition(StoryAsk.all.count==70 && StoryAsk.byKey.count==70 && Set(StoryAsk.all.map(\.ask)).count==70)
+    precondition(StoryAsk.chapters.count==StoryAsk.icons.count && StoryAsk.all.allSatisfy{$0.ask.hasSuffix("?") && $0.hint.hasSuffix("?") && !$0.text("bà").contains("{")})
+    func date(_ y:Int,_ m:Int,_ d:Int)->Int {Day(vn.date(from:DateComponents(year:y,month:m,day:d))!).id}
+    var ong=Kin(name:"Trần Văn Sơn",birthday:date(1950,3,1),sex:.male),ba=Kin(name:"Nguyễn Thu Hà",birthday:date(1954,3,1),sex:.female)
+    var con=Kin(name:"Trần Minh An",birthday:date(1985,3,1),sex:.male),chau=Kin(name:"Bảo",birthday:date(2018,3,1))
+    ong.spouse=ba.id;ba.spouse=ong.id
+    con.parents=[KinParent(id:ong.id,role:.father),KinParent(id:ba.id,role:.mother)]
+    chau.parents=[KinParent(id:con.id,role:.father)]
+    let graph=try KinGraph([con,ong,ba,chau]),today=date(2026,9,29),week=StoryBook.week(today)
+    precondition(Day(StoryBook.monday(week)).week==0 && (0..<7).contains(today-StoryBook.monday(week)))
+    var book=StoryBook()
+    precondition(book.asked(graph,today:today)==[ong.id,ba.id])
+    precondition([ong,ba,con].map{book.call($0,graph,today:today)}==["ông","bà","ba"] && book.call(chau,graph,today:today)=="Bảo")
+    book.setCall(ba.id," bà nội ");precondition(book.call(ba,graph,today:today)=="bà nội");book.setCall(ba.id,"");precondition(book.calls.isEmpty)
+    // Everybody can be asked for a year without hearing a question twice, spread over all chapters.
+    var seen=Set<String>(),chapters=[Int]()
+    for w in week..<week+70 {
+        let q=book.prompt(ba,graph,week:w)!
+        precondition(q==book.prompt(ba,graph,week:w) && !seen.contains(q.key))
+        seen.insert(q.key);chapters.append(q.chapter)
+        book.add(StoryTake(file:StoryTake.name(ba.id,Int(Day(StoryBook.monday(w)).date.timeIntervalSince1970)+90_000),person:ba.id,key:q.key,ask:q.ask,title:q.title,seconds:60))
+        precondition(book.told(ba.id,in:w))
+    }
+    precondition(seen.count==70 && Set(chapters.prefix(10)).count>=8 && book.prompt(ba,graph,week:week+80)==nil)
+    precondition(StoryBook.ordered(book.takes.shuffled()).map{$0.key!}==StoryAsk.all.map(\.key))
+    // Tết questions come up before and during Tết.
+    let tet=StoryBook().prompt(ong,graph,week:StoryBook.week(date(2027,2,4)))!
+    precondition(StoryAsk.byKey[tet.key]!.season.contains(12) || StoryAsk.byKey[tet.key]!.season.contains(1))
+    var skip=StoryBook()
+    var heard=[skip.prompt(ong,graph,week:week)!.key]
+    for _ in 0..<5 {skip.pass(ong.id,heard.last!,week:week);heard.append(skip.prompt(ong,graph,week:week)!.key)}
+    precondition(Set(heard).count==6)
+    precondition(StoryBook().prompt(chau,graph,week:week).map{!StoryAsk.byKey[$0.key]!.parent}==true)
+    skip.own=[.init(person:ong.id,ask:"Con trâu tên gì?")]
+    precondition(skip.prompt(ong,graph,week:week)!.key=="own")
+    skip.add(StoryTake(file:StoryTake.name(ong.id,1_790_000_000),person:ong.id,key:"own",ask:"Con trâu tên gì?"))
+    precondition(skip.own.isEmpty && skip.prompt(ong,graph,week:week)!.key != "own")
+    skip.add(StoryTake(file:StoryTake.name(ong.id,1_790_000_100),person:ong.id))
+    skip.mark(skip.takes[0].file,true);skip.mark(skip.takes[1].file,true)
+    precondition(skip.takes.map(\.keepsake)==[false,true] && StoryBook.keepsake(skip.takes)?.file==skip.takes[1].file)
+    // Reminders take turns, name the same question the page will show, and skip a week that is done.
+    let now=Day(today).date.addingTimeInterval(8*3600)
+    let list=StoryBook().nudges(graph,now:now,weekday:6,hour:9)
+    precondition(list.count==6 && list.allSatisfy{$0.time>now && Day($0.time).week==6} && Set(list.map(\.person)).count==2 && list[0].person != list[1].person)
+    for n in list {precondition(StoryBook().prompt(graph.byID[n.person]!,graph,week:StoryBook.week(Day(n.time).id))!.ask==n.ask)}
+    var told=StoryBook();told.add(StoryTake(file:StoryTake.name(list[0].person,Int(now.timeIntervalSince1970)),person:list[0].person))
+    precondition(told.nudges(graph,now:now,weekday:6,hour:9)[0].time>list[0].time)
+    told.tellers=[];precondition(told.nudges(graph,now:now,weekday:6,hour:9).isEmpty)
+    for bad in ["x.m4a",ong.id.uuidString+".m4a",ong.id.uuidString+"-.m4a",ong.id.uuidString+"-12.mp3",ong.id.uuidString+"-1a.m4a"] {precondition(StoryTake.owner(bad)==nil)}
+    let old=ong.id.uuidString+"-1700000000.m4a"
+    precondition(skip.shelf([old,skip.takes[0].file,"rác.m4a"]).map(\.ask)==["","Con trâu tên gì?"])
+    let copy=try JSONDecoder().decode(StoryBook.self,from:JSONEncoder().encode(skip))
+    precondition(copy==skip && skip.adding(copy)==skip && StoryBook().adding(skip).takes==skip.takes)
+    precondition(BackupPack.parse("chuyen/ChuyenKe.json")?.part == .stories && BackupPack.parse("chuyen/a.m4a")==nil)
+    precondition((try? JSONDecoder().decode(StoryBook.self,from:Data("{}".utf8)))==StoryBook())
+    print("Stories: 70 questions, one a week, own questions, reminders, audio book order and restore passed")
+}
+do {
+    let fs=FileManager.default,root=fs.temporaryDirectory.appendingPathComponent("hop-"+UUID().uuidString)
+    defer{try? fs.removeItem(at:root)}
+    // 1/1 Đinh Mùi is 6/2/2027; the box opens at 0:00 in Vietnam, 17:00 UTC the day before.
+    let opening=CapsuleBox.opening(2027)!
+    precondition(opening==ISO8601DateFormatter().date(from:"2027-02-05T17:00:00Z")!)
+    precondition(!CapsuleBox.isOpen(2027,opening.addingTimeInterval(-1)) && CapsuleBox.isOpen(2027,opening))
+    precondition(CapsuleBox.season(opening.addingTimeInterval(-1))==2027 && CapsuleBox.season(opening)==2027 && CapsuleBox.season(opening.addingTimeInterval(40*86400))==2028)
+    precondition(CapsuleBox.left(2027,opening.addingTimeInterval(-90061))==(1,1,1,1) && CapsuleBox.left(2027,opening.addingTimeInterval(5))==(0,0,0,0))
+    precondition(CapsuleBox.left(2027,opening.addingTimeInterval(-0.4))==(0,0,0,1))
+    let jpg=Data([0xFF,0xD8,0xFF,0xE0,1,2,3,4])
+    let mum=CapsuleShelf(folder:root.appendingPathComponent("me")),son=CapsuleShelf(folder:root.appendingPathComponent("con"))
+    var a=CapsuleNote(year:2027,who:"Mẹ",words:"Năm mới bình an",photos:["AAAAAAAA","BBBBBBBB"],edited:Date(timeIntervalSince1970:1000))
+    try mum.write(a,adding:["AAAAAAAA":jpg,"BBBBBBBB":jpg+jpg])
+    let b=CapsuleNote(year:2027,who:"Đặng Bảo",words:"",photos:["CCCCCCCC"],edited:Date(timeIntervalSince1970:2000))
+    try son.write(b,adding:["CCCCCCCC":jpg])
+    // Both send what they have; both end with the same box, and a file opened twice changes nothing.
+    let fromMum=try mum.pack(mum.read(),named:CapsuleBox.fileName(2027,"Mẹ"))
+    precondition(fromMum.lastPathComponent=="HopTet-2027-Me.viepnhop" && CapsuleBox.fileName(2027,"Đặng Bảo & 🐱")=="HopTet-2027-Dang-Bao.viepnhop")
+    let first=try son.take(fromMum),again=try son.take(fromMum)
+    precondition(first==[a] && again.isEmpty)
+    let all=root.appendingPathComponent("ca-nha.viepnhop");try fs.moveItem(at:son.pack(son.read(),named:"x.viepnhop"),to:all)
+    let back=try mum.take(all)
+    precondition(back==[b] && mum.read()==son.read() && mum.read().count==2)
+    let second=try Data(contentsOf:son.pictures(a)[1])
+    precondition(second==jpg+jpg)
+    // A newer version replaces the old one with its pictures, an older one is ignored.
+    let old=try mum.pack([a],named:"old.viepnhop"),kept=root.appendingPathComponent("old");try fs.moveItem(at:old,to:kept)
+    a.words="Sửa lại";a.photos=["BBBBBBBB"];a.edited=CapsuleNote.after(a.edited,Date(timeIntervalSince1970:5));precondition(a.edited.timeIntervalSince1970==1001)
+    try mum.write(a)
+    precondition(!fs.fileExists(atPath:mum.url(a.file("AAAAAAAA")).path))
+    let edit=try son.take(mum.pack([a],named:"n.viepnhop")),stale=try son.take(kept)
+    precondition(edit==[a] && stale.isEmpty && son.read().contains(a) && !fs.fileExists(atPath:son.url(a.file("AAAAAAAA")).path))
+    // Taking a wish back reaches the other phone.
+    let none=a.taken(Date());try mum.write(none)
+    let gone=try son.take(mum.pack([none],named:"n.viepnhop"))
+    precondition(gone==[none] && !fs.fileExists(atPath:son.url(a.file("BBBBBBBB")).path))
+    // Bad files leave the box alone.
+    let before=son.read()
+    func refused(_ name:String,_ fill:(BackupPack.Writer)throws->Void)throws {
+        let f=root.appendingPathComponent(name),w=try BackupPack.Writer(f);try fill(w);try w.finish()
+        do {_=try son.take(f);preconditionFailure(name)} catch is BackupPack.Problem {}
+        precondition(son.read()==before)
+    }
+    let c=CapsuleNote(year:2027,who:"Lạ",words:"x",photos:["DDDDDDDD"])
+    try refused("backup"){try $0.add("lich/ViePN.json",data:Data("[]".utf8))}
+    try refused("no-picture"){try $0.add("hop/"+c.file,data:JSONEncoder().encode(c))}
+    try refused("not-jpeg"){try $0.add("hop/"+c.file("DDDDDDDD"),data:Data("<html>".utf8));try $0.add("hop/"+c.file,data:JSONEncoder().encode(c))}
+    try refused("other-name"){try $0.add("hop/khac.json",data:JSONEncoder().encode(b))}
+    try refused("empty"){_ in}
+    let cut=root.appendingPathComponent("cut");try Data(contentsOf:all).dropLast(9).write(to:cut)
+    precondition((try? son.take(cut))==nil && son.read()==before)
+    for bad in [CapsuleNote(year:2027,who:" ",words:"x"),CapsuleNote(year:2027,who:"A"),CapsuleNote(year:1700,who:"A",words:"x"),CapsuleNote(year:2027,who:"A",photos:["../../ab"]),CapsuleNote(year:2027,who:"A",words:String(repeating:"x",count:1201))] {precondition(!bad.valid)}
+    print("Time capsule: opens at Tet midnight, parts from two phones merge both ways, edits, taking back and bad files passed")
+}

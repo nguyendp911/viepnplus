@@ -10,6 +10,7 @@ struct PetRoom:View {
     @State private var until:Date?
     @State private var allowed=false
     @State private var showHelp=false
+    @State private var outdoors=false
     @Environment(\.openURL) private var openURL
     @AppStorage("pet.walkMinutes") private var minutes=60
     private var embedded:Bool {
@@ -202,6 +203,7 @@ struct PetRoom:View {
                 let p=pet.at(max(tick.date,pet.touched))
                 VStack(spacing:13) {
                     portrait(p)
+                    OutdoorsDoor{outdoors=true}
                     actions(p,max(tick.date,pet.touched))
                     AuraPanel(pet:p)
                     AtelierWardrobe()
@@ -223,6 +225,7 @@ struct PetRoom:View {
                 }
             }.padding()
         }.paper().navigationTitle("Thú cưng").navigationBarTitleDisplayMode(.inline)
+        .fullScreenCover(isPresented:$outdoors){PetOutdoors()}
         .onAppear {
             refresh()
             draft=pet.name
