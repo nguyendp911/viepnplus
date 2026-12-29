@@ -22,7 +22,7 @@ struct SmartPack:View {
                 Button("Thêm vào hàng chờ"){
                     tasks.append(WorkRequest(title:title,minutes:minutes,urgent:urgent,deadline:Day(end).id))
                     title="";result=""
-                }.buttonStyle(SolidAction()).disabled(!ready).bareRow(10)
+                }.buttonStyle(SolidAction()).disabled(!ready).cardRow()
             } header:{StepTitle(1,"Việc cần sắp xếp")}
             if !tasks.isEmpty {
                 Section {
@@ -40,7 +40,7 @@ struct SmartPack:View {
                     ForEach(plan.0){row in
                         DateLine(day:Day(row.start),title:row.title,detail:weekdays[Day(row.start).week]+" · "+planTime(row.clock)+" – "+planTime((row.clock+row.minutes)%1440))
                     }
-                    ForEach(Array(plan.1.enumerated()),id:\.offset){_,name in Notice("Chưa đủ giờ trống · "+name,warning:true).bareRow().padding(.vertical,3)}
+                    ForEach(Array(plan.1.enumerated()),id:\.offset){_,name in Notice("Chưa đủ giờ trống · "+name,warning:true).cardRow()}
                     Button("Lưu \(plan.0.count) việc vào Kế hoạch"){
                         if book.save(book.events+plan.0) {
                             var saved=plan.0
@@ -50,7 +50,7 @@ struct SmartPack:View {
                             }
                             result="Đã lưu lịch đề xuất."
                         }
-                    }.buttonStyle(SolidAction()).disabled(plan.0.isEmpty).bareRow(10)
+                    }.buttonStyle(SolidAction()).disabled(plan.0.isEmpty).cardRow()
                 } header:{StepTitle(2,"Đề xuất từ 8 đến 20 giờ")}
             }
             if !result.isEmpty {Notice(result).bareRow()}
@@ -143,13 +143,13 @@ struct ShiftPlanner:View {
             } header:{StepTitle(2,"Giờ làm và thời gian")}
             Section {
                 month(list,Set(clashes.map(\.start)))
-                if all.count != list.count {Notice("Đã bỏ qua ngày có ca trong Kế hoạch.").bareRow().padding(.vertical,3)}
-                if !clashes.isEmpty {Notice("\(clashes.count) ca trùng lịch hiện có, đánh dấu chấm đỏ.",warning:true).bareRow().padding(.vertical,3)}
+                if all.count != list.count {Notice("Đã bỏ qua ngày có ca trong Kế hoạch.").cardRow()}
+                if !clashes.isEmpty {Notice("\(clashes.count) ca trùng lịch hiện có, đánh dấu chấm đỏ.",warning:true).cardRow()}
                 DisclosureGroup("Danh sách từng ca") {
                     ForEach(list){r in LabeledContent(weekdays[Day(r.start).week]+", "+shortDate(Day(r.start)),value:r.title+" · "+planTime(r.clock))}
                 }
-                Button("Lưu lịch ca"){confirm=true}.buttonStyle(SolidAction()).disabled(list.isEmpty).bareRow(10)
-                if !status.isEmpty {Notice(status).bareRow().padding(.vertical,3)}
+                Button("Lưu lịch ca"){confirm=true}.buttonStyle(SolidAction()).disabled(list.isEmpty).cardRow()
+                if !status.isEmpty {Notice(status).cardRow()}
                 if let id=undo {Button("Hoàn tác lần thêm vừa rồi"){if book.save(book.events.filter{$0.shiftBatch != id}) {undo=nil;status="Đã hoàn tác."}}}
             } header:{StepTitle(3,"Xem lại rồi lưu")}
         }.paper().navigationTitle("Lịch ca xoay")
@@ -318,7 +318,7 @@ struct CalendarWallet:View {
                     r.money=income ? value:-value
                     if !income {r.spend=group}
                     if book.save(book.events+[r]) {name="";amount=""}
-                }.buttonStyle(SolidAction()).disabled(name.isEmpty || !(1...1_000_000_000_000).contains(value)).bareRow(10)
+                }.buttonStyle(SolidAction()).disabled(name.isEmpty || !(1...1_000_000_000_000).contains(value)).cardRow()
             } header:{PartTitle("Thêm khoản thu chi")}
         }.paper().navigationTitle("Thu chi theo lịch").sheet(item:$edit){Editor(item:$0)}.sheet(isPresented:$setting){limitSheet}
     }

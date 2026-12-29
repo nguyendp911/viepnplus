@@ -43,6 +43,10 @@ extension View {
     func bareRow(_ top:CGFloat=0)->some View {
         listRowInsets(EdgeInsets(top:top,leading:0,bottom:0,trailing:0)).listRowBackground(Color.clear).listRowSeparator(.hidden)
     }
+    /// A button or a notice that closes a card, inside it, so the card keeps its round corners.
+    func cardRow()->some View {
+        listRowInsets(EdgeInsets(top:8,leading:12,bottom:10,trailing:12)).listRowSeparator(.hidden)
+    }
 }
 
 extension View {
