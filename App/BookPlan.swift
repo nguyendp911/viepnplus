@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 
 // Lays out the yearly memory book. Nothing here draws or reads files.
 

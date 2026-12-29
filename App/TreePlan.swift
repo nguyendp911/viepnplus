@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 
 // Lays out the whole family on one large sheet for printing. Nothing here draws or reads files.
 

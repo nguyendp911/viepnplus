@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 
 // Printed pages are described as a list of drawing steps, so the same page is measured in tests,
 // shown on screen and written to PDF. Lengths are PDF points; the origin is the top left of the trimmed page.
