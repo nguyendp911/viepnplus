@@ -25,6 +25,8 @@ if [ -n "${TABS:-}" ]; then
   for tab in $TABS; do
     SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
     sleep 22
+    # Pages with a 3D scene need longer on a slow machine.
+    case $tab in 85|9[0-5]) sleep 25;; esac
     if [ "$tab" = 99 ]; then wait_keepsake; fi
     # Pages that draw for longer keep this file until they are done.
     for attempt in {1..240}; do [ -e "$data/Documents/ProofBusy" ] || break; sleep 1; done
@@ -174,7 +176,7 @@ for tab in 82 83 85 99 96 97 98 100 101 47 48 80 81 77 40 41 42 43 44 45 29 30 3
     for extra in "$data"/Documents/Proof-*.jpg; do cp "$extra" Screens/; done
     continue
   fi
-  if [ "$tab" = 5 ]; then sleep 48; elif [ "$tab" -ge 47 ]; then sleep 12; elif [ "$tab" = 0 ] || [ "$tab" = 25 ] || [ "$tab" = 1 ] || [ "$tab" = 8 ] || [ "$tab" = 23 ] || [ "$tab" = 24 ]; then sleep 14; elif [ "$tab" = 9 ]; then
+  if [ "$tab" = 5 ]; then sleep 48; elif [ "$tab" = 85 ]; then sleep 44; elif [ "$tab" -ge 47 ]; then sleep 12; elif [ "$tab" = 0 ] || [ "$tab" = 25 ] || [ "$tab" = 1 ] || [ "$tab" = 8 ] || [ "$tab" = 23 ] || [ "$tab" = 24 ]; then sleep 14; elif [ "$tab" = 9 ]; then
     for attempt in {1..80}; do
       if [ -s "$data/Documents/Widget-10.png" ]; then break; fi
       sleep 1
