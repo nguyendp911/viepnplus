@@ -59,7 +59,7 @@ enum TetFilm {
         var complete=false
         defer{if !complete && writer.status == .writing {writer.cancelWriting()}}
         let stage=TetStage(card)
-        let renderer=try renderer(stage)
+        let brush=try renderer(stage)
         let frames=Int(card.show.length*Double(size.rate))
         for n in 0..<frames {
             try Task.checkCancellation()
@@ -71,7 +71,7 @@ enum TetFilm {
             let done:Bool=autoreleasepool {
                 let t=Double(n)/Double(size.rate)
                 stage.seek(t)
-                let shot=renderer.snapshot(atTime:t,with:CGSize(width:size.wide,height:size.tall),antialiasingMode:.multisampling4X)
+                let shot=brush.snapshot(atTime:t,with:CGSize(width:size.wide,height:size.tall),antialiasingMode:.multisampling4X)
                 guard let image=shot.cgImage else{return false}
                 return append(image,adaptor,CMTime(value:Int64(n),timescale:Int32(size.rate)),size)
             }

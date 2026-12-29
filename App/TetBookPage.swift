@@ -327,9 +327,22 @@ struct TetBookPage:View {
     // MARK: Things to do
     private func due(_ t:TetTask)->String {
         let day=Day(first.id-t.before),n=day.id-Day.today.id
-        if t.done {return (t.day.map{"Xong "+shortDate(Day($0))} ?? "Xong")+(t.cost>0 ? " · "+dong(t.cost):"")}
-        let when=n<0 ? "Trễ \(-n) ngày":n==0 ? "Hôm nay":n==1 ? "Ngày mai":shortDate(day)+", "+(day.lm==12 ? "\(day.ld) tháng Chạp":"âm "+day.lunar)
-        return when+(t.cost>0 ? " · dự tính "+shortDong(t.cost):"")
+        if t.done {
+            let when=t.day.map{"Xong "+shortDate(Day($0))} ?? "Xong"
+            return t.cost>0 ? when+" · "+dong(t.cost):when
+        }
+        let when:String
+        if n<0 {when="Trễ \(-n) ngày"}
+        else if n==0 {when="Hôm nay"}
+        else if n==1 {when="Ngày mai"}
+        else {
+            let moon=day.lm==12 ? "\(day.ld) tháng Chạp":"âm "+day.lunar
+            when=shortDate(day)+", "+moon
+        }
+        return t.cost>0 ? when+" · dự tính "+shortDong(t.cost):when
+    }
+    private static func tone(_ group:Int)->Color {
+        switch group {case 0:return pine;case 1:return vermilion;case 2:return .orange;default:return .indigo}
     }
     private func chore(_ t:TetTask)->some View {
         let late = !t.done && first.id-t.before<Day.today.id
@@ -346,20 +359,24 @@ struct TetBookPage:View {
                     Spacer(minLength:4)
                     if t.remind && !t.done {Image(systemName:"bell.fill").font(.footnote).foregroundStyle(jadeText).accessibilityLabel("Có nhắc")}
                     Image(systemName:TetTask.icons[t.group]).font(.footnote).foregroundStyle(.white).frame(width:28,height:28)
-                        .background([jadeText,vermilion,Color.orange,Color.indigo][t.group].opacity(t.done ? 0.4:0.9),in:RoundedRectangle(cornerRadius:8)).accessibilityLabel(TetTask.groups[t.group])
+                        .background(Self.tone(t.group).opacity(t.done ? 0.4:0.9),in:RoundedRectangle(cornerRadius:8)).accessibilityLabel(TetTask.groups[t.group])
                 }.contentShape(Rectangle())
             }.buttonStyle(.plain)
         }.swipeActions {Button("Xóa",role:.destructive){store.edit([t.id],calendar){$0.tasks.removeAll{$0.id==t.id}}}}
+    }
+    private func stages(_ open:[TetTask])->[(String,[TetTask])] {
+        var late=[TetTask](),week=[TetTask](),early=[TetTask](),last=[TetTask]()
+        for t in open {
+            let n=first.id-t.before-Day.today.id
+            if n<0 {late.append(t)} else if n<7 {week.append(t)} else if t.before>8 {early.append(t)} else {last.append(t)}
+        }
+        return [("Đã trễ",late),("Tuần này",week),("Trước ông Công ông Táo",early),("Tuần cuối năm",last)]
     }
     @ViewBuilder private var chores:some View {
         let all=book.tasks(year)
         let open=all.filter{!$0.done},done=all.filter(\.done)
         let now=Day.today.id
-        let weeks:[(String,[TetTask])]=[
-            ("Đã trễ",open.filter{first.id-$0.before<now}),
-            ("Tuần này",open.filter{(now..<now+7).contains(first.id-$0.before)}),
-            ("Trước ông Công ông Táo",open.filter{first.id-$0.before>=now+7 && $0.before>8}),
-            ("Tuần cuối năm",open.filter{first.id-$0.before>=now+7 && $0.before<=8})]
+        let weeks=stages(open)
         Section {
             if all.isEmpty {
                 EmptyHint(art:"Tet",title:"Chưa có việc nào",note:"Dùng danh sách mẫu gồm dọn nhà, mua sắm, cúng lễ và quà, rồi sửa theo nếp nhà mình.").listRowSeparator(.hidden)
