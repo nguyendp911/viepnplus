@@ -23,7 +23,7 @@ wait_keepsake() {
 # A page that closes the app would otherwise only show up as a picture of the home screen.
 fallen() {
   local report
-  if xcrun simctl spawn "$UDID" launchctl list | grep -q "vn.nguyendp911.viepnplus"; then
+  if xcrun simctl spawn "$UDID" launchctl list > "$RUNNER_TEMP/running.txt" && grep -q "UIKitApplication:vn.nguyendp911.viepnplus" "$RUNNER_TEMP/running.txt"; then
     grep -iE "error|fatal|shader|assert" "$RUNNER_TEMP/app.txt" | cut -c1-900 | head -40 || true
     return 0
   fi

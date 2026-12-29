@@ -290,6 +290,8 @@ final class TodayButtons:XCTestCase {
         XCTAssertTrue(app.staticTexts["house.title"].waitForExistence(timeout:60))
         let letters=app.buttons["house.place.3"].firstMatch
         XCTAssertTrue(letters.waitForExistence(timeout:40))
+        // The places sit in a row that slides sideways; the mailbox starts past its edge.
+        for _ in 0..<4 where letters.frame.maxX>app.frame.maxX {app.buttons["house.place.1"].firstMatch.swipeLeft()}
         letters.tap()
         let door=app.buttons["house.open"].firstMatch
         XCTAssertTrue(door.waitForExistence(timeout:40))

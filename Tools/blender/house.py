@@ -221,10 +221,10 @@ def altar():
             a = i * 2.4; d = unit(v(math.cos(a) * .5, 1, math.sin(a) * .5 + .15)); p0 = v(s * .70, back + .08, z + .10); L = .20 + .10 * R.random(); put("leaf", tube([p0, p0 + d * L], .005, 4), rgb(0x4F7A35))
             bloom(p0 + d * (L + .01), d, .055, [rgb(0xF2B32A), rgb(0xF7D25A)][i % 2], 9)
     fruit(v(-.0, back, z - .17), 1.0)
-    for x in (-.52, .52): anchor("portrait", (x, back + .27, z - .19), 0, .30, .40)
-    anchor("portrait", (0, back + .44, BACK + .10), 0, .36, .47)
+    for x in (-.52, .52): anchor("portrait", (x, FLOOR + 1.93, BACK + .05), 0, .33, .435)
+    anchor("portrait", (0, FLOOR + 1.95, BACK + .05), 0, .38, .50)
     # the board above, and a pair of couplets on the columns
-    box("lacquer", rgb(0x7C1F16), 0, FLOOR + 1.98, BACK + .10, 1.70, .46, .05, .02); panel("board", v(0, FLOOR + 2.21, BACK + .129), 1.56, .36)
+    box("lacquer", rgb(0x7C1F16), 0, FLOOR + 2.32, BACK + .10, 1.70, .46, .05, .02); panel("board", v(0, FLOOR + 2.55, BACK + .129), 1.56, .36)
     for s in (-1, 1): box("lacquer", rgb(0x7C1F16), s * .97, FLOOR + .95, BACK + .05, .25, 1.16, .03, .012); panel("left" if s < 0 else "right", v(s * .97, FLOOR + 1.53, BACK + .068), .215, 1.10)
     anchor("altar", (0, FLOOR + 1.35, z), 0, 1.9, 1.6)
 
@@ -263,7 +263,7 @@ def lamp(x, z, y=2.42, hook=2.62):
 def rooms():
     lamp(-2.2, -2.45); lamp(0, -2.60, 2.95, 4.2); lamp(2.2, -2.45)
     # left bay: the picture wall over a long bench and a tea table
-    z = BACK + .05; spots = [(-2.68, 1.98, .52, .40), (-2.06, 2.02, .48, .48), (-1.50, 1.92, .40, .30), (-2.72, 1.50, .44, .34), (-2.12, 1.45, .56, .42), (-1.52, 1.47, .40, .50)]
+    z = BACK + .05; spots = [(-2.68, 1.98, .52, .40), (-2.06, 2.02, .48, .48), (-1.50, 2.01, .40, .30), (-2.72, 1.50, .44, .34), (-2.12, 1.45, .56, .42), (-1.52, 1.46, .40, .50)]
     for x, y, w, h in spots: anchor("photo", (x, y + .0, z), 0, w, h)
     y = FLOOR + .02
     box("wood", WOOD, -2.2, y + .36, BACK + .62, 1.66, .055, .52, .015)
@@ -481,7 +481,7 @@ def lights():
 def new_year():
     for s in (-1, 1):
         x = s * 1.22; panel("left" if s < 0 else "right", v(x, FLOOR + 1.24, -.12 + .108), .20, 1.12, group="tet")
-    T = rot("z", math.pi / 4); panel("luck", v(0, 2.02, DOOR + .10), .30, .30, T, "tet")
+    T = rot("z", -math.pi / 4); panel("luck", v(0, 2.40, DOOR + .10), .30, .30, T, "tet")
     # the tall bamboo pole with its lucky things
     b = v(3.0, 0, 4.4); k = np.linspace(0, 1, 30); p = b + np.stack([-.55 * k ** 3, 6.4 * k - .25 * k ** 4, .25 * k ** 3], 1); put("bamboo", tube(p, .042 - .030 * k, 9), rgb(0x8FAE52), group="tet"); top = p[-1]
     for i in range(18): a = i * 2.4; q = p[22 + i % 8]; d = unit(v(math.cos(a), .25, math.sin(a))); put("leaf", (np.array([q, q + d * .2 + v(0, 0, .03), q + d * .2 - v(0, 0, .03), q + d * .46 - v(0, .10, 0)]), np.tile(v(0, 1, 0), (4, 1)), np.zeros((4, 2)), [(0, 1, 3), (0, 3, 2)]), rgb(0x6FA043), group="tet")

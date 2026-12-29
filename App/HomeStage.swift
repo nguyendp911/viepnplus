@@ -11,8 +11,8 @@ enum HomePlace:Int,CaseIterable,Identifiable {
     fileprivate var view:(eye:SIMD3<Float>,at:SIMD3<Float>,wide:Float) {
         switch self {
         case .yard:return (SIMD3(0,4.7,24),SIMD3(0,3.55,0),7.7)
-        case .altar:return (SIMD3(0,2.45,1.7),SIMD3(0,1.42,-3.9),1.95)
-        case .photos:return (SIMD3(-2.1,2.15,1.5),SIMD3(-2.1,1.38,-4.2),1.95)
+        case .altar:return (SIMD3(0,1.6,1.7),SIMD3(0,1.42,-3.9),1.95)
+        case .photos:return (SIMD3(-2.22,1.85,2.0),SIMD3(-2.1,1.38,-4.2),1.95)
         case .letters:return (SIMD3(3.1,2.1,7.6),SIMD3(2.5,0.72,3.3),1.9)
         case .tree:return (SIMD3(-4.35,2.5,10.4),SIMD3(-4.35,1.45,1.5),3.3)
         case .stories:return (SIMD3(1.55,2.0,0.4),SIMD3(1.52,1.18,-4.0),1.5)
@@ -148,6 +148,8 @@ struct HomeThings {
         lamps(made)
         glow=nil;bloomed = -1;dated = -1
         shine()
+        // Every surface is made ready first, so the house and the companions appear together.
+        _ = await view.prepare([scene])
         greet()
         ready=true
     }
@@ -299,7 +301,12 @@ struct HomeThings {
             n.castsShadow=false
             parent.addChildNode(n)
         }
-        for (image,a) in zip(things.photos,model.anchors["photo"] ?? []) {hang(image,a,SIMD4(0.14,0.85,0.05,0.06),on:keepsakes,cut:true)}
+        for (image,a) in zip(things.photos,model.anchors["photo"] ?? []) {
+            // A dark wooden frame and a pale edge around every photo.
+            hang(HomePrint.wood,a.wider(0.07),SIMD4(0.14,0.85,0.05,0.06),on:keepsakes,cut:false,lift:0.004)
+            hang(HomePrint.card,a.wider(0.035),SIMD4(0.14,0.85,0.05,0.06),on:keepsakes,cut:false,lift:0.008)
+            hang(image,a,SIMD4(0.14,0.85,0.05,0.06),on:keepsakes,cut:true,lift:0.012)
+        }
         for (face,a) in zip(things.faces,model.anchors["kin"] ?? []) {hang(HomePrint.medal(face),a,SIMD4(0.62,0.06,0.01,0.30),on:keepsakes,cut:false,lift:0.01)}
         let seats=model.anchors["portrait"] ?? []
         // One person stands in the middle, two stand at the sides.
@@ -557,6 +564,8 @@ enum HomePrint {
             write(first,CGRect(x:box.minX,y:box.midY-box.height*0.33,width:box.width,height:box.height*0.7),box.height*0.52,ink)
         }
     }
+    static let wood=canvas(16,16){c in UIColor(red:0.27,green:0.14,blue:0.08,alpha:1).setFill();c.fill(CGRect(x:0,y:0,width:16,height:16))}
+    static let card=canvas(16,16){c in paper.setFill();c.fill(CGRect(x:0,y:0,width:16,height:16))}
     /// A round picture with its name, hanging in the family tree.
     static func medal(_ face:HomeThings.Face)->UIImage {
         canvas(256,256,opaque:true){c in

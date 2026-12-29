@@ -29,6 +29,8 @@ final class HomeModel {
     struct Anchor {
         let at:SIMD3<Float>
         let yaw:Float,wide:Float,high:Float
+        /// The same place with an edge added all around.
+        func wider(_ edge:Float)->Anchor {Anchor(at:at,yaw:yaw,wide:wide+edge,high:high+edge)}
     }
     struct Flower {
         let at:SIMD3<Float>,way:SIMD3<Float>
