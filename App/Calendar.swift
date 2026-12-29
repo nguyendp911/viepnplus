@@ -75,7 +75,7 @@ struct DateStrip:View {
                     .background(x==a ? vermilion : Color.clear,in:Capsule())
                 }.disabled(!Day.range.contains(a.id)).accessibilityLabel(weekdays[n]+" "+a.label)
             }
-        }.buttonStyle(.plain).sensoryFeedback(.selection,trigger:x.id)
+        }.buttonStyle(.plain)
     }
 }
 struct ArtRow:View {

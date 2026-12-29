@@ -286,12 +286,12 @@ struct DoneMedallion:View {
             }
         }.frame(width:40,height:44).contentShape(Rectangle())
         .onChange(of:done) { _,value in
+            if value {Feel.done()}
             if value && enabled && !reduce {
                 spread = 0
                 withAnimation(.easeOut(duration:0.6)){spread = 1}
             } else { spread = 1 }
         }
-        .sensoryFeedback(.success,trigger:done){ _,newValue in newValue && enabled && !reduce }
     }
 }
 struct DayMeter:View {

@@ -149,6 +149,64 @@ final class TodayButtons:XCTestCase {
         }
         XCTAssertTrue(app.staticTexts["Đang ngủ ngon"].waitForExistence(timeout:15))
     }
+    @MainActor func testWelcome() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="0"
+        app.launchEnvironment["WELCOME"]="1"
+        app.launch()
+        let next=app.buttons["welcome.next"]
+        XCTAssertTrue(next.waitForExistence(timeout:60))
+        next.tap()
+        XCTAssertTrue(app.staticTexts["Cả nhà trong một cuốn lịch"].waitForExistence(timeout:20))
+        next.tap()
+        let rabbit=app.buttons["welcome.pet.2"]
+        XCTAssertTrue(rabbit.waitForExistence(timeout:20))
+        rabbit.tap()
+        expectLabel(next,"Chọn Bông")
+        next.tap()
+        let jade=app.buttons["welcome.ink.1"]
+        XCTAssertTrue(jade.waitForExistence(timeout:20))
+        jade.tap()
+        XCTAssertTrue(jade.isSelected)
+        next.tap()
+        XCTAssertTrue(next.waitForNonExistence(timeout:20))
+        XCTAssertTrue(app.descendants(matching:.any).matching(identifier:"home.pet").firstMatch.isHittable)
+    }
+    @MainActor func testOutdoors() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="19"
+        app.launch()
+        let door=app.buttons["pet.outdoors"]
+        XCTAssertTrue(door.waitForExistence(timeout:45))
+        if !door.isHittable {app.swipeUp()}
+        door.tap()
+        let place=app.buttons["life.place"]
+        XCTAssertTrue(place.waitForExistence(timeout:30))
+        place.tap()
+        let shutter=app.buttons["life.shutter"]
+        XCTAssertTrue(shutter.waitForExistence(timeout:20))
+        app.buttons["life.pet.1"].tap()
+        XCTAssertTrue(app.buttons["life.pet.1"].isSelected)
+        app.buttons["life.trick.5"].tap()
+        shutter.tap()
+        let album=app.buttons["shot.album"]
+        XCTAssertTrue(album.waitForExistence(timeout:30))
+        album.tap()
+        expectLabel(album,"Đã vào Album")
+        app.buttons["shot.close"].tap()
+        XCTAssertTrue(shutter.waitForExistence(timeout:20))
+        app.buttons["life.mode"].tap()
+        expectLabel(shutter,"Bắt đầu quay")
+        shutter.tap()
+        expectLabel(shutter,"Dừng quay")
+        sleep(4)
+        shutter.tap()
+        XCTAssertTrue(app.staticTexts["Phim quay chung"].waitForExistence(timeout:40))
+        app.buttons["shot.close"].tap()
+        XCTAssertTrue(app.buttons["life.lift"].waitForExistence(timeout:20))
+        app.buttons["life.close"].tap()
+        XCTAssertTrue(door.waitForExistence(timeout:20))
+    }
     @MainActor func testPhotos() {
         let app = open("home.photos")
         XCTAssertTrue(app.buttons["Đổi tranh"].waitForExistence(timeout:15))

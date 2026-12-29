@@ -27,6 +27,7 @@ for file in Cat.vpet Corgi.vpet Rabbit.vpet Props.vpet Cat.jpg Corgi.jpg Rabbit.
   test -s "Payload/ViePNPlus.app/$file"
 done
 test -s Payload/ViePNPlus.app/PlugIns/LichViet.appex/Assets.car
+for file in App/Sounds/*.wav; do test -s "Payload/ViePNPlus.app/$(basename "$file")"; done
 zip -qry ViePNPlus.ipa Payload
 zip -qry ViePNPlus-Core.ipa Payload -x 'Payload/ViePNPlus.app/PlugIns/*'
 unzip -tq ViePNPlus.ipa
