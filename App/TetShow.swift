@@ -40,7 +40,6 @@ struct TetShow {
     func year(_ t:Double)->Pose {
         var p=title(t)
         p.y-=300*p.scale
-        
         let shown=Self.smooth((t-1.15)/0.5)
         // There is no room for it above the photos.
         let away=photos>0 ? Self.smooth((t-Self.opening+0.55)/0.4)*(1-Self.smooth((t-finale-0.5)/0.5)):0
@@ -70,12 +69,14 @@ struct TetShow {
         let u=t-finale-0.45
         return Pose(x:540,y:965+70*(1-Self.smooth(u/0.7)),scale:0.94+0.06*Self.spring(u),alpha:Self.smooth(u/0.5))
     }
-    /// The branch gives way to the title while photos are shown.
+    /// The branch stays in its corner, clear of the year and the title, and gives way further to photos and the wish.
     func branch(_ t:Double)->Pose {
         let open=1-pow(1-min(1,max(0,t/1.3)),3)
         let away=photos>0 ? Self.smooth((t-Self.opening+0.55)/0.9)*(1-Self.smooth((t-finale)/0.9)):0
         let last=Self.smooth((t-finale)/0.9)
-        return Pose(x:420*(1-open)+170*away+60*last,y:-260*(1-open)-130*away-60*last,scale:1,turn:1.6*sin(0.9*t)+0.7*sin(2.1*t+1))
+        let x:Double=120+420*(1-open)+150*away+80*last
+        let y:Double = -80-260*(1-open)-100*away-50*last
+        return Pose(x:x,y:y,scale:0.74,turn:1.6*sin(0.9*t)+0.7*sin(2.1*t+1))
     }
     func lantern(_ t:Double)->Pose {
         let drop=Self.spring((t-0.15)*0.8)

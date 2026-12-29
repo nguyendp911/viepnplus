@@ -1,3 +1,4 @@
+import CoreImage
 import SceneKit
 import UIKit
 
@@ -59,7 +60,8 @@ final class TetStage {
         scene.background.contents=UIColor.black
         add(sky,-9,-50);add(fire,-8,-45);add(town,-6,-40);add(ground,-2.5,-30)
         add(year,1.2,20);add(title,1.2,21);add(wish,1.4,22);add(glitter,1.5,25)
-        add(lantern,1.8,26);add(branch,2.0,27);add(petals,2.4,30)
+        // Petals and blossoms pass behind the lettering, so that every word stays readable.
+        add(lantern,1.8,26);add(branch,1.0,17);add(petals,1.1,18)
         root.addChildNode(hook)
         plane(pane,700,780);plane(over,700,780)
         let border=SCNNode()
@@ -211,6 +213,12 @@ final class TetStage {
             }
         }
     }
+    private static func soft(_ image:UIImage)->UIImage {
+        guard let picture=CIImage(image:image) else{return image}
+        let blurred=picture.clampedToExtent().applyingGaussianBlur(sigma:7).cropped(to:picture.extent)
+        guard let out=CIContext().createCGImage(blurred,from:picture.extent) else{return image}
+        return UIImage(cgImage:out)
+    }
     /// Portraits fill the window. A wide photo is shown whole over a blurred copy, so that nobody is cut off.
     static func mounted(_ photo:UIImage)->UIImage {
         let w=840.0,h=936.0
@@ -223,14 +231,21 @@ final class TetStage {
         return canvas(w,h,opaque:true){ctx in
             ctx.interpolationQuality = .high
             guard fill/fit>1.22 else{photo.draw(in:rect(fill));return}
-            let small=canvas(21,23.4){_ in
+            let small=canvas(w/8,h/8,opaque:true){_ in
                 let r=rect(fill)
-                photo.draw(in:CGRect(x:r.minX/40,y:r.minY/40,width:r.width/40,height:r.height/40))
+                photo.draw(in:CGRect(x:r.minX/8,y:r.minY/8,width:r.width/8,height:r.height/8))
             }
-            small.draw(in:CGRect(x:-20,y:-20,width:w+40,height:h+40))
-            UIColor.black.withAlphaComponent(0.28).setFill()
+            soft(small).draw(in:CGRect(x:0,y:0,width:w,height:h))
+            UIColor.black.withAlphaComponent(0.34).setFill()
             ctx.fill(CGRect(x:0,y:0,width:w,height:h))
-            photo.draw(in:rect(fit))
+            // A cream edge and a shadow make it a print lying on the blurred copy.
+            let whole=rect(fit)
+            ctx.saveGState()
+            ctx.setShadow(offset:CGSize(width:0,height:6),blur:26,color:UIColor.black.withAlphaComponent(0.6).cgColor)
+            UIColor(red:1,green:0.96,blue:0.87,alpha:1).setFill()
+            ctx.fill(whole.insetBy(dx:-7,dy:-7))
+            ctx.restoreGState()
+            photo.draw(in:whole)
         }
     }
 

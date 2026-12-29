@@ -182,4 +182,39 @@ final class TodayButtons:XCTestCase {
         let app = open("home.family")
         XCTAssertTrue(app.navigationBars["Lịch gia đình"].waitForExistence(timeout:15))
     }
+    @MainActor func testTetBook() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="84"
+        app.launch()
+        let door=app.descendants(matching:.any).matching(identifier:"tet.book").firstMatch
+        XCTAssertTrue(door.waitForExistence(timeout:45))
+        door.tap()
+        let add=app.buttons["tet.addGift"].firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout:25))
+        for _ in 0..<3 where !add.isHittable {app.swipeUp()}
+        add.tap()
+        let field=app.textFields["tet.name"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout:25))
+        field.tap()
+        field.typeText("ViePN")
+        let save=app.buttons["tet.save"].firstMatch
+        for _ in 0..<3 where !save.isHittable {app.swipeUp()}
+        save.tap()
+        XCTAssertTrue(app.staticTexts["ViePN"].firstMatch.waitForExistence(timeout:20))
+    }
+    @MainActor func testTetCard() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="84"
+        app.launch()
+        let door=app.descendants(matching:.any).matching(identifier:"tet.card").firstMatch
+        XCTAssertTrue(door.waitForExistence(timeout:45))
+        door.tap()
+        let export=app.buttons["tet.export"].firstMatch
+        XCTAssertTrue(export.waitForExistence(timeout:40))
+        for _ in 0..<3 where !export.isHittable {app.swipeUp()}
+        export.tap()
+        XCTAssertTrue(app.staticTexts["Đang dựng thiệp"].waitForExistence(timeout:30))
+        app.buttons["Hủy"].firstMatch.tap()
+        XCTAssertTrue(export.waitForExistence(timeout:60))
+    }
 }

@@ -106,7 +106,7 @@ struct TetDoor:View {
                 TetBanner(scene:1,over:"TẾT "+lunarYearName(year).uppercased(),title:"Sổ lì xì, sắm Tết",note:left>0 ? "Còn \(left) ngày tới mùng một":"Chúc mừng năm mới")
             }.buttonStyle(PressDepth()).accessibilityIdentifier("tet.book")
             NavigationLink {TetStudio()} label:{
-                TetBanner(scene:0,over:"VIDEO CÓ NHẠC",title:"Thiệp Tết động",note:"Ảnh nhà mình, ba bé và pháo hoa")
+                TetBanner(scene:0,over:"VIDEO CÓ NHẠC",title:"Thiệp Tết động",note:"Ảnh nhà, ba bé, pháo hoa")
             }.buttonStyle(PressDepth()).accessibilityIdentifier("tet.card")
         }
     }
@@ -387,6 +387,8 @@ struct TetBookPage:View {
                     ProgressView(value:Double(done.count),total:Double(max(1,all.count))).tint(vermilion)
                 }.padding(.vertical,5)
             }
+        }
+        Section {
             HStack(spacing:9) {
                 Button("Thêm việc",systemImage:"plus"){task=TetTask(year:year,before:min(7,max(1,left)))}.buttonStyle(SoftAction(tone:vermilion,wide:true))
                 if open.contains(where:{!$0.remind && first.id-$0.before>=now}) {
