@@ -8,14 +8,28 @@ on:
         type: choice
         options: [macos-26, macos-15, macos-15-intel]
         default: macos-26
+      tabs:
+        description: Only photograph these preview pages, for example "90 91". Empty runs every check.
+        type: string
+        default: ''
+      system:
+        description: iOS version of the simulator, for example 18. Empty takes the newest.
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
   build:
+    if: ${{ !inputs.tabs }}
     runs-on: ${{ inputs.runner || (contains(github.event.head_commit.message, '[intel]') && 'macos-15-intel') || 'macos-15' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - name: Use the iOS 26 SDK
+        run: |
+          app=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select -s "$app"
+          xcodebuild -version
       - name: Install XcodeGen 2.45.3
         run: |
           curl -fLsS --retry 3 --max-time 90 https://github.com/yonaskolb/XcodeGen/releases/download/2.45.3/xcodegen.zip -o "$RUNNER_TEMP/xcodegen.zip"
@@ -38,6 +52,11 @@ jobs:
     timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
+      - name: Use the iOS 26 SDK
+        run: |
+          app=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select -s "$app"
+          xcodebuild -version
       - name: Install XcodeGen 2.45.3
         run: |
           curl -fLsS --retry 3 --max-time 90 https://github.com/yonaskolb/XcodeGen/releases/download/2.45.3/xcodegen.zip -o "$RUNNER_TEMP/xcodegen.zip"
@@ -49,6 +68,9 @@ jobs:
           echo "$(dirname "$tool")" >> "$GITHUB_PATH"
       - run: bash build.sh prepare
       - name: Check iPhone interface
+        env:
+          TABS: ${{ inputs.tabs }}
+          SYSTEM: ${{ inputs.system }}
         run: bash Tests/screens.sh
       - uses: actions/upload-artifact@v4
         with:
@@ -59,13 +81,20 @@ jobs:
         with:
           name: Wallpapers
           path: Wallpapers/*.png
+          if-no-files-found: ignore
 
   # Tapping through the app takes as long as the pictures do, so it runs on its own machine.
   taps:
+    if: ${{ !inputs.tabs }}
     runs-on: ${{ inputs.runner || (contains(github.event.head_commit.message, '[intel]') && 'macos-15-intel') || 'macos-15' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - name: Use the iOS 26 SDK
+        run: |
+          app=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select -s "$app"
+          xcodebuild -version
       - name: Install XcodeGen 2.45.3
         run: |
           curl -fLsS --retry 3 --max-time 90 https://github.com/yonaskolb/XcodeGen/releases/download/2.45.3/xcodegen.zip -o "$RUNNER_TEMP/xcodegen.zip"

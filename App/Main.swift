@@ -199,6 +199,9 @@ struct Home:View {
                 case "30":AtelierHub()
                 case "31":AtelierGifts()
                 case "32":AtelierDetail(kind:.studio)
+                case "90":LifeProof(page:90)
+                case "91":LifeProof(page:91)
+                case let tab? where ["92","93","94","95"].contains(tab):WelcomeProof(page:(Int(tab) ?? 92)-92)
                 case "9": WidgetGallery(day:.today).task { exportWidgetProofs() }
                 case let tab? where ToolProof.pages.contains(Int(tab) ?? 0):ToolProof(page:Int(tab) ?? 0)
                 default: LockStudio(selected:.today)
@@ -227,6 +230,7 @@ struct Home:View {
         .alert("ViePN Plus",isPresented:Binding(get:{!b.error.isEmpty},set:{_ in b.error = ""})) { Button("Đóng"){} } message:{Text(b.error)}
         .onOpenURL { open($0) }
         .onReceive(NotificationCenter.default.publisher(for:OpenViePN.knock)) { _ in answer() }
+        .onChange(of:b.day){_,_ in if phase == .active {Feel.page()}}
         .onChange(of:phase,initial:true) { _,p in
             if p == .active { roll(); b.refresh(); finishWalks(); answer() }
             if p == .background {b.askForRefresh()}

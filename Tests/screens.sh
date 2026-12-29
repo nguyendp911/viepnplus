@@ -1,6 +1,10 @@
 #!/bin/bash
 set -euo pipefail
-UDID=$(xcrun simctl list devices available -j | python3 -c 'import sys,json; print(next(d["udid"] for k,ds in reversed(list(json.load(sys.stdin)["devices"].items())) if ".iOS-" in k for d in ds if d["name"].startswith("iPhone")))') 
+UDID=$(xcrun simctl list devices available -j | SYSTEM="${SYSTEM:-}" python3 -c 'import sys,json,os,re
+want=os.environ["SYSTEM"]
+rows=[([int(n) for n in re.findall(r"\d+",k.split(".iOS-")[1])],ds) for k,ds in json.load(sys.stdin)["devices"].items() if ".iOS-" in k]
+rows=[r for r in rows if not want or r[0][0]==int(want.split(".")[0])]
+print(next(d["udid"] for _,ds in sorted(rows,key=lambda r:r[0],reverse=True) for d in ds if d["name"].startswith("iPhone")))')
 xcrun simctl boot "$UDID"
 echo "Building simulator target for $UDID"
 xcodebuild -quiet -scheme ViePNPlus -configuration Debug -sdk iphonesimulator -destination "id=$UDID" -derivedDataPath simbuild CODE_SIGNING_ALLOWED=NO build
@@ -8,6 +12,29 @@ echo "Simulator build complete"
 xcrun simctl bootstatus "$UDID" -b
 xcrun simctl install "$UDID" simbuild/Build/Products/Debug-iphonesimulator/ViePNPlus.app
 mkdir -p Screens
+if [ -n "${TABS:-}" ]; then
+  data=$(xcrun simctl get_app_container "$UDID" vn.nguyendp911.viepnplus data)
+  for tab in $TABS; do
+    SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
+    sleep 14
+    xcrun simctl io "$UDID" screenshot "Screens/$tab.png"
+    sips -Z 1000 -s format jpeg -s formatOptions 72 "Screens/$tab.png" --out "$RUNNER_TEMP/frame.jpg" >/dev/null
+    echo "SHOT$tab"
+    base64 -i "$RUNNER_TEMP/frame.jpg" -b 16000
+    echo ENDSHOT
+    # A page may leave more pictures, such as the sheets of a printed book.
+    for extra in "$data"/Documents/Proof-*.jpg; do
+      [ -s "$extra" ] || continue
+      name=$(basename "$extra" .jpg)
+      cp "$extra" "Screens/$name.jpg"
+      echo "SHOT-$name"
+      base64 -i "$extra" -b 16000
+      echo ENDSHOT
+      rm "$extra"
+    done
+  done
+  exit 0
+fi
 data=$(xcrun simctl get_app_container "$UDID" vn.nguyendp911.viepnplus data)
 SIMCTL_CHILD_PREVIEW_TAB=15 xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
 for attempt in {1..60}; do
@@ -55,6 +82,26 @@ sips -Z 1080 -s format jpeg -s formatOptions 85 Screens/PetMotion.png --out "$RU
 echo SHOT46
 base64 -i "$RUNNER_TEMP/steps.jpg" -b 16000
 echo ENDSHOT
+
+# The camera page on its drawn table, a film made there, and the four pages of the welcome.
+for tab in 90 91 92 93 94 95; do
+  SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
+  if [ "$tab" = 91 ]; then
+    for attempt in {1..120}; do
+      if [ -s "$data/Documents/LifeError" ]; then cat "$data/Documents/LifeError"; exit 1; fi
+      if [ -s "$data/Documents/LifeReady" ]; then break; fi
+      sleep 1
+    done
+    test -s "$data/Documents/LifeReady"
+    cat "$data/Documents/LifeReady"; echo " · pets on the table: picture, film and music passed"
+    sleep 3
+  else sleep 14; fi
+  xcrun simctl io "$UDID" screenshot "Screens/$tab.png"
+  sips -Z 900 -s format jpeg -s formatOptions 72 "Screens/$tab.png" --out "$RUNNER_TEMP/frame.jpg" >/dev/null
+  echo "SHOT$tab"
+  base64 -i "$RUNNER_TEMP/frame.jpg" -b 16000
+  echo ENDSHOT
+done
 
 for tab in 47 48 80 81 77 40 41 42 43 44 45 29 30 31 32 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7 8 9; do
   SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
