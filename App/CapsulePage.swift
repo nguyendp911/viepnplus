@@ -141,8 +141,8 @@ struct CapsulePage:View {
                         Image(name).resizable().scaledToFill().frame(width:g.size.width,height:g.size.height,alignment:.bottom)
                     }
                 }
-                Image("TetPeach").resizable().scaledToFit().frame(width:150).position(x:g.size.width-34,y:46)
-                Image("TetPeach").resizable().scaledToFit().frame(width:150).scaleEffect(x:-1).position(x:34,y:46)
+                Image("TetPeach").resizable().scaledToFit().frame(width:112).position(x:g.size.width-20,y:18)
+                Image("TetPeach").resizable().scaledToFit().frame(width:112).scaleEffect(x:-1).position(x:20,y:18)
             }.accessibilityHidden(true).allowsHitTesting(false)
         }
         .overlay {
@@ -539,10 +539,10 @@ struct CapsuleDoor:View {
 }
 
 #if targetEnvironment(simulator)
-/// Pages 130 to 136 of the screenshot run. The samples live in the temporary folder.
+/// Pages 130 to 138 of the screenshot run. The samples live in the temporary folder.
 struct CapsuleProof:View {
     let page:Int
-    static let pages=130..<137
+    static let pages=130..<139
     @State private var store:CapsuleStore?
     @State private var shift=0.0
     @State private var note="Đang chạy"
@@ -596,7 +596,9 @@ struct CapsuleProof:View {
                 case 132:CapsulePage(year:CapsuleBox.season(Date()),store:store,shift:shift)
                 case 133:CapsulePage(year:CapsuleBox.season(Date()),store:store,shift:shift,still:3.4)
                 case 134:CapsuleWriter(draft:CapsuleDraft(note:store.notes[0],own:true),store:store)
-                case 135:ScrollView {VStack(spacing:16){CapsuleDoor();TetDoor()}.padding()}.paper().navigationTitle("Tết")
+                case 135:ScrollView {VStack(spacing:16){TetDoor()}.padding()}.paper().navigationTitle("Tết")
+                case 137:CapsulePage(year:nil,store:store).defaultScrollAnchor(.bottom)
+                case 138:CapsulePage(year:CapsuleBox.season(Date()),store:store,shift:shift).defaultScrollAnchor(.bottom)
                 default:Text(note).font(titleFace(22)).multilineTextAlignment(.center).padding()
                 }
             } else {ProgressView()}
@@ -606,7 +608,7 @@ struct CapsuleProof:View {
             let made=Self.sample(page != 131),year=CapsuleBox.season(Date()),left=CapsuleBox.opening(year)!.timeIntervalSinceNow
             // 132 passes midnight eight seconds after it appears and must open by itself; 133 is a box opened before.
             if page==132 {shift=left-8}
-            if page==133 {shift=left+3600;made.open(year)}
+            if page==133 || page==138 {shift=left+3600;made.open(year)}
             store=made
             if page==136 {await check()}
         }

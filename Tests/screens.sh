@@ -117,7 +117,7 @@ for tab in 90 91 92 93 94 95; do
   echo ENDSHOT
 done
 
-for tab in 130 131 132 133 134 135 136 82 83 85 99 96 97 98 100 101 47 48 80 81 77 40 41 42 43 44 45 29 30 31 32 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7 8 9; do
+for tab in 130 131 132 133 134 135 136 137 138 82 83 85 99 96 97 98 100 101 47 48 80 81 77 40 41 42 43 44 45 29 30 31 32 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7 8 9; do
   SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
   if [ "$tab" = 43 ]; then
     for attempt in {1..150}; do
