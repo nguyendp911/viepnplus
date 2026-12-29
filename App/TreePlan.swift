@@ -234,16 +234,26 @@ struct TreePlan {
             while let v=queue.popLast() {if found.insert(v).inserted {queue+=below[v].map{edges[$0].to}}}
             return found.count
         }
-        let roots=units.indices.filter{above[$0].isEmpty}.map{($0,reach($0))}.sorted{a,b in a.1==b.1 ? a.0<b.0:a.1>b.1}
-        for (r,_) in roots {place(r)}
+        let tops:[Int]=units.indices.filter{above[$0].isEmpty}
+        let sizes:[Int:Int]=Dictionary(uniqueKeysWithValues:tops.map{($0,reach($0))})
+        let roots:[Int]=tops.sorted{(a:Int,b:Int)->Bool in
+            let x=sizes[a] ?? 0,y=sizes[b] ?? 0
+            return x==y ? a<b:x>y
+        }
+        for r in roots {place(r)}
         var slot=[Int](repeating:0,count:units.count)
         func number() {for row in rows {for (i,u) in row.enumerated() {slot[u]=i}}}
         number()
         func crossings()->Int {
             var total=0
             for level in 0..<max(0,depth-1) {
-                let list=rows[level].flatMap{below[$0]}.filter{units[edges[$0].to].level==level+1}
-                    .map{(CGFloat(slot[edges[$0].from])*1000+edges[$0].out,CGFloat(slot[edges[$0].to])*1000+edges[$0].into)}
+                var list:[(CGFloat,CGFloat)]=[]
+                for u in rows[level] {
+                    for i in below[u] where units[edges[i].to].level==level+1 {
+                        let from=CGFloat(slot[edges[i].from])*1000,to=CGFloat(slot[edges[i].to])*1000
+                        list.append((from+edges[i].out,to+edges[i].into))
+                    }
+                }
                 if list.count>900 {continue}
                 for i in list.indices {for j in list.indices.dropFirst(i+1) where (list[i].0-list[j].0)*(list[i].1-list[j].1)<0 {total+=1}}
             }
