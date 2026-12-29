@@ -20,6 +20,26 @@ wait_keepsake() {
   grep -q Xong "$data/Documents/KeepsakeReady"
   echo "Keepsake: book, family sheet and A4 tiles written and read back"
 }
+# A page that closes the app would otherwise only show up as a picture of the home screen.
+fallen() {
+  local report
+  report=$(ls -t "$HOME"/Library/Logs/DiagnosticReports/ViePNPlus*.ips 2>/dev/null | head -1 || true)
+  [ -n "$report" ] || return 0
+  echo "CRASH on page $1"
+  python3 - "$report" <<'PY'
+import json,sys
+head,body=open(sys.argv[1]).read().split("\n",1);d=json.loads(body);images=d.get("usedImages",[])
+print(json.dumps({k:d.get(k) for k in ("exception","termination","asi","lastExceptionBacktrace") if k!="lastExceptionBacktrace"},ensure_ascii=False)[:3000])
+def show(frames):
+    for f in frames[:32]:print("  ",images[f["imageIndex"]].get("name","?") if f["imageIndex"]<len(images) else "?",f.get("symbol",hex(f.get("imageOffset",0)))[:170],f.get("sourceFile",""),f.get("sourceLine",""))
+if d.get("lastExceptionBacktrace"):print("exception:");show(d["lastExceptionBacktrace"])
+for t in d.get("threads",[]):
+    if t.get("triggered"):print("thread",t.get("queue") or t.get("name"));show(t["frames"])
+PY
+  xcrun simctl spawn "$UDID" log show --last 2m --style compact --predicate 'process == "ViePNPlus" AND messageType >= 16' | grep -iE "scenekit|fatal|shader|error:" | cut -c1-1200 | tail -30 || true
+  rm -f "$HOME"/Library/Logs/DiagnosticReports/ViePNPlus*.ips
+  broken="${broken:-} $1"
+}
 if [ -n "${TABS:-}" ]; then
   data=$(xcrun simctl get_app_container "$UDID" vn.nguyendp911.viepnplus data)
   for tab in $TABS; do
@@ -37,6 +57,7 @@ if [ -n "${TABS:-}" ]; then
     echo "SHOT$tab"
     base64 -i "$RUNNER_TEMP/frame.jpg" -b 16000
     echo ENDSHOT
+    fallen "$tab"
     # A page may leave more pictures, such as the sheets of a printed book.
     for extra in "$data"/Documents/Proof-*.jpg; do
       [ -s "$extra" ] || continue
@@ -48,6 +69,7 @@ if [ -n "${TABS:-}" ]; then
       rm "$extra"
     done
   done
+  if [ -n "${broken:-}" ]; then echo "Pages that closed the app:$broken"; exit 1; fi
   exit 0
 fi
 data=$(xcrun simctl get_app_container "$UDID" vn.nguyendp911.viepnplus data)
