@@ -240,6 +240,19 @@ final class TodayButtons:XCTestCase {
         let app = open("home.family")
         XCTAssertTrue(app.navigationBars["Lịch gia đình"].waitForExistence(timeout:15))
     }
+    @MainActor func testHouse() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="124"
+        app.launch()
+        XCTAssertTrue(app.staticTexts["house.title"].waitForExistence(timeout:60))
+        let letters=app.buttons["house.place.3"].firstMatch
+        XCTAssertTrue(letters.waitForExistence(timeout:40))
+        letters.tap()
+        let door=app.buttons["house.open"].firstMatch
+        XCTAssertTrue(door.waitForExistence(timeout:40))
+        door.tap()
+        XCTAssertTrue(app.navigationBars["Thư tương lai"].waitForExistence(timeout:40))
+    }
     @MainActor func testTetBook() {
         let app=XCUIApplication()
         app.launchEnvironment["PREVIEW_TAB"]="84"
