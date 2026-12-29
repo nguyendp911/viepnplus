@@ -88,14 +88,14 @@ struct MemoryBookPlan {
     private var full:CGRect {CGRect(origin:.zero,size:size).insetBy(dx:-Self.bleed,dy:-Self.bleed)}
     private var inside:CGRect {box(margin,margin,size.width-2*margin,size.height-margin-margin*1.15)}
     /// Adds text at y and returns the y below it.
-    @discardableResult private func put(_ page:inout PrintPage,_ text:String,_ style:Lettering,_ ink:Ink,x:CGFloat,y:CGFloat,width:CGFloat,_ align:PrintAlign = .left)->CGFloat {
+    @discardableResult private func put(_ page:inout PrintPage,_ text:String,_ style:PrintType,_ ink:Ink,x:CGFloat,y:CGFloat,width:CGFloat,_ align:PrintAlign = .left)->CGFloat {
         guard !text.isEmpty else{return y}
         let h=measure(text,style,width).height
         page.ops.append(.text(text,style,ink,box(x,y,width,h),align))
         return y+h
     }
     /// Largest size at which the text fits in the given number of lines.
-    private func fitted(_ text:String,_ style:Lettering,width:CGFloat,lines:CGFloat,least:CGFloat)->Lettering {
+    private func fitted(_ text:String,_ style:PrintType,width:CGFloat,lines:CGFloat,least:CGFloat)->PrintType {
         var s=style
         while s.size>least {
             let one=measure("Ăg",s,10_000).height
@@ -107,7 +107,7 @@ struct MemoryBookPlan {
     }
     private func blank()->PrintPage {PrintPage(size:size,ops:[.area(.rect(full),.flat(Self.paper))])}
     private func heading(_ page:inout PrintPage,_ text:String,y:CGFloat)->CGFloat {
-        let end=put(&page,text,Lettering(size:25*k,weight:1),Self.night,x:margin,y:y,width:size.width-2*margin,.center)
+        let end=put(&page,text,PrintType(size:25*k,weight:1),Self.night,x:margin,y:y,width:size.width-2*margin,.center)
         page.ops+=Ornament.rule(CGPoint(x:size.width/2,y:end+9*k),size.width*0.3,Self.gold)
         return end+22*k
     }
@@ -124,12 +124,12 @@ struct MemoryBookPlan {
         page.ops.append(.area(.rect(box(full.minX,split-h*0.16,full.width,h*0.16+0.5)),.fade(Self.night.faded(0),Self.night)))
         let title=options.title.isEmpty ? Self.defaultTitle(year):options.title
         let area=w-2*margin
-        let style=fitted(title,Lettering(size:36*k,weight:1,lead:1),width:area,lines:2,least:18*k)
+        let style=fitted(title,PrintType(size:36*k,weight:1,lead:1),width:area,lines:2,least:18*k)
         var y=split+h*0.022
         y=put(&page,title,style,Self.wheat,x:margin,y:y,width:area,.center)+11*k
         page.ops+=Ornament.rule(CGPoint(x:w/2,y:y),w*0.36,Self.wheat.faded(0.8));y+=12*k
-        y=put(&page,"\(year)  ·  \(yearName)",Lettering(size:14*k,weight:1,track:1.4),Self.paper,x:margin,y:y,width:area,.center)+5*k
-        if !options.owner.isEmpty {put(&page,options.owner,Lettering(size:12*k,italic:true),Self.paper.faded(0.82),x:margin,y:y,width:area,.center)}
+        y=put(&page,"\(year)  ·  \(yearName)",PrintType(size:14*k,weight:1,track:1.4),Self.paper,x:margin,y:y,width:area,.center)+5*k
+        if !options.owner.isEmpty {put(&page,options.owner,PrintType(size:12*k,italic:true),Self.paper.faded(0.82),x:margin,y:y,width:area,.center)}
         return page
     }
     private func preface()->PrintPage {
@@ -137,7 +137,7 @@ struct MemoryBookPlan {
         let art=52*k*1.3
         let area=size.width-2*margin-size.width*0.1,left=margin+size.width*0.05
         let words=options.preface.isEmpty ? Self.defaultPreface(year):options.preface
-        var style=Lettering(size:13.5*k,italic:true,lead:5*k)
+        var style=PrintType(size:13.5*k,italic:true,lead:5*k)
         let room=size.height*0.4
         while style.size>7.5*k && measure(words,style,area).height>room {style.size-=0.5;style.lead=style.size*0.32}
         let textHeight=measure(words,style,area).height
@@ -146,15 +146,15 @@ struct MemoryBookPlan {
         page.ops.append(.art("Vesak",box((size.width-art)/2,y,art,art),1,false));y+=art+12*k
         y=heading(&page,"Lời tựa",y:y)
         y=put(&page,words,style,Self.text,x:left,y:y,width:area,.center)+10*k
-        if !options.owner.isEmpty {put(&page,options.owner,Lettering(size:12*k,weight:1),Self.red,x:left,y:y,width:area,.center)}
+        if !options.owner.isEmpty {put(&page,options.owner,PrintType(size:12*k,weight:1),Self.red,x:left,y:y,width:area,.center)}
         // What the book holds, in three numbers.
         let figures=[(photos.count,"khoảnh khắc"),(Set(photos.map(\.day)).count,"ngày có ảnh"),(notes.count,"ngày đáng nhớ"),(letters.count,"lá thư")].filter{$0.0>0}
         let base=size.height-margin*1.15-46*k,cell=(size.width-2*margin)/CGFloat(max(1,figures.count))
         if !figures.isEmpty {page.ops.append(.line(CGPoint(x:margin,y:base-9*k),CGPoint(x:size.width-margin,y:base-9*k),Self.gold.faded(0.55),0.6))}
         for (i,f) in figures.enumerated() {
             let x=margin+CGFloat(i)*cell
-            let end=put(&page,String(f.0),Lettering(size:23*k,weight:1),Self.night,x:x,y:base,width:cell,.center)
-            put(&page,f.1,Lettering(size:8.5*k,serif:false),Self.soft,x:x,y:end,width:cell,.center)
+            let end=put(&page,String(f.0),PrintType(size:23*k,weight:1),Self.night,x:x,y:base,width:cell,.center)
+            put(&page,f.1,PrintType(size:8.5*k,serif:false),Self.soft,x:x,y:end,width:cell,.center)
         }
         return page
     }
@@ -173,11 +173,11 @@ struct MemoryBookPlan {
             guard let start=vn.date(from:DateComponents(year:year,month:m+1,day:1)) else{continue}
             let first=Day(start)
             let x0=margin+CGFloat(m%columns)*(cell+gap),y0=y+CGFloat(m/columns)*tall
-            let end=put(&page,"Tháng \(m+1)",Lettering(size:10.5*k,weight:1),Self.red,x:x0,y:y0,width:cell)
+            let end=put(&page,"Tháng \(m+1)",PrintType(size:10.5*k,weight:1),Self.red,x:x0,y:y0,width:cell)
             page.ops.append(.line(CGPoint(x:x0,y:end+1.5*k),CGPoint(x:x0+cell,y:end+1.5*k),Self.gold.faded(0.6),0.5))
             let grid=end+4*k,line=min(step,(tall-(grid-y0)-5*k)/6)
-            let style=Lettering(size:min(7.2*k,line*0.62),serif:false)
-            let bold=Lettering(size:style.size,weight:2,serif:false)
+            let style=PrintType(size:min(7.2*k,line*0.62),serif:false)
+            let bold=PrintType(size:style.size,weight:2,serif:false)
             let high=measure("8",style,100).height
             for n in 0..<first.count {
                 let day=Day(first.id+n),slot=first.week+n
@@ -190,7 +190,7 @@ struct MemoryBookPlan {
             }
         }
         // Legend
-        let small=Lettering(size:8*k,serif:false),ly=size.height-margin*1.3-9*k
+        let small=PrintType(size:8*k,serif:false),ly=size.height-margin*1.3-9*k
         let first="Ngày có ảnh",second="Ngày đáng nhớ",wa=measure(first,small,400).width,wb=measure(second,small,400).width
         var x=(size.width-(wa+wb+2*13*k+22*k))/2
         for (i,word) in [first,second].enumerated() {
@@ -219,16 +219,16 @@ struct MemoryBookPlan {
             page.ops.append(.area(.round(leaf,5*k),.flat(Ink(0xffffff))))
             page.ops.append(.area(.round(box(leaf.minX,leaf.minY,badge,10.5*k),5*k)+Trace.rect(box(leaf.minX,leaf.minY+6*k,badge,4.5*k)),.flat(Self.red)))
             page.ops.append(.stroke(.round(leaf,5*k),Self.gold.faded(0.5),0.5,[]))
-            put(&page,"Th \(d.m)",Lettering(size:6.6*k,weight:2,serif:false),Self.paper,x:leaf.minX,y:leaf.minY+1.3*k,width:badge,.center)
-            put(&page,String(d.d),Lettering(size:16*k,weight:1),Self.text,x:leaf.minX,y:leaf.minY+12.5*k,width:badge,.center)
+            put(&page,"Th \(d.m)",PrintType(size:6.6*k,weight:2,serif:false),Self.paper,x:leaf.minX,y:leaf.minY+1.3*k,width:badge,.center)
+            put(&page,String(d.d),PrintType(size:16*k,weight:1),Self.text,x:leaf.minX,y:leaf.minY+12.5*k,width:badge,.center)
             end=put(&page,n.title,titleStyle,Self.night,x:x,y:y,width:w)
-            end=put(&page,weekdays[d.week]+" · Âm "+d.lunar,Lettering(size:8*k,serif:false),Self.soft,x:x,y:end+0.5,width:w)
+            end=put(&page,weekdays[d.week]+" · Âm "+d.lunar,PrintType(size:8*k,serif:false),Self.soft,x:x,y:end+0.5,width:w)
         }
         if !body.isEmpty {end=put(&page,body,bodyStyle,Self.text,x:x,y:end+(continued ? 0:3*k),width:w)}
         return max(end,continued ? 0:y+badge*1.06)+12*k
     }
-    private var titleStyle:Lettering {Lettering(size:12.5*k,weight:1)}
-    private var bodyStyle:Lettering {Lettering(size:10*k,lead:2.4*k)}
+    private var titleStyle:PrintType {PrintType(size:12.5*k,weight:1)}
+    private var bodyStyle:PrintType {PrintType(size:10*k,lead:2.4*k)}
     /// Height of a note, using the same steps as the drawing.
     private func height(_ n:BookNote,body:String,continued:Bool)->CGFloat {
         var trial=PrintPage(size:size)
@@ -239,12 +239,12 @@ struct MemoryBookPlan {
         var page=blank()
         let area=size.width-2*margin
         // The number and the name of the month
-        let big=Lettering(size:74*k,weight:1),tag=String(format:"%02d",m)
+        let big=PrintType(size:74*k,weight:1),tag=String(format:"%02d",m)
         let wide=measure(tag,big,1000).width
         page.ops.append(.text(tag,big,Self.gold.faded(0.42),box(margin-2*k,margin*0.55,wide+4,measure(tag,big,1000).height),.left))
         let x=margin+wide+14*k,top=margin*0.55+19*k
-        var y=put(&page,"Tháng "+Self.monthNames[m-1],Lettering(size:27*k,weight:1),Self.night,x:x,y:top,width:size.width-margin-x)
-        y=put(&page,lunarSpan(m),Lettering(size:9.2*k,italic:true),Self.soft,x:x,y:y+1,width:size.width-margin-x)
+        var y=put(&page,"Tháng "+Self.monthNames[m-1],PrintType(size:27*k,weight:1),Self.night,x:x,y:top,width:size.width-margin-x)
+        y=put(&page,lunarSpan(m),PrintType(size:9.2*k,italic:true),Self.soft,x:x,y:y+1,width:size.width-margin-x)
         y=max(y,margin*0.55+measure(tag,big,1000).height)+4*k
         page.ops.append(.line(CGPoint(x:margin,y:y),CGPoint(x:size.width-margin,y:y),Self.gold.faded(0.7),0.8));y+=13*k
         let foot=inside.maxY
@@ -270,7 +270,7 @@ struct MemoryBookPlan {
         }
         var pages=[PrintPage]()
         if !rows.isEmpty {
-            func title(_ y:CGFloat)->CGFloat {put(&page,"Ngày đáng nhớ",Lettering(size:14*k,weight:1),Self.red,x:margin,y:y,width:area)+8*k}
+            func title(_ y:CGFloat)->CGFloat {put(&page,"Ngày đáng nhớ",PrintType(size:14*k,weight:1),Self.red,x:margin,y:y,width:area)+8*k}
             y=title(y)
             for n in rows {
                 var body=n.body,continued=false
@@ -299,8 +299,8 @@ struct MemoryBookPlan {
 
     // MARK: Photo pages
 
-    private var dateStyle:Lettering {Lettering(size:8.2*k,weight:2,serif:false)}
-    private var captionStyle:Lettering {Lettering(size:9.4*k,italic:true,lead:1*k)}
+    private var dateStyle:PrintType {PrintType(size:8.2*k,weight:2,serif:false)}
+    private var captionStyle:PrintType {PrintType(size:9.4*k,italic:true,lead:1*k)}
     private func when(_ p:BookPhoto)->String {let d=Day(p.day);return "\(d.d) tháng \(d.m)"+(p.movie ? " · Trích từ video":"")}
     private func captionHeight(_ p:BookPhoto,_ width:CGFloat)->CGFloat {
         4*k+measure(when(p),dateStyle,width).height+(p.caption.isEmpty ? 0:1+measure(p.caption,captionStyle,width).height)
@@ -392,12 +392,12 @@ struct MemoryBookPlan {
     // MARK: Letters and the end
 
     private func letter(_ item:BookLetter)->[PrintPage] {
-        let style=Lettering(size:11.5*k,lead:4.2*k),area=size.width-2*margin-16*k,x=margin+8*k,d=Day(item.day)
+        let style=PrintType(size:11.5*k,lead:4.2*k),area=size.width-2*margin-16*k,x=margin+8*k,d=Day(item.day)
         var page=blank()
         let art=58*k
         page.ops.append(.art("WorldLetter",box((size.width-art)/2,margin*0.8,art,art),1,false))
         var y=heading(&page,"Thư gửi "+(item.who.isEmpty ? "chính mình":item.who),y:margin*0.8+art+4*k)
-        y=put(&page,"Mở ngày \(d.label) · Âm \(d.lunar)",Lettering(size:8.6*k,serif:false),Self.soft,x:x,y:y-4*k,width:area,.center)+12*k
+        y=put(&page,"Mở ngày \(d.label) · Âm \(d.lunar)",PrintType(size:8.6*k,serif:false),Self.soft,x:x,y:y-4*k,width:area,.center)+12*k
         if let key=item.picture {
             var h=min(size.height*0.3,area/item.aspect)
             let w=min(area,h*item.aspect);h=w/item.aspect
@@ -432,13 +432,13 @@ struct MemoryBookPlan {
         y=heading(&page,"Hẹn gặp năm "+next,y:y)
         var line="Thêm một trang nữa cho nhà mình."
         if let day=Day.from(year+1,1,1,false) {line="Mùng một Tết là "+weekdays[day.week].lowercased()+", ngày "+day.label+".\n"+line}
-        put(&page,line,Lettering(size:12*k,italic:true,lead:4*k),Self.text,x:margin,y:y,width:size.width-2*margin,.center)
+        put(&page,line,PrintType(size:12*k,italic:true,lead:4*k),Self.text,x:margin,y:y,width:size.width-2*margin,.center)
         return page
     }
     private func back()->PrintPage {
         var page=PrintPage(size:size,ops:[.area(.rect(full),.flat(Self.night))])
         page.ops+=Ornament.drum(CGPoint(x:size.width/2,y:size.height*0.45),size.width*0.2,Self.wheat.faded(0.8))
-        put(&page,"\(year)",Lettering(size:14*k,weight:1,track:3),Self.wheat,x:margin,y:size.height*0.45+size.width*0.2+18*k,width:size.width-2*margin,.center)
+        put(&page,"\(year)",PrintType(size:14*k,weight:1,track:3),Self.wheat,x:margin,y:size.height*0.45+size.width*0.2+18*k,width:size.width-2*margin,.center)
         return page
     }
     private let zodiacNames=["Rat","Buffalo","Tiger","Cat","Dragon","Snake","Horse","Goat","Monkey","Rooster","Dog","Pig"]
@@ -457,7 +457,7 @@ struct MemoryBookPlan {
         for i in middle.indices {
             middle[i].folio=i+1
             let y=size.height-margin*0.72
-            middle[i].ops.append(.text(String(i+1),Lettering(size:8.5*k,serif:true),Self.soft,box(margin,y,size.width-2*margin,14*k),.center))
+            middle[i].ops.append(.text(String(i+1),PrintType(size:8.5*k,serif:true),Self.soft,box(margin,y,size.width-2*margin,14*k),.center))
         }
         return [cover()]+middle+[back()]
     }

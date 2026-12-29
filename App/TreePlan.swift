@@ -75,8 +75,8 @@ struct TreePlan {
 
     // Everything below is in units where a name is written at 11 points.
     static let cardWidth:CGFloat=104,pairGap:CGFloat=16,near:CGFloat=16,far:CGFloat=38,levelGap:CGFloat=52,rowGap:CGFloat=14
-    private let nameStyle=Lettering(size:11,weight:1)
-    private let lineStyle=Lettering(size:8.2,serif:false)
+    private let nameStyle=PrintType(size:11,weight:1)
+    private let lineStyle=PrintType(size:8.2,serif:false)
     private var portrait:CGFloat {options.portraits ? 46:0}
 
     static func lines(_ p:Kin,memorials:Bool)->[String] {
@@ -472,7 +472,7 @@ struct TreePlan {
         var page=PrintPage(size:size)
         let full=CGRect(origin:.zero,size:size).insetBy(dx:-mm(3),dy:-mm(3))
         page.ops.append(.area(.rect(full),style == .plain ? .flat(style.paper):.fade(style.paper,style.edge)))
-        func put(_ text:String,_ l:Lettering,_ ink:Ink,_ x:CGFloat,_ y:CGFloat,_ w:CGFloat,_ a:PrintAlign = .center)->CGFloat {
+        func put(_ text:String,_ l:PrintType,_ ink:Ink,_ x:CGFloat,_ y:CGFloat,_ w:CGFloat,_ a:PrintAlign = .center)->CGFloat {
             let h=measure(text,l,w).height
             page.ops.append(.text(text,l,ink,CGRect(x:x,y:y,width:w,height:h),a));return y+h
         }
@@ -483,19 +483,19 @@ struct TreePlan {
         page.ops+=Ornament.frame(CGRect(origin:.zero,size:size).insetBy(dx:u*1.6,dy:u*1.6),u,style.line)
         // Title
         let title=options.title.isEmpty ? Self.defaultTitle(graph):options.title
-        var big=Lettering(size:u*5.4,weight:1,track:u*0.12)
+        var big=PrintType(size:u*5.4,weight:1,track:u*0.12)
         let room=size.width-u*(options.couplet ? 24:14)
         while big.size>u*2 && measure(title,big,100_000).width>room {big.size*=0.95}
         var y=u*3.6
         y=put(title,big,style.title1,(size.width-room)/2,y,room)+u*0.7
         page.ops+=Ornament.rule(CGPoint(x:size.width/2,y:y+u*0.3),min(room,u*24),style.line,u*0.1);y+=u*1.1
-        _=put(options.couplet ? "Uống nước nhớ nguồn":"Cây có gốc, nước có nguồn",Lettering(size:u*1.55,italic:true),style.onPaper,(size.width-room)/2,y,room)
+        _=put(options.couplet ? "Uống nước nhớ nguồn":"Cây có gốc, nước có nguồn",PrintType(size:u*1.55,italic:true),style.onPaper,(size.width-room)/2,y,room)
         // Couplet on two hanging scrolls, one word above the other
         if options.couplet {
             let pair=["Cây có gốc mới nở cành xanh ngọn","Nước có nguồn mới bể rộng sông sâu"]
             let wide=u*6.4,x0=u*3.9
             let words=pair.map{$0.components(separatedBy:" ")}
-            let face=Lettering(size:u*1.95,weight:1)
+            let face=PrintType(size:u*1.95,weight:1)
             let line=measure("Ăg",face,1000).height*1.18
             let high=line*8+u*3.2,top=max(u*9,(size.height-high)/2)
             for (i,list) in words.enumerated() {
@@ -503,7 +503,10 @@ struct TreePlan {
                 let box=CGRect(x:x,y:top,width:wide,height:high)
                 page.ops.append(.area(.round(box,u*0.35),.flat(style.banner)))
                 page.ops.append(.stroke(.round(box.insetBy(dx:u*0.4,dy:u*0.4),u*0.2),Ink(0xffd98a,0.85),u*0.09,[]))
-                for rod in [top-u*0.35,top+high-u*0.35] {page.ops.append(.area(.round(CGRect(x:x-u*0.6,y:rod,width:wide+u*1.2,height:u*0.7),u*0.35),.flat(style.line)))}
+                for rod in [top-u*0.35,top+high-u*0.35] {
+                    let bar=CGRect(x:x-u*0.6,y:rod,width:wide+u*1.2,height:u*0.7)
+                    page.ops.append(.area(Trace.round(bar,u*0.35),.flat(style.line)))
+                }
                 for (n,word) in list.enumerated() {
                     page.ops.append(.text(word,face,Ink(0xffe6a8),CGRect(x:x,y:top+u*1.6+CGFloat(n)*line,width:wide,height:line),.center))
                 }
@@ -539,7 +542,7 @@ struct TreePlan {
             let w=u*3.4
             let x=options.couplet ? u*11.4:u*3.6
             page.ops.append(.area(.round(CGRect(x:x,y:c.y-u*1.15,width:w,height:u*2.3),u*1.15),.flat(style.line.faded(0.22))))
-            let l=Lettering(size:u*1.05,weight:1),h=measure("Đời",l,w).height
+            let l=PrintType(size:u*1.05,weight:1),h=measure("Đời",l,w).height
             page.ops.append(.text("Đời \(band.name)",l,style.onPaper,CGRect(x:x,y:c.y-h/2,width:w,height:h),.center))
         }
         for r in panels {
@@ -554,9 +557,9 @@ struct TreePlan {
         let day=Day.today
         let living=graph.people.filter{$0.memorial==nil}.count
         let foot="\(graph.people.count) người  ·  \(bands.count) đời"+(living<graph.people.count ? "  ·  \(graph.people.count-living) người đã khuất":"")
-        let small=Lettering(size:u*1.3,serif:false)
+        let small=PrintType(size:u*1.3,serif:false)
         var fy=size.height-u*7.1
-        fy=put(foot,Lettering(size:u*1.5,weight:1),style.onPaper,0,fy,size.width)+u*0.25
+        fy=put(foot,PrintType(size:u*1.5,weight:1),style.onPaper,0,fy,size.width)+u*0.25
         _=put("Lập ngày \(day.label), nhằm \(day.lunar) năm \(day.yearName)",small,style.onPaper,0,fy,size.width)
         return page
     }
@@ -579,14 +582,14 @@ struct TreePlan {
             } else {
                 page.ops.append(.area(.circle(center,r),.flat(tone)))
                 let words=p.name.split(separator:" ").suffix(2).compactMap{$0.first.map(String.init)}.joined().uppercased()
-                let l=Lettering(size:15*s,weight:1),high=measure(words,l,100_000).height
+                let l=PrintType(size:15*s,weight:1),high=measure(words,l,100_000).height
                 page.ops.append(.text(words,l,Ink(0xffffff),CGRect(x:ring.minX,y:center.y-high/2,width:2*r,height:high),.center))
             }
             page.ops.append(.stroke(.circle(center,r+1*s),p.memorial==nil ? tone:style.line,1.4*s,[]))
             y+=portrait*0.55*s
         }
         // Text is wrapped at the original size, so scaling never moves a word to another line.
-        func put(_ text:String,_ l:Lettering,_ ink:Ink) {
+        func put(_ text:String,_ l:PrintType,_ ink:Ink) {
             let high=measure(text,l,Self.cardWidth-12).height
             var scaled=l;scaled.size*=s;scaled.track*=s;scaled.lead*=s
             page.ops.append(.text(text,scaled,ink,CGRect(x:o.x+4*s,y:y,width:w-8*s,height:high*s),.center))

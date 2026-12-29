@@ -14,7 +14,7 @@ struct Ink:Equatable {
     init(_ hex:UInt32,_ alpha:CGFloat=1){self.hex=hex;self.alpha=alpha}
     func faded(_ a:CGFloat)->Ink {Ink(hex,alpha*a)}
 }
-struct Lettering:Equatable {
+struct PrintType:Equatable {
     var size:CGFloat
     var weight=0
     var serif=true
@@ -59,7 +59,7 @@ enum Wash:Equatable {
 enum PrintOp {
     case area(Trace,Wash)
     case stroke(Trace,Ink,CGFloat,[CGFloat])
-    case text(String,Lettering,Ink,CGRect,PrintAlign)
+    case text(String,PrintType,Ink,CGRect,PrintAlign)
     /// Fills the box and crops the rest, centred.
     case picture(PictureKey,CGRect,CGFloat)
     /// Artwork from the app, whole inside the box, or filling it.
@@ -74,11 +74,11 @@ struct PrintPage {
     var folio:Int?
 }
 /// Height and width of wrapped text. The app measures with its real fonts, the tests with a table.
-typealias PrintMeasure=(String,Lettering,CGFloat)->CGSize
+typealias PrintMeasure=(String,PrintType,CGFloat)->CGSize
 
 enum PrintText {
     /// Cuts text into pieces that each fit the given heights; the last height is reused.
-    static func split(_ text:String,_ style:Lettering,width:CGFloat,heights:[CGFloat],measure:PrintMeasure)->[String] {
+    static func split(_ text:String,_ style:PrintType,width:CGFloat,heights:[CGFloat],measure:PrintMeasure)->[String] {
         var rest=Substring(text.trimmingCharacters(in:.whitespacesAndNewlines))
         var parts=[String]()
         while !rest.isEmpty {

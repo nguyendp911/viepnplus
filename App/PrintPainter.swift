@@ -29,21 +29,21 @@ final class PrintPictures:@unchecked Sendable {
 }
 
 enum PrintPainter {
-    static func font(_ l:Lettering)->UIFont {
+    static func font(_ l:PrintType)->UIFont {
         let base=UIFont.systemFont(ofSize:l.size,weight:[.regular,.semibold,.bold][min(2,max(0,l.weight))])
         var d=base.fontDescriptor
         if l.serif,let s=d.withDesign(.serif) {d=s}
         if l.italic,let i=d.withSymbolicTraits(d.symbolicTraits.union(.traitItalic)) {d=i}
         return UIFont(descriptor:d,size:l.size)
     }
-    private static func style(_ l:Lettering,_ align:PrintAlign)->NSParagraphStyle {
+    private static func style(_ l:PrintType,_ align:PrintAlign)->NSParagraphStyle {
         let p=NSMutableParagraphStyle()
         p.alignment=align == .left ? .left:align == .center ? .center:.right
         p.lineSpacing=l.lead
         p.lineBreakMode = .byWordWrapping
         return p
     }
-    private static func words(_ text:String,_ l:Lettering,_ align:PrintAlign,_ ink:Ink)->NSAttributedString {
+    private static func words(_ text:String,_ l:PrintType,_ align:PrintAlign,_ ink:Ink)->NSAttributedString {
         NSAttributedString(string:text,attributes:[.font:font(l),.paragraphStyle:style(l,align),.kern:l.track,.foregroundColor:color(ink)])
     }
     static let measure:PrintMeasure={text,l,width in
@@ -156,15 +156,15 @@ enum PrintPainter {
         let plan=TreePlan.tiles(page.size),edge=TreePlan.tileEdge
         let paper=plan.turned ? CGSize(width:TreePlan.tilePaper.height,height:TreePlan.tilePaper.width):TreePlan.tilePaper
         let url=try target(name)
-        let grey=Ink(0x777777),small=Lettering(size:8,serif:false)
-        func put(_ text:String,_ l:Lettering,_ ink:Ink,_ box:CGRect,_ a:PrintAlign = .left) {
+        let grey=Ink(0x777777),small=PrintType(size:8,serif:false)
+        func put(_ text:String,_ l:PrintType,_ ink:Ink,_ box:CGRect,_ a:PrintAlign = .left) {
             words(text,l,a,ink).draw(with:box,options:[.usesLineFragmentOrigin,.usesFontLeading],context:nil)
         }
         try UIGraphicsPDFRenderer(bounds:CGRect(origin:.zero,size:paper)).writePDF(to:url){r in
             let c=r.cgContext,inner=CGRect(origin:.zero,size:paper).insetBy(dx:edge,dy:edge)
             r.beginPage()
-            put("Cách ghép \(plan.list.count) tờ A4",Lettering(size:20,weight:1),Ink(0x0b3b36),CGRect(x:edge*2,y:edge*2,width:paper.width-edge*4,height:40))
-            put("In đúng 100%, không chọn “Vừa trang”. Cắt theo nét đứt ở cạnh phải và cạnh dưới của mỗi tờ, rồi dán đè lên mép 9 mm của tờ kế bên theo số hàng, số cột.",Lettering(size:11,serif:false,lead:3),Ink(0x22302c),CGRect(x:edge*2,y:edge*2+34,width:paper.width-edge*4,height:80))
+            put("Cách ghép \(plan.list.count) tờ A4",PrintType(size:20,weight:1),Ink(0x0b3b36),CGRect(x:edge*2,y:edge*2,width:paper.width-edge*4,height:40))
+            put("In đúng 100%, không chọn “Vừa trang”. Cắt theo nét đứt ở cạnh phải và cạnh dưới của mỗi tờ, rồi dán đè lên mép 9 mm của tờ kế bên theo số hàng, số cột.",PrintType(size:11,serif:false,lead:3),Ink(0x22302c),CGRect(x:edge*2,y:edge*2+34,width:paper.width-edge*4,height:80))
             let area=CGRect(x:edge*2,y:edge*2+100,width:paper.width-edge*4,height:paper.height-edge*4-100)
             let k=min(area.width/page.size.width,area.height/page.size.height)
             c.saveGState();c.translateBy(x:area.midX-page.size.width*k/2,y:area.minY);c.scaleBy(x:k,y:k)
@@ -172,7 +172,7 @@ enum PrintPainter {
             for t in plan.list {
                 let box=CGRect(origin:t.origin,size:inner.size).intersection(CGRect(origin:.zero,size:page.size))
                 c.setStrokeColor(UIColor.systemRed.cgColor);c.setLineWidth(0.8/k);c.stroke(box)
-                put("\(t.row+1).\(t.column+1)",Lettering(size:13/k,weight:2,serif:false),Ink(0xc0271a),CGRect(x:box.minX+6/k,y:box.minY+4/k,width:90/k,height:30/k))
+                put("\(t.row+1).\(t.column+1)",PrintType(size:13/k,weight:2,serif:false),Ink(0xc0271a),CGRect(x:box.minX+6/k,y:box.minY+4/k,width:90/k,height:30/k))
             }
             c.restoreGState()
             for (i,t) in plan.list.enumerated() {
