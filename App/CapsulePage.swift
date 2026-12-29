@@ -245,6 +245,7 @@ struct CapsulePage:View {
             step(1,"Viết và gửi","Bấm Gửi hộp cho cả nhà rồi chọn nhóm Zalo của gia đình, Tin nhắn hoặc AirDrop.")
             step(2,"Người nhận chạm vào tệp","Chọn mở bằng ViePN Plus. Phần của mọi người tự gộp lại, gửi nhiều lần cũng không bị trùng.")
             step(3,"Ngày 30 gửi lần cuối","Một người đã nhận đủ gửi lại hộp cho nhóm, để máy nào cũng có đủ lời chúc trước giao thừa.")
+            GroupHint()
             Text("Ai không dùng iPhone hoặc chưa cài ViePN thì gửi ảnh và lời chúc qua Zalo, bạn bấm Thêm hộ người nhà.").font(.footnote).foregroundStyle(.secondary)
         }.frame(maxWidth:.infinity,alignment:.leading).tile(16)
     }

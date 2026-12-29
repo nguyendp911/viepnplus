@@ -55,6 +55,30 @@ final class TodayButtons:XCTestCase {
         app.buttons["capsule.send"].tap()
         XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout:40))
     }
+    @MainActor func testGroup() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="150"
+        app.launch()
+        let make=app.buttons["group.make"].firstMatch
+        XCTAssertTrue(app.buttons["group.scan"].firstMatch.waitForExistence(timeout:45))
+        for _ in 0..<3 where !make.isHittable {app.swipeUp()}
+        make.tap()
+        let name=app.textFields["group.name"].firstMatch,go=app.buttons["group.go"].firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout:25))
+        name.tap()
+        name.typeText("Me Ha\n")
+        for _ in 0..<4 where !go.isHittable {app.swipeUp()}
+        XCTAssertTrue(go.isHittable && go.isEnabled)
+        app.buttons["Hủy"].firstMatch.tap()
+        let paste=app.buttons["group.paste"].firstMatch
+        for _ in 0..<3 where !paste.isHittable {app.swipeDown()}
+        paste.tap()
+        let field=app.alerts.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout:20))
+        field.typeText("https://vie.info.vn/family/")
+        app.alerts.buttons["Tiếp tục"].tap()
+        XCTAssertTrue(app.staticTexts["Đây không phải liên kết mời vào nhóm. Hãy chép lại cả tin nhắn có liên kết."].waitForExistence(timeout:20))
+    }
     @MainActor func testAtelier() {
         let app=XCUIApplication()
         app.launchEnvironment["PREVIEW_TAB"]="30"

@@ -3,8 +3,10 @@ declare(strict_types=1);
 require __DIR__ . '/lib.php';
 
 $e = function ($s) { return htmlspecialchars((string)$s, ENT_QUOTES); };
+$left = '<p class="loi">Hosting không cho tự xóa tệp cài đặt. Tệp đã khóa, không dùng lại được, nhưng bạn nên xóa <code>cai-dat.php</code> trong Quản lý tệp.</p>';
 if (is_file(__DIR__ . '/config.php')) {
-    vp_page('Đã cài đặt', '<h1>Đã cài đặt xong</h1><p>Máy chủ của gia đình đang chạy. Trang này không hiện lại mã chủ nhóm.</p><p class="nhat">Cần xem lại mã chủ: mở tệp <code>config.php</code> trong Quản lý tệp của hosting, dòng <code>owner</code>.</p>');
+    $note = vp_tidy() ? '<p class="nhat">Tệp cài đặt đã được xóa khỏi hosting.</p>' : $left;
+    vp_page('Đã cài đặt', '<h1>Đã cài đặt xong</h1><p>Máy chủ của gia đình đang chạy. Mở ViePN Plus, vào <b>Nhóm gia đình</b> để tạo nhóm hoặc mời người nhà.</p>' . $note);
     return;
 }
 $missing = [];
@@ -34,14 +36,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !$missing) {
         fclose($f);
         @chmod(__DIR__ . '/config.php', 0600);
         if (function_exists('opcache_invalidate')) @opcache_invalidate(__DIR__ . '/config.php', true);
-        $qr = 'viepn://nhom/chu#' . $c['owner'];
-        vp_page('Cài đặt xong', '<h1>Cài đặt xong</h1><p>Còn một bước: tạo nhóm trên iPhone của bạn.</p>
-<div class="the"><p><b>Đang xem trên iPhone?</b> Bấm nút này.</p><a class="nut" id="mo" href="#">Tạo nhóm trong ViePN Plus</a></div>
-<div class="the"><p><b>Đang xem trên máy tính?</b> Mở Camera trên iPhone rồi quét mã này.</p><div id="qr"></div>
-<p class="nhat">Hoặc trong ViePN Plus, vào Nhóm gia đình, chọn Tạo nhóm rồi dán mã chủ:</p><p><code>' . $e($c['owner']) . '</code></p></div>
-<p class="nhat">Mã này chỉ dành cho bạn, đừng gửi cho người nhà. Để mời người nhà, hãy dùng nút Mời trong ứng dụng.</p>
-<script src="qrcode.js"></script><script>var u=location.origin+location.pathname.replace(/cai-dat\.php$/,""),l="viepn://nhom/chu?u="+encodeURIComponent(u)+"#' . $e($c['owner']) . '";
-document.getElementById("mo").href=l;var q=qrcode(0,"M");q.addData(l);q.make();document.getElementById("qr").innerHTML=q.createSvgTag({scalable:true,margin:0})</script>');
+        $note = vp_tidy() ? '<p class="nhat">Tệp cài đặt đã được xóa khỏi hosting.</p>' : $left;
+        vp_page('Cài đặt xong', '<h1>Cài đặt xong</h1><p>Phần còn lại nằm trong ứng dụng. Trên iPhone của bạn, mở ViePN Plus, vào <b>Nhóm gia đình</b> rồi bấm <b>Tạo nhóm mới</b>. Mã QR mời người nhà cũng ở đó.</p><p class="nhat">Nên tạo nhóm sớm: máy tạo nhóm đầu tiên sẽ là chủ của máy chủ này.</p>' . $note);
         return;
     } catch (PDOException $x) {
         $n = (int)($x->errorInfo[1] ?? $x->getCode());

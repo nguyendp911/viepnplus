@@ -37,8 +37,11 @@ let server=ProcessInfo.processInfo.environment["SERVER"]!,owner=ProcessInfo.proc
 let root=FileManager.default.temporaryDirectory.appendingPathComponent("e2e-"+UUID().uuidString)
 let web=GroupWire(server)
 
+let started=try await web.create(owner:nil)
+try check(started.owner==owner,"the owner's phone gets the code")
+let mum=started.pass
+try await trouble(.owner){_=try await web.create(owner:nil)}
 try await trouble(.owner){_=try await web.create(owner:String(repeating:"0",count:32))}
-var mum=try await web.create(owner:owner)
 try check(mum.boss && mum.key.count==32,"owner")
 let mumWire=GroupWire(server,mum)
 let invite=try await mumWire.invite()
@@ -48,7 +51,7 @@ let son=try await web.join(invite.code,key:mum.key),sis=try await web.join(invit
 try await trouble(.invite){_=try await web.join(String(repeating:"a",count:40),key:mum.key)}
 var thief=son;thief.token="x"
 try await trouble(.removed){_=try await GroupWire(server,thief).pull(0)}
-var other=try await web.create(owner:owner);other.key=mum.key
+var other=try await web.create(owner:owner).pass;other.key=mum.key
 
 let a=GroupEngine(mum,folder:root.appendingPathComponent("a")),b=GroupEngine(son,folder:root.appendingPathComponent("b"))
 let A=Shelf(),B=Shelf()

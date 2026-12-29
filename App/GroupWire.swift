@@ -55,7 +55,7 @@ enum GroupTrouble:LocalizedError,Equatable {
         case .setup:return "Máy chủ chưa cài xong. Hãy mở địa chỉ của máy chủ bằng trình duyệt và làm theo trang cài đặt."
         case .removed:return "Máy này không còn trong nhóm. Dữ liệu đã nhận vẫn ở lại trên máy."
         case .invite:return "Mã mời đã hết hạn hoặc bị hủy. Hãy xin người nhà một mã mới."
-        case .owner:return "Mã chủ không đúng. Xem lại trong trang cài đặt hoặc tệp config.php trên hosting."
+        case .owner:return "Máy chủ này đã có chủ. Hãy nhập mã chủ, xem ở dòng owner trong tệp config.php trên hosting."
         case .boss:return "Chỉ chủ nhóm mới làm được việc này."
         case .full:return "Nhóm đã đủ số người hoặc số mục tối đa."
         case .space:return "Máy chủ gia đình đã đầy. Hãy bỏ chia sẻ bớt ảnh, video."
@@ -97,7 +97,7 @@ struct GroupWire:Sendable {
 
     struct Row:Decodable {var i:String,s:Int,m:String,g:Bool,d:Data}
     struct Page:Decodable {var seq:Int,more:Bool,rows:[Row],members:[GroupMember],bytes:Double,limit:Double}
-    struct Joined:Decodable {var group:String,member:String,token:String,boss:Bool}
+    struct Joined:Decodable {var group:String,member:String,token:String,boss:Bool,owner:String?}
     struct Invite:Decodable {var code:String,until:Double}
     private struct Fault:Decodable {var ok:Bool,err:String?,row:Row?}
     private struct Pushed:Decodable {var s:Int}
@@ -141,7 +141,11 @@ struct GroupWire:Sendable {
         let j=try read(Joined.self,data)
         return GroupPass(server:server,group:j.group,member:j.member,token:j.token,boss:j.boss,key:key)
     }
-    func create(owner:String) async throws->GroupPass {try enter(await send("create",body:Self.empty,owner:owner),GroupLock.fresh())}
+    /// The first group on a server needs no code. The answer holds the code for later, which the owner's phone keeps.
+    func create(owner:String?) async throws->(pass:GroupPass,owner:String?) {
+        let data=try await send("create",body:Self.empty,owner:owner)
+        return (try enter(data,GroupLock.fresh()),try read(Joined.self,data).owner)
+    }
     func join(_ code:String,key:Data) async throws->GroupPass {try enter(await send("join",body:JSONEncoder().encode(["code":code])),key)}
     func own(_ owner:String) async throws {_=try await send("own",body:Self.empty,owner:owner)}
     func invite() async throws->Invite {try read(Invite.self,await send("invite",body:Self.empty))}

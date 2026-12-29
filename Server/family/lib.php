@@ -28,6 +28,13 @@ function vp_config(): ?array {
     return is_array($c) ? $c : null;
 }
 
+/** Đã có cấu hình thì trang cài đặt không còn việc gì: tự xóa, kể cả khi vừa giải nén bản mới đè lên. */
+function vp_tidy(): bool {
+    foreach (['cai-dat.php', 'qrcode.js'] as $f) if (is_file(__DIR__ . '/' . $f)) @unlink(__DIR__ . '/' . $f);
+    clearstatcache();
+    return !is_file(__DIR__ . '/cai-dat.php');
+}
+
 function vp_open(array $c): PDO {
     $db = new PDO($c['dsn'], $c['user'] ?? null, $c['pass'] ?? null, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
@@ -76,6 +83,6 @@ p{margin:0 0 14px}.nhat{color:var(--nhat);font-size:15px}.the{background:var(--t
 label{display:block;font-weight:600;margin:14px 0 5px;font-size:15px}input{width:100%;font:inherit;padding:12px 14px;border-radius:12px;border:1px solid #8886;background:transparent;color:inherit}
 .nut{display:block;width:100%;margin-top:18px;border:0;border-radius:16px;background:var(--rung);color:#fff;font:inherit;font-weight:600;line-height:1.2;padding:16px;text-align:center;text-decoration:none;cursor:pointer}
 .loi{border-left:4px solid var(--son);padding:4px 0 4px 14px;margin:14px 0}code{word-break:break-all;font-size:14px}ol{padding-left:22px}li{margin-bottom:8px}
-#qr{background:#fff;padding:14px;border-radius:16px;width:250px;margin:16px auto}#qr svg{display:block;width:100%;height:auto}[hidden]{display:none!important}
+[hidden]{display:none!important}
 </style><main>' . $body . '</main></html>';
 }

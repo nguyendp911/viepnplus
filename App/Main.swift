@@ -49,6 +49,7 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
             try JSONEncoder().encode(a).write(to:path,options:.atomic)
             events = a
             refresh()
+            FamilyGroup.shared.nudge()
             if upload && UserDefaults.standard.bool(forKey:"cloud.v3") {Task{await self.cloudSync()}}
             return true
         } catch { self.error = error.localizedDescription;return false }
@@ -63,9 +64,10 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
     }
     static let refreshTask="vn.nguyendp911.viepnplus.nhac"
     func askForRefresh() {
-        guard events.contains(where:{!$0.alerts.isEmpty || ($0.alarm ?? 0)>0}) else{return}
+        let family=FamilyGroup.exists
+        guard family || events.contains(where:{!$0.alerts.isEmpty || ($0.alarm ?? 0)>0}) else{return}
         let request=BGAppRefreshTaskRequest(identifier:Self.refreshTask)
-        request.earliestBeginDate=Date().addingTimeInterval(12*3600)
+        request.earliestBeginDate=Date().addingTimeInterval(family ? 3600:12*3600)
         try? BGTaskScheduler.shared.submit(request)
     }
     func refreshQuietly() async {
@@ -73,6 +75,7 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
         refresh()
         await task?.value
         await StoryReminder.sync()
+        await FamilyGroup.peek()
     }
     func refresh() {
         if !readable {load()}
@@ -179,7 +182,7 @@ struct Home:View {
             NavigationStack { Events() }.tabItem { Label("Kế hoạch",systemImage:"bell") }.tag(2)
             NavigationStack { Tools() }.tabItem { Label("Khám phá",systemImage:"square.grid.2x2") }.tag(3)
             NavigationStack { Settings() }.tabItem { Label("Cá nhân",systemImage:"gearshape") }.tag(4)
-        }.quietTabs().background {CapsuleGate()}
+        }.quietTabs().background {CapsuleGate()}.background {GroupGate()}
         #if targetEnvironment(simulator)
         .fullScreenCover(isPresented:.constant((Int(ProcessInfo.processInfo.environment["PREVIEW_TAB"] ?? "") ?? 0) >= 5)){
             NavigationStack {
@@ -217,6 +220,7 @@ struct Home:View {
                 case let tab? where CapsuleProof.pages.contains(Int(tab) ?? 0):CapsuleProof(page:Int(tab) ?? 0)
                 case let tab? where KeepsakeProof.pages.contains(Int(tab) ?? 0):KeepsakeProof(page:Int(tab) ?? 0)
                 case let tab? where StoryProof.pages.contains(Int(tab) ?? 0):StoryProof(page:Int(tab) ?? 0)
+                case let tab? where GroupProof.pages.contains(Int(tab) ?? 0):GroupProof(page:Int(tab) ?? 0)
                 case let tab? where ToolProof.pages.contains(Int(tab) ?? 0):ToolProof(page:Int(tab) ?? 0)
                 default: LockStudio(selected:.today)
                 }
@@ -261,6 +265,10 @@ struct Home:View {
     }
     private func open(_ url:URL) {
         guard url.scheme == "viepn" else { return }
+        if url.host == "nhom" {
+            if !FamilyGroup.shared.open(url.absoluteString) {b.error="Liên kết nhóm gia đình không đúng hoặc bị thiếu. Hãy nhờ người gửi gửi lại."}
+            return
+        }
         if url.host == "atelier",let kind=AtelierKind(rawValue:url.lastPathComponent) {
             atelier=kind
             return
@@ -385,6 +393,7 @@ struct Editor:View {
                     }
                 } header:{PartTitle("Thông báo")}
                 AlarmField(item:$item)
+                GroupDayToggle(item:$item)
                 Section {
                     OccasionGrid(selected:item.badge){i in item.category = i}
                     ScrollView(.horizontal,showsIndicators:false) {

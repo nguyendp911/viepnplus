@@ -25,6 +25,8 @@ struct TreePhoto:Identifiable,Codable,Equatable,Sendable {
     var caption=""
     var favorite=false
     var journal=false
+    /// Chosen for the family group.
+    var family:Bool?
     var movieExtension:String?
     var duration:Double?
     var latitude:Double?
@@ -302,6 +304,7 @@ private struct MemoryDetail:View {
                             .lineLimit(2...5).textFieldStyle(.roundedBorder)
                             .onChange(of:item.caption){_,s in if s.count>180 {item.caption=String(s.prefix(180))}}
                         Toggle("Yêu thích",isOn:$item.favorite).tint(pine)
+                        GroupPhotoToggle(item:$item,files:files)
                         Button("Xóa khỏi album",role:.destructive){deleting=true}
                     }
                     Text(errorText).foregroundStyle(.red)
@@ -603,6 +606,7 @@ struct AlbumTimeline:View {
         .navigationTitle("Album Timeline").navigationBarTitleDisplayMode(.inline)
         .fullScreenCover(item:$reel){show in MemoryShow(reel:show,files:files,motion:!reduced && effect != 0)}
         .sheet(item:$selected){p in MemoryDetail(item:p,files:files){Task{await refresh()}}}
+        .onReceive(NotificationCenter.default.publisher(for:.familyArrived)){n in if !showcase,!busy,n.object as? String=="anh" {Task{await refresh()}}}
         .task {
             #if targetEnvironment(simulator)
             if showcase && items.isEmpty {await demo()}

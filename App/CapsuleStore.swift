@@ -64,6 +64,12 @@ import UserNotifications
         return try await Task.detached(priority:.userInitiated){try shelf.pack(list,named:name)}.value
     }
 
+    /// Parts that came through the family group.
+    func arrived(_ years:Set<Int>) {
+        load()
+        if keeps {Task {for year in years {await remind(year)}}}
+    }
+
     // MARK: Receiving
     func take(_ url:URL) async {
         let shelf=shelf

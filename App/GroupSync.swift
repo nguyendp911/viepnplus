@@ -275,7 +275,7 @@ actor GroupEngine {
                 e.got=nil;e.gotGone=false
                 state.items[key]=e
                 report.received+=1
-                if body != nil,e.author != me,new || source.kind=="gp" {report.news.append(GroupNews(kind:source.kind,author:e.author))}
+                if let b=body,b.value["gone"] != .flag(true),e.author != me,new || source.kind=="gp" {report.news.append(GroupNews(kind:source.kind,author:e.author))}
                 // An item this version stores differently must not be sent back and forth.
                 if let body=body,body==theirs,let kept=after[key],kept != body {state.items[key]?.base=kept}
             }

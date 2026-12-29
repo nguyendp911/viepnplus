@@ -54,6 +54,17 @@ enum KinStorage {
     #if targetEnvironment(simulator)
     var demo=false
     #endif
+    private var watcher:NSObjectProtocol?
+    init() {
+        // The family changed the tree while a page shows it.
+        watcher=NotificationCenter.default.addObserver(forName:.familyArrived,object:"gp",queue:.main){[weak self] _ in
+            Task {@MainActor in
+                guard let self=self,self.loaded else{return}
+                await self.load()
+            }
+        }
+    }
+    deinit {if let w=watcher {NotificationCenter.default.removeObserver(w)}}
     func select(_ id:UUID) {
         focus=id
         #if targetEnvironment(simulator)
@@ -89,7 +100,7 @@ enum KinStorage {
             return checked
         }.value
         graph=updated
-        if persist {AtelierSync.family(updated)}
+        if persist {AtelierSync.family(updated);FamilyGroup.shared.nudge()}
         if let id=id,updated.byID[id] != nil {select(id)}
         else if let first=updated.people.first {select(first.id)}
         else {focus=nil}

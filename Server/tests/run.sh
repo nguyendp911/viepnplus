@@ -9,8 +9,13 @@ trap 'kill $php; rm -rf "$work"' EXIT
 sleep 1
 curl -fsS -o "$work/installed.html" --data-urlencode "name=$DB" --data-urlencode "user=$DBUSER" --data-urlencode "pass=$DBPASS" --data-urlencode "host=$DBHOST" "http://127.0.0.1:$port/family/cai-dat.php"
 OWNER=$(php -r 'echo (include $argv[1])["owner"];' "$site/config.php"); export OWNER SERVER="http://127.0.0.1:$port/family/"
-grep -q "$OWNER" "$work/installed.html"
-! curl -fsS "http://127.0.0.1:$port/family/cai-dat.php" | grep -q "$OWNER"
+grep -q "Cài đặt xong" "$work/installed.html"
+! grep -q "$OWNER" "$work/installed.html"
+test ! -e "$site/cai-dat.php"
+# A newer version unpacked over the old one keeps the settings and clears the setup page away again.
+cp Server/family/cai-dat.php "$site/"; before=$(md5sum < "$site/config.php")
+curl -fsS "http://127.0.0.1:$port/family/index.php?a=hello" | grep -q '"ok":true'
+test ! -e "$site/cai-dat.php"; test "$before" = "$(md5sum < "$site/config.php")"
 for f in GroupLogic GroupWire GroupSync KinGraph StoryLogic; do cp App/$f.swift Server/tests/Sources/e2e/; done
 cp Shared/Day.swift Shared/LunarDay.swift Server/tests/Sources/e2e/
 [ -s Shared/Viet.json ] || python3 Tests/generate.py

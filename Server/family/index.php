@@ -82,12 +82,24 @@ function vp_answer(array $c): ?array {
     $db = vp_open($c);
     $now = time();
     if ($a === 'create') {
-        vp_body(100); vp_owner($c);
-        return vp_work($db, function () use ($db, $now) {
-            $g = vp_id();
-            vp_ask($db, 'INSERT INTO viepn_groups (id,seq,bytes,made) VALUES (?,0,0,?)', [$g, $now]);
-            return vp_join($db, $g, 1);
-        });
+        vp_body(100);
+        // Nhóm đầu tiên được tạo ngay trong ứng dụng. Từ đó về sau phải có mã chủ, mã này máy của chủ nhóm tự giữ.
+        $mark = __DIR__ . '/kho/' . $c['store'] . '/da-tao';
+        $first = @fopen($mark, 'x');
+        if (!$first) {
+            if (!is_file($mark)) throw new VpError('disk');
+            vp_owner($c);
+        }
+        try {
+            return vp_work($db, function () use ($db, $now) {
+                $g = vp_id();
+                vp_ask($db, 'INSERT INTO viepn_groups (id,seq,bytes,made) VALUES (?,0,0,?)', [$g, $now]);
+                return vp_join($db, $g, 1);
+            }) + ['owner' => $c['owner']];
+        } catch (Throwable $e) {
+            if ($first) @unlink($mark);
+            throw $e;
+        }
     }
     if ($a === 'join') {
         $code = vp_json(400)['code'] ?? '';
@@ -250,6 +262,7 @@ function vp_answer(array $c): ?array {
 }
 
 $config = vp_config();
+if ($config) vp_tidy();
 if (isset($_GET['a']) && is_string($_GET['a'])) {
     try {
         if (!$config) throw new VpError('setup');
@@ -263,7 +276,11 @@ if (isset($_GET['a']) && is_string($_GET['a'])) {
     }
     return;
 }
-if (!$config) { header('Location: cai-dat.php'); return; }
+if (!$config) {
+    if (is_file(__DIR__ . '/cai-dat.php')) header('Location: cai-dat.php');
+    else vp_page('Chưa cài đặt', '<h1>Chưa cài đặt</h1><p>Thiếu tệp cấu hình. Hãy giải nén lại family.zip vào thư mục này rồi mở lại trang.</p>');
+    return;
+}
 // Khóa của nhóm nằm sau dấu # nên trình duyệt không bao giờ gửi nó lên máy chủ.
 vp_page('Nhóm gia đình ViePN Plus', '<h1>Nhóm gia đình</h1>
 <div id="co" hidden><p>Bạn được mời vào nhóm gia đình trên ViePN Plus. Mở bằng iPhone đã cài ứng dụng.</p>
