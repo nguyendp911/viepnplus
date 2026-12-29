@@ -34,6 +34,8 @@ final class TodayButtons:XCTestCase {
     @MainActor func testCapsule() {
         let app=XCUIApplication()
         app.launchEnvironment["PREVIEW_TAB"]="131"
+        // The test runner waits for a page to rest, which a ticking countdown never does.
+        app.launchArguments+=["-motion","NO"]
         app.launch()
         let write=app.buttons["capsule.write"].firstMatch
         XCTAssertTrue(write.waitForExistence(timeout:45))
@@ -42,10 +44,9 @@ final class TodayButtons:XCTestCase {
         let who=app.textFields["capsule.who"].firstMatch
         XCTAssertTrue(who.waitForExistence(timeout:25))
         who.tap()
-        who.typeText("Me")
-        let words=app.descendants(matching:.any).matching(identifier:"capsule.words").firstMatch
-        words.tap()
-        words.typeText("Binh an")
+        // Return moves on to the wish, so no tap has to find a field behind the keyboard.
+        who.typeText("Me\n")
+        app.typeText("Binh an")
         app.buttons["Xong"].firstMatch.tap()
         let save=app.buttons["capsule.save"].firstMatch
         for _ in 0..<3 where !save.isHittable {app.swipeUp()}

@@ -31,12 +31,17 @@ struct CapsulePage:View {
         given=year
         self.shift=shift
         self.still=still
-        _store=ObservedObject(wrappedValue:store ?? .shared)
+        let box=store ?? .shared,now=Date().addingTimeInterval(shift)
+        _store=ObservedObject(wrappedValue:box)
+        // Right from the first frame, so that an opened box never flashes its lock.
+        let season=year ?? CapsuleBox.season(now),passed=CapsuleBox.isOpen(season,now),open=passed && box.openedYears.contains(season)
+        _due=State(initialValue:passed)
+        _shown=State(initialValue:open)
+        _lid=State(initialValue:open ? 1:0)
     }
     private func clock()->Date {Date().addingTimeInterval(shift)}
     private var year:Int {given ?? CapsuleBox.season(clock())}
     private var notes:[CapsuleNote] {store.list(year)}
-    private var opened:Bool {due && store.openedYears.contains(year)}
 
     // MARK: Opening
     /// Waits for midnight while the page is in front.
@@ -98,7 +103,7 @@ struct CapsulePage:View {
                     HStack(spacing:8) {tile(left.days,"ngày");tile(left.hours,"giờ");tile(left.minutes,"phút");tile(left.seconds,"giây")}
                 }
             }
-            .frame(height:78).animation(reduce ? nil:.snappy,value:left.seconds)
+            .frame(height:78).animation(motion && !reduce ? .snappy:nil,value:left.seconds)
             .accessibilityElement(children:.ignore).accessibilityLabel("Còn \(left.days) ngày \(left.hours) giờ \(left.minutes) phút")
         }
     }
@@ -400,7 +405,8 @@ struct CapsuleWriter:View {
     @State private var touched=false
     @State private var leaving=false
     @State private var problem=""
-    @FocusState private var typing:Bool
+    private enum Field {case who,words}
+    @FocusState private var typing:Field?
     init(draft:CapsuleDraft,store:CapsuleStore) {
         self.draft=draft
         self.store=store
@@ -446,7 +452,7 @@ struct CapsuleWriter:View {
         loading=false
     }
     private func save() {
-        typing=false;saving=true;problem=""
+        typing=nil;saving=true;problem=""
         var note=draft.note
         note.who=who.trimmingCharacters(in:.whitespacesAndNewlines)
         note.words=words.trimmingCharacters(in:.whitespacesAndNewlines)
@@ -469,11 +475,11 @@ struct CapsuleWriter:View {
             Form {
                 ToolHero("WorldLetter",draft.own ? "Lời chúc của bạn":"Thêm hộ người nhà",draft.own ? "Bỏ vào hộp, đến giao thừa cả nhà mới xem được.":"Chép lời chúc và ảnh mà ông bà, cô chú gửi cho bạn.").bareRow()
                 Section {
-                    TextField(draft.own ? "Cả nhà gọi bạn là gì? Ví dụ: Mẹ, Cậu Út":"Người gửi, ví dụ: Bà nội",text:$who).focused($typing).font(.headline).accessibilityIdentifier("capsule.who")
+                    TextField(draft.own ? "Cả nhà gọi bạn là gì? Ví dụ: Mẹ, Cậu Út":"Người gửi, ví dụ: Bà nội",text:$who).focused($typing,equals:.who).submitLabel(.next).onSubmit{typing = .words}.font(.headline).accessibilityIdentifier("capsule.who")
                         .onChange(of:who){_,t in if t.count>CapsuleNote.nameLimit {who=String(t.prefix(CapsuleNote.nameLimit))}}
                 } header:{PartTitle("Người gửi")}
                 Section {
-                    TextField("Viết điều bạn muốn cả nhà đọc đầu tiên trong năm mới…",text:$words,axis:.vertical).lineLimit(5...14).font(.system(.body,design:.serif)).lineSpacing(5).focused($typing).accessibilityIdentifier("capsule.words")
+                    TextField("Viết điều bạn muốn cả nhà đọc đầu tiên trong năm mới…",text:$words,axis:.vertical).lineLimit(5...14).font(.system(.body,design:.serif)).lineSpacing(5).focused($typing,equals:.words).accessibilityIdentifier("capsule.words")
                         .onChange(of:words){_,t in if t.count>CapsuleNote.wordLimit {words=String(t.prefix(CapsuleNote.wordLimit))}}
                     HStack {
                         Menu {
@@ -515,7 +521,7 @@ struct CapsuleWriter:View {
             .scrollDismissesKeyboard(.interactively)
             .toolbar {
                 ToolbarItem(placement:.cancellationAction){Button("Hủy"){if changed {leaving=true} else {dismiss()}}}
-                ToolbarItemGroup(placement:.keyboard){Spacer();Button("Xong"){typing=false}}
+                ToolbarItemGroup(placement:.keyboard){Spacer();Button("Xong"){typing=nil}}
             }
             .confirmationDialog("Bỏ những gì vừa viết?",isPresented:$leaving,titleVisibility:.visible){Button("Bỏ",role:.destructive){dismiss()}}
         }
