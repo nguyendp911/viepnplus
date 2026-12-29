@@ -94,10 +94,11 @@ final class LifeFilm:@unchecked Sendable {
             if let moved=moved {voice.append(moved)}
         }
     }
-    func finish() async throws->URL {
+    /// The last picture stays until the moment the button was pressed, so that even a very short film has a length.
+    func finish(at seconds:Double) async throws->URL {
         try await withCheckedThrowingContinuation{(done:CheckedContinuation<URL,Error>) in
             line.async{[self] in
-                guard began != nil,writer.status == .writing else {
+                guard let start=began,writer.status == .writing else {
                     let issue=writer.error ?? CocoaError(.fileWriteUnknown)
                     writer.cancelWriting()
                     done.resume(throwing:issue)
@@ -105,6 +106,8 @@ final class LifeFilm:@unchecked Sendable {
                 }
                 picture.markAsFinished()
                 voice?.markAsFinished()
+                let least=CMTimeAdd(start,CMTime(seconds:1,preferredTimescale:600))
+                writer.endSession(atSourceTime:CMTimeMaximum(least,CMTime(seconds:seconds,preferredTimescale:60_000)))
                 writer.finishWriting{[self] in
                     if writer.status == .completed {done.resume(returning:writer.outputURL)}
                     else {done.resume(throwing:writer.error ?? CocoaError(.fileWriteUnknown))}

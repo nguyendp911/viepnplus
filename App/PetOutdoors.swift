@@ -296,7 +296,7 @@ struct ShotReview:View {
             }
         }
         .onReceive(NotificationCenter.default.publisher(for:.AVPlayerItemDidPlayToEndTime)){note in
-            guard let player=player,note.object as? AVPlayerItem===player.currentItem else{return}
+            guard let player=player,let item=player.currentItem,note.object as? AVPlayerItem===item,item.duration.seconds>0.5 else{return}
             player.seek(to:.zero);player.play()
         }
     }
