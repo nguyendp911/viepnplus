@@ -8,7 +8,12 @@ import SwiftUI
     static var available:Bool {AVSpeechSynthesisVoice(language:"vi-VN")?.language.hasPrefix("vi") == true}
     private static var folder:URL {URL.cachesDirectory.appendingPathComponent("StoryAsk",isDirectory:true)}
     private static func name(_ text:String)->String {
-        String(text.utf8.reduce(UInt64(0xcbf2_9ce4_8422_2325)){($0^UInt64($1)) &* 0x100_0000_01b3},radix:16)+".caf"
+        var sum:UInt64=0xcbf2_9ce4_8422_2325
+        for byte in text.utf8 {
+            sum^=UInt64(byte)
+            sum=sum &* 0x100_0000_01b3
+        }
+        return String(sum,radix:16)+".caf"
     }
     private final class Pen:@unchecked Sendable {
         // Buffers arrive one after the other on the synthesizer's own queue.

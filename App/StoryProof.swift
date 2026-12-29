@@ -14,7 +14,12 @@ struct StoryProof:View {
     }
     private static func tone(_ seconds:Double,_ url:URL)throws {
         let rate=Double(FilmMusic.rate)
-        let wave=(0..<Int(seconds*rate)).map{i in Float(0.3*sin(Double(i)/rate*2 * .pi*220))}
+        let turn:Double=2*Double.pi*220/rate
+        var wave=[Float](repeating:0,count:Int(seconds*rate))
+        for i in wave.indices {
+            let angle:Double=turn*Double(i)
+            wave[i]=Float(sin(angle))*0.3
+        }
         try FilmMixer.write(wave,to:url)
     }
     private func fill() throws {

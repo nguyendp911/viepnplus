@@ -26,7 +26,8 @@ struct StoryCover:View {
         (Color(red:0.17,green:0.24,blue:0.42),Color(red:0.07,green:0.10,blue:0.22)),
         (Color(red:0.50,green:0.31,blue:0.14),Color(red:0.28,green:0.15,blue:0.06))]
     private var cloth:(Color,Color) {
-        let n=person.id.uuidString.utf8.reduce(0){($0*31+Int($1))%9973}
+        var n=0
+        for byte in person.id.uuidString.utf8 {n=(n*31+Int(byte))%9973}
         return Self.cloths[n%Self.cloths.count]
     }
     var body:some View {

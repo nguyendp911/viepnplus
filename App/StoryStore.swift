@@ -210,7 +210,11 @@ struct StoryDraft:Codable,Identifiable {
     #if targetEnvironment(simulator)
     func pose(_ seconds:Double) {
         state = .recording;clock=seconds
-        levels=(0..<40).map{i in 0.18+0.72*abs(sin(Double(i)*0.55)*cos(Double(i)*0.21))}
+        for i in levels.indices {
+            let x=Double(i)
+            let fast:Double=sin(x*0.55),slow:Double=cos(x*0.21)
+            levels[i]=0.18+0.72*abs(fast*slow)
+        }
     }
     #endif
     func start(_ person:UUID,_ prompt:StoryBook.Prompt?) async {
