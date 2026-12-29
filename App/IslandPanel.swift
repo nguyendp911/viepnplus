@@ -63,7 +63,7 @@ struct IslandPanel:View {
                         }
                     }.buttonStyle(.plain)
                 }
-                if !status.isEmpty {Notice(status).bareRow()}
+                if !status.isEmpty {Notice(status).cardRow()}
             } header:{PartTitle("Lịch trong 8 giờ tới")} footer:{Text("Cần giữ widget khi ký ứng dụng.")}
             WidgetPictures()
         }.paper().navigationTitle("Widget & trực tiếp").onAppear{running=Activity<CountdownAttributes>.activities}

@@ -7,7 +7,8 @@ struct BackupStore {
         "posterArt","posterMode","posterWidth","posterHeight","posterBottom","posterShade","posterSticker","posterShowTitles","decalX","decalY","decalSize","lunarBinding",
         "riverScene","riverDensity","tiltScene","todayPaper","timelineSeconds","albumBranchEffect","timeline.care.v1","korean.favorites","korean.slow",
         "pet.trick","pet.walkMinutes","kinFocus.v2","wallet.budget","rites.done","rites.extra","power.saver","tet.card.scene","tet.card.title","tet.card.wish","tet.card.from","tet.card.pets","sharedShortcutLink",AuraLook.key,
-        "feel.sound","feel.touch","welcome.v1"]
+        "feel.sound","feel.touch","welcome.v1",
+        BookDraft.key,"tree.print.title","tree.print.style","tree.print.portraits","tree.print.memorials","tree.print.couplet"]
     static let sharedKeys=["pet.selected","pet.v1.0","pet.v1.1","pet.v1.2","atelier.v1","atelier.costume","atelier.faces"]
     private static let fm=FileManager.default
     static var album:URL {URL.documentsDirectory.appendingPathComponent("AlbumTimeline",isDirectory:true)}
@@ -295,14 +296,14 @@ struct FullBackup:View {
                 Section {
                     rows(pack.summary)
                     if pack.summary.settings {Toggle("Khôi phục cả cài đặt và thú cưng",isOn:$settings)}
-                    Button("Thêm phần còn thiếu vào máy"){restore(pack)}.buttonStyle(SolidAction()).disabled(!busy.isEmpty).bareRow(10)
+                    Button("Thêm phần còn thiếu vào máy"){restore(pack)}.buttonStyle(SolidAction()).disabled(!busy.isEmpty).cardRow()
                     Button("Bỏ qua bản sao này",role:.destructive){try? FileManager.default.removeItem(at:pack.folder);self.pack=nil}.disabled(!busy.isEmpty)
                 } header:{PartTitle("Trong bản sao · "+weight(pack.summary.bytes))} footer:{Text("Dữ liệu đang có không bị thay hay xóa. Riêng cài đặt và thú cưng sẽ được thay bằng bản trong tệp nếu bạn bật mục trên.")}
             }
             Section {
                 rows(now)
-                Button("Tạo bản sao",systemImage:"square.and.arrow.down.on.square"){create()}.buttonStyle(SolidAction()).disabled(!busy.isEmpty).bareRow(10)
-                Button("Khôi phục từ tệp",systemImage:"folder"){importing=true}.buttonStyle(SoftAction(wide:true)).disabled(!busy.isEmpty).bareRow().padding(.top,8)
+                Button("Tạo bản sao",systemImage:"square.and.arrow.down.on.square"){create()}.buttonStyle(SolidAction()).disabled(!busy.isEmpty).cardRow()
+                Button("Khôi phục từ tệp",systemImage:"folder"){importing=true}.buttonStyle(SoftAction(wide:true)).disabled(!busy.isEmpty).cardRow()
             } header:{PartTitle("Trên máy này")} footer:{Text("Nên lưu vào iCloud Drive hoặc máy tính trước khi gỡ app hay đổi máy. Tệp không có mật khẩu và chứa ảnh, thư, giọng nói của gia đình, hãy giữ ở nơi riêng tư.")}
         }.paper().navigationTitle("Sao lưu toàn bộ").navigationBarTitleDisplayMode(.inline)
         .task{now=BackupStore.current(events:book.events.count)}
