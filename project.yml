@@ -7,7 +7,7 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
-    CURRENT_PROJECT_VERSION: "50"
+    CURRENT_PROJECT_VERSION: "51"
     MARKETING_VERSION: "3.0"
     CODE_SIGNING_ALLOWED: NO
 targets:
@@ -28,17 +28,19 @@ targets:
         UIAppFonts: [ViePaw0.ttf, ViePaw1.ttf, ViePaw2.ttf]
         CFBundleDisplayName: ViePN Plus
         CFBundleShortVersionString: "3.0"
-        CFBundleVersion: "50"
+        CFBundleVersion: "51"
         UIRequiresFullScreen: true
         UILaunchScreen: {}
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSFaceIDUsageDescription: Mở khóa ViePN Plus để xem lịch, album và gia phả.
-        NSMicrophoneUsageDescription: Thu lời kể gia đình hoặc đọc lệnh tạo lịch khi bạn nhấn ghi âm.
+        NSCameraUsageDescription: Đưa thú cưng ra bàn thật để chụp ảnh và quay phim cùng bé. Hình chỉ lưu khi bạn chọn.
+        NSMicrophoneUsageDescription: Thu lời kể gia đình, đọc lệnh tạo lịch khi bạn nhấn ghi âm, hoặc thu tiếng khi quay phim cùng thú cưng.
         NSSpeechRecognitionUsageDescription: Chuyển lời nói tiếng Việt thành văn bản để xem và sửa lịch.
         NSLocationWhenInUseUsageDescription: Xem dự báo thời tiết tại nơi bạn đang ở khi bạn chọn vị trí của tôi.
-        UIBackgroundModes: [fetch]
+        NSAlarmKitUsageDescription: Đặt báo thức cho ngày giỗ và việc quan trọng bạn chọn, kêu cả khi máy im lặng.
+        UIBackgroundModes: [fetch, audio]
         BGTaskSchedulerPermittedIdentifiers: [vn.nguyendp911.viepnplus.nhac]
         NSMotionUsageDescription: Dùng độ nghiêng khi bạn bật hiệu ứng chiều sâu của phong cảnh.
         NSPhotoLibraryAddUsageDescription: Lưu hình nền lịch bạn vừa tạo vào thư viện Ảnh.
@@ -66,7 +68,7 @@ targets:
         UIAppFonts: [ViePaw0.ttf, ViePaw1.ttf, ViePaw2.ttf]
         CFBundleDisplayName: Lịch Việt
         CFBundleShortVersionString: "3.0"
-        CFBundleVersion: "50"
+        CFBundleVersion: "51"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
   TodayUITests:

@@ -293,6 +293,9 @@ struct Tools:View {
                 NavigationLink {PetRoom()} label:{
                     ArtRow(art:"VieBuddy1",title:"Thú cưng",subtitle:"Dynamic Island · Màn hình khóa").tile()
                 }.buttonStyle(.plain)
+                TetDoor()
+                StoryDoor().tile().buttonStyle(.plain)
+                NavigationLink {MemoryBook()} label:{ArtRow(art:"Journal",title:"Sách kỷ niệm",subtitle:"Gom ảnh, ngày nhớ và thư cả năm để in").tile()}.buttonStyle(.plain)
                 NavigationLink {OfferingCalendar()} label:{ArtRow(art:"Ancestor",title:"Lịch cúng",subtitle:"Rằm, mùng một, ngày giỗ và đồ cần chuẩn bị").tile()}.buttonStyle(.plain)
                 PremiumDoor()
                 AtelierLink()
@@ -358,7 +361,9 @@ struct Settings:View {
         Form {
             Section {
                 NavigationLink {Lineage()} label:{ArtRow(art:"MemoryTree",title:"Gia phả",subtitle:"Chân dung, các thế hệ và quan hệ họ hàng")}
+                StoryDoor()
                 NavigationLink {AlbumTimeline()} label:{ArtRow(art:"Frame",title:"Album Timeline",subtitle:"Ảnh và video trên cây kỷ niệm")}
+                NavigationLink {MemoryBook()} label:{ArtRow(art:"Journal",title:"Sách kỷ niệm",subtitle:"Ảnh, ngày nhớ và thư trong năm, in thành sách")}
                 NavigationLink {PetRoom()} label:{ArtRow(art:"VieBuddy1",title:"Thú cưng",subtitle:"Chăm bé, sân chơi và hào quang")}
             } header:{PartTitle("Gia đình và kỷ niệm")}
             Section {
@@ -375,6 +380,10 @@ struct Settings:View {
                 PowerToggle()
                 MotionControls()
             } header:{PartTitle("Chuyển động")}
+            Section {
+                FeelSwitches()
+                Button("Xem lại màn chào",systemImage:"sparkles"){UserDefaults.standard.set(false,forKey:WelcomeGate.key)}
+            } header:{PartTitle("Âm thanh và rung")}
             Section {
                 NavigationLink {LayerStudio()} label:{ArtRow(art:"Palette",title:"Studio nhiều lớp",subtitle:"Tách nền, ghép chữ, sticker và 12 con giáp")}
                 NavigationLink {LockStudio(selected:b.day,events:b.events)} label:{ArtRow(art:"Tiles",title:"Màn hình khóa",subtitle:"Hình nền toàn màn hình và widget")}

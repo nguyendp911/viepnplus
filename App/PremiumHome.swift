@@ -20,7 +20,7 @@ struct PremiumDoor:View {
 enum LifeTool:Int,CaseIterable,Identifiable {
     case scan,voice,plan,route,review,atlas,film,letters,home,stories,island,evolve,themes,weeks,rare,shift,cash,korea,cloud,privacy
     var id:Int {rawValue}
-    var title:String {["Quét ảnh tạo lịch","Trợ lý giọng nói","Xếp lịch tự động","Nhắc giờ xuất phát","Báo cáo tuần","Địa cầu ký ức","Phim kỷ niệm","Thư tương lai","Nhà gia đình 3D","Gia phả biết kể chuyện","Thế giới thu nhỏ","Pet tiến hóa","Chủ đề đồng bộ","Dòng đời","Báu vật bốn mùa","Lịch ca xoay","Thu chi theo lịch","Việt Nam · Hàn Quốc","Đồng bộ iCloud","Khóa ứng dụng"][id]}
+    var title:String {["Quét ảnh tạo lịch","Trợ lý giọng nói","Xếp lịch tự động","Nhắc giờ xuất phát","Báo cáo tuần","Địa cầu ký ức","Phim kỷ niệm","Thư tương lai","Nhà gia đình 3D","Chuyện ông bà kể","Thế giới thu nhỏ","Pet tiến hóa","Chủ đề đồng bộ","Dòng đời","Báu vật bốn mùa","Lịch ca xoay","Thu chi theo lịch","Việt Nam · Hàn Quốc","Đồng bộ iCloud","Khóa ứng dụng"][id]}
     var art:String {["Booking","WorldMic","WorldPlan","Car","DeskBonsai","WorldGlobe","WorldCinema","WorldLetter","AtHouse","Folk0","WorldIsland","VieBuddy0","Palette","AtSand","WorldDragon","Watch","Gift","DeskKorean","Backup","WorldLotus"][id]}
     @ViewBuilder @MainActor var page:some View {
         switch self {
@@ -33,7 +33,7 @@ enum LifeTool:Int,CaseIterable,Identifiable {
         case .film:MemoryFilm()
         case .letters:FuturePost()
         case .home:LivingWorld(house:true)
-        case .stories:FamilyVoices()
+        case .stories:StoryHome()
         case .island:LivingWorld()
         case .evolve:PetRoom()
         case .themes:WorldThemes()
@@ -68,6 +68,10 @@ struct PremiumHome:View {
                         }.padding(17).foregroundStyle(.white)
                             .background(LinearGradient(colors:[pine,Color(red:0.03,green:0.12,blue:0.22)],startPoint:.topLeading,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:25))
                     }.buttonStyle(.plain).accessibilityIdentifier("premium.island")
+                }
+                if query.isEmpty || ["Sổ lì xì sắm Tết","Thiệp Tết"].contains(where:{$0.localizedCaseInsensitiveContains(query)}) {
+                    Text("Đón Tết").font(titleFace(22))
+                    TetDoor()
                 }
                 ForEach(sections.indices,id:\.self){section in
                     let entries=group(section)

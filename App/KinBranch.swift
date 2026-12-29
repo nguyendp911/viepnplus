@@ -30,6 +30,8 @@ struct KinBranch:View {
     let edit:()->Void
     let add:()->Void
     @State private var more=false
+    /// Those with something to hear in the audio book.
+    @State private var voiced=Set<UUID>()
     private let gold=Color(red:0.77,green:0.54,blue:0.22)
     private var mate:Kin? {member.spouse.flatMap{graph.byID[$0]}}
     private var parents:[Kin] {member.parents.compactMap{graph.byID[$0.id]}}
@@ -42,6 +44,12 @@ struct KinBranch:View {
         } label:{
             VStack(spacing:4){
                 KinPortrait(person:p,size:center ? 61:47,current:selected)
+                    .overlay(alignment:.bottomTrailing) {
+                        if voiced.contains(p.id) {
+                            Image(systemName:"headphones").font(.system(size:10,weight:.bold)).foregroundStyle(.white)
+                                .frame(width:20,height:20).background(vermilion,in:Circle()).overlay(Circle().stroke(.white,lineWidth:1.5))
+                        }
+                    }
                 Text(p.name).font(.system(size:center ? 15:13,weight:.semibold)).multilineTextAlignment(.center)
                     .lineLimit(2).minimumScaleFactor(0.75)
                 Text(selected ? "Đời "+String(graph.levels[p.id] ?? 1):graph.relation(from:member,to:p))
@@ -50,7 +58,7 @@ struct KinBranch:View {
                     .background(selected ? pine:Color.clear,in:Capsule())
             }.padding(.horizontal,3).frame(maxWidth:.infinity).contentShape(Rectangle())
         }.buttonStyle(.plain)
-            .accessibilityLabel(p.name+", "+graph.relation(from:member,to:p))
+            .accessibilityLabel(p.name+", "+graph.relation(from:member,to:p)+(voiced.contains(p.id) ? ", có sách nói":""))
             .accessibilityIdentifier(selected ? "kin.focus":"kin.relative")
     }
     private func row(_ list:[Kin])->some View {
@@ -131,7 +139,7 @@ struct KinBranch:View {
                         .background(gold.opacity(0.13),in:RoundedRectangle(cornerRadius:14))
                 }.accessibilityIdentifier("kin.edit")
             }.font(.subheadline.bold()).buttonStyle(.plain).lineLimit(1).minimumScaleFactor(0.75).padding(.top,15)
-        }.tile(14)
+        }.tile(14).task {voiced=StoryShelf.tellers()}
     }
 }
 

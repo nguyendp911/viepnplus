@@ -6,6 +6,7 @@ extension Reminder {
             && (0...1440).contains(leaveBefore ?? 0)
             && LifePlanner.areas.indices.contains(lifeArea ?? 0)
             && Wallet.groups.indices.contains(spend ?? 0)
+            && (0...2).contains(alarm ?? 0)
     }
 }
 

@@ -75,7 +75,7 @@ struct DateStrip:View {
                     .background(x==a ? vermilion : Color.clear,in:Capsule())
                 }.disabled(!Day.range.contains(a.id)).accessibilityLabel(weekdays[n]+" "+a.label)
             }
-        }.buttonStyle(.plain).sensoryFeedback(.selection,trigger:x.id)
+        }.buttonStyle(.plain)
     }
 }
 struct ArtRow:View {
@@ -146,6 +146,7 @@ struct Today:View {
             VStack(spacing:13) {
                 quickActions.zIndex(3)
                 MorningBrief(day:x).riseIntoView(0.04).zIndex(2)
+                StoryNudge()
                 HStack {
                     NavigationLink {VietHelper().toolbar(.visible,for:.navigationBar)} label:{Label("Hỏi ViePN",systemImage:"sparkles")}
                     Spacer()
@@ -289,8 +290,7 @@ struct CalendarPage:View {
     private func arrow(_ n:Int)->some View {
         Button {move(n)} label:{
             Image(systemName:n<0 ? "chevron.left":"chevron.right").font(.subheadline.bold())
-                .frame(width:34,height:34).background(.black.opacity(0.28),in:Circle())
-                .overlay(Circle().stroke(.white.opacity(0.35)))
+                .frame(width:34,height:34).floating(.black.opacity(0.28),in:Circle())
                 .frame(width:44,height:44).contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityLabel(n<0 ? "Trước":"Sau")
     }
