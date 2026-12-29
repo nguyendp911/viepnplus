@@ -541,6 +541,7 @@ do {
         let kitchen=Day(TetBook.first(y)!.id-list.first{$0.title.hasPrefix("Cúng ông Công")}!.before)
         precondition(kitchen.ld==23 && kitchen.lm==12)
     }
+    precondition(TetBook.starter(2027,today:first.id-5).allSatisfy{(1...5).contains($0.before)})
     let need=TetBook.change([200_000,200_000,100_000,1_000_000,50_000,30_500])
     precondition(need.notes.map{"\($0.note)x\($0.count)"}==["500000x2","200000x2","100000x1","50000x1","20000x1","10000x1"] && need.rest==500)
     var book=TetBook()

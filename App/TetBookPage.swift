@@ -380,7 +380,7 @@ struct TetBookPage:View {
         Section {
             if all.isEmpty {
                 EmptyHint(art:"Tet",title:"Chưa có việc nào",note:"Dùng danh sách mẫu gồm dọn nhà, mua sắm, cúng lễ và quà, rồi sửa theo nếp nhà mình.").listRowSeparator(.hidden)
-                Button("Dùng danh sách mẫu"){store.edit([],calendar){$0.tasks+=TetBook.starter(year)}}.buttonStyle(SolidAction()).bareRow(6).accessibilityIdentifier("tet.starter")
+                Button("Dùng danh sách mẫu"){store.edit([],calendar){$0.tasks+=TetBook.starter(year,today:Day.today.id)}}.buttonStyle(SolidAction()).bareRow(6).accessibilityIdentifier("tet.starter")
             } else {
                 VStack(alignment:.leading,spacing:7) {
                     HStack {Text("Đã xong \(done.count)/\(all.count) việc").font(.headline);Spacer();Text("\(done.count*100/max(1,all.count))%").font(.headline.monospacedDigit()).foregroundStyle(jadeText)}

@@ -120,7 +120,8 @@ struct TetBook:Codable,Equatable {
         return gifts.filter{$0.year==last && !$0.received && !known.contains(Self.plain($0.name))}
             .map{Lixi(year:year,name:$0.name,group:$0.group,amount:$0.amount)}
     }
-    static func starter(_ year:Int)->[TetTask] {
+    /// Started late, the early chores move to today instead of being overdue from the first minute.
+    static func starter(_ year:Int,today:Int=Int.min/2)->[TetTask] {
         guard let first=first(year) else{return []}
         let kitchen=Day.from(year-1,12,23,false).map{first.id-$0.id} ?? 7
         let list:[(Int,Int,String)]=[
@@ -129,7 +130,7 @@ struct TetBook:Codable,Equatable {
             (kitchen,2,"Cúng ông Công, ông Táo"),(6,0,"Dọn nhà, giặt chăn màn"),(6,2,"Tảo mộ, mời ông bà về ăn Tết"),(5,1,"Mua đào, mai hoặc quất"),
             (4,2,"Lau dọn bàn thờ"),(4,1,"Mua bánh kẹo, mứt, hạt dưa, nước uống"),(3,1,"Đi chợ Tết: thịt, rau, đồ khô"),(2,2,"Bày mâm ngũ quả"),
             (1,2,"Nấu mâm cơm tất niên"),(1,2,"Sắp mâm cúng giao thừa"),(1,0,"Đổ rác, xem lại điện nước trước giao thừa")]
-        return list.map{TetTask(year:year,title:$0.2,group:$0.1,before:$0.0)}
+        return list.map{TetTask(year:year,title:$0.2,group:$0.1,before:min($0.0,max(1,first.id-today)))}
     }
 
     // MARK: Calendar and wallet
