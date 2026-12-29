@@ -355,10 +355,12 @@ final class TetStage {
             let ux=length>0.01 ? s.dx/length:0,uy=length>0.01 ? s.dy/length:1
             let a=length+s.wide,b=s.wide
             for (i,j) in [(-1.0,-1.0),(1,-1),(1,1),(-1,1)] {
-                let x=s.x+ux*a*i-uy*b*j,y=s.y+uy*a*i+ux*b*j
-                p+=[Float((x-540)/Self.unit),Float((960-y)/Self.unit),0]
-                c+=[Float(min(1,s.r)),Float(min(1,s.g)),Float(min(1,s.b)),1]
-                uv+=[Float((i+1)/2),Float((j+1)/2)]
+                let along:Double=a*i,across:Double=b*j
+                let x:Double=s.x+ux*along-uy*across
+                let y:Double=s.y+uy*along+ux*across
+                p.append(Float((x-540)/Self.unit));p.append(Float((960-y)/Self.unit));p.append(0)
+                c.append(Float(min(1,s.r)));c.append(Float(min(1,s.g)));c.append(Float(min(1,s.b)));c.append(1)
+                uv.append(Float((i+1)/2));uv.append(Float((j+1)/2))
             }
         }
         node.geometry=Self.mesh(p,c,uv,Self.glow)
@@ -372,10 +374,13 @@ final class TetStage {
             let co=cos(q.turn),si=sin(q.turn),tip=cos(q.tip)
             let shade=Float(0.72+0.28*abs(tip))
             for (u,v) in [(-1.0,-1.0),(1,-1),(1,1),(-1,1)] {
-                let a=u*q.size/2,b=v*q.size/2*tip
-                p+=[Float((q.x+a*co-b*si-540)/Self.unit),Float((960-q.y+a*si+b*co)/Self.unit),0]
-                c+=[shade,shade,shade,Float(q.alpha)]
-                uv+=[Float((u+1)/2),Float((1-v)/2)]
+                let a:Double=u*q.size/2
+                let b:Double=v*q.size/2*tip
+                let x:Double=q.x+a*co-b*si-540
+                let y:Double=960-q.y+a*si+b*co
+                p.append(Float(x/Self.unit));p.append(Float(y/Self.unit));p.append(0)
+                c.append(shade);c.append(shade);c.append(shade);c.append(Float(q.alpha))
+                uv.append(Float((u+1)/2));uv.append(Float((1-v)/2))
             }
         }
         petals.geometry=Self.mesh(p,c,uv,Self.leaves[card.scene==2 ? 1:0])

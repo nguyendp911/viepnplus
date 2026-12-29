@@ -197,9 +197,14 @@ struct TetShow {
         let u=fall-floor(fall),n=Int(floor(fall))
         let lane=Self.noise(i,n+10)
         let near=0.55+0.75*Self.noise(i,3)
-        let swing=sin(2.1*t*(0.5+0.4*Self.noise(i,4))+Double(i))
-        return Petal(x:-60+1200*lane+70*swing-90*u,y:-70+2060*u,size:42*near,turn:t*(0.6+Self.noise(i,5))+Double(i),
-                     tip:t*(1.1+1.3*Self.noise(i,6))+Double(i)*1.7,alpha:min(1,(1-u)*7))
+        let sway:Double=2.1*t*(0.5+0.4*Self.noise(i,4))+Double(i)
+        let swing:Double=sin(sway)
+        let drift:Double=70*swing-90*u
+        let x:Double=1200*lane-60+drift
+        let y:Double = -70+2060*u
+        let turn:Double=t*(0.6+Self.noise(i,5))+Double(i)
+        let tip:Double=t*(1.1+1.3*Self.noise(i,6))+Double(i)*1.7
+        return Petal(x:x,y:y,size:42*near,turn:turn,tip:tip,alpha:min(1,(1-u)*7))
     }
 
     // MARK: Companions
