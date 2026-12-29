@@ -387,7 +387,7 @@ struct TetBookPage:View {
                     ProgressView(value:Double(done.count),total:Double(max(1,all.count))).tint(vermilion)
                 }.padding(.vertical,5)
             }
-        }
+        }.listSectionSpacing(8)
         Section {
             HStack(spacing:9) {
                 Button("Thêm việc",systemImage:"plus"){task=TetTask(year:year,before:min(7,max(1,left)))}.buttonStyle(SoftAction(tone:vermilion,wide:true))
