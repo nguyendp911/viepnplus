@@ -7,7 +7,8 @@ struct BackupStore {
         "posterArt","posterMode","posterWidth","posterHeight","posterBottom","posterShade","posterSticker","posterShowTitles","decalX","decalY","decalSize","lunarBinding",
         "riverScene","riverDensity","tiltScene","todayPaper","timelineSeconds","albumBranchEffect","timeline.care.v1","korean.favorites","korean.slow",
         "pet.trick","pet.walkMinutes","kinFocus.v2","wallet.budget","rites.done","rites.extra","power.saver","tet.card.scene","tet.card.title","tet.card.wish","tet.card.from","tet.card.pets","sharedShortcutLink",AuraLook.key,
-        "feel.sound","feel.touch","welcome.v1","house.eve","house.letters","story.weekly","story.weekday","story.hour","story.read","story.speed",BookDraft.key,"tree.print.title","tree.print.style","tree.print.portraits","tree.print.memorials","tree.print.couplet",CapsuleStore.mineKey,CapsuleStore.nameKey,CapsuleStore.openedKey]
+        "feel.sound","feel.touch","welcome.v1","house.eve","house.letters","story.weekly","story.weekday","story.hour","story.read","story.speed",
+        BookDraft.key,"tree.print.title","tree.print.style","tree.print.portraits","tree.print.memorials","tree.print.couplet",CapsuleStore.mineKey,CapsuleStore.nameKey,CapsuleStore.openedKey]
     static let sharedKeys=["pet.selected","pet.v1.0","pet.v1.1","pet.v1.2","atelier.v1","atelier.costume","atelier.faces"]
     private static let fm=FileManager.default
     static var album:URL {URL.documentsDirectory.appendingPathComponent("AlbumTimeline",isDirectory:true)}
@@ -45,7 +46,7 @@ struct BackupStore {
         var s=Summary(events:events,photos:json(photos),letters:json(notes),voices:clips.count,family:!tree.isEmpty,settings:true)
         if !s.family,let old=try? KinStorage.load() {s.family = !old.people.isEmpty}
         s.designs=((try? PrivateArchive.works()) ?? []).count
-        ]
+        for group in [photos,notes,clips,studio,tree,files(.events),files(.tet),files(.stories),files(.box)] {
             for (_,url) in group {s.bytes+=size(url)}
         }
         return s
@@ -102,7 +103,7 @@ struct BackupStore {
             case .voices:s.voices+=1
             case .family:s.family=true
             case .settings:s.settings=true
-        ,
+            case .events,.studio,.tet,.stories,.box:break
             }
         }
         return s
@@ -268,7 +269,9 @@ struct FullBackup:View {
             if !fresh.isEmpty && !book.save(book.events+fresh) {throw BackupPack.Problem(book.error)}
             if settings {BackupStore.applySettings(content)}
             await FuturePost.remindAll()
-        StoryStore.shared,StoryReminder.sync,CapsuleStore.shared,
+            await StoryStore.shared.load()
+            await StoryReminder.sync(ask:true)
+            await CapsuleStore.shared.restored()
             try? FileManager.default.removeItem(at:content.folder)
             pack=nil
             let parts:[String]=["\(fresh.count) sự kiện","\(added.photos) ảnh và video","\(added.letters) thư","\(added.voices) bản ghi"]
