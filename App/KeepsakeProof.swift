@@ -86,7 +86,7 @@ struct KeepsakeProof:View {
         Group {
             switch page {
             case 96:if let files=files {MemoryBook(files:files,sample:true)} else {ProgressView()}
-            case 97:if kin.loaded {TreePrint(graph:kin.graph)}
+            case 97:if kin.loaded {TreePrint(graph:kin.graph)} else {ProgressView()}
             case 98:AlarmPage(family:kin.graph.people)
             case 100:Editor(item:Self.events()[1])
             case 101:GlassProof()

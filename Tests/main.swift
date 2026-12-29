@@ -695,8 +695,11 @@ do {
         precondition(max(size.width,size.height)<=14_400)
         let t=TreePlan.tiles(size),paper=t.turned ? CGSize(width:TreePlan.tilePaper.height,height:TreePlan.tilePaper.width):TreePlan.tilePaper
         precondition(t.list.count==t.rows*t.columns)
-        precondition(t.list.map{$0.origin.x}.max()!+paper.width-2*edge>=size.width-0.01 && t.list.map{$0.origin.y}.max()!+paper.height-2*edge>=size.height-0.01)
+        precondition(t.scale>=0.88 && t.scale<=1)
+        precondition(t.list.map{$0.origin.x}.max()!+paper.width-2*edge>=size.width*t.scale-0.01 && t.list.map{$0.origin.y}.max()!+paper.height-2*edge>=size.height*t.scale-0.01)
     }
+    let wall=TreePlan.tiles(CGSize(width:mm(594),height:mm(420)))
+    precondition(wall.list.count==4 && wall.scale<0.9)
     let part=TreePlan.branch(graph,graph.children[first]!.first!)!
     precondition(part.people.count<graph.people.count && !part.people.contains{$0.id==first})
     print("Family sheet: \(graph.people.count) people, no overlap, parents above children, A4 tiles cover it")

@@ -24,7 +24,7 @@ if [ -n "${TABS:-}" ]; then
   data=$(xcrun simctl get_app_container "$UDID" vn.nguyendp911.viepnplus data)
   for tab in $TABS; do
     SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
-    sleep 14
+    sleep 22
     if [ "$tab" = 99 ]; then wait_keepsake; fi
     # Pages that draw for longer keep this file until they are done.
     for attempt in {1..240}; do [ -e "$data/Documents/ProofBusy" ] || break; sleep 1; done

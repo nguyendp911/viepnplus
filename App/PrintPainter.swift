@@ -80,8 +80,16 @@ enum PrintPainter {
                     let shape=path(t),box=shape.boundingBoxOfPath
                     guard let g=CGGradient(colorsSpace:CGColorSpaceCreateDeviceRGB(),colors:[color(a).cgColor,color(b).cgColor] as CFArray,locations:[0,1]) else{return}
                     c.saveGState();c.addPath(shape);c.clip()
+                    defer{c.restoreGState()}
+                    if screen==nil && min(a.alpha,b.alpha)<1 {
+                        // A PDF drops the transparency of a gradient, but keeps that of a picture.
+                        let f=UIGraphicsImageRendererFormat();f.scale=1;f.opaque=false;f.preferredRange = .standard
+                        UIGraphicsImageRenderer(size:CGSize(width:4,height:512),format:f).image{r in
+                            r.cgContext.drawLinearGradient(g,start:.zero,end:CGPoint(x:0,y:512),options:[])
+                        }.draw(in:box)
+                        return
+                    }
                     c.drawLinearGradient(g,start:CGPoint(x:0,y:box.minY),end:CGPoint(x:0,y:box.maxY),options:[])
-                    c.restoreGState()
                 case .stroke(let t,let ink,let width,let dash):
                     c.saveGState()
                     c.addPath(path(t));c.setStrokeColor(color(ink).cgColor);c.setLineWidth(width);c.setLineCap(.round);c.setLineJoin(.round)
@@ -154,6 +162,8 @@ enum PrintPainter {
     /// A large sheet cut into A4 pages, after a first page that shows how they fit together.
     static func tiles(_ page:PrintPage,_ pictures:PrintPictures,name:String,progress:@escaping @Sendable (Double)->Void)throws->URL {
         let plan=TreePlan.tiles(page.size),edge=TreePlan.tileEdge
+        let whole=CGSize(width:page.size.width*plan.scale,height:page.size.height*plan.scale)
+        let cm=[whole.width,whole.height].map{String(Int(($0/mm(10)).rounded()))}.joined(separator:" × ")
         let paper=plan.turned ? CGSize(width:TreePlan.tilePaper.height,height:TreePlan.tilePaper.width):TreePlan.tilePaper
         let url=try target(name)
         let grey=Ink(0x777777),small=PrintType(size:8,serif:false)
@@ -164,13 +174,13 @@ enum PrintPainter {
             let c=r.cgContext,inner=CGRect(origin:.zero,size:paper).insetBy(dx:edge,dy:edge)
             r.beginPage()
             put("Cách ghép \(plan.list.count) tờ A4",PrintType(size:20,weight:1),Ink(0x0b3b36),CGRect(x:edge*2,y:edge*2,width:paper.width-edge*4,height:40))
-            put("In đúng 100%, không chọn “Vừa trang”. Cắt theo nét đứt ở cạnh phải và cạnh dưới của mỗi tờ, rồi dán đè lên mép 9 mm của tờ kế bên theo số hàng, số cột.",PrintType(size:11,serif:false,lead:3),Ink(0x22302c),CGRect(x:edge*2,y:edge*2+34,width:paper.width-edge*4,height:80))
+            put("Ghép xong được tấm \(cm) cm. In đúng 100%, không chọn “Vừa trang”. Cắt theo nét đứt ở cạnh phải và cạnh dưới của mỗi tờ, rồi dán đè lên mép 9 mm của tờ kế bên theo số hàng, số cột.",PrintType(size:11,serif:false,lead:3),Ink(0x22302c),CGRect(x:edge*2,y:edge*2+34,width:paper.width-edge*4,height:90))
             let area=CGRect(x:edge*2,y:edge*2+100,width:paper.width-edge*4,height:paper.height-edge*4-100)
-            let k=min(area.width/page.size.width,area.height/page.size.height)
-            c.saveGState();c.translateBy(x:area.midX-page.size.width*k/2,y:area.minY);c.scaleBy(x:k,y:k)
-            c.saveGState();c.clip(to:CGRect(origin:.zero,size:page.size));draw(page,c,pictures,screen:k*2);c.restoreGState()
+            let k=min(area.width/whole.width,area.height/whole.height)
+            c.saveGState();c.translateBy(x:area.midX-whole.width*k/2,y:area.minY);c.scaleBy(x:k,y:k)
+            c.saveGState();c.clip(to:CGRect(origin:.zero,size:whole));c.scaleBy(x:plan.scale,y:plan.scale);draw(page,c,pictures,screen:k*2);c.restoreGState()
             for t in plan.list {
-                let box=CGRect(origin:t.origin,size:inner.size).intersection(CGRect(origin:.zero,size:page.size))
+                let box=CGRect(origin:t.origin,size:inner.size).intersection(CGRect(origin:.zero,size:whole))
                 c.setStrokeColor(UIColor.systemRed.cgColor);c.setLineWidth(0.8/k);c.stroke(box)
                 put("\(t.row+1).\(t.column+1)",PrintType(size:13/k,weight:2,serif:false),Ink(0xc0271a),CGRect(x:box.minX+6/k,y:box.minY+4/k,width:90/k,height:30/k))
             }
@@ -179,7 +189,7 @@ enum PrintPainter {
                 if Task.isCancelled {return}
                 r.beginPage()
                 c.saveGState();c.clip(to:inner);c.translateBy(x:edge-t.origin.x,y:edge-t.origin.y)
-                c.clip(to:CGRect(origin:.zero,size:page.size))
+                c.clip(to:CGRect(origin:.zero,size:whole));c.scaleBy(x:plan.scale,y:plan.scale)
                 draw(page,c,pictures,screen:nil);c.restoreGState()
                 c.saveGState();c.setStrokeColor(color(grey).cgColor);c.setLineWidth(0.5);c.setLineDash(phase:0,lengths:[4,3])
                 let right=inner.maxX-edge,bottom=inner.maxY-edge

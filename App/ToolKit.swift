@@ -87,7 +87,7 @@ struct SolidAction:ButtonStyle {
         configuration.label.font(.headline).multilineTextAlignment(.center)
             .foregroundStyle(on ? Color.white:Color.secondary)
             .padding(.horizontal,16).frame(maxWidth:.infinity,minHeight:50)
-            .surface(on ? AnyShapeStyle(LinearGradient(colors:[pine.opacity(0.88),pine],startPoint:.top,endPoint:.bottom)):AnyShapeStyle(Color.gray.opacity(0.16)),glass:on ? pine:nil,in:RoundedRectangle(cornerRadius:controlCorner,style:.continuous))
+            .surface(on ? AnyShapeStyle(LinearGradient(colors:[pine.opacity(0.88),pine],startPoint:.top,endPoint:.bottom)):AnyShapeStyle(Color.gray.opacity(0.16)),glass:on ? pine:Color.gray.opacity(0.22),in:RoundedRectangle(cornerRadius:controlCorner,style:.continuous))
             .contentShape(Rectangle())
             .scaleEffect(configuration.isPressed ? 0.98:1).opacity(configuration.isPressed ? 0.88:1)
     }
