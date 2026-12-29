@@ -85,7 +85,7 @@ struct TreePrint:View {
                         HStack(spacing:9) {
                             FigureTile(value:String(count),caption:"Người",icon:"person.2.fill")
                             FigureTile(value:s.paper == .roll ? "Cuộn":s.paper.title,caption:"Khổ giấy",icon:"doc.fill")
-                            FigureTile(value:"\(s.width/10)×\(s.height/10)",caption:"Cỡ in, cm",icon:"ruler.fill")
+                            FigureTile(value:"\((s.width+5)/10)×\((s.height+5)/10)",caption:"Cỡ in, cm",icon:"ruler.fill")
                         }
                     }
                 }
