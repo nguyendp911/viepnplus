@@ -163,7 +163,9 @@ struct LifeShot:Identifiable {
         // A small overshoot, so that they land rather than fade in.
         let u:Double=min(1,grown)-1
         let swell:Double=1+2.2*u*u*u+1.2*u*u
-        let s=max(0.0005,size*Float(swell))
+        // A family is a little smaller than one alone, so that everybody fits an upright picture.
+        let share:[Float]=[1,0.86,0.72]
+        let s=max(0.0005,size*Float(swell)*share[min(2,kinds.count-1)])
         crowd.stage.scale=SCNVector3(s,s,s)
     }
     func place() {

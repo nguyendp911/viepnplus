@@ -17,7 +17,7 @@ import SwiftUI
             home.position=spot
         }
     }
-    static let gap=2.15
+    static let gap=1.95
     /// Everything stands on this node, whose origin is the ground.
     let stage=SCNNode()
     let members:[Member]
@@ -33,7 +33,7 @@ import SwiftUI
         for (i,m) in members.enumerated() {
             stage.addChildNode(m.home)
             m.rig.stand(on:m.home,lamps:i==0 ? stage:nil)
-            m.motion.radius=kinds.count==1 ? 1.35:0.52
+            m.motion.radius=kinds.count==1 ? 1.35:0.40
             // Nobody dances in step.
             for _ in 0..<(i*23) {m.motion.advance(0.08,asleep:m.asleep,still:false,rabbit:kind(m)==2,dog:kind(m)==1)}
         }

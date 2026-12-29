@@ -76,9 +76,10 @@ struct WelcomeGate:View {
             let x=(Double(i)-1)*PetCrowd.gap
             switch page {
             case 2:
-                let away=Double(i-chosen)
-                let side:Double=min(2.5,max(-2.5,away*2.35))
-                m.spot=i==chosen ? SCNVector3(0,0,1.6):SCNVector3(Float(side),0,-1.5)
+                // One friend on each side, whoever is picked.
+                let others=[0,1,2].filter{$0 != chosen}
+                let side:Float=others.first==i ? -1.95:1.95
+                m.spot=i==chosen ? SCNVector3(0,0,1.6):SCNVector3(side,0,-1.5)
             case 3:
                 let side:Float=i<chosen ? -6.5:6.5
                 m.spot=i==chosen ? SCNVector3(0,0,1.0):SCNVector3(side,0,-2)
@@ -89,7 +90,7 @@ struct WelcomeGate:View {
         if changed && page>=2 {crowd.command(page==2 ? 5:6,chosen)}
     }
     private func aim(_ k:Double) {
-        let widths:[Double]=[5.9,5.9,4.5,3.6],heights:[Float]=[1.35,1.35,1.45,1.6]
+        let widths:[Double]=[6.5,6.5,5.6,3.6],heights:[Float]=[1.35,1.35,1.45,1.6]
         let n=min(3,max(0,page)),wide=widths[n]
         let middle=SCNVector3(0,heights[n],page==2 ? 0.8:0.3)
         spread+=(wide-spread)*k
