@@ -1,6 +1,10 @@
 #!/bin/bash
 set -euo pipefail
-UDID=$(xcrun simctl list devices available -j | python3 -c 'import sys,json; print(next(d["udid"] for k,ds in reversed(list(json.load(sys.stdin)["devices"].items())) if ".iOS-" in k for d in ds if d["name"].startswith("iPhone")))') 
+UDID=$(xcrun simctl list devices available -j | SYSTEM="${SYSTEM:-}" python3 -c 'import sys,json,os,re
+want=os.environ["SYSTEM"]
+rows=[([int(n) for n in re.findall(r"\d+",k.split(".iOS-")[1])],ds) for k,ds in json.load(sys.stdin)["devices"].items() if ".iOS-" in k]
+rows=[r for r in rows if not want or r[0][0]==int(want.split(".")[0])]
+print(next(d["udid"] for _,ds in sorted(rows,key=lambda r:r[0],reverse=True) for d in ds if d["name"].startswith("iPhone")))')
 xcrun simctl boot "$UDID"
 echo "Building simulator target for $UDID"
 xcodebuild -quiet -scheme ViePNPlus -configuration Debug -sdk iphonesimulator -destination "id=$UDID" -derivedDataPath simbuild CODE_SIGNING_ALLOWED=NO build
@@ -8,6 +12,29 @@ echo "Simulator build complete"
 xcrun simctl bootstatus "$UDID" -b
 xcrun simctl install "$UDID" simbuild/Build/Products/Debug-iphonesimulator/ViePNPlus.app
 mkdir -p Screens
+if [ -n "${TABS:-}" ]; then
+  data=$(xcrun simctl get_app_container "$UDID" vn.nguyendp911.viepnplus data)
+  for tab in $TABS; do
+    SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
+    sleep 14
+    xcrun simctl io "$UDID" screenshot "Screens/$tab.png"
+    sips -Z 1000 -s format jpeg -s formatOptions 72 "Screens/$tab.png" --out "$RUNNER_TEMP/frame.jpg" >/dev/null
+    echo "SHOT$tab"
+    base64 -i "$RUNNER_TEMP/frame.jpg" -b 16000
+    echo ENDSHOT
+    # A page may leave more pictures, such as the sheets of a printed book.
+    for extra in "$data"/Documents/Proof-*.jpg; do
+      [ -s "$extra" ] || continue
+      name=$(basename "$extra" .jpg)
+      cp "$extra" "Screens/$name.jpg"
+      echo "SHOT-$name"
+      base64 -i "$extra" -b 16000
+      echo ENDSHOT
+      rm "$extra"
+    done
+  done
+  exit 0
+fi
 data=$(xcrun simctl get_app_container "$UDID" vn.nguyendp911.viepnplus data)
 SIMCTL_CHILD_PREVIEW_TAB=15 xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
 for attempt in {1..60}; do
