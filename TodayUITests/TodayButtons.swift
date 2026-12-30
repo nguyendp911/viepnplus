@@ -21,7 +21,7 @@ final class TodayButtons:XCTestCase {
         app.launch()
         let button=app.descendants(matching:.any).matching(identifier:"life.2").firstMatch
         XCTAssertTrue(button.waitForExistence(timeout:45))
-        if !button.isHittable {app.swipeUp()}
+        for _ in 0..<4 where !button.isHittable {app.swipeUp()}
         button.tap()
         let field=app.textFields["Tên việc"]
         XCTAssertTrue(field.waitForExistence(timeout:25))
@@ -343,6 +343,30 @@ final class TodayButtons:XCTestCase {
         XCTAssertFalse(buddha.isSelected)
         app.buttons["altar.done"].firstMatch.tap()
         XCTAssertTrue(picture.waitForExistence(timeout:20))
+    }
+    @MainActor func testLockPremium() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="40"
+        app.launch()
+        let widgets=app.descendants(matching:.any).matching(identifier:"life.20").firstMatch
+        XCTAssertTrue(widgets.waitForExistence(timeout:45))
+        for _ in 0..<4 where !widgets.isHittable {app.swipeUp()}
+        widgets.tap()
+        let year=app.buttons["lock.face.year"].firstMatch
+        XCTAssertTrue(year.waitForExistence(timeout:25))
+        for _ in 0..<3 where !year.isHittable {app.swipeUp()}
+        year.tap()
+        XCTAssertTrue(year.isSelected)
+        app.navigationBars.buttons.firstMatch.tap()
+        let habits=app.descendants(matching:.any).matching(identifier:"life.22").firstMatch
+        XCTAssertTrue(habits.waitForExistence(timeout:25))
+        for _ in 0..<4 where !habits.isHittable {app.swipeUp()}
+        habits.tap()
+        let cups=app.staticTexts["lock.cups"].firstMatch,drink=app.buttons["lock.drink"].firstMatch
+        XCTAssertTrue(drink.waitForExistence(timeout:25))
+        let before=Int(cups.label.split(separator:"/").first ?? "") ?? 0
+        drink.tap()
+        expectLabel(cups,"\(before+1)/8 ly")
     }
     @MainActor func testTetBook() {
         let app=XCUIApplication()

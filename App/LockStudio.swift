@@ -18,18 +18,36 @@ struct PosterSpec {
     var decalSize = 0.23
     var agenda:[Reminder] = []
     var hideTitles = true
+    /// Tết, full moon and new moon choose their own layout.
+    var smart = false
+    var useFamily = false
+    var photo:UIImage?
+    /// What this design looks like on one day.
+    func dressed(_ day:Day)->Self {
+        var x = self
+        if useFamily { x.photo = LockPhotos.pick(day) }
+        guard smart && mode != 0 else { return x }
+        if day.tet <= 30 { x.mode = 5 }
+        else if day.ld == 1 || day.ld == 15 {
+            x.mode = 10
+            x.height = max(height,0.41)
+            x.bottom = min(bottom,0.13)
+        }
+        return x
+    }
     static var current:Self {
         let d = UserDefaults.standard
         func number(_ key:String,_ fallback:Double)->Double { d.object(forKey:key) as? Double ?? fallback }
         var saved:[Reminder] = []
-        if d.integer(forKey:"posterMode") == 9,
+        if [9,14].contains(d.integer(forKey:"posterMode")),
            let data = try? Data(contentsOf:URL.documentsDirectory.appendingPathComponent("ViePN.json")) {
             saved = (try? JSONDecoder().decode([Reminder].self,from:data)) ?? []
         }
         return Self(art:d.integer(forKey:"posterArt"),mode:d.object(forKey:"posterMode") as? Int ?? 1,binding:d.integer(forKey:"lunarBinding"),
                     width:number("posterWidth",0.9),height:number("posterHeight",0.32),
                     bottom:number("posterBottom",0.15),shade:number("posterShade",0.68),sticker:d.integer(forKey:"posterSticker"),
-                    decalX:number("decalX",0.76),decalY:number("decalY",0.36),decalSize:number("decalSize",0.23),agenda:saved,hideTitles:!d.bool(forKey:"posterShowTitles"))
+                    decalX:number("decalX",0.76),decalY:number("decalY",0.36),decalSize:number("decalSize",0.23),agenda:saved,hideTitles:!d.bool(forKey:"posterShowTitles"),
+                    smart:d.bool(forKey:"posterSmart"),useFamily:d.bool(forKey:LockPhotos.key))
     }
 }
 struct Poster:View {
@@ -39,8 +57,14 @@ struct Poster:View {
     var ink:Color { Color(red:0.02,green:0.10,blue:0.125) }
     var body:some View {
         ZStack(alignment:.bottom) {
-            PaperScene(id:spec.backgroundIndex(x))
-                .frame(width:size.width,height:size.height).clipped()
+            if let photo = spec.photo {
+                Color.black.overlay { Image(uiImage:photo).resizable().scaledToFill() }
+                    .overlay { LinearGradient(colors:[.black.opacity(0.38),.clear,.black.opacity(0.30)],startPoint:.top,endPoint:.bottom) }
+                    .frame(width:size.width,height:size.height).clipped()
+            } else {
+                PaperScene(id:spec.backgroundIndex(x))
+                    .frame(width:size.width,height:size.height).clipped()
+            }
             if spec.mode != 0 {
                 let w = size.width*spec.width
                 let h = size.height*spec.height
@@ -66,7 +90,7 @@ struct Poster:View {
 @MainActor func renderPoster(_ day:Day,spec:PosterSpec)->UIImage? {
     let screen = UIScreen.main.bounds
     let size = CGSize(width:430,height:430*max(screen.height,screen.width)/min(screen.height,screen.width))
-    let renderer = ImageRenderer(content:Poster(x:day,spec:spec,size:size).environment(\.locale,Locale(identifier:"vi_VN")))
+    let renderer = ImageRenderer(content:Poster(x:day,spec:spec.dressed(day),size:size).environment(\.locale,Locale(identifier:"vi_VN")))
     renderer.scale = 3
     renderer.isOpaque = true
     return renderer.uiImage
@@ -90,6 +114,8 @@ struct LockStudio:View {
     var events:[Reminder] = []
     @State private var section = 0
     @AppStorage("posterShowTitles") private var showTitles = false
+    @AppStorage("posterSmart") private var smart = false
+    @AppStorage(LockPhotos.key) private var family = false
     @AppStorage("posterMode") var mode = 1
     @AppStorage("posterWidth") var width = 0.9
     @AppStorage("posterHeight") var height = 0.32
@@ -109,14 +135,15 @@ struct LockStudio:View {
     @State var saving = false
     @State var showTime = true
     @State var typing = false
-    var spec:PosterSpec { PosterSpec(art:art,mode:LockDesign.titles.indices.contains(mode) ? mode : 1,binding:binding,width:min(1,max(0.65,width)),height:safeHeight,bottom:min(0.24,max(0.06,bottom)),shade:min(0.95,max(0.4,shade)),lettering:typeBinding.wrappedValue,sticker:sticker,decalX:decalX,decalY:decalY,decalSize:decalSize,agenda:mode == 9 ? events : [],hideTitles:!showTitles) }
+    var spec:PosterSpec { PosterSpec(art:art,mode:LockDesign.titles.indices.contains(mode) ? mode : 1,binding:binding,width:min(1,max(0.65,width)),height:safeHeight,bottom:min(0.24,max(0.06,bottom)),shade:min(0.95,max(0.4,shade)),lettering:typeBinding.wrappedValue,sticker:sticker,decalX:decalX,decalY:decalY,decalSize:decalSize,agenda:[9,14].contains(mode) ? events : [],hideTitles:!showTitles,smart:smart,useFamily:family) }
     private var safeHeight:Double { min(0.55,max(0.23,height)) }
     var preview:some View {
         let bounds = UIScreen.main.bounds
         let h = 430*max(bounds.height,bounds.width)/min(bounds.height,bounds.width)
         let scale = min(0.53,bounds.height*(typing ? 0.19 : 0.36)/h)
+        let worn = spec.dressed(selected)
         return ZStack(alignment:.top) {
-            Poster(x:selected,spec:spec,size:CGSize(width:430,height:h))
+            Poster(x:selected,spec:worn,size:CGSize(width:430,height:h))
             if showTime {
                 VStack(spacing:4) {
                     Text(weekdays[selected.week]+", "+selected.label).font(.system(size:22,weight:.semibold))
@@ -126,7 +153,7 @@ struct LockStudio:View {
                         LockMini(x:selected,kind:.hours,family:.accessoryCircular).frame(width:72,height:72)
                         LockMini(x:selected,kind:.tet,family:.accessoryCircular).frame(width:72,height:72)
                     }.padding(.top,6)
-                }.foregroundStyle(spec.backgroundIndex(selected) >= 2 ? Color.white : pine).padding(.top,78)
+                }.foregroundStyle(worn.photo != nil || spec.backgroundIndex(selected) >= 2 ? Color.white : pine).padding(.top,78)
                 HStack {
                     corner("checklist")
                     Spacer()
@@ -148,7 +175,7 @@ struct LockStudio:View {
                     ForEach(LockDesign.order,id:\.self) { i in
                         Button {
                             mode = i
-                            if i == 9 { section = 3 }
+                            if i == 9 || i == 14 { section = 3 }
                             if i == 10 && height < 0.4 { height = 0.41; bottom = min(bottom,0.13) }
                         } label: {
                             VStack(spacing:4) {
@@ -171,8 +198,9 @@ struct LockStudio:View {
                 VStack(spacing:13) {
                     switch section {
                     case 0:
+                        LockPhotoRow()
                         NavigationLink {LayerStudio()} label:{Label("Studio nhiều lớp · 120 mẫu",systemImage:"square.3.layers.3d")}.buttonStyle(.borderedProminent)
-                        ScenePicker(art:$art)
+                        ScenePicker(art:$art).disabled(family).opacity(family ? 0.45 : 1)
                         Toggle("Đổi cảnh mỗi ngày",isOn:Binding(get:{ art == 3 },set:{ art = $0 ? 3 : spec.backgroundIndex(selected) }))
                     case 1:
                         LetterStudio(style:typeBinding,typing:$typing)
@@ -239,6 +267,18 @@ struct LockStudio:View {
     }
     private var layoutControls:some View {
         VStack(spacing:13) {
+            if mode != 0 {
+                Toggle(isOn:$smart) {
+                    VStack(alignment:.leading,spacing:2) {
+                        Text("Tự đổi bố cục theo ngày")
+                        Text("Đón Tết trong 30 ngày cuối năm, Vòng trăng vào rằm và mùng một. Ngày khác dùng bố cục bạn chọn.").font(.footnote).foregroundStyle(.secondary)
+                    }
+                }.accessibilityIdentifier("lock.smart")
+            }
+            if mode == 14 {
+                Toggle("Hiện tên người trên ảnh",isOn:$showTitles)
+                Text("Lấy ngày giỗ, sinh nhật và kỷ niệm lặp hằng năm trong Kế hoạch.").font(.footnote)
+            }
             if mode == 9 {
                 Toggle("Hiện tên việc trên ảnh",isOn:$showTitles)
                 Text("Ảnh lưu tối đa 3 lịch sắp tới theo giờ Việt Nam. Xuất lại ảnh khi lịch thay đổi hoặc dùng Phím tắt mỗi ngày. Bật thông báo trong Kế hoạch để nhận lời nhắc đúng giờ.").font(.footnote)
@@ -260,11 +300,11 @@ struct LockStudio:View {
             Toggle("Xem thử đồng hồ và widget",isOn:$showTime)
             Text("Đồng hồ, widget và hai nút góc chỉ để xem thử. Hình đã lưu là ảnh tĩnh. Trong Ảnh, chọn Chia sẻ → Dùng làm hình nền.").font(.footnote)
             DisclosureGroup("Thêm hai widget cạnh nhau") {
-                Text("Nhấn giữ màn hình khóa → Tùy chỉnh → chạm vùng tiện ích dưới đồng hồ. Tìm ViePN Plus, chọn Lịch & việc, Lịch Việt, Giờ hoàng đạo hoặc Hẹn sóc vọng. Cần bản IPA giữ widget.").font(.footnote)
+                Text("Nhấn giữ màn hình khóa → Tùy chỉnh → chạm vùng tiện ích dưới đồng hồ. Tìm ViePN Plus, chọn Khóa Premium, Lịch & việc, Lịch Việt, Giờ hoàng đạo hoặc Hẹn sóc vọng. Cần bản IPA giữ widget.").font(.footnote)
             }
             if #available(iOS 18.0,*) {
                 DisclosureGroup("Đổi hai nút ở góc màn hình khóa") {
-                    Text("Nhấn giữ màn hình khóa → Tùy chỉnh → Màn hình khóa. Chạm dấu trừ trên nút đèn pin hoặc máy ảnh, chạm dấu cộng rồi tìm ViePN Plus để chọn Thêm việc, Thêm lịch hẹn, Âm lịch hôm nay hoặc Thăm thú cưng.").font(.footnote)
+                    Text("Nhấn giữ màn hình khóa → Tùy chỉnh → Màn hình khóa. Chạm dấu trừ trên nút đèn pin hoặc máy ảnh, chạm dấu cộng rồi tìm ViePN Plus để chọn Thêm việc, Thêm lịch hẹn, Âm lịch hôm nay, Thăm thú cưng, Tập trung, Tuần hương, Uống nước hoặc Ngôi nhà ký ức.").font(.footnote)
                 }
             }
 

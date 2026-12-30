@@ -170,6 +170,7 @@ struct Home:View {
     @Environment(\.scenePhase) var phase
     @State private var showPet=false
     @State private var showHouse=false
+    @State private var lockPage:LifeTool?
     @State private var atelier:AtelierKind?
     @State private var koreanLesson:Day?
     @AppStorage("korean.slow") private var slowKorean=false
@@ -221,6 +222,7 @@ struct Home:View {
                 case let tab? where KeepsakeProof.pages.contains(Int(tab) ?? 0):KeepsakeProof(page:Int(tab) ?? 0)
                 case let tab? where StoryProof.pages.contains(Int(tab) ?? 0):StoryProof(page:Int(tab) ?? 0)
                 case let tab? where GroupProof.pages.contains(Int(tab) ?? 0):GroupProof(page:Int(tab) ?? 0)
+                case let tab? where LockProof.pages.contains(Int(tab) ?? 0):LockProof(page:Int(tab) ?? 0)
                 case let tab? where ToolProof.pages.contains(Int(tab) ?? 0):ToolProof(page:Int(tab) ?? 0)
                 default: LockStudio(selected:.today)
                 }
@@ -238,6 +240,11 @@ struct Home:View {
         .fullScreenCover(isPresented:$showHouse) {
             NavigationStack {MemoryHouse().toolbar{
                 ToolbarItem(placement:.cancellationAction){Button("Đóng"){showHouse=false}}
+            }}
+        }
+        .sheet(item:$lockPage){tool in
+            NavigationStack {tool.page.navigationBarTitleDisplayMode(.inline).toolbar{
+                ToolbarItem(placement:.cancellationAction){Button("Đóng"){lockPage=nil}}
             }}
         }
         .sheet(item:$atelier){kind in
@@ -280,6 +287,7 @@ struct Home:View {
         if url.host == "today" {b.tab = 0;b.day = .today;return}
         if url.host == "pet" {showPet=true;return}
         if url.host == "house" {showHouse=true;return}
+        if url.host == "khoa" {lockPage=url.lastPathComponent == "gio" ? .lockTimers:.lockWidgets;return}
         if url.host == "agenda" {
             b.tab = 2
             b.day = .today
@@ -297,6 +305,7 @@ struct Home:View {
         for live in Activity<PetWalk>.activities where live.attributes.end<=Date() {
             Task {await live.end(nil,dismissalPolicy:.immediate)}
         }
+        Task {await LockTimer.sweep()}
     }
     func roll() { if last != Day.today { if b.day == last { b.day = .today }; last = .today; AtelierSync.agenda(b.events) } }
 }

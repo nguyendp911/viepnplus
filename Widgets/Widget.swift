@@ -194,7 +194,7 @@ struct FestivalWidget:Widget {
         ExtraCorners().body}
 }
 struct ExtraCorners:WidgetBundle {
-    var body:some Widget {HoursDeskWidget();PersonalCorner();IslandClock();PetLiveWidget();PetDeskWidget();DeskCollection().body;AtelierWidgets().body;QuickControls().body}
+    var body:some Widget {HoursDeskWidget();PersonalCorner();IslandClock();LockProWidget();LockTimerLive();PetLiveWidget();PetDeskWidget();DeskCollection().body;AtelierWidgets().body;QuickControls().body}
 }
 
 struct TaskLauncher:Widget {

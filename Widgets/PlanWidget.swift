@@ -53,6 +53,10 @@ struct QuickControls:WidgetBundle {
         if #available(iOS 18.0,*) {EventControl()}
         if #available(iOS 18.0,*) {LunarControl()}
         if #available(iOS 18.0,*) {PetControl()}
+        if #available(iOS 18.0,*) {FocusControl()}
+        if #available(iOS 18.0,*) {IncenseControl()}
+        if #available(iOS 18.0,*) {WaterControl()}
+        if #available(iOS 18.0,*) {HouseControl()}
     }
 }
 @available(iOS 18.0,*) struct TaskControl:ControlWidget {

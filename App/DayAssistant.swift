@@ -69,7 +69,6 @@ struct SentenceEntry:View {
 
 func minuteNow(_ now:Date)->Int { vn.component(.hour,from:now)*60+vn.component(.minute,from:now) }
 func shortDate(_ d:Day)->String { "\(d.d)/\(d.m)" }
-func personalHours(_ d:Day,_ year:Int)->[Int] {d.hours.filter{($0+6)%12 != (year-4)%12}}
 func hourText(_ hours:[Int])->String {hours.map{animals[$0]+" "+String(($0*2+23)%24)+"–"+String($0*2+1)+"h"}.joined(separator:"  ·  ")}
 struct Workday:View {
     @EnvironmentObject var b:Book

@@ -1,10 +1,10 @@
 import SwiftUI
 
 enum LockDesign {
-    static let titles = ["Chỉ tranh","Lịch tháng","Lịch ngày","Lịch bloc","Con giáp","Đón Tết","Vạn niên","Phong thủy","Âm lịch chi tiết","Lịch hẹn & việc","Vòng trăng","Chữ lớn"]
-    static let icons = ["Frame","Tiles","SolarDay","Scroll","Dragon","Tet","Bronze","Compass","FullMoon","Bell","Crescent","Fan"]
+    static let titles = ["Chỉ tranh","Lịch tháng","Lịch ngày","Lịch bloc","Con giáp","Đón Tết","Vạn niên","Phong thủy","Âm lịch chi tiết","Lịch hẹn & việc","Vòng trăng","Chữ lớn","Năm trong chấm","Lời hay","Ngày nhớ"]
+    static let icons = ["Frame","Tiles","SolarDay","Scroll","Dragon","Tet","Bronze","Compass","FullMoon","Bell","Crescent","Fan","Tiles","Journal","Ancestor"]
     /// Order in the studio, newest first.
-    static let order = [10,11,1,8,9,5,4,6,7,3,2,0]
+    static let order = [12,14,13,10,11,1,8,9,5,4,6,7,3,2,0]
 }
 
 extension PosterSpec {

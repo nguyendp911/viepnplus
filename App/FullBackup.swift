@@ -4,12 +4,12 @@ import UniformTypeIdentifiers
 /// Collects every store of the app into one BackupPack, and puts missing pieces back from one.
 struct BackupStore {
     static let keys=["ink","style","motion","wall","landscape","city","guideYear","favorites","life.born","world.theme","world.collection","world.display",
-        "posterArt","posterMode","posterWidth","posterHeight","posterBottom","posterShade","posterSticker","posterShowTitles","decalX","decalY","decalSize","lunarBinding",
+        "posterArt","posterMode","posterWidth","posterHeight","posterBottom","posterShade","posterSticker","posterShowTitles","posterSmart","decalX","decalY","decalSize","lunarBinding",
         "riverScene","riverDensity","tiltScene","todayPaper","timelineSeconds","albumBranchEffect","timeline.care.v1","korean.favorites","korean.slow",
         "pet.trick","pet.walkMinutes","kinFocus.v2","wallet.budget","rites.done","rites.extra","power.saver","tet.card.scene","tet.card.title","tet.card.wish","tet.card.from","tet.card.pets","sharedShortcutLink",AuraLook.key,
         "feel.sound","feel.touch","welcome.v1","house.eve","house.letters",AltarPicture.key,AltarPicture.photoKey,"story.weekly","story.weekday","story.hour","story.read","story.speed",
         BookDraft.key,"tree.print.title","tree.print.style","tree.print.portraits","tree.print.memorials","tree.print.couplet",CapsuleStore.mineKey,CapsuleStore.nameKey,CapsuleStore.openedKey]
-    static let sharedKeys=["pet.selected","pet.v1.0","pet.v1.1","pet.v1.2","atelier.v1","atelier.costume","atelier.faces"]
+    static let sharedKeys=["pet.selected","pet.v1.0","pet.v1.1","pet.v1.2","atelier.v1","atelier.costume","atelier.faces",LockStore.countsKey,LockStore.goalKey]
     private static let fm=FileManager.default
     static var album:URL {URL.documentsDirectory.appendingPathComponent("AlbumTimeline",isDirectory:true)}
     static var letters:URL {URL.applicationSupportDirectory.appendingPathComponent("Letters",isDirectory:true)}

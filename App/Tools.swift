@@ -5,24 +5,12 @@ import UniformTypeIdentifiers
 
 let elements = "Hải Trung Kim|Lư Trung Hỏa|Đại Lâm Mộc|Lộ Bàng Thổ|Kiếm Phong Kim|Sơn Đầu Hỏa|Giản Hạ Thủy|Thành Đầu Thổ|Bạch Lạp Kim|Dương Liễu Mộc|Tuyền Trung Thủy|Ốc Thượng Thổ|Tích Lịch Hỏa|Tùng Bách Mộc|Trường Lưu Thủy|Sa Trung Kim|Sơn Hạ Hỏa|Bình Địa Mộc|Bích Thượng Thổ|Kim Bạch Kim|Phú Đăng Hỏa|Thiên Hà Thủy|Đại Trạch Thổ|Thoa Xuyến Kim|Tang Đố Mộc|Đại Khê Thủy|Sa Trung Thổ|Thiên Thượng Hỏa|Thạch Lựu Mộc|Đại Hải Thủy".components(separatedBy:"|")
 extension Day {
-    var direct:Int { (branch+24-((termID+3)%24)/2-2)%12 }
     var star:Int { (id+2440588+11)%28 }
     var mansion:String { "Giác Cang Đê Phòng Tâm Vĩ Cơ Đẩu Ngưu Nữ Hư Nguy Thất Bích Khuê Lâu Vị Mão Tất Chủy Sâm Tỉnh Quỷ Liễu Tinh Trương Dực Chẩn".components(separatedBy:" ")[star] }
-    var direction:String {
-        let dirs = ["Đông Nam","Đông Nam","Đông","Đông","Bắc","Bắc","Đông","Đông","Nam","Nam"]
-        return dirs[(id+2440637)%10]
-    }
-    var duty:String { "Kiến Trừ Mãn Bình Định Chấp Phá Nguy Thành Thu Khai Bế".components(separatedBy:" ")[direct] }
     var spirit:String { "Thanh Long|Minh Đường|Thiên Hình|Chu Tước|Kim Quỹ|Kim Đường|Bạch Hổ|Ngọc Đường|Thiên Lao|Huyền Vũ|Tư Mệnh|Câu Trần".components(separatedBy:"|")[(branch+24-2*((lm-1)%6))%12] }
     func daylight(_ lat:Double,_ lon:Double) -> String {
-        let a = 2*Double.pi*Double((vn.ordinality(of:.day,in:.year,for:date) ?? 1)-1)/365
-        let delta = 0.006918-0.399912*cos(a)+0.070257*sin(a)-0.006758*cos(2*a)+0.000907*sin(2*a)-0.002697*cos(3*a)+0.00148*sin(3*a)
-        let eq = 229.18*(0.000075+0.001868*cos(a)-0.032077*sin(a)-0.014615*cos(2*a)-0.040849*sin(2*a))
-        let p = lat*Double.pi/180
-        let half = 720*acos(cos(90.833*Double.pi/180)/(cos(p)*cos(delta))-tan(p)*tan(delta))/Double.pi
-        func hm(_ h:Double)->String {let n = Int(h.rounded());return String(format:"%02d:%02d",n/60,n%60)}
-        let noon = 1140-4*lon-eq
-        return hm(noon-half)+" – "+hm(noon+half)
+        let day=sun(lat,lon)
+        return LockSpot.clock(day.rise)+" – "+LockSpot.clock(day.set)
     }
 }
 let jobs = ["Cưới hỏi","Khai trương","Động thổ","Nhập trạch","Mua xe","Xuất hành","Ký hợp đồng","Chuyển nhà","Cắt tóc"]
@@ -48,7 +36,7 @@ struct Detail:View {
                 LabeledContent("Nạp âm ngày",value:elements[(x.id+2440637)%60/2])
                 LabeledContent("Nhị thập bát tú",value:x.mansion)
                 LabeledContent("Xung chi",value:animals[(x.branch+6)%12])
-                LabeledContent("Hỷ thần",value:["Đông Bắc","Tây Bắc","Tây Nam","Nam","Đông Nam"][(x.id+2440637)%5])
+                LabeledContent("Hỷ thần",value:x.joy)
                 LabeledContent("Tài thần",value:x.direction)
                 let elem = elements[(x.id+2440637)%60/2].components(separatedBy:" ").last ?? ""
                 let chain = ["Kim","Thủy","Mộc","Hỏa","Thổ"]
@@ -391,6 +379,8 @@ struct Settings:View {
             Section {
                 NavigationLink {LayerStudio()} label:{ArtRow(art:"Palette",title:"Studio nhiều lớp",subtitle:"Tách nền, ghép chữ, sticker và 12 con giáp")}
                 NavigationLink {LockStudio(selected:b.day,events:b.events)} label:{ArtRow(art:"Tiles",title:"Màn hình khóa",subtitle:"Hình nền toàn màn hình và widget")}
+                NavigationLink {LockWidgets()} label:{ArtRow(art:"Crescent",title:"Widget khóa Premium",subtitle:"Mười một mẫu dưới đồng hồ và nút góc màn hình")}
+                NavigationLink {LockTimers()} label:{ArtRow(art:"Tea",title:"Hẹn giờ trên màn hình khóa",subtitle:"Tập trung, tuần hương, nồi bánh chưng")}
                 NavigationLink {WidgetGallery(day:b.day)} label:{ ArtRow(art:"DeskKarst",title:"Kho widget",subtitle:"Bộ 3D · Xem mẫu và cách cài") }
                 NavigationLink {IslandPanel()} label:{ArtRow(art:"Watch",title:"Widget & trực tiếp",subtitle:"Đếm ngược và Dynamic Island")}
             } header:{PartTitle("Màn hình và widget")} footer:{Text("Nhấn giữ màn hình chính, chọn thêm tiện ích rồi tìm ViePN Plus. Nhấn giữ widget để chọn kiểu lịch. Bản có widget cần giữ tiện ích khi ký IPA.")}

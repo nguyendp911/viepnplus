@@ -30,7 +30,7 @@ struct Lacquer:ViewModifier {
     }
 }
 
-/// Wallpaper calendars 4 to 7 and 9 to 11. Everything scales with the width and height chosen in the studio.
+/// Wallpaper calendars 4 to 7 and 9 to 14. Everything scales with the width and height chosen in the studio.
 struct FolkPanel:View {
     let x:Day
     let mode:Int
@@ -54,6 +54,9 @@ struct FolkPanel:View {
                     case 5:spring
                     case 6:pillars
                     case 7:compass
+                    case 12:year
+                    case 13:sayings
+                    case 14:remembered
                     default:agenda
                     }
                 }.padding(.horizontal,25*u).padding(.vertical,22*u).frame(width:w,height:h)
@@ -67,6 +70,9 @@ struct FolkPanel:View {
         case 5:return (Color(red:0.50,green:0.07,blue:0.05),Color(red:0.22,green:0.02,blue:0.03))
         case 6:return (Color(red:0.27,green:0.16,blue:0.09),Color(red:0.10,green:0.05,blue:0.03))
         case 7:return (Color(red:0.09,green:0.15,blue:0.32),Color(red:0.03,green:0.05,blue:0.13))
+        case 12:return (Color(red:0.05,green:0.13,blue:0.20),Color(red:0.01,green:0.04,blue:0.08))
+        case 13:return (Color(red:0.24,green:0.10,blue:0.22),Color(red:0.09,green:0.03,blue:0.10))
+        case 14:return (Color(red:0.33,green:0.12,blue:0.07),Color(red:0.13,green:0.03,blue:0.03))
         default:return (Color(red:0.04,green:0.19,blue:0.21),Color(red:0.01,green:0.07,blue:0.09))
         }
     }
@@ -205,6 +211,78 @@ struct FolkPanel:View {
         }
         Spacer(minLength:0)
         serif(feast,16,.semibold)
+    }
+    /// Every day of the year as a dot, one row for each month. New and full moons stand out in gold.
+    @ViewBuilder private var year:some View {
+        let span=x.yearSpan
+        let start=x.id-span.day+1
+        top("Năm "+String(x.y),span.day==span.total ? "Ngày cuối năm":"Còn \(span.total-span.day) ngày")
+        Spacer(minLength:7*u)
+        VStack(spacing:0) {
+            ForEach(0..<12,id:\.self) {i in
+                let month=Day(start).shift(i)
+                HStack(spacing:0) {
+                    text(String(i+1),10.5,.bold).foregroundStyle(month.m==x.m ? gold:.white.opacity(0.6)).frame(width:20*u,alignment:.leading)
+                    ForEach(0..<31,id:\.self) {n in dot(Day(month.id+n),n<month.count).frame(maxWidth:.infinity)}
+                }.frame(maxHeight:.infinity)
+            }
+        }
+        Spacer(minLength:7*u)
+        HStack(spacing:0) {
+            serif("Âm \(x.lunar) · \(x.name)",15,.semibold)
+            Spacer(minLength:8*u)
+            serif("\(span.day*100/span.total)%",15).foregroundStyle(gold)
+        }
+    }
+    @ViewBuilder private func dot(_ d:Day,_ real:Bool)->some View {
+        if real {
+            let today=d.id==x.id,past=d.id<x.id,moon=d.ld==1 || d.ld==15
+            Circle().fill(today ? Color(red:1,green:0.45,blue:0.32):moon ? gold:.white).opacity(today ? 1:past ? 0.88:0.26)
+                .frame(width:(today ? 10:6.4)*u,height:(today ? 10:6.4)*u)
+        } else {Color.clear.frame(width:1,height:1)}
+    }
+    @ViewBuilder private var sayings:some View {
+        let phrase=KoreanPhrase.forDay(x)
+        top(weekdays[x.week],"Âm "+x.lunar+" · "+x.label)
+        Spacer(minLength:0)
+        Text(proverbs[(x.id+70000)%proverbs.count]).font(.system(size:26*u,weight:.semibold,design:.serif)).italic()
+            .multilineTextAlignment(.center).lineLimit(3).foregroundStyle(gold)
+        Spacer(minLength:0)
+        rule
+        VStack(spacing:3*u) {
+            text(phrase.hangul,20,.bold)
+            text(phrase.translation,14,.medium).opacity(0.86)
+        }.padding(.top,12*u)
+    }
+    private var memories:[LockMoment] {
+        LockMoment.make(events,from:x,names:!hidden,limit:3){[4,6].contains($0.mode) ? $0.badge:9}
+    }
+    @ViewBuilder private var remembered:some View {
+        let list=memories
+        top("Ngày nhớ","Âm "+x.lunar+" · "+x.label)
+        rule.padding(.top,13*u)
+        if list.isEmpty {
+            Spacer(minLength:0)
+            art("Ancestor",74)
+            serif("Chưa có ngày nhớ",21,.semibold).padding(.top,8*u)
+            Spacer(minLength:0)
+        } else {
+            ForEach(Array(list.enumerated()),id:\.offset) {i,m in
+                let date=Day(m.day)
+                HStack(spacing:13*u) {
+                    art(["Ancestor","Cake","Rings"][m.kind],46)
+                    VStack(alignment:.leading,spacing:2*u) {
+                        text(m.title,17,.bold)
+                        text("\(weekdays[date.week]), \(date.d)/\(date.m) · Âm \(date.lunar)",13,.medium).opacity(0.8)
+                    }
+                    Spacer(minLength:0)
+                    VStack(spacing:0) {
+                        Text(m.day==x.id ? "Nay":String(m.day-x.id)).font(.system(size:27*u,weight:.bold,design:.rounded)).foregroundStyle(gold)
+                        text(m.day==x.id ? "":"ngày",11.5).opacity(0.78)
+                    }.fixedSize()
+                }.frame(maxHeight:.infinity).opacity(i==0 ? 1:0.9)
+            }
+        }
     }
     private var rows:[(time:Date,item:Reminder)] {
         let now=x.id==Day.today.id ? Date():x.date

@@ -874,3 +874,55 @@ do {
     for bad in [CapsuleNote(year:2027,who:" ",words:"x"),CapsuleNote(year:2027,who:"A"),CapsuleNote(year:1700,who:"A",words:"x"),CapsuleNote(year:2027,who:"A",photos:["../../ab"]),CapsuleNote(year:2027,who:"A",words:String(repeating:"x",count:1201))] {precondition(!bad.valid)}
     print("Time capsule: opens at Tet midnight, parts from two phones merge both ways, edits, taking back and bad files passed")
 }
+
+// Lock screen extras: hours by age, the sun, the year, water, habits, family days and timers.
+do {
+    let d=Day(vn.date(from:DateComponents(year:2026,month:12,day:30))!)
+    precondition(d.yearSpan.day==364 && d.yearSpan.total==365)
+    precondition(Day(vn.date(from:DateComponents(year:2028,month:1,day:1))!).yearSpan == (1,366))
+    for n in d.id..<(d.id+400) {
+        let day=Day(n)
+        for birth in 1980..<1992 {
+            let good=personalHours(day,birth)
+            precondition(good.count>=5 && !good.contains((birth-4+6)%12))
+            for hour in 0..<24 {
+                let next=LockSpot.next(day,hour,birth)!
+                precondition(next.tomorrow ? personalHours(Day(n+1),birth).contains(next.chi):good.contains(next.chi) && next.chi>Day.chi(hour))
+            }
+        }
+        for p in LockSpot.points {let s=day.sun(p.0,p.1);precondition(s.rise>290 && s.rise<400 && s.set>1020 && s.set<1130)}
+        precondition(LockSpot.angle(day.joy).truncatingRemainder(dividingBy:45)==0 && LockSpot.angle(day.direction)>=0)
+    }
+    precondition(LockSpot.angle("Bắc")==0 && LockSpot.angle("Nam")==180 && LockSpot.angle("Tây Bắc")==315)
+    // 23:30 in Vietnam is already the next day in Seoul and still the same morning in California.
+    let late=d.date.addingTimeInterval(23.5*3600)
+    precondition(LockCity.seoul.clock(late)=="01:30" && LockCity.seoul.dayGap(late)==1)
+    precondition(LockCity.california.clock(late)=="08:30" && LockCity.california.dayGap(late)==0)
+    precondition(LockCity.california.dayGap(d.date.addingTimeInterval(3600))==(-1))
+    var c=LockCounts()
+    c.drink(-1,on:d.id);precondition(c.cups[d.id]==0)
+    for _ in 0..<40 {c.drink(1,on:d.id)}
+    precondition(c.cups[d.id]==LockCounts.most)
+    c.drink(1,on:d.id+61);precondition(c.cups[d.id]==nil && c.cups[d.id+61]==1)
+    for n in [3,2,1] {c.tick(" Đi bộ ",on:d.id-n)}
+    precondition(c.streak("Đi bộ",on:d.id)==3 && !c.done("Đi bộ",on:d.id))
+    c.tick("Đi bộ",on:d.id);precondition(c.streak("Đi bộ",on:d.id)==4)
+    c.tick("Đi bộ",on:d.id-2);precondition(c.streak("Đi bộ",on:d.id)==2 && c.streak("Khác",on:d.id)==0)
+    precondition(try! JSONDecoder().decode(LockCounts.self,from:JSONEncoder().encode(c))==c)
+    let kin=[Reminder(start:d.id-700,title:"Giỗ bà",mode:6,category:0),Reminder(start:d.id+3,title:"Sinh nhật",mode:4,category:1),Reminder(start:d.id+1,title:"Họp",category:3)]
+    let shown=LockMoment.make(kin,from:d,names:true){$0.category ?? 9},hidden=LockMoment.make(kin,from:d,names:false){$0.category ?? 9}
+    precondition(shown.count==2 && shown[0].title=="Sinh nhật" && shown[0].day==d.id+3 && shown[1].day>=d.id && Day(shown[1].day).lm==Day(d.id-700).lm)
+    precondition(hidden.allSatisfy{LockMoment.names.contains($0.title)})
+    let now=Date(timeIntervalSince1970:1_800_000_000)
+    var t=TimerClock(begin:now,end:now.addingTimeInterval(1500))
+    t.pause(now.addingTimeInterval(600));precondition(t.paused && t.left==900 && t.leftText=="15:00" && abs(t.share-0.4)<0.001)
+    precondition(!t.over(now.addingTimeInterval(9000)))
+    t.add(5,now.addingTimeInterval(700));precondition(t.left==1200)
+    t.resume(now.addingTimeInterval(3600));precondition(!t.paused && t.end==now.addingTimeInterval(4800) && t.total==1800)
+    t.pause(now.addingTimeInterval(9999));precondition(!t.paused && t.over(now.addingTimeInterval(9999)))
+    t.add(5,now.addingTimeInterval(9999));precondition(t.end==now.addingTimeInterval(10299) && !t.over(now.addingTimeInterval(9999)))
+    for _ in 0..<200 {t.add(5,now.addingTimeInterval(9999))}
+    precondition(t.end==now.addingTimeInterval(9999+TimerClock.longest))
+    precondition(TimerPreset.all.enumerated().allSatisfy{$0.offset==$0.element.id && Double($0.element.minutes)*60<=TimerClock.longest})
+    print("Lock screen extras: hours by age, sun, cities, water, habits, family days and timers passed")
+}
