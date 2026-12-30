@@ -924,5 +924,26 @@ do {
     for _ in 0..<200 {t.add(5,now.addingTimeInterval(9999))}
     precondition(t.end==now.addingTimeInterval(9999+TimerClock.longest))
     precondition(TimerPreset.all.enumerated().allSatisfy{$0.offset==$0.element.id && Double($0.element.minutes)*60<=TimerClock.longest})
+    // The Live Photo: time never runs back, comes to rest at the still, and the lock screen's half second is full of motion.
+    let seconds=stride(from:0.0,through:LockMotion.length,by:1/Double(LockMotion.rate)).map{LockMotion.scene($0)}
+    precondition(zip(seconds,seconds.dropFirst()).allSatisfy{$0<=$1+1e-9} && seconds[0]==0)
+    precondition(abs(LockMotion.scene(LockMotion.still)-LockMotion.end)<1e-9 && LockMotion.scene(LockMotion.length)==LockMotion.end)
+    precondition(LockMotion.film(0)==1 && LockMotion.film(1.5)==LockMotion.still && LockMotion.film(60)==LockMotion.still && LockMotion.film(-1)==1)
+    precondition(LockMotion.scene(LockMotion.still)-LockMotion.scene(LockMotion.film(0))>1.5 && LockMotion.stillFrame==90 && LockMotion.frames==120)
+    for m in LockMotion.allCases {
+        for t in seconds {let p=m.pose(t);precondition(p.scale>=1 && p.shift<=(p.scale-1)/2+1e-9)}
+        precondition(m.pose(LockMotion.end).scale==1 && m.pose(LockMotion.end).shift==0)
+        for n in 0..<900 {precondition(m == .season ? m.on(Day(Day.from(2026,1,1,false)!.id+n)) != .season:m.on(.today)==m)}
+    }
+    let eve=Day(Day.from(2027,1,1,false)!.id-1)
+    precondition(eve.tet==1 && LockMotion.season.on(eve) == .fireworks && LockMotion.season.on(Day(eve.id-10)) == .peach && LockMotion.season.on(Day(eve.id+8)) == .apricot)
+    precondition(LockFilm.season(eve) == .stars && LockFilm.season(Day(eve.id-10)) == .petals && Set(LockFilm.allCases.map{$0.font}).count==10)
+    for second in stride(from:0.0,to:86_400,by:977.3) {
+        let from=Date(timeIntervalSinceReferenceDate:820_000_000+second),goal=LockFilm.goal(from)
+        // More than a day ahead, and always on a whole ten: every entry shows the same picture at the same moment.
+        precondition(goal.timeIntervalSince(from)>=93_600 && goal.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy:10)==0)
+    }
+    precondition(LockMotion.sunshine.night(1) != nil && LockMotion.sunshine.night(0.6)==nil)
+    precondition(LivePair.fit(1290,2796)==(886,1920) && LivePair.fit(900,1950)==(886,1920) && LivePair.fit(750,1334)==(750,1334))
     print("Lock screen extras: hours by age, sun, cities, water, habits, family days and timers passed")
 }

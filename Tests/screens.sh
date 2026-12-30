@@ -159,7 +159,7 @@ done
 cat "$data/Documents/StoryReport.txt"; echo
 grep -q Xong "$data/Documents/StoryReport.txt"
 
-for tab in 170 171 172 173 174 175 110 112 113 114 115 116 117 118 119 120 121 123 125 126 140 141 142 143 130 131 132 133 134 135 136 137 138 82 83 85 99 96 97 98 100 101 47 48 80 81 77 40 41 42 43 44 45 29 30 31 32 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7 8 9; do
+for tab in 170 171 172 173 174 175 176 177 110 112 113 114 115 116 117 118 119 120 121 123 125 126 140 141 142 143 130 131 132 133 134 135 136 137 138 82 83 85 99 96 97 98 100 101 47 48 80 81 77 40 41 42 43 44 45 29 30 31 32 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7 8 9; do
   SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
   if [ "$tab" = 43 ]; then
     for attempt in {1..150}; do

@@ -18,9 +18,27 @@ enum LockCityChoice:String,AppEnum {
         .seoul:"Seoul",.tokyo:"Tokyo",.taipei:"Đài Bắc",.sydney:"Sydney",.berlin:"Berlin",.paris:"Paris",.london:"London",.newyork:"New York",.california:"California"
     ]
 }
+enum LockMoveChoice:String,AppEnum {
+    case season,petals,stars,rain,flies,icons,off
+    static var typeDisplayRepresentation:TypeDisplayRepresentation="Chuyển động"
+    static var caseDisplayRepresentations:[Self:DisplayRepresentation]=[
+        .season:"Theo mùa",.petals:"Hoa rơi",.stars:"Sao lấp lánh",.rain:"Mưa",.flies:"Đom đóm",.icons:"Chỉ biểu tượng",.off:"Đứng yên"
+    ]
+    func film(_ d:Day)->LockFilm? {
+        switch self {
+        case .season:return LockFilm.season(d)
+        case .petals:return .petals
+        case .stars:return .stars
+        case .rain:return .rain
+        case .flies:return .flies
+        default:return nil
+        }
+    }
+}
 struct LockOptions:WidgetConfigurationIntent {
     static var title:LocalizedStringResource="Khóa Premium"
     @Parameter(title:"Nội dung",default:.age) var choice:LockChoice
+    @Parameter(title:"Chuyển động",default:.season) var move:LockMoveChoice
     @Parameter(title:"Chữ hiển thị") var words:String?
     @Parameter(title:"Năm sinh âm lịch") var birth:Int?
     @Parameter(title:"Ngày bắt đầu") var since:Date?
@@ -35,13 +53,15 @@ private struct LockEntry:TimelineEntry {
 private struct LockProvider:AppIntentTimelineProvider {
     private func facts(_ o:LockOptions)->LockFacts {
         LockFacts(birth:o.birth ?? 0,text:o.words ?? "",since:o.since.map{Day($0)},city:LockCity(rawValue:o.place.rawValue) ?? .seoul,
-                  spot:o.spot.index,goal:LockStore.goal,counts:LockStore.counts,moments:LockStore.moments)
+                  spot:o.spot.index,goal:LockStore.goal,counts:LockStore.counts,moments:LockStore.moments,lively:o.move != .off)
     }
     private func face(_ o:LockOptions)->LockFace {LockFace(rawValue:o.choice.rawValue) ?? .age}
     func placeholder(in context:Context)->LockEntry {LockEntry(date:Date(),face:.age,facts:.sample(.today,.age))}
     func snapshot(for configuration:LockOptions,in context:Context) async->LockEntry {
         let kind=face(configuration)
-        return LockEntry(date:Date(),face:kind,facts:context.isPreview ? .sample(.today,kind):facts(configuration))
+        var own=context.isPreview ? LockFacts.sample(.today,kind):facts(configuration)
+        own.air=configuration.move.film(.today)
+        return LockEntry(date:Date(),face:kind,facts:own)
     }
     func timeline(for configuration:LockOptions,in context:Context) async->Timeline<LockEntry> {
         let now=Date(),kind=face(configuration),known=facts(configuration)
@@ -54,7 +74,11 @@ private struct LockProvider:AppIntentTimelineProvider {
         case .age:dates=hourTicks(now)
         default:dates=(0..<14).map{$0==0 ? now:Day(Day(now).id+$0).date}
         }
-        return Timeline(entries:dates.map{LockEntry(date:$0,face:kind,facts:known)},policy:.atEnd)
+        return Timeline(entries:dates.map{date in
+            var own=known
+            own.air=configuration.move.film(Day(date).safe)
+            return LockEntry(date:date,face:kind,facts:own)
+        },policy:.atEnd)
     }
 }
 private struct LockTile:View {
@@ -79,7 +103,7 @@ struct LockProWidget:Widget {
     var body:some WidgetConfiguration {
         AppIntentConfiguration(kind:LockStore.widget,intent:LockOptions.self,provider:LockProvider()) {LockTile(entry:$0)}
             .configurationDisplayName("Khóa Premium")
-            .description("Mười một mẫu cho màn hình khóa. Giữ tiện ích để chọn nội dung.")
+            .description("Mười một mẫu có hình chuyển động. Giữ tiện ích để chọn nội dung và cảnh.")
             .supportedFamilies([.accessoryRectangular,.accessoryCircular,.accessoryInline])
     }
 }

@@ -13,45 +13,14 @@ import ImageIO
         return image
     }
     private static func movie(_ k:Int)throws {
-        let w=900,h=1950
+        // Drawn on 900 by 1950; the lock screen takes no film longer than 1920.
+        let w=900,h=1950,film=LivePair.fit(w,h)
         let base=URL(fileURLWithPath:"App/PawWake\(k)")
         let dest=base.appendingPathExtension("mov")
         if FileManager.default.fileExists(atPath:dest.path) {try FileManager.default.removeItem(at:dest)}
         let id=UUID().uuidString
-        let writer=try AVAssetWriter(outputURL:dest,fileType:.mov)
-        let tag=AVMutableMetadataItem()
-        tag.identifier = .quickTimeMetadataContentIdentifier
-        tag.value=id as NSString
-        tag.dataType=kCMMetadataBaseDataType_UTF8 as String
-        writer.metadata=[tag]
-        let input=AVAssetWriterInput(mediaType:.video,outputSettings:[
-            AVVideoCodecKey:AVVideoCodecType.h264,AVVideoWidthKey:w,AVVideoHeightKey:h,
-            AVVideoCompressionPropertiesKey:[AVVideoAverageBitRateKey:9000000,AVVideoAllowFrameReorderingKey:false]])
-        let pixels=AVAssetWriterInputPixelBufferAdaptor(assetWriterInput:input,sourcePixelBufferAttributes:[
-            kCVPixelBufferPixelFormatTypeKey as String:kCVPixelFormatType_32BGRA,
-            kCVPixelBufferWidthKey as String:w,kCVPixelBufferHeightKey as String:h,
-            kCVPixelBufferCGBitmapContextCompatibilityKey as String:true])
-        writer.add(input)
-        let field="mdta/com.apple.quicktime.still-image-time"
-        let spec=[kCMMetadataFormatDescriptionMetadataSpecificationKey_Identifier as String:field,
-                  kCMMetadataFormatDescriptionMetadataSpecificationKey_DataType as String:kCMMetadataBaseDataType_SInt8 as String]
-        var desc:CMFormatDescription?
-        let result=CMMetadataFormatDescriptionCreateWithMetadataSpecifications(allocator:kCFAllocatorDefault,metadataType:kCMMetadataFormatType_Boxed,metadataSpecifications:[spec] as CFArray,formatDescriptionOut:&desc)
-        precondition(result==0)
-        let meta=AVAssetWriterInput(mediaType:.metadata,outputSettings:nil,sourceFormatHint:desc)
-        let adapter=AVAssetWriterInputMetadataAdaptor(assetWriterInput:meta)
-        writer.add(meta)
-        precondition(writer.startWriting())
-        writer.startSession(atSourceTime:.zero)
-        let mark=AVMutableMetadataItem()
-        mark.keySpace = .quickTimeMetadata
-        mark.key="com.apple.quicktime.still-image-time" as NSString
-        mark.value=NSNumber(value:Int8(0))
-        mark.dataType=kCMMetadataBaseDataType_SInt8 as String
         let still=49
-        let time=CMTimeRange(start:CMTime(value:Int64(still),timescale:30),duration:CMTime(value:1,timescale:30))
-        precondition(adapter.append(AVTimedMetadataGroup(items:[mark],timeRange:time)))
-        meta.markAsFinished()
+        let writer=try LiveMovie(dest,id:id,wide:film.wide,tall:film.tall,rate:30,key:still)
         let cs=CGColorSpaceCreateDeviceRGB()
         let flags=CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue
         let bg=CGContext(data:nil,width:w,height:h,bitsPerComponent:8,bytesPerRow:0,space:cs,bitmapInfo:flags)!
@@ -92,46 +61,30 @@ import ImageIO
         p.x = -1.5
         p.goal=0
         for n in 0..<60 {
-            autoreleasepool {
+            try autoreleasepool {
                 if n==18 {p.trigger(5)}
                 if n==36 {p.trigger(1)}
                 p.advance(1/30.0,asleep:false,still:false,rabbit:k==2,dog:k==1)
                 let pet=picture("Tools/wake/\(k)-"+String(format:"%02d",n)+".webp")
-                var count=0
-                while !input.isReadyForMoreMediaData {
-                    count+=1
-                    precondition(count<3000 && writer.status == .writing)
-                    Thread.sleep(forTimeInterval:0.01)
+                try writer.add(n){ctx in
+                    ctx.scaleBy(x:CGFloat(film.wide)/CGFloat(w),y:CGFloat(film.tall)/CGFloat(h))
+                    ctx.draw(backdrop,in:CGRect(x:0,y:0,width:w,height:h))
+                    let x=450+p.x*145
+                    // The shadow softens and shrinks as the companion leaves the ground.
+                    ctx.saveGState()
+                    ctx.translateBy(x:x,y:540)
+                    ctx.scaleBy(x:1,y:0.24)
+                    let r=150-62*p.height
+                    ctx.drawRadialGradient(shade,startCenter:.zero,startRadius:0,endCenter:.zero,endRadius:r,options:[])
+                    ctx.restoreGState()
+                    ctx.draw(pet,in:CGRect(x:x-290,y:440+p.height*145,width:580,height:580))
+                    if n==still {
+                        try LivePair.cover(ctx.makeImage()!,id:id,to:base.appendingPathExtension("jpg"),type:.jpeg)
+                    }
                 }
-                var raw:CVPixelBuffer?
-                precondition(CVPixelBufferPoolCreatePixelBuffer(nil,pixels.pixelBufferPool!,&raw)==0)
-                let buffer=raw!
-                CVPixelBufferLockBaseAddress(buffer,[])
-                let ctx=CGContext(data:CVPixelBufferGetBaseAddress(buffer),width:w,height:h,bitsPerComponent:8,bytesPerRow:CVPixelBufferGetBytesPerRow(buffer),space:cs,bitmapInfo:flags)!
-                ctx.draw(backdrop,in:CGRect(x:0,y:0,width:w,height:h))
-                let x=450+p.x*145
-                // The shadow softens and shrinks as the companion leaves the ground.
-                ctx.saveGState()
-                ctx.translateBy(x:x,y:540)
-                ctx.scaleBy(x:1,y:0.24)
-                let r=150-62*p.height
-                ctx.drawRadialGradient(shade,startCenter:.zero,startRadius:0,endCenter:.zero,endRadius:r,options:[])
-                ctx.restoreGState()
-                ctx.draw(pet,in:CGRect(x:x-290,y:440+p.height*145,width:580,height:580))
-                if n==still {
-                    let jpg=CGImageDestinationCreateWithURL(base.appendingPathExtension("jpg") as CFURL,"public.jpeg" as CFString,1,nil)!
-                    let properties:[String:Any]=[kCGImagePropertyMakerAppleDictionary as String:["17":id],kCGImageDestinationLossyCompressionQuality as String:0.96]
-                    CGImageDestinationAddImage(jpg,ctx.makeImage()!,properties as CFDictionary)
-                    precondition(CGImageDestinationFinalize(jpg))
-                }
-                CVPixelBufferUnlockBaseAddress(buffer,[])
-                precondition(pixels.append(buffer,withPresentationTime:CMTime(value:Int64(n),timescale:30)))
             }
         }
-        input.markAsFinished()
-        let done=DispatchSemaphore(value:0)
-        writer.finishWriting {done.signal()}
-        precondition(done.wait(timeout:.now()+60) == .success && writer.status == .completed)
-        print("Pet care: 60 frames for \(k)")
+        try writer.finish(60)
+        print("Pet care: 60 frames for \(k), "+(writer.hevc ? "HEVC":"H.264"))
     }
 }

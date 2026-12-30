@@ -11,13 +11,19 @@ struct LockFacts {
     var goal=8
     var counts=LockCounts()
     var moments:[LockMoment]?
+    /// Whether the small pictures move, and what drifts behind the words.
+    var lively=true
+    var air:LockFilm?
+    /// The real time in a preview that shows another hour.
+    var clock:Date?
     static func sample(_ day:Day,_ face:LockFace)->LockFacts {
         var counts=LockCounts()
         counts.cups=[day.id:5]
         counts.habits=["Đi bộ":[6,5,3,2,1].map{day.id-$0}]
         let words=face == .habit ? "Đi bộ":face == .love ? "An và Hà":face == .note ? "Chiều nhớ gọi điện cho mẹ nhé":""
         return LockFacts(birth:1992,text:words,since:Day(day.id-1284),counts:counts,
-                         moments:[LockMoment(day:day.id+9,title:"Giỗ ông nội",kind:0),LockMoment(day:day.id+17,title:"Sinh nhật mẹ",kind:1),LockMoment(day:day.id+40,title:"Kỷ niệm ngày cưới",kind:2)])
+                         moments:[LockMoment(day:day.id+9,title:"Giỗ ông nội",kind:0),LockMoment(day:day.id+17,title:"Sinh nhật mẹ",kind:1),LockMoment(day:day.id+40,title:"Kỷ niệm ngày cưới",kind:2)],
+                         air:LockFilm.season(day),clock:Date())
     }
 }
 /// The eleven Premium widgets under the lock screen clock, drawn in one colour so that iOS can tint them.
@@ -70,8 +76,11 @@ struct LockPro:View {
             default:
                 tap {
                     GeometryReader {g in
+                        ZStack {
+                        behind(g.size)
                         strip(min(g.size.width/160,g.size.height/68))
                             .frame(width:g.size.width,height:g.size.height,alignment:.leading)
+                        }
                     }.lineLimit(1).minimumScaleFactor(0.65)
                 }
             }
@@ -120,6 +129,27 @@ struct LockPro:View {
         Text(s).font(.system(size:11.5*u,weight:.medium)).opacity(0.9)
     }
 
+    // MARK: Moving parts
+
+    private func live(_ film:LockFilm,_ side:CGFloat)->some View {LivePicture(film:film,side:side,clock:facts.clock ?? now,moves:facts.lively)}
+    /// The first of the coming days: a flame for the dead, a heart for the couple.
+    @ViewBuilder private func sign(_ kind:Int,_ side:CGFloat)->some View {
+        if kind==0 {live(.flame,side)}
+        else if kind==2 {live(.heart,side)}
+        else {icon("birthday.cake.fill",side*0.78).frame(width:side,height:side)}
+    }
+    private var level:CGFloat {CGFloat(min(1,Double(cups)/Double(max(1,facts.goal))))}
+    @ViewBuilder private func behind(_ size:CGSize)->some View {
+        if face == .water {
+            // The water stands as high as the glasses that were drunk.
+            let side=max(size.height,size.width/2)
+            live(.wave,side).frame(width:size.width,height:size.height,alignment:.top)
+                .offset(y:size.height*0.86*(1-level)).opacity(cups>0 ? 0.24:0).frame(width:size.width,height:size.height).clipShape(RoundedRectangle(cornerRadius:12,style:.continuous))
+        } else if let film=facts.air,facts.lively {
+            LiveAir(film:film,size:size,clock:facts.clock ?? now).opacity(0.30)
+        }
+    }
+
     // MARK: Round
 
     private func plate()->some View {Circle().fill(.primary).opacity(0.18)}
@@ -138,7 +168,7 @@ struct LockPro:View {
                 Capsule().fill(.primary).frame(width:side*0.04,height:side*(i%2==0 ? 0.12:0.07)).opacity(i%2==0 ? 0.9:0.5)
                     .offset(y:-side*0.4).rotationEffect(.degrees(Double(i)*45))
             }
-            Image(systemName:"location.north.fill").font(.system(size:side*0.42,weight:.bold))
+            live(.needle,side*0.52)
                 .rotationEffect(.degrees(LockSpot.angle(x.joy))).widgetAccentable()
         }.frame(width:side,height:side)
     }
@@ -163,13 +193,14 @@ struct LockPro:View {
             ZStack {
                 plate()
                 VStack(spacing:0) {
-                    icon(["flame.fill","birthday.cake.fill","heart.fill"][next?.kind ?? 0],14*u).frame(height:18*u)
+                    sign(next?.kind ?? 0,20*u).frame(height:19*u)
                     word(next.map{$0.day==x.id ? "Nay":String($0.day-x.id)} ?? "–",20*u,.heavy)
                     word("ngày",9*u).opacity(next?.day==x.id ? 0:1)
                 }
             }
         case .water:
             ZStack {
+                live(.wave,54*u).frame(width:54*u,height:54*u).offset(y:54*u*0.88*(1-level)).opacity(cups>0 ? 0.34:0).clipShape(Circle())
                 ring(Double(cups)/Double(max(1,facts.goal)),u)
                 VStack(spacing:0) {
                     icon(cups>=facts.goal ? "checkmark":"drop.fill",13*u).frame(height:16*u)
@@ -180,7 +211,7 @@ struct LockPro:View {
             let done=facts.counts.done(habit,on:x.id)
             ZStack {
                 plate()
-                if done {Circle().inset(by:1.5*u).stroke(.primary,lineWidth:3*u)}
+                if done {Circle().inset(by:1.5*u).stroke(.primary,lineWidth:3*u)} else {live(.orbit,62*u)}
                 VStack(spacing:0) {
                     icon(done ? "checkmark":"circle.dashed",18*u).frame(height:22*u)
                     word("\(facts.counts.streak(habit,on:x.id)) ngày",10.5*u,.heavy)
@@ -191,7 +222,7 @@ struct LockPro:View {
             ZStack {
                 ring((Double(minute)-light.rise)/max(1,light.set-light.rise),u).opacity(up || down ? 0.5:1)
                 VStack(spacing:0) {
-                    icon(up || down ? "sunrise.fill":"sunset.fill",15*u).frame(height:18*u)
+                    if up || down {icon("moon.stars.fill",15*u).frame(height:20*u)} else {live(.rays,22*u).frame(height:20*u)}
                     word(nextSun,13*u,.heavy)
                 }.frame(width:45*u)
             }
@@ -207,6 +238,7 @@ struct LockPro:View {
         case .world:
             ZStack {
                 plate()
+                live(.orbit,62*u)
                 VStack(spacing:0) {
                     word(facts.city.title,9.5*u).frame(width:46*u)
                     word(facts.city.clock(now),17*u,.heavy).monospacedDigit()
@@ -215,7 +247,7 @@ struct LockPro:View {
             }
         case .love:
             ZStack {
-                Image(systemName:"heart.fill").resizable().scaledToFit().frame(width:58*u).opacity(0.26)
+                live(.heart,62*u).opacity(0.30)
                 VStack(spacing:-2*u) {
                     word(days.map{String(abs($0))} ?? "–",abs(days ?? 0)>9999 ? 13*u:18*u,.heavy)
                     word("ngày",9.5*u)
@@ -224,6 +256,7 @@ struct LockPro:View {
         case .korean:
             ZStack {
                 plate()
+                live(.orbit,62*u)
                 VStack(spacing:0) {
                     word("한",27*u,.heavy)
                     word("mỗi ngày",9*u)
@@ -232,6 +265,7 @@ struct LockPro:View {
         case .note:
             ZStack {
                 plate()
+                live(.orbit,62*u)
                 if facts.text.isEmpty {icon("square.and.pencil",22*u)}
                 else {
                     Text(facts.text).font(.system(size:12*u,weight:.bold,design:.serif)).multilineTextAlignment(.center)
@@ -289,7 +323,8 @@ struct LockPro:View {
                 VStack(spacing:0) {
                     ForEach(Array(coming.prefix(3).enumerated()),id:\.offset) {i,m in
                         HStack(spacing:6*u) {
-                            icon(["flame.fill","birthday.cake.fill","heart.fill"][m.kind],10.5*u).frame(width:15*u)
+                            if i==0 {sign(m.kind,16*u)}
+                            else {icon(["flame.fill","birthday.cake.fill","heart.fill"][m.kind],10.5*u).frame(width:16*u)}
                             Text(m.title).font(.system(size:13*u,weight:i==0 ? .bold:.medium))
                             Spacer(minLength:0)
                             word(m.day==x.id ? "nay":"\(m.day-x.id) ngày",11.5*u).opacity(0.85)
@@ -337,9 +372,9 @@ struct LockPro:View {
                     ZStack(alignment:.leading) {
                         Capsule().fill(.primary).opacity(0.28).frame(height:5*u)
                         Capsule().fill(.primary).frame(width:max(5*u,g.size.width*share),height:5*u)
-                        Circle().fill(.primary).frame(width:13*u,height:13*u).offset(x:(g.size.width-13*u)*share).widgetAccentable()
+                        live(.rays,24*u).offset(x:(g.size.width-24*u)*share).widgetAccentable()
                     }.frame(height:g.size.height)
-                }.frame(height:14*u)
+                }.frame(height:18*u)
                 small("Ban ngày dài \(length/60) giờ \(length%60) phút",u)
             }
         case .year:
@@ -367,7 +402,7 @@ struct LockPro:View {
             }
         case .love:
             HStack(spacing:10*u) {
-                icon("heart.fill",34*u).widgetAccentable()
+                live(.heart,42*u).widgetAccentable()
                 VStack(alignment:.leading,spacing:1*u) {
                     Text(facts.text.isEmpty ? "Bên nhau":facts.text).font(.system(size:12.5*u,weight:.semibold))
                     serif(days.map{$0<0 ? "Còn \(-$0) ngày":"\($0) ngày"} ?? "Chọn ngày",20*u)

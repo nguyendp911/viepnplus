@@ -7,10 +7,15 @@ import UserNotifications
 struct LockWidgets:View {
     @State private var face=LockFace.age
     @AppStorage("guideYear") private var year=0
+    @Environment(\.accessibilityReduceMotion) private var reduce
+    /// Until the first touch the card shows one widget after the other.
+    @State private var touring=true
+    @State private var air:LockFilm? = LockFilm.season(.today)
     var now=Date()
     private var facts:LockFacts {
         var f=LockFacts.sample(Day(now),face)
         if (1900...2100).contains(year) {f.birth=year}
+        f.air=air
         return f
     }
     private func preview(_ kind:LockFace)->some View {
@@ -22,26 +27,42 @@ struct LockWidgets:View {
     var body:some View {
         ScrollView {
             VStack(alignment:.leading,spacing:16) {
-                ToolHero("Crescent","Widget khóa Premium","Mười một mẫu nằm ngay dưới đồng hồ.")
+                ToolHero("Crescent","Widget khóa Premium","Mười một mẫu biết chuyển động, ngay dưới đồng hồ.")
                 VStack(spacing:12) {
                     Text("09:41").font(.system(size:62,weight:.semibold,design:.rounded)).accessibilityHidden(true)
-                    preview(face)
+                    preview(face).id(face).transition(.opacity)
                     Text(face.guide).font(.subheadline).multilineTextAlignment(.center).opacity(0.86).frame(minHeight:42)
                 }.padding(18).frame(maxWidth:.infinity).foregroundStyle(.white)
-                    .background(LinearGradient(colors:[pine,Color(red:0.03,green:0.12,blue:0.20)],startPoint:.topLeading,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:26,style:.continuous))
+                    .background {
+                        ZStack {
+                            LinearGradient(colors:[pine,Color(red:0.03,green:0.12,blue:0.20)],startPoint:.topLeading,endPoint:.bottomTrailing)
+                            LockAir(motion:.stars)
+                        }.clipShape(RoundedRectangle(cornerRadius:26,style:.continuous))
+                    }
                 FlowRow(gap:8) {
                     ForEach(LockFace.allCases) {k in
-                        Button {face=k} label:{
+                        Button {touring=false;face=k} label:{
                             Text(k.title).font(.subheadline.weight(.semibold)).padding(.horizontal,13).frame(height:40)
                                 .foregroundStyle(k==face ? Color.white:Color.primary).background(k==face ? pine:Color.secondary.opacity(0.12),in:Capsule())
                         }.buttonStyle(.plain).accessibilityAddTraits(k==face ? .isSelected:[]).accessibilityIdentifier("lock.face."+k.rawValue)
                     }
                 }
                 VStack(alignment:.leading,spacing:11) {
+                    Text("Chuyển động").font(titleFace(19))
+                    Picker("Cảnh sau chữ",selection:$air) {
+                        Text("Hoa rơi").tag(Optional(LockFilm.petals))
+                        Text("Sao").tag(Optional(LockFilm.stars))
+                        Text("Mưa").tag(Optional(LockFilm.rain))
+                        Text("Đom đóm").tag(Optional(LockFilm.flies))
+                        Text("Tắt").tag(nil as LockFilm?)
+                    }.pickerStyle(.segmented)
+                    Text("Hình trên widget đổi mỗi giây một lần, kể cả khi app đã đóng. Khi màn hình luôn bật mờ đi, hình đứng yên để đỡ pin.").font(.footnote).foregroundStyle(.secondary)
+                }.tile(16)
+                VStack(alignment:.leading,spacing:11) {
                     Text("Cách thêm").font(titleFace(19))
                     step(1,"Nhấn giữ màn hình khóa, chọn Tùy chỉnh.")
                     step(2,"Chạm vùng tiện ích dưới đồng hồ, tìm ViePN Plus rồi thêm Khóa Premium.")
-                    step(3,"Chạm lại vào tiện ích để chọn Nội dung.")
+                    step(3,"Chạm lại vào tiện ích để chọn Nội dung và Chuyển động.")
                     Text("Bản xem thử dùng dữ liệu mẫu. Uống nước và Thói quen có thể cần Face ID nhận ra bạn trước khi đếm.").font(.footnote).foregroundStyle(.secondary)
                 }.tile(16)
                 if PetHome.shared==nil {
@@ -57,6 +78,14 @@ struct LockWidgets:View {
                 }.tile(16)
             }.padding(16)
         }.paper().navigationTitle("Widget khóa").navigationBarTitleDisplayMode(.inline)
+            .task(id:touring) {
+                while touring && !reduce {
+                    do {try await Task.sleep(for:.seconds(3.2))} catch {return}
+                    let all=LockFace.allCases
+                    let next=((all.firstIndex(of:face) ?? 0)+1)%all.count
+                    withAnimation(.easeInOut(duration:0.5)) {face=all[next]}
+                }
+            }
     }
     private func step(_ n:Int,_ text:String)->some View {
         HStack(alignment:.firstTextBaseline,spacing:10) {
@@ -228,7 +257,7 @@ struct LockWall:View {
 #if targetEnvironment(simulator)
 /// Sample pages for the screenshots, opened by PREVIEW_TAB.
 struct LockProof:View {
-    static let pages=170..<176
+    static let pages=170..<178
     let page:Int
     private static var events:[Reminder] {
         let t=Day.today.id
@@ -243,7 +272,9 @@ struct LockProof:View {
         case 172:timers
         case 173:walls
         case 174:LockHabits()
-        default:LockTimers()
+        case 175:LockTimers()
+        case 176:NavigationStack{LockStudio(selected:.today)}
+        default:LiveProof()
         }
     }
     private var faces:some View {

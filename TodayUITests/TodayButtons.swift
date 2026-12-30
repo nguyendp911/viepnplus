@@ -368,6 +368,25 @@ final class TodayButtons:XCTestCase {
         drink.tap()
         expectLabel(cups,"\(before+1)/8 ly")
     }
+    /// Makes a moving wallpaper and puts it into Photos.
+    @MainActor func testLockLive() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="176"
+        app.launch()
+        let fire=app.buttons["lock.motion.3"].firstMatch
+        XCTAssertTrue(fire.waitForExistence(timeout:45))
+        fire.tap()
+        XCTAssertTrue(fire.isSelected)
+        app.buttons["lock.save"].firstMatch.tap()
+        let ask=XCUIApplication(bundleIdentifier:"com.apple.springboard").alerts.firstMatch
+        if ask.waitForExistence(timeout:12) {
+            let choices=ask.buttons
+            choices.element(boundBy:choices.count-1).tap()
+        }
+        let done=app.alerts["Hình nền"].firstMatch
+        XCTAssertTrue(done.waitForExistence(timeout:240))
+        XCTAssertTrue(done.staticTexts.containing(NSPredicate(format:"label BEGINSWITH %@","Đã lưu ảnh động")).firstMatch.exists)
+    }
     @MainActor func testTetBook() {
         let app=XCUIApplication()
         app.launchEnvironment["PREVIEW_TAB"]="84"

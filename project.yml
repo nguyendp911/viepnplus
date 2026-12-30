@@ -25,7 +25,7 @@ targets:
       path: Info.plist
       properties:
         NSSupportsLiveActivities: true
-        UIAppFonts: [ViePaw0.ttf, ViePaw1.ttf, ViePaw2.ttf]
+        UIAppFonts: [ViePaw0.ttf, ViePaw1.ttf, ViePaw2.ttf, VieLockFlame.ttf, VieLockWave.ttf, VieLockRays.ttf, VieLockHeart.ttf, VieLockOrbit.ttf, VieLockNeedle.ttf, VieLockPetals.ttf, VieLockStars.ttf, VieLockRain.ttf, VieLockFlies.ttf]
         CFBundleDisplayName: ViePN Plus
         CFBundleShortVersionString: "3.0"
         CFBundleVersion: "54"
@@ -77,7 +77,7 @@ targets:
     info:
       path: Widget.plist
       properties:
-        UIAppFonts: [ViePaw0.ttf, ViePaw1.ttf, ViePaw2.ttf]
+        UIAppFonts: [ViePaw0.ttf, ViePaw1.ttf, ViePaw2.ttf, VieLockFlame.ttf, VieLockWave.ttf, VieLockRays.ttf, VieLockHeart.ttf, VieLockOrbit.ttf, VieLockNeedle.ttf, VieLockPetals.ttf, VieLockStars.ttf, VieLockRain.ttf, VieLockFlies.ttf]
         CFBundleDisplayName: Lịch Việt
         CFBundleShortVersionString: "3.0"
         CFBundleVersion: "54"

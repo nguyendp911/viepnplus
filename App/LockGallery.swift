@@ -13,6 +13,10 @@ extension PosterSpec {
         if art == 3 { return ids[((day.id % ids.count) + ids.count) % ids.count] }
         return ids.contains(art) ? art : 0
     }
+    /// How much a night has to darken this picture.
+    func brightness(_ day: Day) -> Double {
+        photo != nil ? 0.6 : (PaperScene.dark.contains(backgroundIndex(day)) ? 0.3 : 1)
+    }
 }
 
 struct StudioSetup: View {
@@ -101,6 +105,8 @@ struct PaperScene: View {
     ]
     static let originals = [("Mùa vàng","Brocade"),("Bến đêm","Harbor")]
     static let ids = [0,1,2] + Array(4..<(4+designs.count+originals.count))
+    /// Pictures of the evening and the night.
+    static let dark: Set<Int> = [2,6,10,11,12,18,20]
     static func title(_ i:Int) -> String { i >= 4+designs.count ? originals[i-4-designs.count].0 : (i < 3 ? places[i] : designs[i-4].name) }
     private func tint(_ hex:Int) -> Color {
         Color(red:Double(hex >> 16)/255, green:Double((hex >> 8) & 255)/255, blue:Double(hex & 255)/255)

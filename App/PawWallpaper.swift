@@ -8,8 +8,10 @@ enum PawWallpaper {
     }
     static func read(_ kind:Int) async -> PHLivePhoto? {
         let files=pair(kind)
-        guard files.count==2 else{return nil}
-        return await withCheckedContinuation { result in
+        return files.count==2 ? await load(files):nil
+    }
+    static func load(_ files:[URL]) async -> PHLivePhoto? {
+        await withCheckedContinuation { result in
             PHLivePhoto.request(withResourceFileURLs:files,placeholderImage:nil,targetSize:.zero,contentMode:.aspectFit){photo,info in
                 if (info[PHLivePhotoInfoIsDegradedKey] as? Bool)==true {return}
                 result.resume(returning:photo)
@@ -63,7 +65,7 @@ struct PawWallpaperPanel:View {
                     if !notice.isEmpty {Text(notice).font(.caption)}
                 }
             }
-            Text("Cài đặt → Hình nền → Thêm hình nền mới → Live Photo. Chọn ảnh vừa lưu và bật nút phát. Nếu iOS báo không hỗ trợ chuyển động, ảnh này chỉ dùng được làm nền tĩnh trên máy bạn.").font(.footnote).foregroundStyle(.secondary)
+            Text("Cài đặt → Hình nền → Thêm hình nền mới → Ảnh. Chọn ảnh vừa lưu và bật nút Live Photo ở góc dưới bên trái. Nếu iOS báo không hỗ trợ chuyển động, ảnh này chỉ dùng được làm nền tĩnh trên máy bạn.").font(.footnote).foregroundStyle(.secondary)
         }.task {
             preview=await PawWallpaper.read(kind)
             if preview==nil {notice="Máy không nhận được Live Photo của bé."}
