@@ -17,20 +17,47 @@ extension LockMotion {
     }
 }
 
+/// The lights or petals of one moment. Equal moments are not drawn again: most of the time the scene is at rest.
+private struct LockStrokes:View,Equatable {
+    let motion:LockMotion
+    let front:Bool
+    let t:Double
+    let size:CGSize
+    /// Drawn this much smaller and then enlarged, for a scene that is shown small.
+    let detail:Double
+    var body:some View {
+        Canvas {c,area in
+            c.withCGContext {g in
+                if front {motion.front(g,area,t)} else {motion.behind(g,area,t)}
+            }
+        }.frame(width:size.width*detail,height:size.height*detail).scaleEffect(1/detail).frame(width:size.width,height:size.height)
+    }
+}
+/// A picture that the clock of the scene must not lay out again.
+private struct LockCalm<Content:View>:View,Equatable {
+    let stamp:UUID
+    let content:Content
+    var body:some View {content}
+    nonisolated static func == (a:Self,b:Self)->Bool {a.stamp==b.stamp}
+}
+
 /// The wallpaper as the lock screen shows it: the screen wakes, the scene moves and comes to rest.
 struct LockScene<Back:View,Front:View>:View {
     let motion:LockMotion?
     let moves:Bool
     let size:CGSize
     let bright:Double
-    let back:Back
-    let front:Front
+    let detail:Double
+    private let back:LockCalm<Back>
+    private let front:LockCalm<Front>
     @State private var born=Date()
     /// Seconds from one waking to the next.
     private let round=5.2
-    init(motion:LockMotion?,moves:Bool,size:CGSize,bright:Double=1,@ViewBuilder back:()->Back,@ViewBuilder front:()->Front) {
-        self.motion=motion;self.moves=moves;self.size=size;self.bright=bright
-        self.back=back();self.front=front()
+    init(motion:LockMotion?,moves:Bool,size:CGSize,bright:Double=1,detail:Double=1,@ViewBuilder back:()->Back,@ViewBuilder front:()->Front) {
+        self.motion=motion;self.moves=moves;self.size=size;self.bright=bright;self.detail=detail
+        let stamp=UUID()
+        self.back=LockCalm(stamp:stamp,content:back())
+        self.front=LockCalm(stamp:stamp,content:front())
     }
     var body:some View {
         TimelineView(.animation(minimumInterval:1.0/30,paused:!moves || motion==nil)) {now in
@@ -39,11 +66,11 @@ struct LockScene<Back:View,Front:View>:View {
             let pose=(motion ?? .drift).pose(motion==nil ? LockMotion.end:t)
             let dark=moves && motion != nil ? max(1-s/0.35,1-(round-s)/0.35):0
             ZStack {
-                back.scaleEffect(pose.scale).offset(x:size.width*pose.shift)
+                back.equatable().scaleEffect(pose.scale).offset(x:size.width*pose.shift)
                 if let two=motion?.night(bright) {LinearGradient(colors:two.map{Color(red:$0.r,green:$0.g,blue:$0.b)},startPoint:.top,endPoint:.bottom).blendMode(.multiply)}
-                if let motion=motion {Canvas{c,area in c.withCGContext{motion.behind($0,area,t)}}.blendMode(motion.glows ? .plusLighter:.normal)}
-                front
-                if let motion=motion {Canvas{c,area in c.withCGContext{motion.front($0,area,t)}}}
+                if let motion=motion {LockStrokes(motion:motion,front:false,t:t,size:size,detail:detail).equatable().blendMode(motion.glows ? .plusLighter:.normal)}
+                front.equatable()
+                if let motion=motion,motion.nears {LockStrokes(motion:motion,front:true,t:t,size:size,detail:detail).equatable()}
                 Color.black.opacity(max(0,dark))
             }.frame(width:size.width,height:size.height).compositingGroup().clipped()
         }.frame(width:size.width,height:size.height).allowsHitTesting(false)

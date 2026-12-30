@@ -93,6 +93,8 @@ enum LockMotion:Int,CaseIterable,Identifiable {
             }
         }
     }
+    /// Whether anything passes in front of the calendar.
+    var nears:Bool {[.peach,.apricot,.fireflies].contains(self)}
     /// In front of the calendar: only a few, so that it stays easy to read.
     func front(_ g:CGContext,_ size:CGSize,_ t:Double) {
         layer(g,size){tall in

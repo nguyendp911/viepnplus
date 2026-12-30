@@ -160,7 +160,7 @@ struct LockStudio:View {
         let h = 430*max(bounds.height,bounds.width)/min(bounds.height,bounds.width)
         let scale = min(0.53,bounds.height*(typing ? 0.19 : 0.36)/h)
         let worn = shown.dressed(selected), size = CGSize(width:430,height:h)
-        return LockScene(motion:live ? moving.on(selected) : nil,moves:live && !reduce && !saving,size:size,bright:worn.brightness(selected)) {
+        return LockScene(motion:live ? moving.on(selected) : nil,moves:live && !reduce && !saving,size:size,bright:worn.brightness(selected),detail:0.4) {
             Poster(x:selected,spec:worn,size:size,layer:.back)
         } front: { ZStack(alignment:.top) {
             Poster(x:selected,spec:worn,size:size,layer:.front)
