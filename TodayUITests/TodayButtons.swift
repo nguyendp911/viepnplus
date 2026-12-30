@@ -324,6 +324,26 @@ final class TodayButtons:XCTestCase {
         door.tap()
         XCTAssertTrue(app.navigationBars["Thư tương lai"].waitForExistence(timeout:40))
     }
+    @MainActor func testAltar() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="124"
+        app.launch()
+        let altar=app.buttons["house.place.1"].firstMatch
+        XCTAssertTrue(altar.waitForExistence(timeout:60))
+        altar.tap()
+        let picture=app.buttons["house.picture"].firstMatch
+        XCTAssertTrue(picture.waitForExistence(timeout:40))
+        picture.tap()
+        let buddha=app.buttons["altar.AltarBuddha"].firstMatch,none=app.buttons["altar.none"].firstMatch
+        XCTAssertTrue(buddha.waitForExistence(timeout:30))
+        buddha.tap()
+        XCTAssertTrue(buddha.isSelected)
+        none.tap()
+        XCTAssertTrue(none.isSelected)
+        XCTAssertFalse(buddha.isSelected)
+        app.buttons["altar.done"].firstMatch.tap()
+        XCTAssertTrue(picture.waitForExistence(timeout:20))
+    }
     @MainActor func testTetBook() {
         let app=XCUIApplication()
         app.launchEnvironment["PREVIEW_TAB"]="84"

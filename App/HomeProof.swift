@@ -4,7 +4,7 @@ import SwiftUI
 /// The memory house at fixed moments with a sample family, opened by PREVIEW_TAB for screenshots.
 struct HomeProof:View {
     let page:Int
-    static let pages=110..<125
+    static let pages=110..<127
     @State private var sample:MemoryHouse.Sample?
     private static func at(_ y:Int,_ m:Int,_ d:Int,_ h:Double)->Date {
         vn.date(from:DateComponents(timeZone:zone,year:y,month:m,day:d))!.addingTimeInterval(h*3600)
@@ -20,8 +20,8 @@ struct HomeProof:View {
     private func make() async->MemoryHouse.Sample {
         typealias S=MemoryHouse.Sample
         let files=[110,116].contains(page) ? try? await KeepsakeProof.album():nil
-        func s(_ d:Date,_ weather:Int=1,_ place:HomePlace = .yard,letters:Int=0,rite:Bool=false)->S {
-            S(moment:d,weather:weather,place:place,people:Self.family(rite ? d:nil),files:files,letters:letters)
+        func s(_ d:Date,_ weather:Int=1,_ place:HomePlace = .yard,letters:Int=0,rite:Bool=false,altar:String?=nil)->S {
+            S(moment:d,weather:weather,place:place,people:Self.family(rite ? d:nil),files:files,letters:letters,altar:altar)
         }
         switch page {
         case 110:return s(Self.at(2026,12,29,9.5))
@@ -37,14 +37,17 @@ struct HomeProof:View {
         case 119:return s(Self.at(2026,12,29,15),63)
         case 120:return s(Self.at(2026,12,29,20),1,.stories)
         case 121:return s(Self.at(2027,2,4,19.5),1,.chest)
+        case 123:return s(Self.at(2026,12,29,19),1,.altar,rite:true,altar:"AltarBuddha")
+        // An ordinary evening: both ancestors stand beside the picture.
+        case 125:return s(Self.at(2026,12,28,10),1,.altar,altar:"AltarSacredHeart")
         case 122:return s(Self.at(2027,2,5,23.95))
         default:return s(Self.at(2027,2,6,8.5))
         }
     }
     var body:some View {
         Group {
-            if page==124 {MemoryHouse()} else if let sample=sample {MemoryHouse(sample:sample)} else {ProgressView()}
-        }.task {if page != 124 {sample=await make()}}
+            if page==124 {MemoryHouse()} else if page==126 {AltarPicker()} else if let sample=sample {MemoryHouse(sample:sample)} else {ProgressView()}
+        }.task {if page != 124 && page != 126 {sample=await make()}}
     }
 }
 #endif

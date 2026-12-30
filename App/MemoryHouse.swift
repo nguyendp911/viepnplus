@@ -181,6 +181,7 @@ struct MemoryHouse:View {
         var people:[Kin]?
         var files:AlbumFiles?
         var letters=0
+        var altar:String?
     }
     var sample:Sample?
     @StateObject private var stage:HomeStage
@@ -195,6 +196,8 @@ struct MemoryHouse:View {
     @State private var incense=false
     @State private var visited=false
     @State private var note=""
+    @State private var picking=false
+    @AppStorage(AltarPicture.key) private var altar=""
     @AppStorage(HomeCall.key) private var call=false
     @AppStorage("motion") private var motion=true
     @Environment(\.accessibilityReduceMotion) private var reduced
@@ -222,6 +225,11 @@ struct MemoryHouse:View {
 
     private func tell() {
         stage.live(moment,weather,rite:rite.lit || incense,letters:letters)
+    }
+    private func fill() {
+        var things=shelf.things
+        things.icon=AltarPicture.image(sample?.altar ?? altar)
+        stage.fill(things)
     }
     private func show(_ date:Date?) {
         clock=HomeClock(date)
@@ -319,7 +327,12 @@ struct MemoryHouse:View {
                     }
                 }.buttonStyle(SoftAction(tone:wheat,wide:true))
             }
-            Button(c.action){enter(place)}.buttonStyle(SolidAction()).accessibilityIdentifier("house.open")
+            HStack(spacing:8) {
+                if place == .altar {
+                    Button {picking=true} label:{Label("Tranh thờ",systemImage:"photo.artframe")}.buttonStyle(SoftAction(tone:wheat,wide:true)).accessibilityIdentifier("house.picture")
+                }
+                Button(c.action){enter(place)}.buttonStyle(SolidAction()).accessibilityIdentifier("house.open")
+            }
         }.padding(16).frame(maxWidth:.infinity,alignment:.leading).foregroundStyle(.white)
             .background(.ultraThinMaterial,in:RoundedRectangle(cornerRadius:24,style:.continuous))
             .overlay(RoundedRectangle(cornerRadius:24,style:.continuous).stroke(.white.opacity(0.18),lineWidth:0.8))
@@ -392,7 +405,7 @@ struct MemoryHouse:View {
             stage.flashing={[clock=$clock] real in HomeFire.flash(HomeMoment(clock.wrappedValue.now(real)).newYear)}
             await stage.build()
             await shelf.load(moment.day,files:sample?.files ?? AlbumFiles(),sample:sample?.people)
-            stage.fill(shelf.things)
+            fill()
             tell()
             if let p=sample?.place,p != .yard {go(p)}
             if sample==nil {await shelf.weather();tell()}
@@ -419,11 +432,11 @@ struct MemoryHouse:View {
                 try? await Task.sleep(for:.seconds(1.002-(part-floor(part))))
             }
         }
-        .onChange(of:moment.day.id){_,_ in Task {await shelf.load(moment.day,files:sample?.files ?? AlbumFiles(),sample:sample?.people);stage.fill(shelf.things);tell()}}
+        .onChange(of:moment.day.id){_,_ in Task {await shelf.load(moment.day,files:sample?.files ?? AlbumFiles(),sample:sample?.people);fill();tell()}}
         .onChange(of:open){_,p in
             guard p==nil else{return}
             // Something may have changed on the page that was open.
-            Task {await shelf.load(moment.day,files:sample?.files ?? AlbumFiles(),sample:sample?.people);stage.fill(shelf.things);tell()}
+            Task {await shelf.load(moment.day,files:sample?.files ?? AlbumFiles(),sample:sample?.people);fill();tell()}
         }
         .onChange(of:call){_,on in
             Task {
@@ -434,6 +447,9 @@ struct MemoryHouse:View {
                 note=""
             }
         }
+        .onChange(of:altar){_,_ in fill()}
+        // Half a sheet, so the altar changes in sight above it.
+        .sheet(isPresented:$picking){NavigationStack{AltarPicker()}.presentationDetents([.medium,.large]).presentationBackgroundInteraction(.enabled(upThrough:.medium))}
         .onAppear {visible=true;Self.onScreen=true}
         .onDisappear {visible=false;Self.onScreen=false;sound.close();stage.run(false,still:true)}
     }

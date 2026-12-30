@@ -82,7 +82,7 @@ struct LuckyClock:View {
             if known {ZodiacSeal(asset:zodiacArt[(birth-4)%12],size:42)}
             VStack(alignment:.leading,spacing:2) {
                 Text(known ? "Tuổi "+lunarYearName(birth):"Theo tuổi của bạn").font(.headline)
-                Text(known ? element:"Xem giờ kỵ, màu hợp và hướng xuất hành").font(.caption).foregroundStyle(.secondary)
+                Text(known ? element:"Giờ kỵ, màu, hướng đi").font(.caption).foregroundStyle(.secondary)
             }
             Spacer(minLength:4)
             chooser

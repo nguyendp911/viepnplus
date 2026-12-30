@@ -11,6 +11,7 @@ SwiftUI cho iPhone chạy iOS 17 trở lên. Dùng lịch âm Việt Nam UTC+7, 
 - **Khám phá → Dấu Việt** có bản đồ tuyển chọn, câu chuyện ngắn luân phiên, tiết khí, món ăn và phong tục. Vị trí và mốc hội dùng để tham khảo.
 - **Cá nhân → Gia phả** tạo nhánh theo cha hoặc mẹ. Nhấn vào ngày sinh hoặc giỗ để tạo lịch nhắc riêng. Xuất và gộp tệp gia phả qua Tệp. Để cùng chỉnh sửa sự kiện, mở Gia đình và kết nối một lịch Apple đã chia sẻ.
 - **Khám phá → Chuyện ông bà kể** gợi mỗi tuần một câu hỏi cho từng người trong gia phả, ghi âm câu trả lời và ghép thành sách nói theo chương. Sách phát tiếp khi khóa máy, có thể gửi thành một tệp. Bản ghi chỉ nằm trên máy và đi cùng Sao lưu toàn bộ.
+- **Ngôi nhà ký ức → Bàn thờ → Tranh thờ** treo tranh theo tôn giáo bạn chọn, hoặc ảnh của gia đình, giữa bàn thờ. Di ảnh người thân đứng hai bên. Tranh nằm trong `App/Assets.xcassets/Altar*`.
 - **Cá nhân → Đối chiếu lịch** dùng tệp JSON qua iCloud Drive hoặc thư mục bạn chọn. Xem lại khác biệt trước khi gộp, sau đó xuất bản đã cập nhật. Tệp này không bao gồm gia phả, nhật ký hoặc mẫu Studio.
 
 ### Studio nhiều lớp
