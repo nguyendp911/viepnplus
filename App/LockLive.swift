@@ -194,7 +194,8 @@ struct MotionShelf:View {
                     .clipShape(RoundedRectangle(cornerRadius:15,style:.continuous))
                     .overlay(RoundedRectangle(cornerRadius:15,style:.continuous).stroke(on ? vermilion:Color.clear,lineWidth:3))
                 Text(m.title).font(.caption.weight(on ? .bold:.medium)).lineLimit(1)
-            }.frame(width:size.width)
+            // The scene itself takes no touches, the card does.
+            }.frame(width:size.width).contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected:[]).accessibilityIdentifier("lock.motion.\(m.rawValue)")
     }
     var body:some View {

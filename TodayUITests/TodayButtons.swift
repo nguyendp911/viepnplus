@@ -376,7 +376,8 @@ final class TodayButtons:XCTestCase {
         let fire=app.buttons["lock.motion.3"].firstMatch
         XCTAssertTrue(fire.waitForExistence(timeout:90),"state \(app.state.rawValue): "+String(app.debugDescription.replacingOccurrences(of:"\n",with:"|").prefix(3500)))
         fire.tap()
-        XCTAssertTrue(fire.isSelected)
+        expectation(for:NSPredicate(format:"isSelected == true"),evaluatedWith:fire)
+        waitForExpectations(timeout:20)
         app.buttons["lock.save"].firstMatch.tap()
         let ask=XCUIApplication(bundleIdentifier:"com.apple.springboard").alerts.firstMatch
         if ask.waitForExistence(timeout:12) {
