@@ -136,7 +136,7 @@ struct LockAir:View {
         complete=true
         return [still,movie]
     }
-    static func store(_ files:[URL]) async throws {
+    nonisolated static func store(_ files:[URL]) async throws {
         try await PHPhotoLibrary.shared().performChanges {
             let wish=PHAssetCreationRequest.forAsset()
             wish.addResource(with:.photo,fileURL:files[0],options:nil)
