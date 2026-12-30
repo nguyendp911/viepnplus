@@ -296,6 +296,7 @@ struct Tools:View {
                 GroupDoor().tile().buttonStyle(.plain)
                 TetDoor()
                 StoryDoor().tile().buttonStyle(.plain)
+                NavigationLink {AlbumTimeline()} label:{ArtRow(art:"Frame",title:"Album Timeline",subtitle:"Ảnh và video trên cây kỷ niệm").tile()}.buttonStyle(.plain)
                 NavigationLink {MemoryBook()} label:{ArtRow(art:"Journal",title:"Sách kỷ niệm",subtitle:"Gom ảnh, ngày nhớ và thư cả năm để in").tile()}.buttonStyle(.plain)
                 NavigationLink {OfferingCalendar()} label:{ArtRow(art:"Ancestor",title:"Lịch cúng",subtitle:"Rằm, mùng một, ngày giỗ và đồ cần chuẩn bị").tile()}.buttonStyle(.plain)
                 HouseDoor()

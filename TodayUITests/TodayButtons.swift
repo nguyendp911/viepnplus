@@ -118,7 +118,9 @@ final class TodayButtons:XCTestCase {
         app.launch()
         let save=app.buttons["korean.bookmark"]
         XCTAssertTrue(save.waitForExistence(timeout:45))
-        if !save.isHittable {app.swipeUp()}
+        // The phrase of the day closes the page.
+        for _ in 0..<8 where !save.isHittable {app.swipeUp()}
+        XCTAssertTrue(save.isHittable)
         let speed=app.buttons["korean.speed"]
         XCTAssertTrue(app.buttons["korean.play"].exists)
         speed.tap()

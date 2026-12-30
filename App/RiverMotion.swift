@@ -294,23 +294,3 @@ struct DoneMedallion:View {
         }
     }
 }
-struct DayMeter:View {
-    let fraction:Double
-    @AppStorage("motion") private var enabled = true
-    @Environment(\.accessibilityReduceMotion) private var reduce
-    @State private var show = false
-    var body:some View {
-        let active = enabled && !reduce
-        let fill = active && !show ? 0 : fraction
-        GeometryReader { geo in
-            let position = max(0,geo.size.width-12)*fill
-            ZStack(alignment:.leading) {
-                Capsule().fill(.white.opacity(0.16)).frame(height:4)
-                Capsule().fill(LinearGradient(colors:[.mint,wheat],startPoint:.leading,endPoint:.trailing)).frame(width:position+6,height:4)
-                Circle().fill(wheat).frame(width:12,height:12).shadow(color:wheat,radius:4).offset(x:position)
-            }.frame(height:12)
-        }.frame(height:12).onAppear {
-            withAnimation(active ? .easeOut(duration:1.05) : nil){show = true}
-        }.accessibilityLabel("Tiến độ ngày").accessibilityValue("\(Int(fraction*100)) phần trăm")
-    }
-}

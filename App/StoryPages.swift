@@ -778,12 +778,11 @@ struct StoryNudge:View {
                         PrintMark("Folk0",54)
                         VStack(alignment:.leading,spacing:4) {
                             Text("Tuần này hỏi "+line.call).font(.caption.bold()).foregroundStyle(vermilion)
-                            Text(line.ask).font(.system(.subheadline,design:.serif).weight(.semibold)).foregroundStyle(brown).multilineTextAlignment(.leading).lineLimit(3)
+                            Text(line.ask).font(.system(.subheadline,design:.serif).weight(.semibold)).foregroundStyle(.primary).multilineTextAlignment(.leading).lineLimit(3)
                         }
                         Spacer(minLength:0)
                         Image(systemName:"mic.fill").foregroundStyle(.white).frame(width:40,height:40).background(pine,in:Circle())
-                    }.padding(13).background(leaf,in:RoundedRectangle(cornerRadius:20,style:.continuous))
-                        .overlay(RoundedRectangle(cornerRadius:20,style:.continuous).stroke(brass.opacity(0.4),lineWidth:1))
+                    }.tile().contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityIdentifier("home.story")
             }
         }

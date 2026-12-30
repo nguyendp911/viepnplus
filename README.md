@@ -3,7 +3,7 @@ SwiftUI cho iPhone chạy iOS 17 trở lên. Dùng lịch âm Việt Nam UTC+7, 
 
 ## ViePN Plus 2.0
 
-- **Hôm nay** hiển thị bản tin theo ngày và dữ liệu thời tiết Open-Meteo của thành phố đã chọn. Thử vuốt ngang tờ lịch để chuyển ngày. Độ nghiêng là tùy chọn trong Cá nhân. Pha trăng là ước tính từ số ngày của tháng âm, không dùng cho quan sát thiên văn chính xác.
+- **Hôm nay** đi từ tờ lịch, bốn lối tắt, việc trong ngày, trời và trăng (thời tiết Open-Meteo của thành phố đã chọn), ngày sắp tới, giờ tốt đến câu mỗi ngày. Vuốt ngang tờ lịch để chuyển ngày, vuốt dải tuần để chuyển tuần. Album, Ngôi nhà ký ức, Premium và Widget Studio mở từ **Khám phá**. Độ nghiêng là tùy chọn trong Cá nhân. Pha trăng là ước tính từ số ngày của tháng âm, không dùng cho quan sát thiên văn chính xác.
 - **Hỏi ViePN** trả lời các dạng câu có sẵn ngay trên máy. Thử “Tháng này tôi rảnh ngày nào?” hoặc “Nhắc tôi đóng tiền điện ngày 15 hằng tháng lúc 8 giờ”. Xem lại nội dung trước khi lưu.
 - **Khu vườn** đếm số lần hoàn thành còn lưu trong lịch. **Nhật ký** lưu ảnh và tâm trạng riêng trên iPhone. Nhớ lưu trước khi chuyển ngày.
 - **Lịch** tìm ngày theo tiêu chí, so sánh ba ngày, xem mức bận theo năm và ước tính kỳ nghỉ. Mỗi lịch chưa có thời lượng được tính 30 phút. Giờ trống chỉ đối chiếu sự kiện trong ViePN.

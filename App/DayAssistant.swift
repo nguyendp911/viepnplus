@@ -71,90 +71,34 @@ func minuteNow(_ now:Date)->Int { vn.component(.hour,from:now)*60+vn.component(.
 func shortDate(_ d:Day)->String { "\(d.d)/\(d.m)" }
 func personalHours(_ d:Day,_ year:Int)->[Int] {d.hours.filter{($0+6)%12 != (year-4)%12}}
 func hourText(_ hours:[Int])->String {hours.map{animals[$0]+" "+String(($0*2+23)%24)+"–"+String($0*2+1)+"h"}.joined(separator:"  ·  ")}
-struct MorningBrief:View {
-    @EnvironmentObject var b:Book
-    @AppStorage("city") var city = 0
-    @State private var weather = ""
-    @State private var sky:LocalSky?
-    let day:Day
-    var body:some View {
-        TimelineView(.everyMinute) { tick in
-            let plan = DayPlan(day,b.events)
-            let current = day == Day(tick.date)
-            let now = current ? minuteNow(tick.date) : 0
-            let remaining = plan.items.filter{!$0.done(day)}
-            let next = remaining.first{$0.clock+$0.minutes>now}
-            let important = remaining.filter{$0.priority == true}
-            VStack(alignment:.leading,spacing:10) {
-                HStack {
-                    Text(current ? (now<720 ? "Chào buổi sáng" : (now<1080 ? "Chào buổi chiều" : "Chào buổi tối")) : weekdays[day.week]).font(titleFace(23))
-                    Spacer()
-                    Text("Âm "+day.lunar).font(.subheadline.bold()).foregroundStyle(wheat)
-                }
-                HStack {
-                    Text("\(plan.items.count) việc · \(important.count) quan trọng")
-                    Spacer()
-                    if current { Text("\(now*100/1440)% ngày").monospacedDigit() }
-                }.font(.caption.bold())
-                if current { DayMeter(fraction:Double(now)/1440) }
-                RiverBanner(day:day,sky:current ? sky : nil)
-                HStack {
-                    PhaseGlobe(day:day).frame(width:40,height:40)
-                    Text("Trăng ngày \(day.ld) · ước tính").font(.caption)
-                    Spacer()
-                    if current,let sky {Text("↑ "+planTime(sky.dawn)+"   ↓ "+planTime(sky.dusk)).font(.caption.bold())}
-                }
-                if let next {
-                    Button {b.edit = next} label:{
-                        Label(planTime(next.clock)+"   "+next.title,systemImage:"clock.fill").font(.headline).multilineTextAlignment(.leading)
-                    }.buttonStyle(.plain)
-                } else {
-                    Text(remaining.isEmpty ? (plan.items.isEmpty ? "Bạn chưa có lịch hẹn." : "Đã hoàn thành mọi việc.") : "Còn \(remaining.count) việc chưa đánh dấu xong.").font(.subheadline)
-                }
-                if let urgent = important.first,urgent.id != next?.id {
-                    Label(urgent.title,systemImage:"star.fill").font(.subheadline).foregroundStyle(wheat)
-                }
-                if current {
-                    Menu {
-                        ForEach(0..<3,id:\.self){i in Button(cities[i]){city=i}}
-                    } label:{
-                        Label(cities[city]+" · "+(weather.isEmpty ? "Đang tải…" : weather),systemImage:"cloud.sun.fill").font(.caption).multilineTextAlignment(.leading)
-                    }
-                    Link("Open-Meteo",destination:URL(string:"https://open-meteo.com/")!).font(.caption2)
-                }
-                KoreanDaily(day:day)
-
-            }.foregroundStyle(.white).padding(17).background(LinearGradient(colors:[pine,Color(red:0.05,green:0.36,blue:0.34)],startPoint:.topLeading,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:23))
-        }.task(id:"\(city)-\(day.id)") {
-            guard day == .today else {return}
-            weather = ""
-            sky = nil
-            let report = await LocalSky.read(city)
-            if !Task.isCancelled { sky = report; weather = report?.summary ?? "Chưa có dự báo" }
-        }
-    }
-}
-
 struct Workday:View {
     @EnvironmentObject var b:Book
     let day:Day
+    /// The page of today shows only what is planned; free hours stay in the calendar tab.
+    var brief = false
     @State private var duration = 30
     var body:some View {
         TimelineView(.everyMinute) { tick in
             let plan = DayPlan(day,b.events)
             let start = day == Day(tick.date) ? max(480,minuteNow(tick.date)+1) : 480
-            let free = plan.slots(from:start,length:duration)
+            let free = brief ? []:plan.slots(from:start,length:duration)
+            let next = upcoming(plan,tick.date)
             VStack(alignment:.leading,spacing:12) {
                 HStack {
-                    Text("Lịch trình").font(titleFace(21))
+                    Text(heading(tick.date)).font(titleFace(21)).accessibilityAddTraits(.isHeader)
                     Spacer()
-                    Text("\(plan.items.filter{$0.done(day)}.count)/\(plan.items.count) xong").font(.caption.bold())
+                    if !brief || !plan.items.isEmpty {
+                        Text("\(plan.items.filter{$0.done(day)}.count)/\(plan.items.count) xong").font(.caption.bold()).foregroundStyle(brief ? Color.secondary:Color.primary)
+                    }
                     Button { b.edit = Reminder(start:day.id) } label:{ Image(systemName:"plus.circle.fill").font(.title2) }.accessibilityLabel("Thêm việc")
                 }
                 if !plan.clashes.isEmpty {Label("Có lịch trùng giờ · chạm để sửa",systemImage:"exclamationmark.triangle.fill").foregroundStyle(.orange).font(.subheadline.bold())}
                 ForEach(plan.items) { item in
-                    taskRow(item,conflict:plan.clashes.contains(item.id))
+                    taskRow(item,conflict:plan.clashes.contains(item.id),next:item.id==next)
                 }
+                if brief {
+                    if plan.items.isEmpty {Text("Chưa có việc nào. Chạm dấu cộng để thêm.").font(.subheadline).foregroundStyle(.secondary)}
+                } else {
                 Divider()
                 HStack {
                     Text("Giờ trống").font(.headline)
@@ -170,11 +114,22 @@ struct Workday:View {
                     }
                 }
                 Text("Tính theo lịch ViePN chưa hoàn thành · UTC+7").font(.caption).foregroundStyle(.secondary)
-            }.tile()
+                }
+            }.tile(brief ? 16:14)
             .overlay {ArrowRain(trigger:plan.items.filter{$0.done(day)}.count).id(day.id).clipShape(RoundedRectangle(cornerRadius:21))}
         }
     }
-    func taskRow(_ item:Reminder,conflict:Bool)->some View {
+    private func heading(_ now:Date)->String {
+        guard brief else {return "Lịch trình"}
+        return day == Day(now) ? "Việc hôm nay":"Việc trong ngày"
+    }
+    /// The task to look at first, marked only on the page of today.
+    private func upcoming(_ plan:DayPlan,_ now:Date)->UUID? {
+        guard brief,day == Day(now) else {return nil}
+        let minute = minuteNow(now)
+        return plan.items.first{!$0.done(day) && $0.clock+$0.minutes>minute}?.id
+    }
+    func taskRow(_ item:Reminder,conflict:Bool,next:Bool=false)->some View {
         HStack(spacing:10) {
             Button {
                 var events = b.events
@@ -193,6 +148,7 @@ struct Workday:View {
                         Text("\(item.minutes) phút"+(item.familyName.isEmpty ? "" : " · "+item.familyName)).font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
+                    if next {Chip("Tiếp theo")}
                     if conflict {Image(systemName:"exclamationmark.triangle.fill").foregroundStyle(.orange)}
                     if item.priority==true {Image(systemName:"star.fill").foregroundStyle(.yellow)}
                 }.contentShape(Rectangle())
@@ -214,39 +170,47 @@ private func milestones(_ events:[Reminder],from:Day,family:Bool)->[Milestone] {
         return Milestone(item:item,day:Day(d))
     }.sorted{$0.day.id < $1.day.id}
 }
+/// What is coming: Tết first, then the days pinned by the family.
 struct Moments:View {
     @EnvironmentObject var b:Book
     let day:Day
+    @State private var all = false
+    private static let few = 3
     var body:some View {
         let list = milestones(b.events,from:day,family:false)
-        VStack(alignment:.leading,spacing:10) {
-            HStack {
-                Text("Đếm ngược").font(titleFace(21))
-                Spacer()
-                Menu {
-                    ForEach(["Sinh nhật","Ngày cưới","Kỳ nghỉ","Ngày nhận lương"],id:\.self) { name in
-                        Button(name) {
-                            var draft = Reminder(start:day.id,title:name)
-                            draft.mode = name=="Ngày nhận lương" ? 3 : (name=="Kỳ nghỉ" ? 0 : 4)
-                            draft.category = name=="Sinh nhật" ? 1 : (name=="Ngày cưới" ? 2 : 3)
-                            draft.countdown = true
-                            b.edit = draft
-                        }
-                    }
-                } label:{ Label("Thêm",systemImage:"plus") }
-            }
+        let tet = Day(day.id+day.tet)
+        TodayCard("Sắp tới") {
+            Button {b.open(tet)} label:{TetCountdown(day:day)}.buttonStyle(.plain).disabled(!Day.range.contains(tet.id))
             if list.isEmpty {Text("Ghim ngày nhận lương, sinh nhật hoặc kỳ nghỉ của bạn.").font(.subheadline).foregroundStyle(.secondary)}
-            ForEach(list) { p in
+            ForEach(all ? list:Array(list.prefix(Self.few))) { p in
                 Button {b.edit=p.item} label:{
-                    HStack {
+                    HStack(spacing:12) {
                         PrintMark(p.item.art,37)
-                        VStack(alignment:.leading) {Text(p.item.title).font(.headline);Text(p.day.label).font(.caption)}
-                        Spacer()
-                        Text(p.day == day ? "Trong ngày" : "\(p.day.id-day.id) ngày").font(.headline).foregroundStyle(vermilion)
-                    }
+                        VStack(alignment:.leading,spacing:2) {
+                            Text(p.item.title).font(.headline)
+                            Text(p.day.label).font(.caption).foregroundStyle(.secondary)
+                        }.multilineTextAlignment(.leading)
+                        Spacer(minLength:4)
+                        Text(p.day == day ? "Trong ngày" : "\(p.day.id-day.id) ngày").font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(p.day.id-day.id<=7 ? vermilion:jadeText)
+                    }.contentShape(Rectangle())
                 }.buttonStyle(.plain)
             }
-        }.tile()
+            if list.count>Self.few {
+                Button(all ? "Thu gọn":"Xem tất cả \(list.count) ngày"){all.toggle()}.buttonStyle(SoftAction(wide:true))
+            }
+        } action:{
+            Menu {
+                ForEach(["Sinh nhật","Ngày cưới","Kỳ nghỉ","Ngày nhận lương"],id:\.self) { name in
+                    Button(name) {
+                        var draft = Reminder(start:day.id,title:name)
+                        draft.mode = name=="Ngày nhận lương" ? 3 : (name=="Kỳ nghỉ" ? 0 : 4)
+                        draft.category = name=="Sinh nhật" ? 1 : (name=="Ngày cưới" ? 2 : 3)
+                        draft.countdown = true
+                        b.edit = draft
+                    }
+                }
+            } label:{Image(systemName:"plus.circle.fill").font(.title2)}.accessibilityLabel("Ghim ngày cần nhớ")
+        }
     }
 }
 struct FamilyBoard:View {

@@ -85,11 +85,14 @@ private struct KoreanVoiceNotice:ViewModifier {
 
 struct KoreanDaily:View {
     let day:Day
+    var onDark=true
     @StateObject private var reader=KoreanReader()
     @AppStorage("korean.slow") private var slow=false
     @AppStorage("korean.favorites") private var favorites=""
     @State private var showing=false
     @Environment(\.scenePhase) private var phase
+    private var accent:Color {onDark ? wheat:jadeText}
+    private var plain:Color {onDark ? .white:.primary}
     private var saved:Set<String> {Set(favorites.split(separator:"\n").map(String.init))}
     private func toggle(_ phrase:KoreanPhrase){
         var items=saved
@@ -100,7 +103,7 @@ struct KoreanDaily:View {
         let phrase=KoreanPhrase.forDay(day)
         let marked=saved.contains(phrase.id)
         VStack(alignment:.leading,spacing:0) {
-            Rectangle().fill(.white.opacity(0.22)).frame(height:1)
+            if onDark {Rectangle().fill(.white.opacity(0.22)).frame(height:1)}
             HStack(spacing:0) {
                 Button {reader.stop();showing=true} label:{
                     HStack(spacing:6){
@@ -109,23 +112,23 @@ struct KoreanDaily:View {
                         Text("· "+phrase.topic).lineLimit(1).minimumScaleFactor(0.75)
                         Image(systemName:"chevron.right").font(.caption2.bold())
                     }.frame(minHeight:42).contentShape(Rectangle())
-                }.foregroundStyle(wheat).accessibilityIdentifier("korean.library")
+                }.foregroundStyle(accent).accessibilityIdentifier("korean.library")
                 Spacer(minLength:0)
                 Button {reader.stop();slow.toggle()} label:{
                     Text(slow ? "0,7×":"1×").font(.caption.monospacedDigit().bold())
-                        .frame(minWidth:41,minHeight:25).background(.white.opacity(0.14),in:Capsule())
+                        .frame(minWidth:41,minHeight:25).background(plain.opacity(onDark ? 0.14:0.08),in:Capsule())
                         .frame(minWidth:46,minHeight:42).contentShape(Rectangle())
                 }.accessibilityLabel(slow ? "Nghe chậm":"Tốc độ thường")
                 .accessibilityIdentifier("korean.speed")
                 Button {toggle(phrase)} label:{
                     Image(systemName:marked ? "bookmark.fill":"bookmark")
-                        .font(.body).foregroundStyle(marked ? wheat:.white)
+                        .font(.body).foregroundStyle(marked ? accent:plain)
                         .frame(width:38,height:42).contentShape(Rectangle())
                 }.accessibilityLabel(marked ? "Bỏ lưu câu":"Lưu câu")
                  .accessibilityIdentifier("korean.bookmark")
             }.font(.caption).buttonStyle(.plain)
             HStack(alignment:.center,spacing:10){
-                KoreanText(phrase:phrase)
+                KoreanText(phrase:phrase,onDark:onDark)
                 KoreanPlay(reader:reader,phrase:phrase,slow:slow)
             }
         }
