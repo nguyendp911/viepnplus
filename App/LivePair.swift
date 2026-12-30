@@ -145,7 +145,12 @@ final class LiveMovie {
         }
         // The lock screen wants HEVC. Every iPhone can write it; a build machine may not.
         let fine=settings(.hevc,kVTProfileLevel_HEVC_Main_AutoLevel as String)
+        #if targetEnvironment(simulator)
+        // On the build machine the simulator accepted HEVC but stopped taking frames.
+        hevc=false
+        #else
         hevc=writer.canApply(outputSettings:fine,forMediaType:.video)
+        #endif
         picture=AVAssetWriterInput(mediaType:.video,outputSettings:hevc ? fine:settings(.h264,AVVideoProfileLevelH264HighAutoLevel))
         paint=AVAssetWriterInputPixelBufferAdaptor(assetWriterInput:picture,sourcePixelBufferAttributes:[
             kCVPixelBufferPixelFormatTypeKey as String:kCVPixelFormatType_32BGRA,
@@ -169,16 +174,19 @@ final class LiveMovie {
         mark.markAsFinished()
     }
     private func time(_ n:Int)->CMTime {CMTime(value:Int64(n)*Int64(LivePair.clock)/Int64(rate),timescale:LivePair.clock)}
-    private func wait(_ input:AVAssetWriterInput) throws {
+    private func wait(_ input:AVAssetWriterInput,_ n:Int) throws {
         let stop=Date().addingTimeInterval(20)
         while !input.isReadyForMoreMediaData {
-            guard writer.status == .writing,Date()<stop else{throw writer.error ?? LivePair.Problem("Máy ghi phim quá chậm. Giữ ViePN mở rồi thử lại.")}
+            guard writer.status == .writing,Date()<stop else{
+                print("Live film stopped at frame \(n), \(input===picture ? "picture":"metadata"), status \(writer.status.rawValue)")
+                throw writer.error ?? LivePair.Problem("Máy ghi phim quá chậm. Giữ ViePN mở rồi thử lại.")
+            }
             Thread.sleep(forTimeInterval:0.004)
         }
     }
     /// The drawing starts at the lower left corner, one unit is one pixel.
     func add(_ n:Int,_ draw:(CGContext) throws->Void) throws {
-        try wait(picture)
+        try wait(picture,n)
         var made:CVPixelBuffer?
         guard let pool=paint.pixelBufferPool,CVPixelBufferPoolCreatePixelBuffer(nil,pool,&made)==kCVReturnSuccess,let buffer=made else{throw writer.error ?? LivePair.Problem("Không đủ bộ nhớ để ghi phim.")}
         // Named as sRGB, so that the film gets the same brightness as the still.
@@ -192,7 +200,7 @@ final class LiveMovie {
             try draw(g)
         }
         guard paint.append(buffer,withPresentationTime:time(n)) else{throw writer.error ?? LivePair.Problem("Không ghi được khung hình.")}
-        try wait(info)
+        try wait(info,n)
         guard info.append(try LivePair.info(infoForm,time(n),time(1))) else{throw writer.error ?? LivePair.Problem("Không ghi được dữ liệu Live Photo.")}
     }
     func finish(_ frames:Int) throws {
