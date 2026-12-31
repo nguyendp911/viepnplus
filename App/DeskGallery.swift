@@ -27,11 +27,7 @@ struct DeskGallery:View {
             AtelierLink()
             Text("Tiểu cảnh 3D").font(titleFace(26))
             Text("9 mẫu cho màn hình chính. Chạm vào một mẫu để xem cách cài.").font(.subheadline).foregroundStyle(.secondary)
-            Picker("Kích thước",selection:$size) {
-                Text("Nhỏ").tag(0)
-                Text("Vừa").tag(1)
-                Text("Lớn").tag(2)
-            }.pickerStyle(.segmented)
+            SlabPicker("Kích thước",$size,[(0,"Nhỏ"),(1,"Vừa"),(2,"Lớn")])
             LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:14),count:size==0 && !type.isAccessibilitySize ? 2:1),spacing:20) {
                 ForEach(DeskKind.allCases){kind in
                     Button {selection=kind} label:{

@@ -37,7 +37,7 @@ struct MemoryAtlas:View {
                 Spacer(minLength:0)
             } else {
                 GlobeMap(photos:located,pending:point,selected:focus,open:{opened=$0},pin:{point=$0})
-                    .clipShape(RoundedRectangle(cornerRadius:22)).frame(minHeight:220)
+                    .clipShape(RoundedRectangle(cornerRadius:22,style:.continuous)).slab(in:RoundedRectangle(cornerRadius:22,style:.continuous),depth:5).frame(minHeight:220)
                 if !issue.isEmpty {Notice(issue,warning:true)}
                 if let item=focus {
                     VStack(spacing:10) {
@@ -62,8 +62,8 @@ struct MemoryAtlas:View {
                                 VStack {
                                     MemoryImage(photo:p,files:files).frame(width:94,height:82).clipShape(RoundedRectangle(cornerRadius:13))
                                     Label(shortDate(Day(p.day)),systemImage:p.latitude==nil ? "plus":"mappin").labelStyle(.titleAndIcon).font(.caption.weight(.medium)).foregroundStyle(p.latitude==nil ? Color.secondary:jadeText)
-                                }.padding(4).background(focus?.id==p.id ? Color.accentColor.opacity(0.18):.clear,in:RoundedRectangle(cornerRadius:15))
-                            }.buttonStyle(.plain)
+                                }.padding(4).keyFace(focus?.id==p.id,radius:17)
+                            }.buttonStyle(PressDepth())
                         }
                     }
                 }.frame(height:125)

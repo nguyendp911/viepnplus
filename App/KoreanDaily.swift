@@ -159,13 +159,9 @@ struct KoreanReview:View {
         }
         NavigationStack {
             VStack(spacing:8){
-                Picker("Danh sách",selection:$filter){
-                    Text("14 ngày").tag(0)
-                    Text("Đã lưu").tag(1)
-                    Text("Tất cả").tag(2)
-                }.pickerStyle(.segmented).padding(.horizontal)
+                SlabPicker("Danh sách",$filter,[(0,"14 ngày"),(1,"Đã lưu"),(2,"Tất cả")]).padding(.horizontal)
                 Toggle("Nghe chậm",isOn:$slow).font(.subheadline).padding(.horizontal).tint(pine)
-                List {
+                SlabList {
                     if list.isEmpty {
                         ContentUnavailableView("Chưa có câu phù hợp",systemImage:"bookmark",description:Text("Chạm dấu trang để lưu câu muốn ôn lại."))
                     }
@@ -191,8 +187,8 @@ struct KoreanReview:View {
                             }
                         }.padding(.bottom,6)
                     }
-                }.listStyle(.plain)
-            }.navigationTitle("Tiếng Hàn mỗi ngày").navigationBarTitleDisplayMode(.inline)
+                }
+            }.padding(.top,8).paper().navigationTitle("Tiếng Hàn mỗi ngày").navigationBarTitleDisplayMode(.inline)
             .toolbar{Button("Đóng"){dismiss()}}
             .searchable(text:$query,prompt:"Tiếng Hàn, phiên âm, nghĩa tiếng Việt")
             .onChange(of:slow){_,_ in reader.stop()}

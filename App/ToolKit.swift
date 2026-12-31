@@ -35,9 +35,9 @@ extension View {
     func bareRow(_ top:CGFloat=0)->some View {
         listRowInsets(EdgeInsets(top:top,leading:0,bottom:0,trailing:0)).listRowBackground(Color.clear).listRowSeparator(.hidden)
     }
-    /// A button or a notice that closes a card, inside it, so the card keeps its round corners.
+    /// A button or a notice between the raised rows. It is a slab or a dent itself, so nothing lies under it.
     func cardRow()->some View {
-        listRowInsets(EdgeInsets(top:8,leading:12,bottom:10,trailing:12)).listRowSeparator(.hidden)
+        listRowInsets(EdgeInsets(top:6,leading:3,bottom:5,trailing:3)).listRowBackground(Color.clear).listRowSeparator(.hidden)
     }
 }
 
@@ -158,6 +158,23 @@ struct FigureTile:View {
         .padding(12).frame(maxWidth:.infinity,alignment:.leading)
         .background(RoundedRectangle(cornerRadius:15,style:.continuous).fill(Color.black.opacity(0.2).shadow(.inner(color:.black.opacity(0.4),radius:2.5,y:2))))
         .accessibilityElement(children:.combine)
+    }
+}
+/// Short facts on one card, a thin line between them.
+struct Facts:View {
+    let rows:[(String,String)]
+    init(_ rows:[(String,String)]) {self.rows=rows}
+    var body:some View {
+        VStack(spacing:10) {
+            ForEach(rows.indices,id:\.self){i in
+                if i>0 {Divider()}
+                HStack(alignment:.firstTextBaseline) {
+                    Text(rows[i].0).foregroundStyle(.secondary)
+                    Spacer(minLength:12)
+                    Text(rows[i].1).fontWeight(.semibold).multilineTextAlignment(.trailing)
+                }.font(.subheadline).accessibilityElement(children:.combine)
+            }
+        }
     }
 }
 /// What to do when there is nothing to show yet.

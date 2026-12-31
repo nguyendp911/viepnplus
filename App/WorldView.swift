@@ -55,9 +55,9 @@ struct Treasury:View {
                                       systemImage:available ? (displayed==r.id ? "checkmark.seal.fill":"plus.circle"):"lock.fill")
                                     .font(.caption.bold()).padding(.horizontal,10).frame(minHeight:28)
                                     .foregroundStyle(displayed==r.id && available ? Color.white:jadeText)
-                                    .background(displayed==r.id && available ? pine:jadeText.opacity(available ? 0.18:0.09),in:Capsule())
+                                    .keyFace(displayed==r.id && available,radius:14)
                             }.frame(maxWidth:.infinity,minHeight:212).tile(10)
-                            .overlay(RoundedRectangle(cornerRadius:21).stroke(available ? Color(red:0.86,green:0.65,blue:0.26):Color.clear,lineWidth:1.4))
+                            
                         }.disabled(!available).buttonStyle(PressDepth())
                     }
                 }
@@ -123,21 +123,21 @@ struct LivingWorld:View {
                 Text(house ? "Kéo để xoay · Chụm để thu phóng":"Chạm bé để biểu diễn · Kéo để xoay · Chụm để thu phóng").font(.caption).foregroundStyle(.secondary)
                 if house {
                     if !current.isEmpty {
-                        Button(walk ? "Về phòng riêng":"Quây quần bên bàn"){walk.toggle()}.buttonStyle(.borderedProminent)
+                        Button(walk ? "Về phòng riêng":"Quây quần bên bàn"){walk.toggle()}.buttonStyle(SolidAction())
                         ForEach(current){p in
                             Button {selected=p} label:{
                                 HStack {PrintMark("Folk\(p.face)",46);Text(p.name);Spacer();Image(systemName:"chevron.right")}.tile(9)
-                            }.buttonStyle(.plain)
+                            }.buttonStyle(PressDepth())
                         }
                         if people.count>4 {
                             HStack {
                                 Button("Tầng trước"){page-=1}.disabled(page==0)
                                 Spacer();Text("Tầng \(page+1)");Spacer()
                                 Button("Tầng sau"){page+=1}.disabled((page+1)*4>=people.count)
-                            }.buttonStyle(.bordered)
+                            }.buttonStyle(SoftAction())
                         }
                     }
-                    NavigationLink("Quản lý gia đình và nhân vật"){AtelierHouse()}
+                    NavigationLink("Quản lý gia đình và nhân vật"){AtelierHouse()}.buttonStyle(SoftAction(wide:true))
                 } else {
                     HStack{
                         Text(cities[cityID])
@@ -151,8 +151,8 @@ struct LivingWorld:View {
                         tally("medal.fill",data.rewards.earned.count,"huy chương")
                     }
                     Text("Mỗi việc đã xong trồng thêm một cây đến khi đủ 12 cây. Hoa đến từ Album Timeline.").font(.footnote)
-                    NavigationLink {Treasury()} label:{door("WorldDragon","Báu vật bốn mùa","Chọn vật phẩm trưng bày trên đảo")}.buttonStyle(.plain)
-                    NavigationLink {LivingWorld(house:true)} label:{door("AtHouse","Nhà gia đình","Vào thăm các phòng 3D")}.buttonStyle(.plain)
+                    NavigationLink {Treasury()} label:{door("WorldDragon","Báu vật bốn mùa","Chọn vật phẩm trưng bày trên đảo")}.buttonStyle(PressDepth())
+                    NavigationLink {LivingWorld(house:true)} label:{door("AtHouse","Nhà gia đình","Vào thăm các phòng 3D")}.buttonStyle(PressDepth())
                     Link("Thời tiết từ Open-Meteo",destination:URL(string:"https://open-meteo.com/")!).font(.caption)
                 }
             }.padding(15)
@@ -169,9 +169,9 @@ struct LivingWorld:View {
                         PrintMark("Folk\(p.face)",124)
                         Text(p.name).font(titleFace(23))
                         if let moment=p.next(day) {Text(moment.label+" · "+moment.day.label)}
-                        NavigationLink("Xem tiểu sử và nghe kể chuyện"){FamilyVoices(member:p.id)}
-                        Button("Đóng"){selected=nil}
-                    }.padding()
+                        NavigationLink("Xem tiểu sử và nghe kể chuyện"){FamilyVoices(member:p.id)}.buttonStyle(SoftAction(wide:true))
+                        Button("Đóng"){selected=nil}.buttonStyle(SoftAction(wide:true))
+                    }.padding().frame(maxWidth:.infinity,maxHeight:.infinity).paper()
                 }.presentationDetents([.medium,.large])
             }
     }

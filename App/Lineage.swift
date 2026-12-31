@@ -44,7 +44,7 @@ struct Lineage:View {
                     .frame(width:g.size.width,height:g.size.height).clipped()
                     .overlay(LinearGradient(colors:[pine.opacity(0.96),pine.opacity(0.73),pine.opacity(0.17)],startPoint:.leading,endPoint:.trailing))
             }
-        }.clipShape(RoundedRectangle(cornerRadius:23,style:.continuous))
+        }.clipShape(RoundedRectangle(cornerRadius:23,style:.continuous)).slab(in:RoundedRectangle(cornerRadius:23,style:.continuous),tone:jade,depth:5)
     }
     private var empty:some View {
         VStack(spacing:15) {
@@ -53,23 +53,23 @@ struct Lineage:View {
             Text("Thêm chân dung và ngày sinh của bạn trước. Sau đó nối cha mẹ, anh chị em, bạn đời và con vào cùng một nhánh.")
                 .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center).padding(.horizontal,6)
             Button {draft=KinDraft()} label:{
-                Label("Thêm thành viên",systemImage:"person.badge.plus").font(.headline).frame(maxWidth:.infinity,minHeight:36)
-            }.buttonStyle(.borderedProminent).tint(pine).accessibilityIdentifier("kin.first")
-            Button {importing=true} label:{Label("Nhập gia phả đã lưu",systemImage:"folder")}.font(.subheadline)
+                Label("Thêm thành viên",systemImage:"person.badge.plus")
+            }.buttonStyle(SolidAction()).accessibilityIdentifier("kin.first")
+            Button {importing=true} label:{Label("Nhập gia phả đã lưu",systemImage:"folder")}.buttonStyle(SoftAction(wide:true))
         }.padding(.vertical,17).tile(18)
     }
     private var directory:some View {
         let matches=graph.people.filter{$0.matches(query)}
         let groups=Dictionary(grouping:matches){graph.levels[$0.id] ?? 1}
         return LazyVStack(alignment:.leading,spacing:10) {
-            TextField("Tìm theo tên hoặc quê quán",text:$query).textFieldStyle(.roundedBorder)
+            TextField("Tìm theo tên hoặc quê quán",text:$query).textFieldStyle(WellField())
             if matches.isEmpty {Text("Không tìm thấy thành viên.").foregroundStyle(.secondary)}
             ForEach(groups.keys.sorted(),id:\.self){level in
                 let rows=graph.sorted((groups[level] ?? []).map(\.id))
                 Text("Đời \(level) · \(rows.count) người").font(titleFace(19)).padding(.top,6)
                 ForEach(rows){p in
                     Button {select(p)} label:{KinRow(person:p,subtitle:p.origin ?? "").tile(11)}
-                        .buttonStyle(.plain).accessibilityIdentifier("kin.member")
+                        .buttonStyle(PressDepth()).accessibilityIdentifier("kin.member")
                 }
             }
         }
@@ -90,7 +90,7 @@ struct Lineage:View {
             if let day=p.memorial {reminder(p,day,true)}
             if let notes=p.notes,!notes.isEmpty {Text(notes).font(.subheadline).lineSpacing(3)}
             if p.birthday==nil && p.memorial==nil && (p.notes ?? "").isEmpty {
-                Button("Bổ sung ngày sinh hoặc câu chuyện"){draft=KinDraft(person:p)}.font(.subheadline)
+                Button("Bổ sung ngày sinh hoặc câu chuyện"){draft=KinDraft(person:p)}.buttonStyle(SoftAction(wide:true))
             }
         }.frame(maxWidth:.infinity,alignment:.leading).tile()
     }
@@ -143,7 +143,7 @@ struct Lineage:View {
                         Spacer()
                         Image(systemName:"chevron.right").font(.caption)
                     }.tile(15)
-                }.buttonStyle(.plain).accessibilityIdentifier("kin.trace")
+                }.buttonStyle(PressDepth()).accessibilityIdentifier("kin.trace")
             }
             NavigationLink {TreePrint(graph:graph,focus:p)} label:{
                 HStack {
@@ -152,7 +152,7 @@ struct Lineage:View {
                     Spacer()
                     Image(systemName:"chevron.right").font(.caption)
                 }.tile(15)
-            }.buttonStyle(.plain).accessibilityIdentifier("kin.print")
+            }.buttonStyle(PressDepth()).accessibilityIdentifier("kin.print")
             profile(p)
             if !graph.direct(p).isEmpty {relatives(p)}
         }
@@ -225,10 +225,7 @@ struct Lineage:View {
                         if store.busy {ProgressView()}
                         else {Button("Đọc lại gia phả"){Task{await store.load()}}}
                     } else if let p=store.active {
-                        Picker("Chế độ",selection:$mode){
-                            Text("Sơ đồ").tag(0)
-                            Text("Danh sách").tag(1)
-                        }.pickerStyle(.segmented)
+                        SlabPicker("Chế độ",$mode,[(0,"Sơ đồ"),(1,"Danh sách")])
                         if mode==0 {branch(p)} else {directory}
                     } else {empty}
                 }.padding(.horizontal,14).padding(.vertical,10)

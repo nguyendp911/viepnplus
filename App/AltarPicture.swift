@@ -74,7 +74,7 @@ struct AltarPicker:View {
                             }.accessibilityAddTraits(chosen==picture.id ? .isSelected:[]).accessibilityIdentifier("altar."+picture.id)
                         }
                     }
-                }.buttonStyle(.plain)
+                }.buttonStyle(PressDepth())
                 Text("Tranh treo giữa bàn thờ, di ảnh người thân ở hai bên. Lựa chọn chỉ lưu trên máy này và trong bản sao lưu của bạn.").font(.footnote).foregroundStyle(.secondary)
             }.padding(17)
         }.paper().navigationTitle("Tranh thờ").navigationBarTitleDisplayMode(.inline)
@@ -98,7 +98,8 @@ struct AltarPicker:View {
             Color(uiColor:.secondarySystemGroupedBackground).aspectRatio(0.8,contentMode:.fit)
                 .overlay {art()}
                 .clipShape(RoundedRectangle(cornerRadius:12,style:.continuous))
-                .overlay(RoundedRectangle(cornerRadius:12,style:.continuous).stroke(on ? vermilion:Color.gray.opacity(0.25),lineWidth:on ? 3:1))
+                .slab(in:RoundedRectangle(cornerRadius:12,style:.continuous),depth:4)
+            .overlay(RoundedRectangle(cornerRadius:12,style:.continuous).stroke(on ? vermilion:.clear,lineWidth:3).padding(.bottom,4))
                 .overlay(alignment:.topTrailing) {
                     if on {Image(systemName:"checkmark.circle.fill").font(.title3).foregroundStyle(.white,vermilion).padding(6)}
                 }

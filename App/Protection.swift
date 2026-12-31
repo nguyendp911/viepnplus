@@ -45,7 +45,7 @@ struct ProtectedHome:View {
                 VStack(spacing:18) {
                     PrintMark("WorldLotus",146)
                     Text("ViePN Plus đã khóa").font(titleFace(25))
-                    Button("Mở bằng Face ID hoặc mật mã"){Task{await unlock()}}.buttonStyle(.borderedProminent).disabled(busy)
+                    Button("Mở bằng Face ID hoặc mật mã"){Task{await unlock()}}.buttonStyle(SolidAction()).padding(.horizontal,40).disabled(busy)
                     Text(note).font(.footnote)
                 }
             } else {
@@ -75,7 +75,7 @@ struct DeviceSafety:View {
     @State private var status=""
     @State private var consent=false
     var body:some View {
-        Form {
+        SlabForm {
             ToolHero("WorldLotus",lock ? "Đang được khóa":"Riêng tư trên máy bạn",sync ? "Lịch đồng bộ qua iCloud cá nhân.":"Dữ liệu chỉ nằm trên máy này."){
                 HStack(spacing:9) {
                     FigureTile(value:lock ? "Bật":"Tắt",caption:"Khóa ứng dụng",icon:lock ? "lock.fill":"lock.open.fill")

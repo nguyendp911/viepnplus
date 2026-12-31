@@ -33,7 +33,7 @@ struct Heritage:View {
         "Ngoại ngồi hong tóc bên hiên. Chỉ với một tàu lá dừa, ngoại làm ra chiếc đồng hồ đầu tiên cho cháu."
     ]
     var body:some View {
-        List {
+        SlabList {
             ToolHero(b.day.festival ?? b.day.sign,"Chuyện nhỏ mỗi ngày",weekdays[b.day.week]+", "+b.day.label){
                 Text(stories[(b.day.id+70000)%stories.count]).font(.system(.body,design:.serif)).italic().lineSpacing(5)
             }.bareRow()
@@ -107,7 +107,7 @@ struct Heritage:View {
             }
             if filtered.isEmpty {Text("Chưa có điểm phù hợp.")}
             else {
-                festivalMap.listRowInsets(EdgeInsets())
+                festivalMap.clipShape(RoundedRectangle(cornerRadius:14,style:.continuous))
                 ForEach(filtered){ s in stopRow(s) }
             }
             Link("Di sản · UNESCO",destination:URL(string:"https://ich.unesco.org/en/state/viet-nam-VN")!).font(.footnote)

@@ -197,10 +197,7 @@ struct LockStudio:View {
         VStack(spacing:10) {
             preview
             if !typing {
-                Picker("Kiểu hình nền",selection:$live) {
-                    Text("Ảnh động").tag(true)
-                    Text("Ảnh tĩnh").tag(false)
-                }.pickerStyle(.segmented).padding(.horizontal,60).disabled(saving)
+                SlabPicker("Kiểu hình nền",$live,[(true,"Ảnh động"),(false,"Ảnh tĩnh")]).padding(.horizontal,60).disabled(saving)
                 .onChange(of:live) { _,on in section = on ? 4 : 0 }
             }
             if !typing { ScrollView(.horizontal,showsIndicators:false) {
@@ -216,7 +213,7 @@ struct LockStudio:View {
                                 Image(LockDesign.icons[i]).resizable().scaledToFit().frame(width:40,height:40).shadow(color:.black.opacity(0.18),radius:2,y:1)
                                 Text(LockDesign.titles[i]).font(.caption.bold()).lineLimit(1)
                             }.padding(8).frame(minWidth:79)
-                            .background(shown.mode == i ? pine : Color.white.opacity(0.75),in:RoundedRectangle(cornerRadius:16))
+                            .keyFace(shown.mode == i,radius:16)
                             .foregroundStyle(shown.mode == i ? Color.white : pine)
                         }.buttonStyle(.plain).accessibilityAddTraits(shown.mode == i ? .isSelected : [])
                     }
@@ -250,7 +247,7 @@ struct LockStudio:View {
             Button {Task {await save()}} label:{
                 Label(saving ? (live ? "Đang tạo ảnh động \(Int(share*100))%" : "Đang lưu…") : live ? "Lưu ảnh động vào Ảnh" : "Lưu hình nền vào Ảnh",systemImage:live ? "livephoto" : "square.and.arrow.down")
                     .frame(maxWidth:.infinity).padding(.vertical,6)
-            }.buttonStyle(.borderedProminent).disabled(saving).padding(.horizontal).accessibilityIdentifier("lock.save")
+            }.buttonStyle(SolidAction()).disabled(saving).padding(.horizontal).accessibilityIdentifier("lock.save")
         }.scrollDismissesKeyboard(.interactively).padding(.vertical,6).paper().navigationTitle("Màn hình khóa").navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement:.topBarTrailing) {
@@ -321,11 +318,7 @@ struct LockStudio:View {
                 Text("Ảnh lưu tối đa 3 lịch sắp tới theo giờ Việt Nam. Xuất lại ảnh khi lịch thay đổi hoặc dùng Phím tắt mỗi ngày. Bật thông báo trong Kế hoạch để nhận lời nhắc đúng giờ.").font(.footnote)
             }
             if [1,2,3,8].contains(mode) {
-                Picker("Màu gáy lịch",selection:$binding) {
-                    Text("Ngọc bích").tag(0)
-                    Text("Son đỏ").tag(1)
-                    Text("Chàm").tag(2)
-                }.pickerStyle(.segmented)
+                SlabPicker("Màu gáy lịch",$binding,[(0,"Ngọc bích"),(1,"Son đỏ"),(2,"Chàm")])
             }
             if mode != 0 {
                 control("Rộng",$width,0.65...1.0)

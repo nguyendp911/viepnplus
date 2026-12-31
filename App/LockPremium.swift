@@ -40,19 +40,13 @@ struct LockWidgets:View {
                     ForEach(LockFace.allCases) {k in
                         Button {face=k} label:{
                             Text(k.title).font(.subheadline.weight(.semibold)).padding(.horizontal,13).frame(height:40)
-                                .foregroundStyle(k==face ? Color.white:Color.primary).background(k==face ? pine:Color.secondary.opacity(0.12),in:Capsule())
-                        }.buttonStyle(.plain).accessibilityAddTraits(k==face ? .isSelected:[]).accessibilityIdentifier("lock.face."+k.rawValue)
+                                .foregroundStyle(k==face ? Color.white:Color.primary).keyFace(k==face,radius:20)
+                        }.buttonStyle(PressDepth()).accessibilityAddTraits(k==face ? .isSelected:[]).accessibilityIdentifier("lock.face."+k.rawValue)
                     }
                 }
                 VStack(alignment:.leading,spacing:11) {
                     Text("Chuyển động").font(titleFace(19))
-                    Picker("Cảnh sau chữ",selection:$air) {
-                        Text("Hoa rơi").tag(Optional(LockFilm.petals))
-                        Text("Sao").tag(Optional(LockFilm.stars))
-                        Text("Mưa").tag(Optional(LockFilm.rain))
-                        Text("Đom đóm").tag(Optional(LockFilm.flies))
-                        Text("Tắt").tag(nil as LockFilm?)
-                    }.pickerStyle(.segmented)
+                    SlabPicker("Cảnh sau chữ",$air,[(Optional(LockFilm.petals),"Hoa rơi"),(Optional(LockFilm.stars),"Sao"),(Optional(LockFilm.rain),"Mưa"),(Optional(LockFilm.flies),"Đom đóm"),(nil as LockFilm?,"Tắt")])
                     Text("Mặc định chỉ hình nhỏ như ngọn lửa, trái tim đổi mỗi giây. Thêm cảnh sau chữ thì máy phải vẽ nhiều hơn. Muốn đỡ pin nhất, sửa widget và chọn Đứng yên.").font(.footnote).foregroundStyle(.secondary)
                 }.tile(16)
                 VStack(alignment:.leading,spacing:11) {
@@ -84,7 +78,7 @@ struct LockWidgets:View {
     }
     private func corner(_ icon:String,_ title:String,_ note:String)->some View {
         HStack(spacing:12) {
-            Image(systemName:icon).font(.headline).foregroundStyle(.white).frame(width:42,height:42).background(pine,in:Circle())
+            Image(systemName:icon).font(.headline).foregroundStyle(.white).frame(width:42,height:42).slab(in:Circle(),tone:jade,depth:3,soft:false)
             VStack(alignment:.leading,spacing:1) {
                 Text(title).font(.subheadline.weight(.semibold))
                 Text(note).font(.footnote).foregroundStyle(.secondary)
@@ -115,7 +109,7 @@ struct LockTimers:View {
                     ForEach(TimerPreset.all) {p in
                         Button {start(p.id)} label:{
                             VStack(alignment:.leading,spacing:10) {
-                                Image(systemName:p.icon).font(.title3.weight(.semibold)).foregroundStyle(.white).frame(width:42,height:42).background(pine,in:Circle())
+                                Image(systemName:p.icon).font(.title3.weight(.semibold)).foregroundStyle(.white).frame(width:42,height:42).slab(in:Circle(),tone:jade,depth:3,soft:false)
                                 VStack(alignment:.leading,spacing:1) {
                                     Text(p.title).font(.headline).lineLimit(1).minimumScaleFactor(0.8)
                                     Text(p.length).font(.subheadline).foregroundStyle(.secondary)
@@ -221,7 +215,7 @@ struct LockHabits:View {
                         }.buttonStyle(.plain).accessibilityAddTraits(done ? .isSelected:[])
                     }
                     HStack(spacing:10) {
-                        TextField("Ví dụ: Đi bộ",text:$fresh).textFieldStyle(.roundedBorder).submitLabel(.done).onSubmit(add)
+                        TextField("Ví dụ: Đi bộ",text:$fresh).textFieldStyle(WellField()).submitLabel(.done).onSubmit(add)
                         Button("Đánh dấu",action:add).buttonStyle(SoftAction()).disabled(fresh.trimmingCharacters(in:.whitespaces).isEmpty)
                     }
                     Text("Trên widget, chọn Thói quen và ghi đúng tên này ở ô Chữ hiển thị.").font(.footnote).foregroundStyle(.secondary)

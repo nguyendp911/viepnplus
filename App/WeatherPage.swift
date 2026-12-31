@@ -171,7 +171,7 @@ struct WeatherPage:View {
     }
     var body:some View {
         let here=place
-        Form {
+        SlabForm {
             if let sky=data?.sky {
                 ToolHero("Weather","\(Int(sky.current.temperature_2m.rounded()))°C",here.name+" · "+WeekSky.words(sky.current.weather_code)){
                     HStack(spacing:9) {
@@ -208,8 +208,7 @@ struct WeatherPage:View {
                     ForEach(rows){line($0,low,high)}
                 } header:{PartTitle("7 ngày tới")}
                 Section {
-                    LabeledContent("Mặt trời mọc – lặn",value:sky.sun(sky.daily.sunrise)+" – "+sky.sun(sky.daily.sunset))
-                    LabeledContent("Tiết khí",value:Day.today.term)
+                    Facts([("Mặt trời mọc – lặn",sky.sun(sky.daily.sunrise)+" – "+sky.sun(sky.daily.sunset)),("Tiết khí",Day.today.term)])
                 } header:{PartTitle("Hôm nay")} footer:{
                     VStack(alignment:.leading,spacing:4) {
                         if let time=data?.time {Text("Cập nhật lúc "+time.formatted(date:.omitted,time:.shortened)+". Kéo xuống để tải lại.")}
@@ -233,7 +232,7 @@ private struct PlacePicker:View {
     @State private var search=""
     var body:some View {
         NavigationStack {
-            List(WeatherPlace.all.filter{search.isEmpty || $0.name.range(of:search,options:[.caseInsensitive,.diacriticInsensitive]) != nil}){p in
+            SlabList {ForEach(WeatherPlace.all.filter{search.isEmpty || $0.name.range(of:search,options:[.caseInsensitive,.diacriticInsensitive]) != nil}){p in
                 Button {choose(p);dismiss()} label:{
                     HStack {
                         Text(p.name).foregroundStyle(.primary)
@@ -241,7 +240,7 @@ private struct PlacePicker:View {
                         if p.name==current {Image(systemName:"checkmark").foregroundStyle(jadeText)}
                     }.contentShape(Rectangle())
                 }.buttonStyle(.plain)
-            }.searchable(text:$search,prompt:"Tìm thành phố").navigationTitle("Chọn thành phố").navigationBarTitleDisplayMode(.inline)
+            }}.searchable(text:$search,prompt:"Tìm thành phố").navigationTitle("Chọn thành phố").navigationBarTitleDisplayMode(.inline)
             .toolbar{ToolbarItem(placement:.cancellationAction){Button("Đóng"){dismiss()}}}
         }
     }

@@ -30,9 +30,9 @@ struct ShortcutExchange: View {
         return lines.joined(separator:"\n")
     }
     var body:some View {
-        Form {
+        SlabForm {
             ToolHero("Watch","Chia sẻ phím tắt","Gửi phím tắt màn hình khóa cùng cách hẹn giờ chạy.").bareRow()
-            Section("ViePN Lịch khóa") {
+            Section(header:PartTitle("ViePN Lịch khóa")) {
                 Link(destination:Self.viepn) {
                     Label("Mở phím tắt trên iCloud",systemImage:"icloud.and.arrow.down")
                 }.accessibilityIdentifier("shortcut.icloud")
@@ -41,7 +41,7 @@ struct ShortcutExchange: View {
                 }.accessibilityIdentifier("shortcut.share")
                 Text("Kiểm tra các tác vụ trước khi thêm. Chọn màn hình khóa muốn cập nhật rồi chạy thử.").font(.footnote).foregroundStyle(.secondary)
             }
-            Section("Liên kết cá nhân (tùy chọn)") {
+            Section(header:PartTitle("Liên kết cá nhân (tùy chọn)")) {
                 Link("Mở ViePN Lịch khóa trong Phím tắt",destination:URL(string:"shortcuts://open-shortcut?name=ViePN%20L%E1%BB%8Bch%20kh%C3%B3a")!)
                 Text("Dán liên kết khác nếu muốn gửi phím tắt riêng kèm lịch chạy.").font(.footnote)
                 TextField("https://www.icloud.com/shortcuts/…",text:$link).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -50,14 +50,14 @@ struct ShortcutExchange: View {
                     Button("Quên liên kết trên máy",role:.destructive) { link = "" }
                 } else if !link.isEmpty { Text("Hãy dán liên kết chia sẻ iCloud của Phím tắt.").foregroundStyle(.red) }
             }
-            Section("Tệp đã xuất từ Phím tắt") {
+            Section(header:PartTitle("Tệp đã xuất từ Phím tắt")) {
                 Button("Chọn tệp .shortcut trong Tệp") { picker = true }
                 if let file {
                     ShareLink(item:file) { Label("Chia sẻ "+file.lastPathComponent,systemImage:"square.and.arrow.up") }
                 }
                 if !error.isEmpty { Text(error).foregroundStyle(.red) }
             }
-            Section("Gửi cách thiết lập tự động hóa") {
+            Section(header:PartTitle("Gửi cách thiết lập tự động hóa")) {
                 Text("Chọn lại các điều kiện giống trên máy bạn. App không đọc tự động hóa riêng của iOS. Người nhận cần tạo lịch chạy trên máy của họ.").font(.footnote)
                 Toggle("Hằng ngày",isOn:$daily)
                 if daily { DatePicker("Giờ chạy",selection:$time,displayedComponents:.hourAndMinute).environment(\.timeZone,.current) }

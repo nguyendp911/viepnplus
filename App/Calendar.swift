@@ -54,8 +54,7 @@ struct SceneCard:View {
                 }
             }.foregroundStyle(.white).padding(19).lineLimit(1).minimumScaleFactor(0.7)
         }.frame(height:271).clipShape(RoundedRectangle(cornerRadius:25,style:.continuous))
-        .overlay(RoundedRectangle(cornerRadius:25).stroke(wheat.opacity(0.42),lineWidth:1))
-        .shadow(color:pine.opacity(0.19),radius:10,y:6)
+        .slab(in:RoundedRectangle(cornerRadius:25,style:.continuous),depth:5)
         .animation(motion && !reduced ? .easeInOut(duration:0.45) : nil,value:x.id)
     }
 }
@@ -103,12 +102,12 @@ struct Gallery:View {
             VStack(spacing:14) {
                 Button {choice = 0;wall = Data();dismiss()} label:{
                     ArtRow(art:"Tiles",title:"Đổi tranh theo ngày",subtitle:"Tràng An, Hội An và Mù Cang Chải").tile()
-                }.buttonStyle(.plain)
+                }.buttonStyle(PressDepth())
                 ForEach(0..<3,id:\.self){ i in
                     Button {choice = i+1;wall = Data();dismiss()} label:{
                         Color.clear.frame(height:153).background{Image(landscapes[i]).resizable().scaledToFill()}.clipped()
                             .overlay(alignment:.bottomLeading){Text(places[i]).font(titleFace(21)).padding(13).foregroundStyle(.white).background(pine.opacity(0.85),in:RoundedRectangle(cornerRadius:16)).padding(8)}
-                            .clipShape(RoundedRectangle(cornerRadius:22))
+                            .clipShape(RoundedRectangle(cornerRadius:22,style:.continuous)).slab(in:RoundedRectangle(cornerRadius:22,style:.continuous),depth:5)
                     }
                 }
             }.padding()

@@ -97,8 +97,7 @@ struct SmartEntry:View {
                 }
             }
             .foregroundStyle(jadeText).frame(maxWidth:.infinity).padding(.vertical,24).padding(.horizontal,14)
-            .background(jadeText.opacity(0.07),in:RoundedRectangle(cornerRadius:20,style:.continuous))
-            .overlay(RoundedRectangle(cornerRadius:20,style:.continuous).stroke(jadeText.opacity(0.5),style:StrokeStyle(lineWidth:1.5,dash:[7,6])))
+            .well(20)
             .contentShape(Rectangle())
         }.buttonStyle(.plain).disabled(busy)
     }
@@ -112,14 +111,14 @@ struct SmartEntry:View {
         }.frame(maxWidth:.infinity).padding(.bottom,10)
     }
     var body:some View {
-        Form {
+        SlabForm {
             if scan {
                 ToolHero("Booking","Ảnh thành lịch hẹn","Đọc ngày, giờ trên ảnh ngay trên máy này.").bareRow()
                 picker.bareRow(12)
             } else {
                 ToolHero("WorldMic","Nói để tạo lịch","Đọc một câu tiếng Việt, xem lại rồi lưu.").bareRow()
                 Section {
-                    Picker("Lệnh",selection:$mode){Text("Tạo lịch").tag(0);Text("Tìm và sửa").tag(1)}.pickerStyle(.segmented)
+                    SlabPicker("Lệnh",$mode,[(0,"Tạo lịch"),(1,"Tìm và sửa")])
                     microphone
                 } footer:{Text("Nhận dạng ngay trên máy khi máy hỗ trợ. Nếu không, giọng nói có thể được Apple xử lý.")}
             }
@@ -233,7 +232,7 @@ struct Departure:View {
         }
     }
     var body:some View {
-        Form {
+        SlabForm {
             ToolHero("Car","Mấy giờ phải đi?","Tính ngược từ giờ hẹn, cộng thêm phút dự phòng.").bareRow()
             Section {
                 Picker("Cuộc hẹn",selection:$event){
@@ -259,7 +258,7 @@ struct Departure:View {
                         }.contentShape(Rectangle())
                     }.buttonStyle(.plain)
                 }
-                Picker("Di chuyển",selection:$mode){Text("Ô tô").tag(0);Text("Đi bộ").tag(1)}.pickerStyle(.segmented).onChange(of:mode){_,_ in travel=0}
+                SlabPicker("Di chuyển",$mode,[(0,"Ô tô"),(1,"Đi bộ")]).onChange(of:mode){_,_ in travel=0}
                 Button("Ước tính thời gian"){Task{await estimate()}}.buttonStyle(SoftAction(wide:true)).disabled(busy || start==nil || end==nil)
                 if busy {ProgressView().frame(maxWidth:.infinity)}
                 if !status.isEmpty {Notice(status,warning:true).bareRow()}

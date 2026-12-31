@@ -72,7 +72,7 @@ struct DayFinder:View {
         return Array(result.sorted{$0.points==$1.points ? $0.id<$1.id : $0.points>$1.points}.prefix(5))
     }
     var body:some View {
-        Form {
+        SlabForm {
             ToolHero("Compass","Chọn ngày đẹp mà rảnh","Tìm trong 90 ngày từ "+Day(max(start.id,Day.today.id)).label+", ưu tiên ngày ít việc.").bareRow()
             Section {
                 HStack(spacing:8) {
@@ -82,10 +82,9 @@ struct DayFinder:View {
                                 PrintMark(["Rings","Shop","Car","House"][i],46)
                                 Text(names[i]).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
                             }.frame(maxWidth:.infinity).padding(.vertical,9)
-                                .background(goal==i ? jadeText.opacity(0.15):.clear,in:RoundedRectangle(cornerRadius:14))
-                                .overlay(RoundedRectangle(cornerRadius:14).stroke(goal==i ? jadeText:.clear,lineWidth:1.5))
+                                .foregroundStyle(goal==i ? Color.white:Color.primary).keyFace(goal==i)
                                 .contentShape(Rectangle())
-                        }.buttonStyle(.plain).accessibilityAddTraits(goal==i ? .isSelected:[])
+                        }.buttonStyle(PressDepth()).accessibilityAddTraits(goal==i ? .isSelected:[])
                     }
                 }.padding(.vertical,3)
                 Stepper(value:$length,in:60...480,step:60){LabeledContent("Cần trống",value:"\(length/60) giờ")}
@@ -101,7 +100,7 @@ struct DayFinder:View {
                     VStack(alignment:.leading,spacing:11){
                         HStack(alignment:.top) {
                             DateLine(day:r.day,title:weekdays[r.day.week]+" · "+planTime(r.time),detail:"Âm "+r.day.lunar)
-                            if best {Label("Hợp nhất",systemImage:"crown.fill").font(.caption.bold()).foregroundStyle(.white).padding(.horizontal,9).padding(.vertical,5).background(vermilion,in:Capsule())}
+                            if best {Label("Hợp nhất",systemImage:"crown.fill").font(.caption.bold()).foregroundStyle(.white).padding(.horizontal,9).padding(.vertical,5).slab(in:Capsule(),tone:vermilion,depth:2.5,soft:false)}
                         }
                         FlowRow {
                             ForEach(r.reason.components(separatedBy:" · "),id:\.self){word in Chip(word,tone:word=="Xung tuổi" ? .orange:nil)}
@@ -127,7 +126,7 @@ struct LeaveFinder:View {
     let start:Day
     @State private var budget = 2
     var body:some View {
-        Form {
+        SlabForm {
             ToolHero("Boat","Nghỉ dài, xin ít","Ghép cuối tuần và ngày lễ trong 12 tháng từ "+Day(max(start.id,Day.today.id)).label+".").bareRow()
             Section {
                 Stepper(value:$budget,in:0...5){LabeledContent("Xin nghỉ tối đa",value:"\(budget) ngày")}
@@ -150,7 +149,7 @@ struct LeaveFinder:View {
                     Text(d.week==6 ? "CN":"T\(d.week+2)").font(.system(size:9,weight:.semibold)).opacity(0.85)
                     Text(String(d.d)).font(.subheadline.bold()).monospacedDigit()
                 }.foregroundStyle(.white).frame(maxWidth:.infinity).frame(height:38)
-                    .background(ask ? vermilion:Color(red:0.10,green:0.52,blue:0.44),in:RoundedRectangle(cornerRadius:9))
+                    .slab(in:RoundedRectangle(cornerRadius:10,style:.continuous),tone:ask ? vermilion:Color(red:0.10,green:0.52,blue:0.44),depth:3,soft:false)
                     .accessibilityElement(children:.ignore).accessibilityLabel(d.label+(ask ? ", xin nghỉ":", được nghỉ"))
             }
         }
@@ -222,7 +221,7 @@ struct CompareDates:View {
                                             Text("\((h*2+23)%24)–\(h*2+1)h").font(.system(size:10)).foregroundStyle(.secondary)
                                         }
                                         Spacer(minLength:0)
-                                    }.padding(6).background(wheat.opacity(0.17),in:RoundedRectangle(cornerRadius:10))
+                                    }.padding(6).well(10)
                                 }
                             }
                         }

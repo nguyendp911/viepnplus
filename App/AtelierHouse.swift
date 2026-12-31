@@ -17,11 +17,10 @@ struct AtelierHouse:View {
                 VStack(spacing:6){
                     PrintMark("AtHouse",160)
                     Text("\(people.count) thành viên · \(store.graph.generations) thế hệ").font(titleFace(19)).foregroundStyle(.white)
-                }.frame(maxWidth:.infinity).padding().background(pine.gradient,in:RoundedRectangle(cornerRadius:24))
+                }.frame(maxWidth:.infinity).padding().jadeCard(24)
                 NavigationLink {Lineage()} label:{
-                    Label(people.isEmpty ? "Thêm người thân vào Gia phả":"Quản lý gia phả",systemImage:"person.2.fill").font(.headline)
-                        .frame(maxWidth:.infinity,minHeight:46).foregroundStyle(.white).background(vermilion,in:RoundedRectangle(cornerRadius:14))
-                }
+                    Label(people.isEmpty ? "Thêm người thân vào Gia phả":"Quản lý gia phả",systemImage:"person.2.fill")
+                }.buttonStyle(SolidAction())
                 if store.busy {ProgressView()}
                 if !store.problem.isEmpty {Text(store.problem).font(.footnote).foregroundStyle(.secondary)}
                 if !people.isEmpty {
@@ -34,7 +33,7 @@ struct AtelierHouse:View {
                                     Text(person.name).font(.footnote.bold()).lineLimit(2)
                                     if let d=person.next(.today) {Text(d.label+" \(d.day.d)/\(d.day.m)").font(.caption2).lineLimit(1).minimumScaleFactor(0.7)}
                                 }.frame(maxWidth:.infinity).tile(6)
-                            }.buttonStyle(.plain)
+                            }.buttonStyle(PressDepth())
                         }
                     }
                 }
@@ -74,12 +73,12 @@ struct AtelierHouse:View {
                                 AtelierSync.family(store.graph)
                                 selected=nil
                             } label:{
-                                PrintMark("Folk\(i)",85).padding(5).background(pine.opacity(person.face==i ? 0.14:0),in:Circle())
-                            }.accessibilityLabel("Nhân vật \(i+1)")
+                                PrintMark("Folk\(i)",85).padding(5).keyFace(person.face==i,radius:20)
+                            }.buttonStyle(PressDepth()).accessibilityLabel("Nhân vật \(i+1)")
                         }
                     }
-                    Button("Đóng"){selected=nil}
-                }.padding().presentationDetents([.height(460),.large])
+                    Button("Đóng"){selected=nil}.buttonStyle(SoftAction(wide:true))
+                }.padding().frame(maxHeight:.infinity).paper().presentationDetents([.height(460),.large])
             }
     }
 }

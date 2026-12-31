@@ -5,7 +5,7 @@ import EventKitUI
 struct PlanFields:View {
     @Binding var item:Reminder
     var body:some View {
-        Section("Kế hoạch") {
+        Section(header:PartTitle("Kế hoạch")) {
             Stepper("Thời lượng · \(item.minutes) phút",value:Binding(get:{item.minutes},set:{item.duration=$0}),in:1...1440,step:15)
             TextField("Thành viên gia đình (tùy chọn)",text:Binding(get:{item.member ?? ""},set:{item.member=$0}))
             Picker("Nhóm báo cáo",selection:Binding(get:{item.lifeArea ?? (item.familyName.isEmpty ? (item.badge==7 ? 0:3):1)},set:{item.lifeArea=$0})){
@@ -35,7 +35,7 @@ struct SentenceEntry:View {
     @EnvironmentObject var b:Book
     @State private var phrase = ""
     var body:some View {
-        Form {
+        SlabForm {
             ToolHero("Bell","Gõ một câu là xong","Viết như đang nhắn tin, ViePN tách ngày, giờ và chu kỳ.").bareRow()
             Section {
                 TextField("Nhắc tôi…",text:$phrase,axis:.vertical).lineLimit(2...5).font(.title3)
@@ -107,7 +107,7 @@ struct Workday:View {
                 else {
                     ScrollView(.horizontal,showsIndicators:false) {
                         HStack { ForEach(free,id:\.self){ t in
-                            Button(planTime(t)) { var draft = Reminder(start:day.id,hour:t/60,minute:t%60);draft.duration = duration;b.edit=draft }.buttonStyle(.bordered)
+                            Button(planTime(t)) { var draft = Reminder(start:day.id,hour:t/60,minute:t%60);draft.duration = duration;b.edit=draft }.buttonStyle(SoftAction())
                         } }
                     }
                 }
@@ -225,7 +225,7 @@ struct FamilyBoard:View {
     private var relatives:[String] { Array(Set(b.events.map{$0.familyName}.filter{!$0.isEmpty})).sorted() }
     private var local:[Milestone] {milestones(b.events,from:.today,family:true).filter{member.isEmpty || $0.item.familyName==member}}
     var body:some View {
-        List {
+        SlabList {
             ToolHero("Folk0","Ngày của cả nhà",local.isEmpty ? "Thêm ngày giỗ, sinh nhật, ngày cưới để không ai quên.":"\(local.count) ngày cần nhớ sắp tới.").bareRow()
             Section {NavigationLink{Lineage()} label:{ArtRow(art:"MemoryTree",title:"Gia phả nhiều thế hệ",subtitle:"Chân dung và quan hệ họ hàng")}}
             Section {
@@ -366,7 +366,7 @@ struct ScheduleCheck:View {
     var body:some View {
         let check=ScheduleAdvice(item,events:events,now:Date())
         if !check.conflicts.isEmpty {
-            Section("Trùng lịch trong ViePN") {
+            Section(header:PartTitle("Trùng lịch trong ViePN")) {
                 Label(check.conflicts.map{$0.label}.joined(separator:", "),systemImage:"exclamationmark.triangle").foregroundStyle(.orange)
                 if check.alternatives.isEmpty {
                     Text("Chưa tìm thấy giờ trống chung từ 7h đến 22h.")
@@ -374,7 +374,7 @@ struct ScheduleCheck:View {
                     Text("Đổi giờ cho cả lịch · Đã kiểm tra \(check.checked) lần hẹn sắp tới")
                     HStack {
                         ForEach(check.alternatives,id:\.self) { t in
-                            Button(planTime(t)){item.hour=t/60;item.minute=t%60}.buttonStyle(.bordered)
+                            Button(planTime(t)){item.hour=t/60;item.minute=t%60}.buttonStyle(SoftAction())
                         }
                     }
                 }

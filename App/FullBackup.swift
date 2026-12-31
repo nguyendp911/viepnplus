@@ -291,7 +291,7 @@ struct FullBackup:View {
         }.padding(.vertical,5)
     }
     var body:some View {
-        Form {
+        SlabForm {
             ToolHero("Backup","Sao lưu toàn bộ",lastText){
                 FigureTile(value:weight(now.bytes),caption:"Dữ liệu trên máy",icon:"internaldrive.fill")
             }.bareRow()

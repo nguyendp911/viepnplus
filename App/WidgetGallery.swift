@@ -47,7 +47,7 @@ private struct PlanShelf:View {
                 VStack(spacing:13) {
                     PlanMini(board:shown,now:Date(),family:.accessoryRectangular).frame(maxWidth:.infinity).frame(height:68)
                     PlanMini(board:shown,now:Date(),family:.accessoryCircular).frame(width:62,height:62)
-                }.foregroundStyle(.white).padding(13).frame(maxWidth:.infinity,maxHeight:.infinity).background(pine.gradient,in:RoundedRectangle(cornerRadius:20))
+                }.foregroundStyle(.white).padding(13).frame(maxWidth:.infinity,maxHeight:.infinity).jadeCard(20)
             }
             card(.systemLarge).aspectRatio(0.96,contentMode:.fit)
             Text("Để thêm, nhấn giữ màn hình chính hoặc màn hình khóa, chọn thêm tiện ích, tìm ViePN Plus rồi chọn Lịch & việc.").font(.footnote).foregroundStyle(.secondary)
@@ -66,11 +66,7 @@ struct WidgetGallery:View {
     var body:some View {
         ScrollView {
             VStack(alignment:.leading,spacing:16) {
-                Picker("Bộ sưu tập",selection:$shelf) {
-                    Text("Lịch & việc").tag(0)
-                    Text("Bộ 3D").tag(1)
-                    Text("Lịch & khóa").tag(2)
-                }.pickerStyle(.segmented)
+                SlabPicker("Bộ sưu tập",$shelf,[(0,"Lịch & việc"),(1,"Bộ 3D"),(2,"Lịch & khóa")])
                 switch shelf {
                 case 0:PlanShelf()
                 case 1:DeskGallery(day:day.safe)
@@ -90,8 +86,8 @@ struct WidgetGallery:View {
                             } label:{
                                 Text(k.title).font(.subheadline.bold()).padding(.horizontal,14).frame(height:38)
                                     .foregroundStyle(k == kind ? Color.white : Color.primary)
-                                    .background(k == kind ? pine : Color.secondary.opacity(0.10),in:Capsule())
-                            }.buttonStyle(.plain).accessibilityAddTraits(k == kind ? .isSelected : [])
+                                    .keyFace(k == kind,radius:19)
+                            }.buttonStyle(PressDepth()).accessibilityAddTraits(k == kind ? .isSelected : [])
                         }
                     }
                 }
@@ -125,7 +121,7 @@ struct WidgetGallery:View {
                     LockMini(x:day,kind:kind,family:.accessoryRectangular,target:Day(day.id+12),event:"Sinh nhật mẹ",sky:.sample(day.date.addingTimeInterval(33000))).frame(width:172,height:72)
                     LockMini(x:day,kind:kind,family:.accessoryCircular,target:Day(day.id+12),event:"Sinh nhật mẹ",sky:.sample(day.date.addingTimeInterval(33000))).frame(width:66,height:66)
                 }.foregroundStyle(.white).padding(13).frame(maxWidth:.infinity)
-                    .background(pine.gradient,in:RoundedRectangle(cornerRadius:20))
+                    .jadeCard(20)
                 Text("Cỡ lớn").font(titleFace(19))
                 sample(.systemLarge).aspectRatio(0.96,contentMode:.fit)
                 Text("Đây là bản xem thử. Để thêm widget, nhấn giữ màn hình chính hoặc màn hình khóa, chọn thêm tiện ích và tìm ViePN Plus. Màu và kích thước có thể thay đổi theo cài đặt iOS.").font(.footnote).foregroundStyle(.secondary)

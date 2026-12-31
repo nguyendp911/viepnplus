@@ -3,7 +3,7 @@ SwiftUI cho iPhone chạy iOS 17 trở lên. Dùng lịch âm Việt Nam UTC+7, 
 
 ## ViePN Plus 2.0
 
-- **Giao diện Sứ ngà**: thẻ và nút là khối sứ nổi có cạnh dày, bấm vào thì lún xuống; ô nhập và thanh chọn lõm vào trang. Mọi khối vẽ tĩnh, không tốn pin khi đứng yên. Màu và khối nằm trong `App/Porcelain.swift`, có cả chế độ tối.
+- **Giao diện Sứ ngà**: thẻ và nút là khối sứ nổi có cạnh dày, bấm vào thì lún xuống; ô nhập và thanh chọn lõm vào trang. Danh sách và biểu mẫu dùng `SlabList`, `SlabForm`: mỗi dòng là một thẻ nổi. Mọi khối vẽ tĩnh, không tốn pin khi đứng yên. Màu và khối nằm trong `App/Porcelain.swift`, có cả chế độ tối.
 - **Thanh dưới** dùng hình 3D, mục đang mở to hơn. Chạm lại mục đang mở để về trang đầu của mục đó. Thanh tự ẩn khi gõ chữ và trong Ngôi nhà ký ức.
 - **Khám phá** xếp công cụ thành bốn nhóm, có ô tìm nhận cả chữ không dấu.
 - **Hôm nay** đi từ tờ lịch, bốn lối tắt, việc trong ngày, trời và trăng (thời tiết Open-Meteo của thành phố đã chọn), ngày sắp tới, giờ tốt đến câu mỗi ngày. Vuốt ngang tờ lịch để chuyển ngày, vuốt dải tuần để chuyển tuần. Album, Ngôi nhà ký ức, Premium và Widget Studio mở từ **Khám phá**. Độ nghiêng là tùy chọn trong Cá nhân. Pha trăng là ước tính từ số ngày của tháng âm, không dùng cho quan sát thiên văn chính xác.

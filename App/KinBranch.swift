@@ -55,7 +55,7 @@ struct KinBranch:View {
                 Text(selected ? "Đời "+String(graph.levels[p.id] ?? 1):graph.relation(from:member,to:p))
                     .font(.caption2.bold()).foregroundStyle(selected ? .white:Color.secondary)
                     .padding(.horizontal,8).padding(.vertical,2)
-                    .background(selected ? pine:Color.clear,in:Capsule())
+                    .background(selected ? jade:Color.clear,in:Capsule())
             }.padding(.horizontal,3).frame(maxWidth:.infinity).contentShape(Rectangle())
         }.buttonStyle(.plain)
             .accessibilityLabel(p.name+", "+graph.relation(from:member,to:p)+(voiced.contains(p.id) ? ", có sách nói":""))
@@ -99,7 +99,7 @@ struct KinBranch:View {
                 row(visible)
             }
             if bottom.count>3 || top.count>3 {
-                Button(more ? "Thu gọn":"Xem thêm người thân"){more.toggle()}.font(.footnote.bold()).padding(.top,10)
+                Button(more ? "Thu gọn":"Xem thêm người thân"){more.toggle()}.buttonStyle(SoftAction()).padding(.top,10)
                 if more {
                     ForEach(Array(top.dropFirst(3))+Array(bottom.dropFirst(3))){p in
                         Button {choose(p)} label:{KinRow(person:p,subtitle:graph.relation(from:member,to:p))}
@@ -132,13 +132,13 @@ struct KinBranch:View {
             HStack(spacing:8){
                 Button(action:add){
                     Label("Thêm người thân",systemImage:"person.badge.plus")
-                        .frame(maxWidth:.infinity,minHeight:43).background(pine,in:RoundedRectangle(cornerRadius:14)).foregroundStyle(.white)
+                        .frame(maxWidth:.infinity,minHeight:43).foregroundStyle(.white).jadeCard(15)
                 }.accessibilityIdentifier("kin.addRelative")
                 Button(action:edit){
                     Label("Sửa",systemImage:"pencil").padding(.horizontal,14).frame(minHeight:43)
-                        .background(gold.opacity(0.13),in:RoundedRectangle(cornerRadius:14))
+                        .keyFace(false)
                 }.accessibilityIdentifier("kin.edit")
-            }.font(.subheadline.bold()).buttonStyle(.plain).lineLimit(1).minimumScaleFactor(0.75).padding(.top,15)
+            }.font(.subheadline.bold()).buttonStyle(PressDepth()).lineLimit(1).minimumScaleFactor(0.75).padding(.top,15)
         }.tile(14).task {voiced=StoryShelf.tellers()}
     }
 }
@@ -157,7 +157,7 @@ struct KinRoute:View {
                     VStack(alignment:.leading,spacing:7){
                         Text(target.name+" với "+source.name).font(.subheadline).foregroundStyle(wheat)
                         Text(graph.summary(path)).font(titleFace(24)).foregroundStyle(.white)
-                    }.frame(maxWidth:.infinity,alignment:.leading).padding().background(pine,in:RoundedRectangle(cornerRadius:20))
+                    }.frame(maxWidth:.infinity,alignment:.leading).padding().jadeCard(20)
                     ForEach(Array(path.enumerated()),id:\.element.id){i,p in
                         if i>0 {
                             Label(graph.relation(from:path[i-1],to:p),systemImage:"arrow.down").font(.caption.bold()).foregroundStyle(.secondary).padding(.leading,16)

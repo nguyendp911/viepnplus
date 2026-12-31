@@ -155,7 +155,7 @@ struct LetterStudio:View {
             }
             HStack {
                 TextField("Viết lời nhắn của bạn",text:$style.phrase)
-                    .textFieldStyle(.roundedBorder).focused($writing).submitLabel(.done)
+                    .textFieldStyle(WellField()).focused($writing).submitLabel(.done)
                     .onChange(of:style.phrase) { _,s in
                         let clean = String(s.replacingOccurrences(of:"\n",with:" ").prefix(32))
                         if s != clean {style.phrase = clean}
@@ -170,7 +170,7 @@ struct LetterStudio:View {
                     ForEach(Lettering.samples.indices.filter { $0 / 12 == topic },id:\.self) { i in
                         Button { style.phrase = Lettering.samples[i]; style.face = i % Lettering.faces.count; writing = false } label: {
                             Text(Lettering.samples[i]).font(Lettering.font(i % Lettering.faces.count,18)).padding(.horizontal,14).frame(height:42)
-                                .foregroundStyle(wheat).background(pine,in:Capsule())
+                                .foregroundStyle(wheat).keyFace(true,radius:21)
                         }.buttonStyle(.plain)
                     }
                 }
@@ -183,7 +183,7 @@ struct LetterStudio:View {
                 line("Độ nghiêng",$style.tilt,-30...30)
                 line("Ngang",$style.x,0...1)
                 line("Dọc",$style.y,0...1)
-                Button("Đặt lại kiểu chữ") { style = Lettering(phrase:style.phrase) }
+                Button("Đặt lại kiểu chữ") { style = Lettering(phrase:style.phrase) }.buttonStyle(SoftAction(wide:true))
             }
         }.padding(.vertical,6).onChange(of:writing) { _,isEditing in typing = isEditing }
     }
@@ -196,7 +196,7 @@ struct LetterStudio:View {
                             Text("Việt").font(Lettering.font(i,24)).frame(height:36)
                             Text(Lettering.faces[i]).font(.caption2)
                         }.frame(width:92,height:68)
-                        .background(style.face == i ? vermilion.opacity(0.16) : Color.secondary.opacity(0.08),in:RoundedRectangle(cornerRadius:14))
+                        .foregroundStyle(style.face == i ? Color.white:Color.primary).keyFace(style.face == i)
                     }.buttonStyle(.plain)
                 }
             }

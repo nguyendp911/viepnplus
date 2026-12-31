@@ -59,9 +59,9 @@ struct PawWallpaperPanel:View {
                 VStack(alignment:.leading,spacing:12){
                     Text("Bé chạy đến, nhảy lên rồi vẫy chào.").font(.subheadline)
                     Button {replay+=1} label:{Label("Phát thử",systemImage:"play.fill")}
-                        .disabled(preview==nil)
+                        .buttonStyle(SoftAction(wide:true)).disabled(preview==nil)
                     Button {Task {await save()}} label:{Text(saved ? "Đã lưu":(saving ? "Đang lưu…":"Lưu Live Photo"))}
-                        .buttonStyle(.borderedProminent).tint(pine).disabled(preview==nil || saving || saved)
+                        .buttonStyle(SolidAction()).disabled(preview==nil || saving || saved)
                     if !notice.isEmpty {Text(notice).font(.caption)}
                 }
             }

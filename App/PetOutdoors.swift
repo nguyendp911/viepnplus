@@ -18,7 +18,7 @@ struct OutdoorsDoor:View {
                 Spacer(minLength:0)
                 Image(systemName:"chevron.right").font(.footnote.bold())
             }.foregroundStyle(.white).padding(14)
-                .background(LinearGradient(colors:[pine,Color(red:0.03,green:0.12,blue:0.20)],startPoint:.topLeading,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:22,style:.continuous))
+                .jadeCard(22)
                 .contentShape(Rectangle())
         }.buttonStyle(PressDepth()).accessibilityIdentifier("pet.outdoors")
     }

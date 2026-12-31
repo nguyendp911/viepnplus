@@ -125,7 +125,7 @@ struct FuturePost:View {
         }.padding(.vertical,5)
     }
     var body:some View {
-        Form {
+        SlabForm {
             ToolHero("WorldLetter","Gửi đến tương lai","Viết hôm nay, niêm phong, đến ngày hẹn mới mở được.").bareRow()
             Section {
                 if items.isEmpty {
@@ -336,7 +336,7 @@ struct FamilyVoices:View {
         }.disabled(audio.active)
     }
     var body:some View {
-        Form {
+        SlabForm {
             if store.graph.people.isEmpty {
                 ToolHero("Folk0","Giữ lại giọng nói gia đình","Ghi chuyện kể của ông bà, cha mẹ theo từng người.").bareRow()
                 Section {

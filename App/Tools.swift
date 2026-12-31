@@ -23,8 +23,28 @@ struct Detail:View {
         return "\(start)h – \(end)h"
     }
     @AppStorage("city") var city = 0
+    private var facts:[(String,String)] {
+        let sound=elements[(x.id+2440637)%60/2]
+        var rows=[("Nạp âm ngày",sound),("Nhị thập bát tú",x.mansion),("Xung chi",animals[(x.branch+6)%12]),("Hỷ thần",x.joy),("Tài thần",x.direction)]
+        let elem=sound.components(separatedBy:" ").last ?? ""
+        let chain=["Kim","Thủy","Mộc","Hỏa","Thổ"]
+        if let pos=chain.firstIndex(of:elem) {
+            rows.append(("Tương sinh",elem+" sinh "+chain[(pos+1)%5]))
+            rows.append(("Tương khắc",elem+" khắc "+chain[(pos+2)%5]))
+        }
+        return rows
+    }
+    private func hour(_ h:Int)->some View {
+        let good=x.hours.contains(h)
+        return VStack(spacing:2) {
+            PrintMark(zodiacArt[h],38)
+            Text(stems[((x.id+2440637)*2+h)%10]+" "+animals[h]).font(.subheadline.weight(.semibold)).foregroundStyle(good ? Color.white:Color.primary)
+            Text(hourLabel(h)).font(.caption).foregroundStyle(good ? Color.white.opacity(0.85):Color.secondary)
+        }.lineLimit(1).minimumScaleFactor(0.75).padding(.vertical,8).frame(maxWidth:.infinity).keyFace(good,radius:16)
+            .accessibilityElement(children:.combine).accessibilityValue(good ? "Hoàng đạo":"")
+    }
     var body:some View {
-        List {
+        SlabList {
             ToolHero(x.sign,"Ngày "+x.name,weekdays[x.week]+", "+x.label+" · Âm "+x.lunar){
                 HStack(spacing:9) {
                     FigureTile(value:x.duty,caption:"Trực",icon:"seal.fill")
@@ -32,18 +52,8 @@ struct Detail:View {
                 }
             }.bareRow()
             Section {NavigationLink { SeasonGuide(x:x) } label: { ArtRow(art:"SolarDay",title:"Tiết "+x.term,subtitle:"Xem 24 tiết khí") }}
-            Section("Xem ngày") {
-                LabeledContent("Nạp âm ngày",value:elements[(x.id+2440637)%60/2])
-                LabeledContent("Nhị thập bát tú",value:x.mansion)
-                LabeledContent("Xung chi",value:animals[(x.branch+6)%12])
-                LabeledContent("Hỷ thần",value:x.joy)
-                LabeledContent("Tài thần",value:x.direction)
-                let elem = elements[(x.id+2440637)%60/2].components(separatedBy:" ").last ?? ""
-                let chain = ["Kim","Thủy","Mộc","Hỏa","Thổ"]
-                if let pos = chain.firstIndex(of:elem) {
-                    LabeledContent("Tương sinh",value:elem+" sinh "+chain[(pos+1)%5])
-                    LabeledContent("Tương khắc",value:elem+" khắc "+chain[(pos+2)%5])
-                }
+            Section(header:PartTitle("Xem ngày")) {
+                Facts(facts)
                 let suitable = jobs.indices.filter { rules[$0].contains(x.direct) }.map{jobs[$0]}
                 VStack(alignment:.leading,spacing:8) {
                     Text("Việc hợp ngày").font(.subheadline.bold())
@@ -59,26 +69,18 @@ struct Detail:View {
                 }
                 Text("Quan niệm dân gian để tham khảo. Bộ lọc dùng trực ngày, hoàng đạo và chi xung.").font(.caption)
             }
-            Section("Mặt trời và mặt trăng") {
+            Section(header:PartTitle("Mặt trời và mặt trăng")) {
                 ArtRow(art:"Watch",title:"Nhịp mặt trời")
-                Picker("Thành phố",selection:$city){Text("Hà Nội").tag(0);Text("Đà Nẵng").tag(1);Text("TP.HCM").tag(2)}
+                SlabPicker("Thành phố",$city,[(0,"Hà Nội"),(1,"Đà Nẵng"),(2,"TP.HCM")])
                 LabeledContent("Mọc – lặn (ước tính)",value:x.daylight([21.03,16.05,10.78][city],[105.85,108.2,106.7][city]))
                 let light = Int(50-50*cos(Double(x.ld-1)*2*Double.pi/29.53))
                 Label("Trăng \(x.ld<16 ? "lớn" : "khuyết") · sáng khoảng \(light)%",systemImage:x.ld<8 ? "moonphase.waxing.crescent" : x.ld<14 ? "moonphase.waxing.gibbous" : x.ld<17 ? "moonphase.full.moon" : "moonphase.waning.crescent")
             }
-            Section("Can chi giờ") {
-                ForEach(0..<12,id:\.self){ h in
-                    let good=x.hours.contains(h)
-                    HStack(spacing:12) {
-                        PrintMark(zodiacArt[h],35)
-                        VStack(alignment:.leading,spacing:1) {
-                            Text(stems[((x.id+2440637)*2+h)%10]+" "+animals[h]).font(.subheadline.weight(.semibold))
-                            Text(hourLabel(h)).font(.caption).foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        if good {Chip("Hoàng đạo",tone:.orange)}
-                    }.listRowBackground(good ? wheat.opacity(0.20):Color(uiColor:.secondarySystemGroupedBackground))
-                }
+            Section(header:PartTitle("Can chi giờ")) {
+                LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:9),count:3),spacing:9) {
+                    ForEach(0..<12,id:\.self){hour($0)}
+                }.bareRow(4)
+                Text("Ô ngọc là giờ hoàng đạo.").font(.footnote).foregroundStyle(.secondary).bareRow(6)
             }
         }.paper().navigationTitle(x.name)
     }
@@ -115,7 +117,7 @@ struct Tools:View {
         }
     }
     var matches:some View {
-        List {
+        SlabList {
             ToolHero(jobArt[job],jobs[job],days.isEmpty ? "Không có ngày hợp trong khoảng này.":"\(days.count) ngày hợp từ "+x.label+".").bareRow()
             if days.isEmpty {EmptyHint(art:"SolarDay",title:"Chưa tìm thấy ngày",note:"Quay lại và nới rộng khoảng ngày.")}
             Section {
@@ -131,7 +133,7 @@ struct Tools:View {
         }.paper().navigationTitle(jobs[job])
     }
     var converter:some View {
-        Form {
+        SlabForm {
             if let a = Day.from(year,month,day,leap) {
                 ToolHero(a.sign,a.label,weekdays[a.week]+" · Ngày "+a.name){
                     Text("Âm \(day)/\(month)"+(leap ? " nhuận":"")+" · Năm "+lunarYearName(year)).font(.subheadline.weight(.semibold))
@@ -166,8 +168,7 @@ struct Tools:View {
         Section {
             DatePicker("Từ ngày",selection:Binding(get:{x.date},set:{b.day = Day($0).safe}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
             DatePicker("Đến ngày",selection:$end,in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
-            LabeledContent("Âm lịch ngày đầu",value:x.lunar+" · "+x.yearName)
-            LabeledContent("Âm lịch ngày cuối",value:last.lunar+" · "+last.yearName)
+            Facts([("Âm lịch ngày đầu",x.lunar+" · "+x.yearName),("Âm lịch ngày cuối",last.lunar+" · "+last.yearName)])
         }
     }
     var ageInfo:String {
@@ -180,12 +181,11 @@ struct Tools:View {
         return [tam,kim,houses[(age/10+age%10)%6]].joined(separator:" · ")
     }
     var ageSection:some View {
-        Section("Năm sinh âm lịch") {
+        Section(header:PartTitle("Năm sinh âm lịch")) {
             ArtRow(art:zodiacArt[(born-4)%12],title:lunarYearName(born),subtitle:elements[(born-4)%60/2])
             Picker("Năm sinh",selection:$born){ForEach(1900...2100,id:\.self){Text(String($0)).tag($0)}}
             if x.ly >= born {
-                LabeledContent("Tuổi mụ",value:String(x.ly-born+1))
-                LabeledContent("Cung phi nam / nữ",value:palace)
+                Facts([("Tuổi mụ",String(x.ly-born+1)),("Cung phi nam / nữ",palace)])
                 Text(ageInfo).font(.footnote)
             }
         }
@@ -197,21 +197,21 @@ struct Tools:View {
                     VStack {
                         PrintMark(jobArt[i],60)
                         Text(jobs[i]).font(.caption.weight(.medium)).lineLimit(1).minimumScaleFactor(0.7)
-                    }.padding(.vertical,8).frame(maxWidth:.infinity).background(job==i ? vermilion.opacity(0.14) : Color.clear,in:RoundedRectangle(cornerRadius:15))
-                }.buttonStyle(.plain)
+                    }.padding(.vertical,8).frame(maxWidth:.infinity).foregroundStyle(job==i ? Color.white:Color.primary).keyFace(job==i)
+                }.buttonStyle(PressDepth())
             }
         }
     }
     var fortune:some View {
-        List {
+        SlabList {
             period
             ageSection
-            Section("Ngày tốt · tham khảo") {
+            Section(header:PartTitle("Ngày tốt · tham khảo")) {
                 ArtRow(art:"Compass",title:"Chọn việc xem ngày")
                 jobGrid
                 NavigationLink{matches} label:{Text("Xem \(days.count) ngày hợp · "+jobs[job]).font(.headline).foregroundStyle(jadeText)}
             }
-            Section("Đã lưu") {
+            Section(header:PartTitle("Đã lưu")) {
                 if saved.isEmpty {Text("Chạm sao cạnh một ngày để giữ lại ở đây.").font(.subheadline).foregroundStyle(.secondary)}
                 ForEach(saved,id:\.self){ i in
                     NavigationLink{Detail(x:Day(i))} label:{DateLine(day:Day(i),title:"Ngày "+Day(i).name,detail:Day(i).label)}
@@ -225,13 +225,13 @@ struct Tools:View {
     @ViewBuilder func destination(_ i:Int)->some View {
         switch i {
         case 0:converter
-        case 1:List {period}.paper().navigationTitle("Đếm ngày")
+        case 1:SlabList {period}.paper().navigationTitle("Đếm ngày")
         case 2:Detail(x:x)
         case 3:fortune
         case 4:Holidays(year:x.y)
         case 5:RiteShelf(x:x)
         case 6:WeatherPage()
-        case 7:List {
+        case 7:SlabList {
             ToolHero(zodiacArt[(born-4)%12],"Tuổi "+lunarYearName(born),"Mệnh "+elements[(born-4)%60/2]){
                 HStack(spacing:9) {
                     if x.ly>=born {FigureTile(value:String(x.ly-born+1),caption:"Tuổi mụ",icon:"person.fill")}
@@ -369,7 +369,7 @@ struct Holidays:View {
         let first = Day(vn.date(from:DateComponents(year:year,month:1,day:1))!).id
         let list = (first..<first+366).map{Day($0)}.filter{$0.y==year && !$0.holiday.isEmpty && (search.isEmpty || $0.holiday.localizedCaseInsensitiveContains(search))}
         let today = Day.today.id
-        List {
+        SlabList {
             if list.isEmpty {EmptyHint(art:"SolarDay",title:"Không thấy ngày lễ",note:"Thử một từ khác.")}
             ForEach(1...12,id:\.self){m in
                 let rows=list.filter{$0.m==m}

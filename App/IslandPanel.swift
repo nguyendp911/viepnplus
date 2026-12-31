@@ -26,7 +26,7 @@ struct IslandPanel:View {
         }.sorted{$0.time<$1.time}
     }
     var body:some View {
-        List {
+        SlabList {
             ToolHero("Watch","Đếm ngược trực tiếp","Đồng hồ chạy trên màn hình khóa và Dynamic Island.").bareRow()
             if !running.isEmpty {
                 Section {

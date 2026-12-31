@@ -394,7 +394,7 @@ struct Editor:View {
     @State private var saveIssue = ""
     var body:some View {
         NavigationStack {
-            Form {
+            SlabForm {
                 HStack(spacing:14) {
                     PrintMark(item.art,58)
                     VStack(alignment:.leading,spacing:6) {

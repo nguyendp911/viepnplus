@@ -208,7 +208,7 @@ struct AlarmPage:View {
         }
     }
     var body:some View {
-        Form {
+        SlabForm {
             ToolHero("Bell","Báo thức ngày quan trọng",status){
                 if let next=slots.first {
                     HStack(spacing:9) {

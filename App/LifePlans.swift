@@ -12,7 +12,7 @@ struct SmartPack:View {
     private var ready:Bool {!title.trimmingCharacters(in:.whitespaces).isEmpty}
     var body:some View {
         let plan=LifePlanner.pack(tasks,around:book.events,from:Date())
-        Form {
+        SlabForm {
             ToolHero("WorldPlan","Xếp việc vào giờ trống","Ghi các việc cần làm, ViePN tìm giờ còn trống trước hạn.").bareRow()
             Section {
                 TextField("Tên việc",text:$title).font(.title3)
@@ -89,7 +89,7 @@ struct ShiftPlanner:View {
                         }
                         .foregroundStyle(kind==0 ? Color.secondary:Color.white)
                         .frame(maxWidth:.infinity).frame(height:44)
-                        .background(kind==0 ? Color.gray.opacity(0.12):Self.tones[kind],in:RoundedRectangle(cornerRadius:9))
+                        .slab(in:RoundedRectangle(cornerRadius:10,style:.continuous),tone:kind==0 ? nil:Self.tones[kind],depth:2.5,soft:false)
                         .overlay(alignment:.topTrailing){
                             if clashes.contains(d.id) {Circle().fill(.white).frame(width:9,height:9).overlay(Circle().fill(vermilion).padding(1.5)).padding(3)}
                         }
@@ -103,7 +103,7 @@ struct ShiftPlanner:View {
         let all=LifePlanner.rotation(day:Day(start).id,pattern:pattern,hours:hours,span:span,length:length,extra:extra)
         let list=all.filter{row in !book.events.contains{$0.shiftBatch != nil && $0.start==row.start}}
         let clashes=list.filter{!DayPlan(Day($0.start),book.events).free($0.clock,$0.minutes)}
-        Form {
+        SlabForm {
             ToolHero("Watch","Lịch làm việc theo ca","Ghép một chu kỳ, app tự trải ra nhiều tuần."){
                 HStack(spacing:9) {
                     FigureTile(value:"\(list.count) ca",caption:"Sẽ thêm",icon:"calendar.badge.plus")
@@ -116,7 +116,7 @@ struct ShiftPlanner:View {
                     FlowRow {
                         ForEach(pattern.indices,id:\.self){i in
                             Text(LifePlanner.shifts[pattern[i]]).font(.footnote.bold()).foregroundStyle(.white)
-                                .padding(.horizontal,11).padding(.vertical,8).background(Self.tones[pattern[i]],in:Capsule())
+                                .padding(.horizontal,11).padding(.vertical,8).slab(in:Capsule(),tone:Self.tones[pattern[i]],depth:3,soft:false)
                         }
                     }
                     HStack(spacing:7) {
@@ -234,7 +234,7 @@ struct CalendarWallet:View {
             Section {
                 ForEach(list,id:\.group){row in
                     HStack(spacing:12) {
-                        Image(systemName:Wallet.icons[row.group]).font(.subheadline).foregroundStyle(.white).frame(width:34,height:34).background(Self.groupTones[row.group],in:RoundedRectangle(cornerRadius:10))
+                        Image(systemName:Wallet.icons[row.group]).font(.subheadline).foregroundStyle(.white).frame(width:34,height:34).slab(in:RoundedRectangle(cornerRadius:10,style:.continuous),tone:Self.groupTones[row.group],depth:3,soft:false)
                         VStack(alignment:.leading,spacing:6) {
                             HStack {
                                 Text(Wallet.groups[row.group]).font(.subheadline.weight(.semibold))
@@ -256,7 +256,7 @@ struct CalendarWallet:View {
     }
     private var limitSheet:some View {
         NavigationStack {
-            Form {
+            SlabForm {
                 Section {money($limitText)} footer:{Text("Dùng chung cho mọi tháng. Để trống nếu không muốn đặt hạn mức.")}
                 Button("Lưu hạn mức"){budget=Int(limitText.filter(\.isNumber)) ?? 0;setting=false}.buttonStyle(SolidAction()).bareRow(10)
             }.paper().navigationTitle("Hạn mức chi mỗi tháng").navigationBarTitleDisplayMode(.inline)
@@ -267,7 +267,7 @@ struct CalendarWallet:View {
         let list=Wallet.month(book.events,of:Day(date))
         let received=Wallet.earned(list),paid = -Wallet.spent(list)
         let before=Wallet.spent(Wallet.month(book.events,of:Day(date).safe.shift(-1)))
-        Form {
+        SlabForm {
             ToolHero("Gift","Tháng \(Day(date).m) · "+String(Day(date).y),"Dự kiến theo các khoản đã ghi."){
                 VStack(alignment:.leading,spacing:12) {
                     VStack(alignment:.leading,spacing:2) {
@@ -305,7 +305,7 @@ struct CalendarWallet:View {
                 }
             } header:{PartTitle("Lịch thanh toán")}
             Section {
-                Picker("Loại",selection:$income){Text("Chi").tag(false);Text("Thu").tag(true)}.pickerStyle(.segmented)
+                SlabPicker("Loại",$income,[(false,"Chi"),(true,"Thu")])
                 TextField("Tên khoản",text:$name)
                 money($amount)
                 if !income {
@@ -367,7 +367,7 @@ struct WeekReview:View {
                         }
                         ForEach(0..<4,id:\.self){i in
                             HStack(spacing:12) {
-                                Image(systemName:Self.icons[i]).font(.footnote).foregroundStyle(.white).frame(width:32,height:32).background(Self.tones[i],in:RoundedRectangle(cornerRadius:9))
+                                Image(systemName:Self.icons[i]).font(.footnote).foregroundStyle(.white).frame(width:32,height:32).slab(in:RoundedRectangle(cornerRadius:10,style:.continuous),tone:Self.tones[i],depth:3,soft:false)
                                 VStack(spacing:6) {
                                     HStack {
                                         Text(LifePlanner.areas[i]).font(.subheadline.weight(.semibold))
@@ -397,7 +397,7 @@ struct SeoulCalendar:View {
             Text(place).font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.82))
             Text(String(format:"%02d:%02d",d.hour ?? 0,d.minute ?? 0)).font(titleFace(30)).monospacedDigit()
             Text("\(d.day ?? 1)/\(d.month ?? 1) · "+note).font(.caption).foregroundStyle(wheat).lineLimit(2,reservesSpace:true)
-        }.padding(12).frame(maxWidth:.infinity,alignment:.leading).background(.white.opacity(0.11),in:RoundedRectangle(cornerRadius:15,style:.continuous))
+        }.padding(12).frame(maxWidth:.infinity,alignment:.leading).background(RoundedRectangle(cornerRadius:15,style:.continuous).fill(Color.black.opacity(0.2).shadow(.inner(color:.black.opacity(0.4),radius:2.5,y:2))))
             .accessibilityElement(children:.combine)
     }
     var body:some View {
@@ -416,7 +416,7 @@ struct SeoulCalendar:View {
                     DatePicker("Chọn giờ Việt Nam",selection:$date)
                     Button("Về bây giờ"){date=Date()}.buttonStyle(SoftAction(wide:true))
                 }.tile()
-                KoreanDaily(day:day).padding().background(pine,in:RoundedRectangle(cornerRadius:20))
+                KoreanDaily(day:day).padding().jadeCard(20)
                 Text("Ngày đáng nhớ").font(titleFace(20))
                 ForEach(list){d in
                     let names=(d.holiday.isEmpty ? []:["Việt Nam · "+d.holiday])+(LifePlanner.korea(d).map{["Hàn Quốc · "+$0]} ?? [])

@@ -199,7 +199,7 @@ struct GroupPage:View {
         } header:{PartTitle("Máy chủ")} footer:{Text("Thông báo có thể tới trễ vì iPhone tự chọn lúc kiểm tra. Mở ứng dụng thì tin mới về ngay.")}
     }
     var body:some View {
-        Form {
+        SlabForm {
             if !problem.isEmpty {Notice(problem,warning:true).bareRow()}
             if group.linked {inside} else {before}
         }
@@ -308,7 +308,7 @@ struct GroupEntry:View {
     }
     var body:some View {
         NavigationStack {
-            Form {
+            SlabForm {
                 ToolHero("Rings",title,claiming ? "Dành cho người giữ hosting khi đổi máy hoặc cài lại app.":making ? "Bạn sẽ là chủ nhóm, mời và quản lý mọi người ngay trong app.":"Dữ liệu chung nằm tại "+place+".").bareRow()
                 if !problem.isEmpty {Notice(problem,warning:true).bareRow()}
                 if asking {
@@ -483,7 +483,7 @@ struct GroupScanner:View {
                     Image(systemName:"camera.fill").font(.largeTitle)
                     Text("Chưa có quyền dùng camera").font(titleFace(22))
                     Text("Bật Camera cho ViePN Plus trong Cài đặt, hoặc quay lại và dán liên kết mời.").font(.subheadline).multilineTextAlignment(.center)
-                    Button("Mở Cài đặt"){if let url=URL(string:UIApplication.openSettingsURLString) {UIApplication.shared.open(url)}}.buttonStyle(.borderedProminent).tint(pine)
+                    Button("Mở Cài đặt"){if let url=URL(string:UIApplication.openSettingsURLString) {UIApplication.shared.open(url)}}.buttonStyle(SoftAction())
                 }.foregroundStyle(.white).padding(30)
             }
             VStack {

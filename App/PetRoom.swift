@@ -105,7 +105,7 @@ struct PetRoom:View {
             Image(["TrangAn","Rice","HoiAn","Harbor"][phase]).resizable().scaledToFill().overlay(pine.opacity(phase==3 ? 0.60:0.38))
                 .overlay(LinearGradient(stops:[.init(color:.clear,location:0.42),.init(color:pine.opacity(0.94),location:0.76)],startPoint:.top,endPoint:.bottom))
                 .allowsHitTesting(false).accessibilityHidden(true)
-        }.clipShape(RoundedRectangle(cornerRadius:24))
+        }.clipShape(RoundedRectangle(cornerRadius:24,style:.continuous)).jadeCard(24)
     }
     private func actions(_ p:ViePet,_ now:Date)->some View {
         HStack {
@@ -117,10 +117,10 @@ struct PetRoom:View {
                         if let last=p.last[i],last.addingTimeInterval(1800)>now {
                             Text(last.addingTimeInterval(1800),style:.timer).monospacedDigit().font(.caption2)
                         }
-                    }.frame(maxWidth:.infinity,minHeight:65).background(pine.opacity(0.09),in:RoundedRectangle(cornerRadius:15))
+                    }.frame(maxWidth:.infinity,minHeight:65).foregroundStyle(jadeText).slab(in:RoundedRectangle(cornerRadius:17,style:.continuous),depth:5)
                 }.accessibilityIdentifier("pet.action.\(i)").disabled(!p.allowed(i,now) || busy)
             }
-        }.buttonStyle(.borderless).tint(pine)
+        }.buttonStyle(PressDepth())
     }
     private var choices:some View {
         HStack {
@@ -134,10 +134,10 @@ struct PetRoom:View {
                         PetPortrait(pet:pet.kind==i ? pet:ViePet(kind:i),side:30)
                         Text(ViePet.species[i]).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.7)
                     }.frame(maxWidth:.infinity,minHeight:44)
-                        .background(pet.kind==i ? wheat.opacity(0.7):pine.opacity(0.06),in:Capsule()).contentShape(Rectangle())
+                        .foregroundStyle(pet.kind==i ? Color.white:Color.primary).keyFace(pet.kind==i,radius:22).contentShape(Rectangle())
                 }.accessibilityIdentifier("pet.kind.\(i)").disabled(busy)
             }
-        }.buttonStyle(.plain)
+        }.buttonStyle(PressDepth())
     }
     private func walk(_ now:Date)->some View {
         VStack(alignment:.leading,spacing:12){
@@ -147,7 +147,7 @@ struct PetRoom:View {
                 Spacer()
                 Text(!embedded ? "Bản Core":(allowed ? "Sẵn sàng":"Chưa cấp quyền"))
                     .font(.caption.bold()).foregroundStyle(embedded && allowed ? pine:vermilion)
-                    .padding(.horizontal,9).padding(.vertical,5).background(wheat.opacity(0.46),in:Capsule())
+                    .padding(.horizontal,9).padding(.vertical,5).slab(in:Capsule(),depth:2.5,soft:false)
             }.font(.subheadline)
             PetStrip(pet:pet.at(now),now:now,end:until ?? now.addingTimeInterval(Double(minutes)*60))
                 .background(PetStrip.background,in:RoundedRectangle(cornerRadius:24))
@@ -159,7 +159,7 @@ struct PetRoom:View {
                     Spacer()
                     Text(timerInterval:now...until,countsDown:true).monospacedDigit().multilineTextAlignment(.trailing)
                 }.font(.subheadline.bold())
-                Button("Kết thúc phiên",role:.destructive){session(false)}.buttonStyle(.bordered)
+                Button("Kết thúc phiên",role:.destructive){session(false)}.buttonStyle(SoftAction(tone:.red,wide:true))
             } else if !embedded {
                 Text("Cài bản ViePNPlus.ipa đầy đủ để có Dynamic Island và widget. Bạn vẫn chăm được bé trong app.").font(.footnote)
             } else if !allowed {
@@ -177,8 +177,8 @@ struct PetRoom:View {
                     }.labelsHidden().pickerStyle(.menu)
                 }
                 Button {session(true)}label:{
-                    Label("Bắt đầu đồng hành",systemImage:"play.fill").frame(maxWidth:.infinity,minHeight:34)
-                }.buttonStyle(.borderedProminent).tint(pine).accessibilityIdentifier("pet.start")
+                    Label("Bắt đầu đồng hành",systemImage:"play.fill")
+                }.buttonStyle(SolidAction()).accessibilityIdentifier("pet.start")
             }
             if !message.isEmpty {Text(message).font(.footnote).foregroundStyle(vermilion)}
             Divider()
@@ -209,14 +209,14 @@ struct PetRoom:View {
                     AtelierWardrobe()
                     EvolutionPanel(pet:p)
                     HStack {
-                        TextField("Tên thú cưng",text:$draft).textFieldStyle(.roundedBorder)
+                        TextField("Tên thú cưng",text:$draft).textFieldStyle(WellField())
                             .onChange(of:draft){_,v in if v.count>14 {draft=String(v.prefix(14))}}
                         Button("Đổi tên"){
                             var copy=pet
                             copy.nickname=draft.trimmingCharacters(in:.whitespacesAndNewlines)
                             draft=copy.name
                             save(copy)
-                        }.disabled(busy || draft.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty || draft==pet.name)
+                        }.buttonStyle(SoftAction()).disabled(busy || draft.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty || draft==pet.name)
                     }
                     walk(tick.date)
                     Text("\(p.points%10)/10 tim để lên cấp tiếp theo. Mỗi lần chăm được 1 tim. Có thể vuốt ve và ném bóng nhiều lần. Mỗi hoạt động nhận thưởng cách nhau 30 phút. Bé ngủ 30 phút để hồi đầy năng lượng. Chơi cần 10 điểm no và 15 năng lượng.")

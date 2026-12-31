@@ -84,7 +84,7 @@ struct EffectSettings:View {
         }
     }
     var body:some View {
-        Form {
+        SlabForm {
             Section {
                 Toggle("Hiệu ứng chuyển động",isOn:$motion).accessibilityIdentifier("fx.all")
                 PowerToggle()

@@ -311,11 +311,10 @@ struct PrintChoice<Mark:View>:View {
             VStack(spacing:6) {
                 mark.frame(height:50)
                 Text(title).font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
-                Text(note).font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
+                Text(note).font(.caption2).opacity(0.75).lineLimit(1).minimumScaleFactor(0.7)
             }.padding(.horizontal,4).padding(.vertical,10).frame(maxWidth:.infinity)
-            .background(on ? jadeText.opacity(0.13):.clear,in:RoundedRectangle(cornerRadius:15,style:.continuous))
-            .overlay(RoundedRectangle(cornerRadius:15,style:.continuous).stroke(on ? jadeText:Color.gray.opacity(0.25),lineWidth:on ? 1.6:1))
+            .foregroundStyle(on ? Color.white:Color.primary).keyFace(on,radius:16)
             .contentShape(Rectangle())
-        }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected:[])
+        }.buttonStyle(PressDepth()).accessibilityAddTraits(on ? .isSelected:[])
     }
 }

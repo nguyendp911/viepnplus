@@ -80,7 +80,7 @@ extension View {
         padding(inset).slab(in:RoundedRectangle(cornerRadius:22,style:.continuous))
     }
     func paper()->some View {
-        scrollContentBackground(.hidden)
+        textFieldStyle(WellField()).scrollContentBackground(.hidden)
             .background(LinearGradient(colors:[Porcelain.sky,Porcelain.ground],startPoint:.top,endPoint:.bottom).ignoresSafeArea())
     }
 }
@@ -230,7 +230,7 @@ struct SearchWell:View {
     var body:some View {
         HStack(spacing:9) {
             Image(systemName:"magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
-            TextField(prompt,text:$text).submitLabel(.search).autocorrectionDisabled()
+            TextField(prompt,text:$text).textFieldStyle(.plain).submitLabel(.search).autocorrectionDisabled()
             if !text.isEmpty {
                 Button {text=""} label:{Image(systemName:"xmark.circle.fill").foregroundStyle(.secondary).frame(width:32,height:32).contentShape(Rectangle())}
                     .buttonStyle(.plain).accessibilityLabel("Xóa từ tìm")
@@ -251,6 +251,55 @@ struct Groove:View {
                 }
             }
         }.frame(height:15).accessibilityHidden(true)
+    }
+}
+
+// MARK: Lists and forms
+
+/// Every row of a list lies on its own raised slab. The slab stays inside the cell, which the system cuts at round corners.
+struct RowSlab:View {
+    var tone:Color?
+    var body:some View {
+        Color.clear.slab(in:RoundedRectangle(cornerRadius:19,style:.continuous),tone:tone,depth:4.5,soft:false)
+            .padding(.horizontal,2.5).padding(.vertical,3)
+    }
+}
+private struct SlabRows:ViewModifier {
+    func body(content:Content)->some View {
+        content.listSectionSpacing(12).environment(\.defaultMinListRowHeight,56).paper()
+    }
+}
+private extension View {
+    /// Rows that lay themselves out, such as a hero, keep their own look: the one set closest to the row counts.
+    func raisedRows()->some View {
+        listRowBackground(RowSlab()).listRowSeparator(.hidden).listRowInsets(EdgeInsets(top:12,leading:17,bottom:17,trailing:17))
+    }
+}
+/// `Form` and `List` in porcelain. Swiping, moving and lazy rows work as before.
+struct SlabForm<Content:View>:View {
+    let content:Content
+    init(@ViewBuilder content:()->Content) {self.content=content()}
+    var body:some View {Form {Group {content}.raisedRows()}.modifier(SlabRows())}
+}
+struct SlabList<Content:View>:View {
+    let content:Content
+    init(@ViewBuilder content:()->Content) {self.content=content()}
+    var body:some View {List {Group {content}.raisedRows()}.modifier(SlabRows())}
+}
+/// Text is typed into a dent.
+struct WellField:TextFieldStyle {
+    func _body(configuration:TextField<Self._Label>)->some View {
+        configuration.padding(.horizontal,13).padding(.vertical,11).well(14)
+    }
+}
+extension View {
+    /// One of several choices: jade when it is chosen, porcelain when it is not.
+    func keyFace(_ on:Bool,radius:CGFloat=15,tone:Color?=nil)->some View {
+        slab(in:RoundedRectangle(cornerRadius:radius,style:.continuous),tone:on ? tone ?? jade:nil,depth:3.5,soft:false)
+    }
+    /// Jade card for a page that stands on its own, with white words.
+    func jadeCard(_ radius:CGFloat=22)->some View {
+        slab(in:RoundedRectangle(cornerRadius:radius,style:.continuous),tone:jade,depth:5)
     }
 }
 

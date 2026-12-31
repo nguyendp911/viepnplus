@@ -104,10 +104,8 @@ struct MemoryFilm:View {
                 }
                 if !message.isEmpty {Notice(message)}
                 VStack(alignment:.leading,spacing:13) {
-                    TextField("Tiêu đề phim",text:$heading).font(titleFace(20)).padding(12).background(Color.gray.opacity(0.11),in:RoundedRectangle(cornerRadius:13))
-                    Picker("Chủ đề",selection:$interval) {
-                        Text("Tháng").tag(0);Text("Năm").tag(1);Text("Sinh nhật").tag(2);Text("Yêu thích").tag(3)
-                    }.pickerStyle(.segmented)
+                    TextField("Tiêu đề phim",text:$heading).font(titleFace(20)).textFieldStyle(WellField())
+                    SlabPicker("Chủ đề",$interval,[(0,"Tháng"),(1,"Năm"),(2,"Sinh nhật"),(3,"Yêu thích")])
                     if interval != 3 {DatePicker("Mốc",selection:$date,displayedComponents:.date)}
                     Picker("Âm thanh",selection:$sound) {
                         Text("Nhạc đàn tranh").tag(FilmSound.music)

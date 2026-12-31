@@ -127,7 +127,7 @@ struct TreePrint:View {
                                 Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
                             }.frame(minHeight:36).contentShape(Rectangle())
                         }.buttonStyle(.plain)
-                        if root != nil {Button("In lại cả họ"){root=nil}.font(.subheadline)}
+                        if root != nil {Button("In lại cả họ"){root=nil}.buttonStyle(SoftAction(wide:true))}
                         Toggle("Chân dung",isOn:$portraits)
                         Toggle("Ngày giỗ âm lịch",isOn:$memorials)
                         Toggle("Câu đối hai bên",isOn:$couplet)

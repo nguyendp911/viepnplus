@@ -85,9 +85,10 @@ struct DongField:View {
             if !quick.isEmpty {
                 FlowRow(gap:7) {
                     ForEach(quick,id:\.self){n in
-                        Button(shortDong(n)){value=n}.font(.subheadline.weight(.semibold)).monospacedDigit()
-                            .foregroundStyle(value==n ? Color.white:vermilion).padding(.horizontal,12).frame(minHeight:36)
-                            .background(value==n ? AnyShapeStyle(vermilion):AnyShapeStyle(vermilion.opacity(0.12)),in:Capsule()).buttonStyle(.plain)
+                        Button {value=n} label:{
+                            Text(shortDong(n)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(value==n ? Color.white:vermilion)
+                                .padding(.horizontal,13).frame(minHeight:34).keyFace(value==n,radius:17,tone:vermilion)
+                        }.buttonStyle(PressDepth())
                     }
                 }
             }
@@ -130,7 +131,7 @@ struct TetBanner:View {
                 Image("TetBanner\(scene)").resizable().scaledToFill().frame(width:g.size.width,height:g.size.height).clipped()
             }.allowsHitTesting(false)
         }
-        .clipShape(RoundedRectangle(cornerRadius:21,style:.continuous)).contentShape(Rectangle())
+        .clipShape(RoundedRectangle(cornerRadius:21,style:.continuous)).slab(in:RoundedRectangle(cornerRadius:21,style:.continuous),tone:vermilion,depth:5).contentShape(Rectangle())
         .accessibilityElement(children:.combine)
     }
 }
@@ -225,7 +226,7 @@ struct TetBookPage:View {
                     .overlay(LinearGradient(colors:[.clear,Color(red:0.25,green:0.01,blue:0.02).opacity(0.72)],startPoint:.center,endPoint:.bottom))
             }.allowsHitTesting(false)
         }
-        .clipShape(RoundedRectangle(cornerRadius:24,style:.continuous))
+        .clipShape(RoundedRectangle(cornerRadius:24,style:.continuous)).slab(in:RoundedRectangle(cornerRadius:24,style:.continuous),tone:vermilion,depth:5)
     }
     private func tile(_ value:String,_ caption:String,_ icon:String)->some View {
         VStack(alignment:.leading,spacing:4) {
@@ -415,10 +416,10 @@ struct TetBookPage:View {
         } header:{PartTitle("Sổ Tết")} footer:{Text("Khi bật, bao đã mừng, tiền được mừng và món đã mua có giá sẽ hiện trong Thu chi. Sửa số tiền ở bên nào cũng được.")}
     }
     var body:some View {
-        List {
+        SlabList {
             hero.bareRow()
             if !store.problem.isEmpty {Notice(store.problem,warning:true).bareRow(8)}
-            Picker("Phần",selection:$part){Text("Lì xì").tag(0);Text("Sắm Tết").tag(1)}.pickerStyle(.segmented).bareRow(4)
+            SlabPicker("Phần",$part,[(0,"Lì xì"),(1,"Sắm Tết")]).bareRow(4)
             if part==0 {envelopes} else {chores}
             Section {
                 NavigationLink {TetStudio()} label:{TetBanner(scene:0,over:"VIDEO CÓ NHẠC",title:"Làm thiệp Tết",note:"Gửi Zalo cho cả nhà")}.bareRow()
@@ -479,7 +480,7 @@ private struct GiftSheet:View {
     private var day:Binding<Date> {Binding(get:{Day(gift.day ?? Day.today.id).date},set:{gift.day=Day($0).safe.id})}
     var body:some View {
         NavigationStack {
-            Form {
+            SlabForm {
                 Section {
                     TextField(gift.received ? "Ai mừng?":"Mừng ai?",text:$gift.name).font(titleFace(22)).focused($naming).accessibilityIdentifier("tet.name")
                     if gift.received {TextField("Mừng bé nào? (không bắt buộc)",text:Binding(get:{gift.child ?? ""},set:{gift.child=$0.isEmpty ? nil:$0}))}
@@ -516,7 +517,7 @@ private struct TaskSheet:View {
     private var name:String {task.title.trimmingCharacters(in:.whitespacesAndNewlines)}
     var body:some View {
         NavigationStack {
-            Form {
+            SlabForm {
                 Section {
                     TextField("Việc cần làm",text:$task.title,axis:.vertical).font(titleFace(22))
                     Picker("Nhóm",selection:$task.group){ForEach(TetTask.groups.indices,id:\.self){Label(TetTask.groups[$0],systemImage:TetTask.icons[$0]).tag($0)}}
@@ -544,7 +545,7 @@ private struct AmountSheet:View {
     @Environment(\.dismiss) private var dismiss
     var body:some View {
         NavigationStack {
-            Form {
+            SlabForm {
                 Section {DongField(hint:"Số tiền",value:$value,quick:quick)} footer:{Text(note)}
                 Button("Lưu"){if save(value) {dismiss()}}.buttonStyle(SolidAction()).bareRow(4)
             }.paper().navigationTitle(title).navigationBarTitleDisplayMode(.inline)
@@ -564,7 +565,7 @@ private struct KinPicker:View {
     private func group(_ k:Kin)->Int {let a=age(k) ?? 30;return a<=18 ? 0:a>=58 ? 1:2}
     var body:some View {
         NavigationStack {
-            List {
+            SlabList {
                 if loaded && people.isEmpty {EmptyHint(art:"MemoryTree",title:"Không còn ai để thêm",note:"Thêm người thân trong Cá nhân, mục Gia phả, rồi quay lại đây.").listRowSeparator(.hidden)}
                 ForEach(people){k in
                     let on=chosen.contains(k.id)

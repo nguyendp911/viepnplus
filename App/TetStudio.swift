@@ -314,14 +314,14 @@ struct TetStudio:View {
             }
             field("Gửi tới (không bắt buộc)",$to)
             TextField("Viết lời chúc",text:$wish,axis:.vertical).lineLimit(3...6).focused($typing)
-                .padding(12).background(Color.gray.opacity(0.11),in:RoundedRectangle(cornerRadius:13))
+                .textFieldStyle(WellField())
                 .onChange(of:wish){_,text in if text.count>TetCard.wishLimit {wish=String(text.prefix(TetCard.wishLimit))}}
             Text("\(wish.count)/\(TetCard.wishLimit)").font(.caption.monospacedDigit()).foregroundStyle(.secondary).frame(maxWidth:.infinity,alignment:.trailing)
             field("Người gửi, ví dụ Gia đình Minh Anh",$from)
         }.tile()
     }
     private func field(_ hint:String,_ text:Binding<String>)->some View {
-        TextField(hint,text:text).focused($typing).padding(12).background(Color.gray.opacity(0.11),in:RoundedRectangle(cornerRadius:13))
+        TextField(hint,text:text).focused($typing).textFieldStyle(WellField())
             .onChange(of:text.wrappedValue){_,typed in if typed.count>36 {text.wrappedValue=String(typed.prefix(36))}}
     }
     private var friends:some View {
@@ -337,7 +337,7 @@ struct TetStudio:View {
                                 Image(systemName:on ? "checkmark.circle.fill":"circle").foregroundStyle(on ? jadeText:Color.secondary)
                                 Text(PetHome.read(kind).name).lineLimit(1).minimumScaleFactor(0.7)
                             }.font(.subheadline.weight(.semibold))
-                        }.frame(maxWidth:.infinity).padding(.vertical,9).background(jadeText.opacity(on ? 0.12:0.04),in:RoundedRectangle(cornerRadius:15,style:.continuous)).contentShape(Rectangle())
+                        }.frame(maxWidth:.infinity).padding(.vertical,9).keyFace(false,radius:16).contentShape(Rectangle())
                     }.buttonStyle(PressDepth()).accessibilityAddTraits(on ? .isSelected:[])
                 }
             }

@@ -80,14 +80,14 @@ struct AtelierGifts:View {
             Text("Chuỗi \(rewards.streak) ngày · Kỷ lục \(rewards.longest) ngày").font(.subheadline)
             if let i=prize {
                 Button([0,3,6].contains(i) ? "Mặc cho pet":"Lưu hoặc chia sẻ"){use(i)}
-                    .buttonStyle(.borderedProminent).tint(wheat).foregroundStyle(pine)
+                    .buttonStyle(SoftAction())
                 Text("Hộp mới mở lúc 0 giờ Việt Nam.").font(.caption)
             } else {
-                Button("Mở quà hôm nay",action:claim).buttonStyle(.borderedProminent).tint(wheat).foregroundStyle(pine)
+                Button("Mở quà hôm nay",action:claim).buttonStyle(SoftAction())
                     .accessibilityIdentifier("atelier.claim")
             }
         }.foregroundStyle(.white).frame(maxWidth:.infinity).padding()
-            .background(LinearGradient(colors:[pine,Color(red:0.03,green:0.14,blue:0.19)],startPoint:.topLeading,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:25))
+            .jadeCard(25)
     }
     private var medals:some View {
         VStack(alignment:.leading,spacing:10) {
@@ -114,7 +114,7 @@ struct AtelierGifts:View {
             VStack(alignment:.leading,spacing:15){
                 hero
                 if !note.isEmpty {Text(note).font(.footnote).foregroundStyle(.secondary)}
-                NavigationLink("Vào phòng thú cưng"){PetRoom()}
+                NavigationLink("Vào phòng thú cưng"){PetRoom()}.buttonStyle(SoftAction(wide:true))
                 Text("Quà đã mở · \(min(rewards.boxes,12))/12").font(titleFace(22))
                 Text("Chạm vào quà để sử dụng. Sau 12 hộp, bộ quà bắt đầu vòng mới.").font(.footnote).foregroundStyle(.secondary)
                 LazyVGrid(columns:Array(repeating:GridItem(.flexible()),count:3),spacing:11) {
@@ -126,7 +126,7 @@ struct AtelierGifts:View {
                                 Text(AtelierRewards.gifts[i]).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.73)
                                 if !unlocked {Image(systemName:"lock.fill").font(.caption2)}
                             }.frame(maxWidth:.infinity,minHeight:101).tile(6)
-                        }.buttonStyle(.plain).disabled(!unlocked)
+                        }.buttonStyle(PressDepth()).disabled(!unlocked)
                     }
                 }
                 medals
@@ -158,7 +158,7 @@ struct AtelierWardrobe:View {
                     }.disabled(!unlocked).accessibilityLabel(["Mặc định","Khăn đỏ","Khăn xanh","Khăn tím"][i])
                 }
             }.padding(.vertical,8)
-            NavigationLink("Mở quà và xem huy chương"){AtelierGifts()}
+            NavigationLink("Mở quà và xem huy chương"){AtelierGifts()}.buttonStyle(SoftAction(wide:true))
         }.tile()
     }
 }

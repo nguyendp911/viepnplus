@@ -43,12 +43,12 @@ struct SeasonGuide:View {
                 VStack(alignment:.leading,spacing:16) {
                     card.id("card")
                     HStack {
-                        Button { shift -= 1; chosen = nil } label: { Image(systemName:"chevron.left") }.disabled(year<=1900)
+                        Button { shift -= 1; chosen = nil } label: { Label("Năm trước",systemImage:"chevron.left") }.buttonStyle(RoundAction()).disabled(year<=1900)
                         Spacer()
                         Text("24 tiết khí · "+String(year)).font(titleFace(21))
                         Spacer()
-                        Button { shift += 1; chosen = nil } label: { Image(systemName:"chevron.right") }.disabled(year>=2100)
-                    }.padding(.horizontal)
+                        Button { shift += 1; chosen = nil } label: { Label("Năm sau",systemImage:"chevron.right") }.buttonStyle(RoundAction()).disabled(year>=2100)
+                    }.padding(.horizontal,4)
                     ForEach(yearTerms) { d in
                         Button {
                             chosen = d
@@ -61,7 +61,7 @@ struct SeasonGuide:View {
                                 Text("≈ "+d.crossing).monospacedDigit()
                                 Image(systemName:d == focus.termStart ? "checkmark.circle.fill" : "chevron.up")
                             }.font(.subheadline).tile(12)
-                        }.buttonStyle(.plain)
+                        }.buttonStyle(PressDepth())
                     }
                     Link("Tham khảo · Đài thiên văn Hồng Kông",destination:URL(string:"https://www.hko.gov.hk/en/gts/time/24solarterms.htm")!)
                 }.padding()
@@ -89,6 +89,6 @@ struct SeasonGuide:View {
             Text("Âm lịch  ·  "+a.lunar+" năm "+a.yearName)
             Text("Tiếp theo  ·  "+b.term+"  ·  "+b.label+"  ≈ "+b.crossing)
             Text("Giờ Việt Nam (UTC+7), tính gần đúng. Lịch đánh dấu cả ngày chuyển tiết. Đặc điểm mùa theo Bắc bán cầu, không phải dự báo địa phương.").font(.footnote).foregroundStyle(wheat)
-        }.font(.subheadline).padding(20).foregroundStyle(.white).background(pine,in:RoundedRectangle(cornerRadius:23))
+        }.font(.subheadline).padding(20).foregroundStyle(.white).jadeCard(24)
     }
 }

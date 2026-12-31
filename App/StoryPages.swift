@@ -127,7 +127,7 @@ struct StoryHome:View {
                 }
                 Button {choosing=true} label:{
                     VStack(spacing:5) {
-                        Image(systemName:"person.badge.plus").font(.title3).foregroundStyle(jadeText).frame(width:60,height:60).background(jadeText.opacity(0.12),in:Circle())
+                        Image(systemName:"person.badge.plus").font(.title3).foregroundStyle(jadeText).frame(width:57,height:57).slab(in:Circle(),depth:3,soft:false)
                         Text("Người kể").font(.footnote.weight(.medium)).foregroundStyle(.secondary)
                     }.frame(minWidth:66).contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityIdentifier("story.tellers")
@@ -169,11 +169,7 @@ struct StoryHome:View {
             }
         }
         .padding(18).frame(maxWidth:.infinity,alignment:.leading)
-        .background {
-            RoundedRectangle(cornerRadius:24,style:.continuous).fill(leaf)
-                .overlay(RoundedRectangle(cornerRadius:24,style:.continuous).stroke(brass.opacity(0.45),lineWidth:1))
-                .shadow(color:.black.opacity(0.08),radius:8,y:4)
-        }
+        .slab(in:RoundedRectangle(cornerRadius:24,style:.continuous),depth:6)
         .environment(\.colorScheme,.light)
     }
     private var shelf:some View {
@@ -284,7 +280,7 @@ private struct StoryTellers:View {
     }
     var body:some View {
         NavigationStack {
-            Form {
+            SlabForm {
                 Section {
                     ForEach(living){p in
                         let on=chosen.contains(p.id)
@@ -473,7 +469,7 @@ struct StoryEditor:View {
         if store.problem.isEmpty {close()}
     }
     var body:some View {
-        Form {
+        SlabForm {
             if fresh {
                 ToolHero("Journal","Đã cất vào sách",storyLength(take.seconds)+". Đặt tên để con cháu dễ tìm.").bareRow()
             }
@@ -735,8 +731,7 @@ struct StoryMiniBar:View {
                 }
             }
             .padding(.horizontal,15).padding(.vertical,9).foregroundStyle(.white)
-            .background(LinearGradient(colors:[pine,Color(red:0.03,green:0.13,blue:0.18)],startPoint:.top,endPoint:.bottom),in:RoundedRectangle(cornerRadius:24,style:.continuous))
-            .shadow(color:.black.opacity(0.25),radius:10,y:4).padding(.horizontal,12).padding(.bottom,6)
+            .jadeCard(24).padding(.horizontal,12).padding(.bottom,6)
         }
     }
 }
@@ -786,7 +781,7 @@ struct StoryNudge:View {
                             Text(line.ask).font(.system(.subheadline,design:.serif).weight(.semibold)).foregroundStyle(.primary).multilineTextAlignment(.leading).lineLimit(3)
                         }
                         Spacer(minLength:0)
-                        Image(systemName:"mic.fill").foregroundStyle(.white).frame(width:40,height:40).background(pine,in:Circle())
+                        Image(systemName:"mic.fill").foregroundStyle(.white).frame(width:40,height:40).slab(in:Circle(),tone:jade,depth:3,soft:false)
                     }.tile().contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityIdentifier("home.story")
             }

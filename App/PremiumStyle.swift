@@ -32,7 +32,7 @@ struct EvolutionPanel:View {
                         if stage<i+1 {Label("\(goals[i]) tim",systemImage:"lock.fill").font(.caption.bold())}
                         else {Image(systemName:trick==i+1 ? "checkmark.circle.fill":"circle").font(.title3)}
                     }.foregroundStyle(stage<i+1 ? Color.secondary:jadeText)
-                    .padding(8).background(jadeText.opacity(trick==i+1 && stage>i ? 0.14:0.05),in:RoundedRectangle(cornerRadius:14))
+                    .padding(8).keyFace(false)
                     .contentShape(Rectangle())
                 }.buttonStyle(PressDepth()).disabled(stage<i+1)
             }
@@ -77,11 +77,11 @@ struct WorldThemes:View {
                             Spacer()
                             if i==active {Image(systemName:"checkmark.seal.fill")}
                         }.padding(13).foregroundStyle(.white)
-                            .background(LinearGradient(colors:[AtelierCard.tint[[0,4,3,5][i]],.black],startPoint:.topLeading,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:22))
-                    }.buttonStyle(.plain).disabled(working)
+                            .slab(in:RoundedRectangle(cornerRadius:22,style:.continuous),tone:AtelierCard.tint[[0,4,3,5][i]],depth:5)
+                    }.buttonStyle(PressDepth()).disabled(working)
                 }
                 if !info.isEmpty {Text(info)}
-                NavigationLink("Xuất nền màn hình khóa"){LockStudio(selected:.today)}
+                NavigationLink("Xuất nền màn hình khóa"){LockStudio(selected:.today)}.buttonStyle(SoftAction(wide:true))
             }.padding()
         }.paper().navigationTitle("Chủ đề đồng bộ")
     }
@@ -134,7 +134,7 @@ struct LifeWeeks:View {
                     }.tile()
                     Text("Cột mốc").font(titleFace(20))
                     VStack(spacing:12) {
-                        TextField("Dự định mới",text:$goal).font(.title3)
+                        TextField("Dự định mới",text:$goal).textFieldStyle(WellField())
                         DatePicker("Ngày mục tiêu",selection:$date,displayedComponents:.date)
                         Button("Thêm cột mốc"){
                             let r=Reminder(start:Day(date).safe.id,title:goal,countdown:true,category:2)
@@ -144,7 +144,7 @@ struct LifeWeeks:View {
                     ForEach(milestones){r in
                         Button {book.edit=r} label:{
                             DateLine(day:Day(r.start),title:r.title,detail:r.start>Day.today.id ? "Còn \(r.start-Day.today.id) ngày · "+Day(r.start).label:Day(r.start).label).tile(12)
-                        }.buttonStyle(.plain)
+                        }.buttonStyle(PressDepth())
                     }
                 }
             }.padding()

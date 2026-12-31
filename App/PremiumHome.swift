@@ -43,19 +43,12 @@ struct PremiumHome:View {
         let entries=group(section)
         if !entries.isEmpty {
             Text(sections[section]).font(titleFace(22))
-            VStack(spacing:0) {
+            LazyVGrid(columns:[GridItem(.flexible(),spacing:13),GridItem(.flexible())],spacing:15) {
                 ForEach(entries){tool in
-                    NavigationLink {tool.page.navigationBarTitleDisplayMode(.inline)} label:{
-                        HStack(spacing:12){
-                            PrintMark(tool.art,47)
-                            Text(tool.title).font(.body.weight(.medium)).multilineTextAlignment(.leading)
-                            Spacer()
-                            Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
-                        }.frame(minHeight:60).contentShape(Rectangle())
-                    }.buttonStyle(.plain).accessibilityIdentifier("life."+String(tool.id))
-                    if entries.last != tool {Divider().padding(.leading,59)}
+                    NavigationLink {Later{tool.page}.navigationBarTitleDisplayMode(.inline)} label:{ArtKey(tool.title,art:tool.art,size:72)}
+                        .buttonStyle(PressDepth()).accessibilityIdentifier("life."+String(tool.id))
                 }
-            }.tile(12)
+            }
         }
     }
     var body:some View {
@@ -73,8 +66,8 @@ struct PremiumHome:View {
                             Spacer(minLength:0)
                             PrintMark("WorldIsland",143)
                         }.padding(17).foregroundStyle(.white)
-                            .background(LinearGradient(colors:[pine,Color(red:0.03,green:0.12,blue:0.22)],startPoint:.topLeading,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:25))
-                    }.buttonStyle(.plain).accessibilityIdentifier("premium.island")
+                            .jadeCard(25)
+                    }.buttonStyle(PressDepth()).accessibilityIdentifier("premium.island")
                 }
                 part(4)
                 if query.isEmpty || ["Sổ lì xì sắm Tết","Thiệp Tết","Hộp thời gian gia đình"].contains(where:{$0.localizedCaseInsensitiveContains(query)}) {

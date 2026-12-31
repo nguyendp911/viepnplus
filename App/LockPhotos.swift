@@ -56,7 +56,7 @@ struct LockPhotoRow:View {
                     if files.count<LockPhotos.most {
                         PhotosPicker(selection:$picked,maxSelectionCount:LockPhotos.most-files.count,matching:.images) {
                             Image(systemName:busy ? "hourglass":"plus").font(.title3.weight(.semibold)).foregroundStyle(jadeText)
-                                .frame(width:58,height:92).background(jadeText.opacity(0.11),in:RoundedRectangle(cornerRadius:12,style:.continuous))
+                                .frame(width:58,height:92).keyFace(false,radius:13)
                         }.disabled(busy).accessibilityLabel("Thêm ảnh")
                     }
                     ForEach(files,id:\.self) {url in Leaf(url:url) {

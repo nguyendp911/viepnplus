@@ -55,7 +55,7 @@ struct OrbitTree:View {
                     Text("Tán \(page+1) / \(pageCount)")
                     Spacer()
                     Button("Tiếp"){page+=1}.disabled(page>=pageCount-1)
-                }.buttonStyle(.bordered)
+                }.buttonStyle(SoftAction())
             }
             if !leaves.isEmpty {
                 ScrollView(.horizontal,showsIndicators:false) {
@@ -98,7 +98,7 @@ struct OrbitTree:View {
             Text(Day(item.day).label).font(titleFace(22))
             if !item.caption.isEmpty {Text(item.caption).lineLimit(4)}
             if item.isMovie {Text("Video · "+item.lengthLabel).font(.caption)}
-            Button("Đóng"){opened=nil}.buttonStyle(.borderedProminent)
+            Button("Đóng"){opened=nil}.buttonStyle(SolidAction())
         }.padding()
     }
 }

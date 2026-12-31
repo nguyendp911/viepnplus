@@ -67,7 +67,7 @@ struct OfferingCalendar:View {
     var body:some View {
         let days=Offering.upcoming(.today,days:120,events:book.events)
         let first=days.first
-        List {
+        SlabList {
             if let next=first {
                 let total=Set(next.items+(extras[kind(next)] ?? [])).count
                 let ready=min(total,(done[next.id] ?? []).count)

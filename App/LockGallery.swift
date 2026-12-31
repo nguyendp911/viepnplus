@@ -36,13 +36,13 @@ struct StudioSetup: View {
         openURL(target) { accepted in error = !accepted }
     }
     var body: some View {
-        List {
+        SlabList {
             Section {
                 NavigationLink { ShortcutExchange() } label: {
                     Label("Chia sẻ phím tắt và lịch chạy",systemImage:"square.and.arrow.up")
                 }
             }
-            Section("Kiểm tra cập nhật") {
+            Section(header:PartTitle("Kiểm tra cập nhật")) {
                 Label(failed ? "Lần tạo ảnh gần nhất bị lỗi" : stale ? "Chưa tạo ảnh hôm nay" : "Đã tạo ảnh hôm nay",
                       systemImage:failed || stale ? "exclamationmark.circle" : "checkmark.circle.fill")
                     .foregroundStyle(failed || stale ? vermilion : pine)
@@ -51,7 +51,7 @@ struct StudioSetup: View {
                 }
                 Text("Chỉ kiểm tra được bước tạo ảnh. Hãy nhìn màn hình khóa để xác nhận iOS đã đặt đúng hình.").font(.footnote).foregroundStyle(.secondary)
             }
-            Section("1   Tạo phím tắt một lần") {
+            Section(header:PartTitle("1   Tạo phím tắt một lần")) {
                 Text("Tạo phím tắt trống và đặt tên chính xác là “"+name+"”.")
                 Button(copied ? "Đã sao chép tên" : "Sao chép tên") {
                     UIPasteboard.general.string = name
@@ -61,19 +61,19 @@ struct StudioSetup: View {
                 Text("Chạm vào mục hình nền trong tác vụ thứ hai, chọn màn hình khóa ảnh muốn cập nhật, chỉ bật Màn hình khóa và tắt Xem trước nếu có. Lưu lại.")
                 Button("Mở trình tạo Phím tắt") { launch("create-shortcut") }
             }
-            Section("2   Thử trên màn hình khóa") {
+            Section(header:PartTitle("2   Thử trên màn hình khóa")) {
                 Text("Lần đầu, chạy khi máy đang mở khóa và cấp quyền nếu iOS yêu cầu. Bước này có thể thay ảnh nền đã chọn.")
                 Button("Chạy ngay với ngày hôm nay") { launch("run-shortcut",named:true) }
                 Button("Sửa phím tắt hoặc chọn lại màn hình") { launch("open-shortcut",named:true) }
             }
-            Section("3   Chọn thời điểm tự cập nhật") {
+            Section(header:PartTitle("3   Chọn thời điểm tự cập nhật")) {
                 Text("Trong Phím tắt → Tự động hóa → +, chọn một hoặc cả hai cách dưới đây. Tạo riêng từng tự động hóa.")
                 Label("Hằng ngày • Thời gian trong ngày → 00:01 → Hằng ngày.",systemImage:"moon.stars")
                 Label("Khi đóng app • Ứng dụng → Chọn ViePN Plus, Lịch hoặc Lời nhắc → Bị đóng. Bỏ chọn Được mở.",systemImage:"app.badge")
                 Text("Chọn Chạy ngay lập tức → Tiếp → “"+name+"”. Nếu chưa thấy tên, chọn tự động hóa trống rồi thêm tác vụ Chạy phím tắt.")
                 Button("Mở Phím tắt") { launch("") }
             }
-            Section("Khắc phục") {
+            Section(header:PartTitle("Khắc phục")) {
                 Text("Chưa tạo ảnh? Kiểm tra đúng tên, lịch chạy và tác vụ ViePN Plus. Nếu đã xóa phím tắt, tạo lại rồi chọn lại trong Tự động hóa.")
                 Text("Có ảnh mà lịch vẫn cũ? Chọn lại hình nền đích trong bước 2. Nếu cần, tạo một màn hình khóa dùng ảnh trước. Kiểm tra chế độ Tập trung có đổi màn hình khóa không.")
             }

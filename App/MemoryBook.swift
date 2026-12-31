@@ -179,10 +179,8 @@ struct MemoryBook:View {
             Text("Bìa và lời tựa").font(titleFace(20))
             TextField(MemoryBookPlan.defaultTitle(year),text:$draft.title,axis:.vertical).font(titleFace(19)).lineLimit(1...2)
                 .onChange(of:draft.title){_,s in if s.count>60 {draft.title=String(s.prefix(60))}}
-            Divider()
             TextField("Tên gia đình, ví dụ Nhà An và Lan",text:$draft.owner)
                 .onChange(of:draft.owner){_,s in if s.count>50 {draft.owner=String(s.prefix(50))}}
-            Divider()
             TextField(MemoryBookPlan.defaultPreface(year),text:$draft.preface,axis:.vertical).lineLimit(3...9)
                 .onChange(of:draft.preface){_,s in if s.count>900 {draft.preface=String(s.prefix(900))}}
         }.tile()

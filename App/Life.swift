@@ -26,7 +26,7 @@ struct VietHelper:View {
     var key:String {text.lowercased().folding(options:.diacriticInsensitive,locale:Locale(identifier:"vi_VN")).replacingOccurrences(of:"đ",with:"d")}
     var body:some View {
         let day = Day.today
-        Form {
+        SlabForm {
             ToolHero("DeskSundial","Hỏi ViePN","Hỏi về ngày rảnh, ngày Tết, việc đã xong hoặc nhờ đặt lịch.").bareRow()
             Section {
                 HStack(spacing:10) {

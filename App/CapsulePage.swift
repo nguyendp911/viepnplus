@@ -155,7 +155,7 @@ struct CapsulePage:View {
             else if let fired=fired {CapsuleFireworks(start:fired)}
         }
         .clipShape(RoundedRectangle(cornerRadius:28,style:.continuous))
-        .shadow(color:.black.opacity(0.22),radius:12,y:7)
+        .slab(in:RoundedRectangle(cornerRadius:28,style:.continuous),tone:vermilion,depth:6)
     }
 
     // MARK: Before midnight
@@ -473,7 +473,7 @@ struct CapsuleWriter:View {
     }
     var body:some View {
         NavigationStack {
-            Form {
+            SlabForm {
                 ToolHero("WorldLetter",draft.own ? "Lời chúc của bạn":"Thêm hộ người nhà",draft.own ? "Bỏ vào hộp, đến giao thừa cả nhà mới xem được.":"Chép lời chúc và ảnh mà ông bà, cô chú gửi cho bạn.").bareRow()
                 Section {
                     TextField(draft.own ? "Cả nhà gọi bạn là gì? Ví dụ: Mẹ, Cậu Út":"Người gửi, ví dụ: Bà nội",text:$who).focused($typing,equals:.who).submitLabel(.next).onSubmit{typing = .words}.font(.headline).accessibilityIdentifier("capsule.who")

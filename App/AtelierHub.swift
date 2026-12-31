@@ -47,15 +47,10 @@ struct AtelierHub:View {
                 }
                 NavigationLink {AtelierDetail(kind:.studio)} label:{
                     Label("Tạo widget của bạn",systemImage:"paintpalette.fill")
-                        .font(.headline).frame(maxWidth:.infinity,minHeight:48)
-                        .background(pine,in:RoundedRectangle(cornerRadius:16)).foregroundStyle(.white)
-                }.buttonStyle(.plain).accessibilityIdentifier("atelier.create")
+                        
+                }.buttonStyle(SolidAction()).accessibilityIdentifier("atelier.create")
                 AtelierPrivacy()
-                Picker("Kích thước",selection:$size) {
-                    Text("Vừa").tag(0)
-                    Text("Nhỏ").tag(1)
-                    Text("Lớn").tag(2)
-                }.pickerStyle(.segmented)
+                SlabPicker("Kích thước",$size,[(0,"Vừa"),(1,"Nhỏ"),(2,"Lớn")])
                 LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:14),count:size==1 ? 2:1),spacing:18){
                     ForEach(AtelierKind.allCases){k in
                         NavigationLink {AtelierDetail(kind:k)} label:{
@@ -155,8 +150,7 @@ struct AtelierDetail:View {
                 if kind != .season {
                     Button(action:commit){
                         Label(saved ? "Đã lưu":"Lưu cho widget",systemImage:saved ? "checkmark.circle.fill":"checkmark")
-                            .frame(maxWidth:.infinity,minHeight:36)
-                    }.buttonStyle(.borderedProminent).tint(pine).accessibilityIdentifier("atelier.save")
+                    }.buttonStyle(SolidAction()).accessibilityIdentifier("atelier.save")
                 }
                 VStack(alignment:.leading,spacing:9){
                     Text("Đặt lên màn hình chính").font(titleFace(20))
@@ -194,11 +188,11 @@ struct AtelierDetail:View {
             if weather==nil {Text("Chưa có dữ liệu thời tiết. Tạm hiển thị tiết khí.").font(.footnote).foregroundStyle(.secondary)}
             Link("Thời tiết từ Open-Meteo",destination:URL(string:"https://open-meteo.com/")!).font(.caption)
             AtelierPrivacy()
-            NavigationLink("Mở Kế hoạch"){Events()}
+            NavigationLink("Mở Kế hoạch"){Events()}.buttonStyle(SoftAction(wide:true))
         case .sand:
             Toggle("Đặt mốc riêng",isOn:$manual)
             if manual {
-                TextField("Tên sự kiện",text:$data.style.occasion).textFieldStyle(.roundedBorder)
+                TextField("Tên sự kiện",text:$data.style.occasion).textFieldStyle(WellField())
                 DatePicker("Đếm đến",selection:$chosen,in:Day(Day.range.lowerBound).date...Day(Day.range.upperBound).date).environment(\.timeZone,zone)
                 if chosen<=Date(){Text("Mốc này đã qua. Hãy chọn giờ khác để đếm tiếp.").font(.footnote)}
             } else {
@@ -208,12 +202,12 @@ struct AtelierDetail:View {
         case .flip:
             MechanicalCalendar(day:Day(date),finish:data.style.finish)
             HStack {
-                Button {offset-=1} label:{Image(systemName:"chevron.left").frame(width:44,height:44)}
+                Button("Ngày trước",systemImage:"chevron.left"){offset-=1}.buttonStyle(RoundAction())
                 Spacer()
                 Button("Hôm nay"){offset=0}
                 Spacer()
-                Button {offset+=1} label:{Image(systemName:"chevron.right").frame(width:44,height:44)}
-            }.buttonStyle(.bordered)
+                Button("Ngày sau",systemImage:"chevron.right"){offset+=1}.buttonStyle(RoundAction())
+            }.buttonStyle(SoftAction())
             Picker("Chất liệu",selection:$data.style.finish){
                 ForEach(AtelierStyle.finishes.indices,id:\.self){i in Text(AtelierStyle.finishes[i]).tag(i)}
             }.pickerStyle(.segmented)
@@ -223,13 +217,13 @@ struct AtelierDetail:View {
             }.pickerStyle(.segmented)
             if previewSeason != nil {Button("Trở về mùa hiện tại"){previewSeason=nil}}
             Text("Xem thử ngày "+Day(date).label).font(.caption)
-            NavigationLink("Khám phá 24 tiết khí"){SeasonGuide(x:Day(date))}
+            NavigationLink("Khám phá 24 tiết khí"){SeasonGuide(x:Day(date))}.buttonStyle(SoftAction(wide:true))
         default:EmptyView()
         }
     }
     private var design:some View {
         VStack(alignment:.leading,spacing:14){
-            TextField("Lời nhắn · tối đa 28 ký tự",text:$data.style.headline).textFieldStyle(.roundedBorder)
+            TextField("Lời nhắn · tối đa 28 ký tự",text:$data.style.headline).textFieldStyle(WellField())
                 .onChange(of:data.style.headline){_,s in if s.count>28 {data.style.headline=String(s.prefix(28))}}
             Text("Vật thể · "+AtelierStyle.objects[data.style.object]).font(.headline)
             ScrollView(.horizontal,showsIndicators:false){
@@ -237,8 +231,7 @@ struct AtelierDetail:View {
                     ForEach(AtelierStyle.art.indices,id:\.self){i in
                         Button {data.style.object=i} label:{
                             PrintMark(AtelierStyle.art[i],62).padding(6)
-                                .background(Color.secondary.opacity(0.08),in:RoundedRectangle(cornerRadius:16))
-                                .overlay(RoundedRectangle(cornerRadius:16).strokeBorder(data.style.object==i ? vermilion:Color.clear,lineWidth:2))
+                                .keyFace(data.style.object==i,radius:16)
                         }.accessibilityLabel(AtelierStyle.objects[i])
                     }
                 }
@@ -295,7 +288,7 @@ private struct MechanicalCalendar:View {
         FlipBoard(day:shown ?? day,finish:finish,side:166)
             .rotation3DEffect(.degrees(angle),axis:(x:1,y:0,z:0),perspective:0.65)
             .frame(maxWidth:.infinity).padding(.vertical,8)
-            .background(pine.gradient,in:RoundedRectangle(cornerRadius:23))
+            .jadeCard(23)
             .task(id:day.id){
                 guard !reduce,let previous=shown else{shown=day;angle=0;return}
                 let sign=previous.id<day.id ? 1.0:-1.0

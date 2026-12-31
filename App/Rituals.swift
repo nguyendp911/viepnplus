@@ -135,7 +135,7 @@ struct Rite {
 struct RiteShelf: View {
     let x: Day
     var body:some View {
-        List {
+        SlabList {
             NavigationLink {OfferingCalendar()} label:{ArtRow(art:"Ancestor",title:"Lịch cúng",subtitle:"Ngày sắp tới và đồ cần chuẩn bị")}
             Section {
                 ForEach(Rite.all.indices,id:\.self) { i in
@@ -144,7 +144,7 @@ struct RiteShelf: View {
                         ArtRow(art:r.icon,title:r.title,subtitle:r.note)
                     }
                 }
-            } header: { Text("Lễ gia đình · Âm lịch "+x.lunar) }
+            } header:{PartTitle("Lễ gia đình · Âm lịch "+x.lunar)}
             footer: { Text("Lời khấn tham khảo biên soạn theo phong tục gia đình Việt. Cách xưng hô và thứ tự hành lễ tùy từng nhà, từng vùng.") }
         }.paper().navigationTitle("Văn khấn")
     }
@@ -185,7 +185,7 @@ struct RiteReader: View {
                     if r.verse.contains("{ngày}") { Toggle("Dùng ngày âm "+x.lunar+" năm "+x.yearName,isOn:$dated) }
                     Stepper("Cỡ chữ \(Int(size))",value:$size,in:16...34,step:2)
                     Text("Chỉ dùng trong lần đọc này. Kiểm tra thông tin cá nhân trước khi chia sẻ.").font(.caption)
-                }.textFieldStyle(.roundedBorder).padding(.top)
+                }.textFieldStyle(WellField()).padding(.top)
             }.tile()
             VStack(spacing:16) {
                 PrintMark(r.icon,64)
@@ -198,7 +198,7 @@ struct RiteReader: View {
             .overlay {
                 RoundedRectangle(cornerRadius:18).strokeBorder(Color(red:0.51,green:0.13,blue:0.08),lineWidth:3)
                 RoundedRectangle(cornerRadius:12).strokeBorder(Color(red:0.7,green:0.49,blue:0.17),lineWidth:1).padding(7)
-            }.clipShape(RoundedRectangle(cornerRadius:18))
+            }.clipShape(RoundedRectangle(cornerRadius:18)).slab(in:RoundedRectangle(cornerRadius:18),depth:6)
         }.padding(.horizontal,14).paper().scrollDismissesKeyboard(.interactively)
         .navigationTitle("Văn khấn").navigationBarTitleDisplayMode(.inline)
         .toolbar { ShareLink(item:r.title+"\n\n"+words) }

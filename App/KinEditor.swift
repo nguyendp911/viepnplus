@@ -60,10 +60,10 @@ struct KinChooser:View {
     @Environment(\.dismiss) private var dismiss
     var body:some View {
         let matches=people.filter{$0.matches(query)}
-        List(matches){p in
+        SlabList {ForEach(matches){p in
             Button {dismiss();choose(p)} label:{KinRow(person:p,subtitle:p.origin ?? "")}
                 .buttonStyle(.plain)
-        }.navigationTitle(title).navigationBarTitleDisplayMode(.inline)
+        }}.navigationTitle(title).navigationBarTitleDisplayMode(.inline)
         .searchable(text:$query,prompt:"Tên, tên gọi hoặc quê quán")
         .overlay {if matches.isEmpty {ContentUnavailableView.search(text:query)}}
     }
@@ -150,10 +150,7 @@ struct KinEditor:View {
                     ForEach(KinRole.allCases,id:\.self){r in Text(r.rawValue).tag(r)}
                 }.accessibilityIdentifier("kin.role")
                 if !peers.isEmpty {
-                    Picker("Hồ sơ",selection:$useExisting){
-                        Text("Tạo mới").tag(false)
-                        Text("Đã có").tag(true)
-                    }.pickerStyle(.segmented)
+                    SlabPicker("Hồ sơ",$useExisting,[(false,"Tạo mới"),(true,"Đã có")])
                 }
                 if useExisting {
                     NavigationLink {
@@ -169,7 +166,7 @@ struct KinEditor:View {
     }
     var body:some View {
         NavigationStack {
-            Form {
+            SlabForm {
                 relationship
                 if !useExisting {
                     Section {
@@ -181,11 +178,11 @@ struct KinEditor:View {
                         }
                         TextField("Quê quán",text:string(\.origin))
                     }
-                    Section("Ngày kỷ niệm"){
+                    Section(header:PartTitle("Ngày kỷ niệm")) {
                         field("Ngày sinh",\.birthday)
                         field("Ngày mất",\.memorial)
                     }
-                    Section("Chuyện gia đình"){
+                    Section(header:PartTitle("Chuyện gia đình")) {
                         TextField("Kỷ niệm, nghề nghiệp, lời nhắn…",text:string(\.notes),axis:.vertical).lineLimit(2...8)
                     }
                     if editing {Button("Xóa thành viên",role:.destructive){deleting=true}}

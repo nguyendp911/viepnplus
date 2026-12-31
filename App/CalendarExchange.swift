@@ -15,7 +15,7 @@ struct CalendarExchange:View {
         return other.filter{old[$0.id] != $0}
     }
     var body:some View {
-        List {
+        SlabList {
             ToolHero("Swap","Ghép lịch hai máy","Xuất ra iCloud Drive, mở trên máy kia rồi chọn thay đổi cần gộp.").bareRow()
             Section {
                 Button("Xuất \(b.events.count) lịch trên máy",systemImage:"square.and.arrow.up") {

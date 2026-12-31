@@ -295,21 +295,21 @@ private struct MemoryDetail:View {
                     } else {
                     Button {enlarged=true} label:{
                         MemoryImage(photo:item,files:files,large:true).frame(maxWidth:.infinity).frame(height:315)
-                            .background(.black,in:RoundedRectangle(cornerRadius:16))
-                    }.accessibilityLabel("Xem toàn màn hình")
+                            .background(.black,in:RoundedRectangle(cornerRadius:18,style:.continuous)).slab(in:RoundedRectangle(cornerRadius:18,style:.continuous),depth:5)
+                    }.buttonStyle(PressDepth()).accessibilityLabel("Xem toàn màn hình")
                     }
                     Group {
                         DatePicker("Ngày kỷ niệm",selection:Binding(get:{Day(item.day).date},set:{item.day=Day($0).safe.id}),in:Day(Day.range.lowerBound).date...Day.today.date,displayedComponents:.date).environment(\.timeZone,zone)
                         TextField("Viết vài dòng về khoảnh khắc này",text:$item.caption,axis:.vertical)
-                            .lineLimit(2...5).textFieldStyle(.roundedBorder)
+                            .lineLimit(2...5).textFieldStyle(WellField())
                             .onChange(of:item.caption){_,s in if s.count>180 {item.caption=String(s.prefix(180))}}
                         Toggle("Yêu thích",isOn:$item.favorite).tint(pine)
                         GroupPhotoToggle(item:$item,files:files)
-                        Button("Xóa khỏi album",role:.destructive){deleting=true}
+                        Button("Xóa khỏi album",role:.destructive){deleting=true}.buttonStyle(SoftAction(tone:.red,wide:true))
                     }
                     Text(errorText).foregroundStyle(.red)
                 }.padding().disabled(busy)
-            }.navigationTitle("Kỷ niệm").navigationBarTitleDisplayMode(.inline)
+            }.paper().navigationTitle("Kỷ niệm").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement:.cancellationAction){Button("Đóng"){dismiss()}.disabled(busy)}
                 ToolbarItemGroup(placement:.confirmationAction) {
@@ -323,7 +323,7 @@ private struct MemoryDetail:View {
                 ZStack(alignment:.topTrailing){
                     Color.black.ignoresSafeArea()
                     MemoryZoom(photo:item,files:files)
-                    Button("Đóng"){enlarged=false}.accessibilityIdentifier("album.closeLarge").buttonStyle(.borderedProminent).padding()
+                    Button("Đóng"){enlarged=false}.accessibilityIdentifier("album.closeLarge").buttonStyle(SoftAction()).padding()
                 }
             }
         }
@@ -443,16 +443,16 @@ struct AlbumTimeline:View {
                 Spacer()
                 PhotosPicker(selection:$picks,maxSelectionCount:20,matching:.any(of:[.images,.videos]),preferredItemEncoding:.current){
                     Label("Thêm ảnh, video",systemImage:"plus")
-                }.buttonStyle(.borderedProminent).tint(pine)
+                }.buttonStyle(SoftAction())
             }.disabled(busy)
             if busy {ProgressView(progress)}
             if !message.isEmpty {Text(message).font(.footnote)}
             if !warning.isEmpty {Text(warning).foregroundStyle(.red)}
             if !items.isEmpty {
-                TextField("Tìm chú thích hoặc ngày",text:$query).textFieldStyle(.roundedBorder)
+                TextField("Tìm chú thích hoặc ngày",text:$query).textFieldStyle(WellField())
             }
             if hearts || year != 0 || !query.isEmpty {
-                Button("Xóa bộ lọc") {year=0;hearts=false;query=""}.disabled(busy)
+                Button("Xóa bộ lọc") {year=0;hearts=false;query=""}.buttonStyle(SoftAction()).disabled(busy)
             }
         }
     }
@@ -474,7 +474,7 @@ struct AlbumTimeline:View {
                     if reduced {Text("Giảm chuyển động đang bật trên iPhone.")}
                 } label:{Image(systemName:"wand.and.stars").frame(width:42,height:44)}
                 .accessibilityLabel("Hiệu ứng cây")
-            }.padding(.horizontal,14).padding(.vertical,4).foregroundStyle(.white).background(pine,in:RoundedRectangle(cornerRadius:18))
+            }.padding(.horizontal,14).padding(.vertical,4).foregroundStyle(.white).jadeCard(18)
             if let first=past.first {
                 Button {reel=MemoryReel(title:"Ngày này năm xưa",photos:past)} label:{
                     HStack {
@@ -485,7 +485,7 @@ struct AlbumTimeline:View {
                         }
                         Spacer()
                         Image(systemName:"clock.arrow.circlepath")
-                    }.padding(9).background(wheat.opacity(0.25),in:RoundedRectangle(cornerRadius:16))
+                    }.tile(9)
                 }.accessibilityIdentifier("album.past")
             }
         }.buttonStyle(.plain).disabled(busy)
@@ -495,7 +495,7 @@ struct AlbumTimeline:View {
             Button {
                 reel=MemoryReel(title:Day(group.id).label,photos:group.photos)
             } label:{Label("Trình chiếu \(group.photos.count) mục",systemImage:"play.circle.fill")}
-            .buttonStyle(.borderedProminent).tint(pine).accessibilityIdentifier("album.dayPlay")
+            .buttonStyle(SolidAction()).accessibilityIdentifier("album.dayPlay")
             LazyVGrid(columns:[GridItem(.adaptive(minimum:88),spacing:8)],spacing:8){
                 ForEach(group.photos){ photo in
                     Button {selected=photo} label:{
@@ -514,7 +514,7 @@ struct AlbumTimeline:View {
                     .accessibilityIdentifier("album.dayPhoto")
                 }
             }
-        }.padding(12).background(pine.opacity(0.08),in:RoundedRectangle(cornerRadius:18))
+        }.tile(12)
         .disabled(busy)
     }
     private func branch(_ group:MemoryDay,rank:Int,left:Bool,flowers:Int)->some View {
@@ -579,8 +579,8 @@ struct AlbumTimeline:View {
                     OrbitTree(photos:list,files:files,care:care,motion:activeEffect != 0)
                 } label:{
                     HStack {PrintMark("DeskBonsai",46);Text("Xoay cây kỷ niệm 3D").font(.headline);Spacer();Image(systemName:"rotate.3d")}
-                        .foregroundStyle(.white).padding(11).background(pine,in:RoundedRectangle(cornerRadius:17))
-                }.buttonStyle(.plain).accessibilityIdentifier("album.orbit")
+                        .foregroundStyle(.white).padding(11).jadeCard(18)
+                }.buttonStyle(PressDepth()).accessibilityIdentifier("album.orbit")
                 controls
                 if !list.isEmpty {highlights(list)}
                 HStack {
@@ -885,8 +885,7 @@ private struct AlbumDoor:View {
     var body:some View {
         Label(title,systemImage:icon).font(.subheadline.bold()).foregroundStyle(jadeText)
             .frame(maxWidth:.infinity,minHeight:48)
-            .background(wheat.opacity(0.28),in:RoundedRectangle(cornerRadius:15))
-            .overlay(RoundedRectangle(cornerRadius:15).stroke(jadeText.opacity(0.22),lineWidth:0.8))
+            .slab(in:RoundedRectangle(cornerRadius:17,style:.continuous),depth:4)
             .contentShape(Rectangle())
     }
 }

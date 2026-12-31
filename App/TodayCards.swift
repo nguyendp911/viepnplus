@@ -158,7 +158,7 @@ struct TetCountdown:View {
                 .overlay(LinearGradient(colors:[Color(red:0.32,green:0.02,blue:0).opacity(0.72),.clear],startPoint:.leading,endPoint:.trailing))
                 .overlay {TetBlaze(left:left)}
                 .allowsHitTesting(false)
-        }.clipShape(RoundedRectangle(cornerRadius:20)).contentShape(Rectangle())
+        }.clipShape(RoundedRectangle(cornerRadius:22,style:.continuous)).slab(in:RoundedRectangle(cornerRadius:22,style:.continuous),tone:vermilion,depth:5).contentShape(Rectangle())
     }
 }
 

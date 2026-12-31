@@ -206,7 +206,7 @@ struct Welcome:View {
                 Text("Ngày "+day.name+" · Năm "+day.yearName).font(.subheadline).foregroundStyle(wheat)
             }
             Spacer(minLength:0)
-        }.padding(13).background(.white.opacity(0.11),in:RoundedRectangle(cornerRadius:20,style:.continuous)).accessibilityElement(children:.combine)
+        }.padding(13).slab(in:RoundedRectangle(cornerRadius:20,style:.continuous),depth:5).accessibilityElement(children:.combine)
     }
     private var tour:some View {
         LazyVGrid(columns:[GridItem(.flexible(),spacing:10),GridItem(.flexible())],spacing:10) {
@@ -215,7 +215,7 @@ struct Welcome:View {
                     PrintMark(item.0,42)
                     Text(item.1).font(.subheadline.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.8)
                     Spacer(minLength:0)
-                }.padding(9).frame(maxWidth:.infinity,minHeight:60).background(.white.opacity(0.11),in:RoundedRectangle(cornerRadius:17,style:.continuous))
+                }.padding(9).frame(maxWidth:.infinity,minHeight:60).slab(in:RoundedRectangle(cornerRadius:17,style:.continuous),depth:4)
             }
         }
     }
@@ -228,7 +228,7 @@ struct Welcome:View {
                             Text(names[i].isEmpty ? ViePet.defaults[i]:names[i]).font(.headline).lineLimit(1)
                             Text(ViePet.species[i]).font(.caption)
                         }.frame(maxWidth:.infinity,minHeight:52).foregroundStyle(kind==i ? Color(red:0.10,green:0.15,blue:0.14):.white)
-                            .background(kind==i ? wheat:.white.opacity(0.11),in:RoundedRectangle(cornerRadius:16,style:.continuous)).contentShape(Rectangle())
+                            .slab(in:RoundedRectangle(cornerRadius:16,style:.continuous),tone:kind==i ? wheat:nil,depth:4).contentShape(Rectangle())
                     }.buttonStyle(PressDepth()).accessibilityAddTraits(kind==i ? .isSelected:[]).accessibilityIdentifier("welcome.pet.\(i)")
                 }
             }
@@ -236,7 +236,7 @@ struct Welcome:View {
                 Image(systemName:"pencil").foregroundStyle(wheat)
                 TextField("",text:$names[kind],prompt:Text("Đặt tên cho bé").foregroundStyle(.white.opacity(0.55))).focused($naming).submitLabel(.done).accessibilityLabel("Tên của bé").accessibilityIdentifier("welcome.name")
                     .onChange(of:names[kind]){_,v in if v.count>14 {names[kind]=String(v.prefix(14))}}
-            }.padding(.horizontal,14).frame(minHeight:48).background(.white.opacity(0.11),in:RoundedRectangle(cornerRadius:16,style:.continuous))
+            }.padding(.horizontal,14).frame(minHeight:48).well(16)
         }
     }
     private var colours:some View {
@@ -257,7 +257,7 @@ struct Welcome:View {
                 Divider().frame(height:26).overlay(.white.opacity(0.3))
                 Toggle("Rung",isOn:$touch).onChange(of:touch){_,on in if on {Feel.tick()}}
             }.font(.subheadline.weight(.semibold)).tint(tone).padding(.horizontal,14).frame(minHeight:52)
-                .background(.white.opacity(0.11),in:RoundedRectangle(cornerRadius:16,style:.continuous))
+                .slab(in:RoundedRectangle(cornerRadius:16,style:.continuous),depth:4)
         }
     }
     private var scenery:some View {
@@ -305,8 +305,7 @@ struct Welcome:View {
                     Button(action:next) {
                         Text(["Đi một vòng","Tiếp tục","Chọn \(names[kind].isEmpty ? ViePet.defaults[kind]:names[kind])","Vào lịch"][page]).font(.headline).lineLimit(1).minimumScaleFactor(0.8)
                             .foregroundStyle(.white).frame(maxWidth:.infinity,minHeight:54)
-                            .background(tone,in:RoundedRectangle(cornerRadius:18,style:.continuous))
-                            .overlay(RoundedRectangle(cornerRadius:18,style:.continuous).stroke(.white.opacity(0.28),lineWidth:1)).contentShape(Rectangle())
+                            .slab(in:RoundedRectangle(cornerRadius:18,style:.continuous),tone:tone,depth:5).contentShape(Rectangle())
                     }.buttonStyle(PressDepth()).accessibilityIdentifier("welcome.next")
                 }
             }.padding(.horizontal,20).padding(.top,4).padding(.bottom,12)
