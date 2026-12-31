@@ -16,15 +16,8 @@ SwiftUI cho iPhone chạy iOS 17 trở lên. Dùng lịch âm Việt Nam UTC+7, 
 - Widget **Khóa Premium** cũng chuyển động: ngọn lửa, trái tim, mặt trời, la bàn và mực nước đổi mỗi giây một lần do đồng hồ của iOS lật, không cần app chạy. Cảnh sau chữ mặc định tắt cho đỡ nóng máy, bật ở mục Chuyển động khi sửa tiện ích. Hình đứng yên khi màn hình luôn bật mờ đi hoặc khi bật Giảm chuyển động.
 - Trên iOS 18, góc màn hình khóa có thêm bốn nút: Tập trung, Tuần hương, Uống nước và Ngôi nhà ký ức.
 - **Ngôi nhà ký ức → Bàn thờ → Tranh thờ** treo tranh theo tôn giáo bạn chọn, hoặc ảnh của gia đình, giữa bàn thờ. Di ảnh người thân đứng hai bên. Tranh nằm trong `App/Assets.xcassets/Altar*`.
+- **Lịch** có ba kiểu xem Tuần, Tháng và Năm. Lưới tháng ghi ngày âm dưới ngày dương, chấm màu là việc đã đặt, vuốt ngang để đổi tháng. Bên dưới là ngày đang chọn, lịch trình, các ngày lễ, rằm, tiết khí trong tháng và công cụ tìm ngày. Kiểu Năm vẽ mười hai tháng nhỏ, ngày tô đậm là ngày có lịch.
 - **Cá nhân → Đối chiếu lịch** dùng tệp JSON qua iCloud Drive hoặc thư mục bạn chọn. Xem lại khác biệt trước khi gộp, sau đó xuất bản đã cập nhật. Tệp này không bao gồm gia phả, nhật ký hoặc mẫu Studio.
-
-### Studio nhiều lớp
-
-Trong Cá nhân, chọn Studio nhiều lớp hoặc mở Màn hình khóa → Hình nền → Studio nhiều lớp. Chọn mẫu rồi kéo, chụm và xoay các lớp. Nút trái tim lưu bản sao trên máy. Nút xuất lưu ảnh tĩnh vào Ảnh với chiều rộng 1.290 pixel. Tối đa 16 lớp mỗi mẫu. Ảnh tách nền được xử lý cục bộ bằng Vision.
-
-Kho phối sẵn gồm 120 bố cục con giáp, 15 nền với 20 cách phối màu, 75 hình với 7 kiểu trình bày, 50 kiểu chữ có biến thể độ đậm và dáng, 25 câu mở đầu kết hợp với 40 vế sau, 30 kiểu khung. Ngoài ra có 628 emoji iPhone chia thành sáu nhóm. Không cần tải gói từ Internet.
-
-**Cá nhân → Sao lưu nhật ký và Studio** xuất các ngày đã lưu và mẫu yêu thích, kèm ảnh. Khi khôi phục, app giữ bản nhật ký đã có cùng ngày và thiết kế đã có cùng mã. Tệp có dữ liệu riêng tư, chỉ lưu ở nơi tin cậy.
 
 ### Widget và chữ ký
 
@@ -113,7 +106,7 @@ Trong **Kế hoạch**, chọn một trong chín hình để tạo lời nhắc.
 
 [Hình sự kiện](Artwork/Occasions.png) · [Lễ âm lịch và lễ hội](Artwork/Festivals.png) · [Ngày kỷ niệm](Artwork/Solar.png) · [Con giáp](Artwork/Zodiac.png) · [Tra cứu](Artwork/Instruments.png) · [Xem ngày](Artwork/Fortune.png) · [Cá nhân hóa](Artwork/Studio.png)
 
-Bộ 66 hình 3D được dựng sẵn với nền trong suốt. Để máy không nóng, trang Hôm nay không có hiệu ứng nào chạy liên tục: tranh phong cảnh, lông vũ, lửa Tết và viền giờ tốt là hình tĩnh. Cây và dây hoa trong Album chỉ động vài giây rồi nghỉ, cảnh 3D chạy tối đa 30 hình mỗi giây và 20 hình khi máy ấm lên hoặc pin yếu.
+Bộ 66 hình 3D được dựng sẵn với nền trong suốt. **Cá nhân → Hiệu ứng** có công tắc riêng cho mười loại chuyển động. Lá rơi ở cây kỷ niệm, hoa nở trong Album, mưa ánh sáng khi xong việc và mưa quanh Ngôi nhà ký ức bật sẵn. Phong cảnh, cánh hoa trên tranh, lửa Tết, thú cưng bước đi, đom đóm và cây 3D tự xoay tắt sẵn để máy không nóng. Cảnh 3D chạy tối đa 30 hình mỗi giây, 20 khi máy ấm lên hoặc pin yếu.
 
 ## Cài đặt
 Mở [Actions](../../actions), chọn lần build thành công, tải artifact ViePNPlus. Giải nén và ký ViePNPlus.ipa bằng công cụ của bạn. Giữ extension khi ký để sử dụng widget. Nếu công cụ ký không hỗ trợ extension, dùng ViePNPlus-Core.ipa. Hai bản dùng cùng mã ứng dụng. Giữ nguyên tài khoản và bundle ID khi ký lại. Sao lưu trong Cài đặt trước khi gỡ.

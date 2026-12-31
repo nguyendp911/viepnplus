@@ -14,6 +14,8 @@ struct VineTrail:View {
     @State private var visible=false
     @State private var entered=Date.distantPast
     @State private var resting=false
+    @EffectOn(.fireflies) private var lights
+    @ObservedObject private var power=PowerSense.shared
     private static let bloom=2.2
     private var live:Bool {visible && !resting && scene == .active && effect != 0 && !reduceMotion}
     private var variant:Int {rank%4}
@@ -35,6 +37,11 @@ struct VineTrail:View {
                         render(context,size,tick.date)
                     }
                 }.frame(width:g.size.width,height:g.size.height)
+                if lights && visible {
+                    TimelineView(.animation(minimumInterval:1/Double(power.rate(12)),paused:scene != .active)) {tick in
+                        Canvas {context,size in glimmer(context,size,tick.date.timeIntervalSinceReferenceDate)}
+                    }.frame(width:g.size.width,height:g.size.height)
+                }
             }.frame(width:g.size.width,height:g.size.height)
         }
         .allowsHitTesting(false).accessibilityHidden(true)
@@ -50,6 +57,24 @@ struct VineTrail:View {
         .onChange(of:flowers){old,new in if new>old {entered=Date()}}
     }
 
+    /// Two fireflies and one petal beside the vine.
+    private func glimmer(_ canvas:GraphicsContext,_ size:CGSize,_ t:Double) {
+        let w=Double(size.width),h=Double(size.height),phase=Double(abs(seed)%97)*0.723
+        for i in 0..<2 {
+            let f=Double(i)*2
+            let u=(t/(5.6+f)+phase+f*0.25).truncatingRemainder(dividingBy:1)
+            let cx=w*(0.5+0.35*cos(7*u+phase+f)),cy=h*(1-u)+sin(f+t*2)*6
+            let light=max(0,sin(Double.pi*u)*(0.62+0.38*cos(t*3.7+phase+f*4)))
+            let fade=Gradient(colors:[.yellow.opacity(light),.orange.opacity(0)])
+            canvas.fill(Path(ellipseIn:CGRect(x:cx-7,y:cy-7,width:14,height:14)),with:.radialGradient(fade,center:CGPoint(x:cx,y:cy),startRadius:0,endRadius:7))
+        }
+        let u=(t/6.7+phase).truncatingRemainder(dividingBy:1)
+        var petal=canvas
+        petal.opacity=min(1,min(u,1-u)*5)
+        petal.translateBy(x:w/2+sin(8*u+phase)*w*0.29,y:h*(0.08+0.86*u))
+        petal.rotate(by:.degrees(u*365))
+        petal.draw(Image("PinkPetal"),in:CGRect(x:-5,y:-5,width:10,height:10))
+    }
     private func render(_ canvas:GraphicsContext,_ size:CGSize,_ now:Date) {
         let w=Double(size.width),h=Double(size.height)
         guard w>1,h>1 else{return}

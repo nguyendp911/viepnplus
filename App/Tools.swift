@@ -368,16 +368,14 @@ struct Settings:View {
                 if !wall.isEmpty {Button("Bỏ ảnh cá nhân",role:.destructive){wall = Data()}}
             } header:{PartTitle("Diện mạo")}
             Section {
-                Toggle("Hiệu ứng chuyển động",isOn:$motion)
-                PowerToggle()
+                NavigationLink {EffectSettings()} label:{ArtRow(art:"PinkPetal",title:"Hiệu ứng",subtitle:motion ? "Bật, tắt từng loại chuyển động":"Đang tắt hết")}.accessibilityIdentifier("settings.effects")
                 MotionControls()
-            } header:{PartTitle("Chuyển động")}
+            } header:{PartTitle("Hiệu ứng và phong cảnh")}
             Section {
                 FeelSwitches()
                 Button("Xem lại màn chào",systemImage:"sparkles"){UserDefaults.standard.set(false,forKey:WelcomeGate.key)}
             } header:{PartTitle("Âm thanh và rung")}
             Section {
-                NavigationLink {LayerStudio()} label:{ArtRow(art:"Palette",title:"Studio nhiều lớp",subtitle:"Tách nền, ghép chữ, sticker và 12 con giáp")}
                 NavigationLink {LockStudio(selected:b.day,events:b.events)} label:{ArtRow(art:"Tiles",title:"Màn hình khóa",subtitle:"Hình nền toàn màn hình và widget")}
                 NavigationLink {LockWidgets()} label:{ArtRow(art:"Crescent",title:"Widget khóa Premium",subtitle:"Mười một mẫu dưới đồng hồ và nút góc màn hình")}
                 NavigationLink {LockTimers()} label:{ArtRow(art:"Tea",title:"Hẹn giờ trên màn hình khóa",subtitle:"Tập trung, tuần hương, nồi bánh chưng")}
@@ -388,7 +386,6 @@ struct Settings:View {
                 NavigationLink {FullBackup()} label:{ArtRow(art:"Backup",title:"Sao lưu toàn bộ",subtitle:"Ảnh, thư, giọng nói, lịch, gia phả và cài đặt")}
                 NavigationLink {DeviceSafety()} label:{ArtRow(art:"WorldLotus",title:"Bảo mật và iCloud",subtitle:"Khóa ứng dụng, đồng bộ lịch")}
                 NavigationLink{CalendarExchange()} label:{ArtRow(art:"Swap",title:"Đối chiếu lịch",subtitle:"Ghép lịch hai máy qua iCloud Drive")}
-                NavigationLink{PrivateVault()} label:{ArtRow(art:"Pouch",title:"Sao lưu Studio",subtitle:"Xuất và nhập các thiết kế")}
                 if !b.events.isEmpty { ShareLink(item:b.path){ArtRow(art:"Backup",title:"Sao lưu sự kiện",subtitle:"\(b.events.count) sự kiện, gửi thành một tệp")} }
                 Button {importing = true} label:{ArtRow(art:"Archive",title:"Nhập bản sao JSON",subtitle:"Chỉ thêm sự kiện chưa có")}
             } header:{PartTitle("Bảo mật và dữ liệu")} footer:{Text("Hãy sao lưu trước khi gỡ ứng dụng.")}

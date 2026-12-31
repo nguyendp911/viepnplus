@@ -1,5 +1,48 @@
 import SwiftUI
 
+/// Leaves that keep falling from the memory tree. The tree under them stays a still picture, so each
+/// step draws five small sprites only, and none at all while the tree is scrolled away.
+private struct LeafFall:View {
+    let prints:[MemoryLeaf]
+    let paused:Bool
+    @EffectOn(.leaves) private var on
+    @Environment(\.scenePhase) private var phase
+    @ObservedObject private var power=PowerSense.shared
+    @State private var visible=false
+    var body:some View {
+        let moving=on && !paused && visible && phase == .active
+        TimelineView(.animation(minimumInterval:1/Double(power.rate(15)),paused:!moving)) {tick in
+            Canvas {c,_ in if on {draw(c,tick.date.timeIntervalSinceReferenceDate)}}
+        }
+        .seen($visible).allowsHitTesting(false).accessibilityHidden(true)
+    }
+    private func draw(_ c:GraphicsContext,_ time:Double) {
+        // Small golden leaves, one after another.
+        for i in 0..<3 {
+            let turn=time/7.2+Double(i)/3
+            let u=turn-floor(turn)
+            let wave=2*Double.pi*u+Double(i)*2.1
+            let column:Double=[58,106,146][i]
+            var leaf=c
+            leaf.opacity=min(1,min(u,1-u)*7)
+            leaf.translateBy(x:column+10*sin(wave),y:40+108*u)
+            leaf.rotate(by:.degrees(200*u+30*sin(wave)))
+            leaf.draw(Image("GoldLeaf"),in:CGRect(x:-8,y:-8,width:16,height:16))
+        }
+        // Two leaves that carry a photo. The first two photos already hang on the tree.
+        guard !prints.isEmpty else{return}
+        for i in 0..<2 {
+            let turn=time/9.6+Double(i)/2
+            let round=floor(turn),u=turn-round
+            let wave=2*Double.pi*u+Double(i)*1.8
+            let sway=11*sin(wave)+3*sin(2*wave)
+            let index=(Int(round)*2+i+2)%prints.count
+            let column:Double=[40,120][i],fall:Double=33+108*u-3*sin(2*wave)
+            prints[index].draw(c,x:column+sway,y:fall,size:40+5*sin(Double.pi*u),
+                               angle:sway*1.6+7*cos(wave),alpha:min(1,min(u,1-u)*7),tilt:0.94+0.06*cos(3*wave))
+        }
+    }
+}
 struct MemoryCanopy:View {
     let photos:[TreePhoto]
     let files:AlbumFiles
@@ -22,6 +65,8 @@ struct MemoryCanopy:View {
     let care:TreeCare
     let today:Int
     let motion:Bool
+    /// Something lies over the page, such as a slide show.
+    var covered=false
     let action:(Int)->Void
     @State private var rules=false
     private static let positions:[(CGFloat,CGFloat)]=[
@@ -52,6 +97,7 @@ struct MemoryCanopy:View {
                         render(context,tick.date)
                     }
                 }
+                LeafFall(prints:prints,paused:covered || !onScreen || leafGuide)
             }.frame(width:164,height:164).contentShape(Rectangle())
         }.buttonStyle(.plain)
         .accessibilityLabel(motion ? (prints.isEmpty ? "Chạm cây để tung cánh hoa":"Chạm cây để tung lá ảnh"):"Thông tin cây")

@@ -236,7 +236,6 @@ struct LockStudio:View {
                         MotionShelf(choice:$motion,calendar:$liveCalendar,day:selected,scene:spec.backgroundIndex(selected))
                     case 0:
                         LockPhotoRow()
-                        NavigationLink {LayerStudio()} label:{Label("Studio nhiều lớp · 120 mẫu",systemImage:"square.3.layers.3d")}.buttonStyle(.borderedProminent)
                         ScenePicker(art:$art).disabled(family).opacity(family ? 0.45 : 1)
                         Toggle("Đổi cảnh mỗi ngày",isOn:Binding(get:{ art == 3 },set:{ art = $0 ? 3 : spec.backgroundIndex(selected) }))
                     case 1:

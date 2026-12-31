@@ -198,7 +198,7 @@ struct Home:View {
                 case "24": Lineage()
                 case "18": TodayCardProof()
                 case "17","26","27": AlbumTimeline(showcase:true)
-                case "16": LayerStudio().task{checkVersionTwo()}
+                case "16": Color.clear.task{checkVersionTwo()}
                 case "40":PremiumHome()
                 case "41":LivingWorld()
                 case "42":VillageProof()

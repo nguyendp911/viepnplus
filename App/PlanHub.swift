@@ -1,23 +1,30 @@
 import SwiftUI
 
+/// The planning tools of the calendar, drawn like the shortcuts of the page of today.
 struct PlanHub:View {
     let day:Day
-    private func tool(_ name:String,_ icon:String,_ color:Color)->some View {
-        VStack(spacing:5){
-            Image(systemName:icon).font(.system(size:17,weight:.semibold))
-                .foregroundStyle(color).frame(width:38,height:38)
-                .background(color.opacity(0.10),in:Circle())
-            Text(name).font(.caption2.weight(.medium)).lineLimit(1).minimumScaleFactor(0.72)
-        }.frame(maxWidth:.infinity).contentShape(Rectangle())
+    private func tool<Page:View>(_ name:String,_ icon:String,@ViewBuilder page:()->Page)->some View {
+        NavigationLink(destination:page().toolbar(.visible,for:.navigationBar)) {
+            VStack(spacing:6) {
+                Image(systemName:icon).font(.title3).foregroundStyle(jadeText).frame(height:28)
+                Text(name).font(.caption.weight(.medium)).lineLimit(1).minimumScaleFactor(0.72)
+            }.frame(maxWidth:.infinity,minHeight:52).contentShape(Rectangle())
+        }.buttonStyle(.plain)
     }
     var body:some View {
-        HStack(spacing:2){
-            NavigationLink {DayFinder(start:day)} label:{tool("Tìm ngày","sparkles",.orange)}
-            NavigationLink {CompareDates(start:day)} label:{tool("So sánh","rectangle.split.2x1",.teal)}
-            NavigationLink {SentenceEntry()} label:{tool("Nhập nhanh","text.bubble.fill",vermilion)}
-            NavigationLink {LeaveFinder(start:day)} label:{tool("Kỳ nghỉ","airplane",.blue)}
-            NavigationLink {FamilyBoard().toolbar {ToolbarItem(placement:.topBarTrailing){NavigationLink {Lineage()} label:{Label("Gia phả",systemImage:"tree.fill")}.accessibilityIdentifier("family.lineage")}}} label:{tool("Gia đình","person.2.fill",.purple)}
-        }.buttonStyle(.plain)
+        HStack(spacing:2) {
+            tool("Tìm ngày","sparkle.magnifyingglass"){DayFinder(start:day)}
+            tool("So sánh","rectangle.split.2x1"){CompareDates(start:day)}
+            tool("Kỳ nghỉ","airplane"){LeaveFinder(start:day)}
+            tool("Nhập nhanh","text.bubble"){SentenceEntry()}
+            tool("Gia đình","person.2") {
+                FamilyBoard().toolbar {
+                    ToolbarItem(placement:.topBarTrailing) {
+                        NavigationLink {Lineage()} label:{Label("Gia phả",systemImage:"tree.fill")}.accessibilityIdentifier("family.lineage")
+                    }
+                }
+            }
+        }
     }
 }
 private struct RankedDay:Identifiable {
@@ -232,47 +239,5 @@ struct CompareDates:View {
                 }
             }.padding(16)
         }.paper().navigationTitle("So sánh ba ngày")
-    }
-}
-
-struct ActivityYear:View {
-    @EnvironmentObject var b:Book
-    let day:Day
-    @Binding var mode:Int
-    @State private var totals:[Int] = []
-    private var peak:Int {totals.max() ?? 0}
-    var body:some View {
-        VStack(alignment:.leading,spacing:12) {
-            Text("Mức độ bận · "+String(day.y)).font(titleFace(22))
-            Text(peak==0 ? "Chưa có lịch trong năm" : "Bận nhất · Tháng "+totals.indices.filter{totals[$0]==peak}.map{String($0+1)}.joined(separator:", ")+" · \(peak) lượt").font(.subheadline)
-            LazyVGrid(columns:Array(repeating:GridItem(.flexible()),count:3),spacing:9){
-                ForEach(0..<12,id:\.self) { i in
-                    let count = totals.indices.contains(i) ? totals[i] : 0
-                    let rate = Double(count)/Double(max(1,peak))
-                    Button {
-                        b.day = Day(day.first).shift(i+1-day.m)
-                        mode = 1
-                    } label:{
-                        VStack(alignment:.leading,spacing:7){
-                            Text("Tháng \(i+1)").font(.caption.bold())
-                            Text("\(count)").font(titleFace(25))
-                            ProgressView(value:rate).tint(rate>0.55 ? wheat : vermilion)
-                        }.frame(maxWidth:.infinity,alignment:.leading).padding(11)
-                        .foregroundStyle(rate>0.55 ? Color.white : Color.primary)
-                        .background(pine.opacity(rate>0.55 ? 0.88 : 0.07+rate*0.45),in:RoundedRectangle(cornerRadius:14))
-                    }.buttonStyle(.plain)
-                }
-            }
-            Text("Đếm từng lần xuất hiện, gồm việc lặp và đã xong. Chạm một tháng để mở.").font(.caption).foregroundStyle(.secondary)
-        }.tile().task(id:day.y){calculate()}.onChange(of:b.events){_,_ in calculate()}
-    }
-    private func calculate() {
-        let first = Day(day.first).shift(1-day.m)
-        totals = (0..<12).map { i in
-            let month = first.shift(i)
-            return (month.id..<(month.id+month.count)).reduce(0) { n,id in
-                n + b.events.filter{$0.occurs(Day(id))}.count
-            }
-        }
     }
 }

@@ -317,7 +317,14 @@ final class TodayButtons:XCTestCase {
         let letters=app.buttons["house.place.3"].firstMatch
         XCTAssertTrue(letters.waitForExistence(timeout:40))
         // The places sit in a row that slides sideways; the mailbox starts past its edge.
-        for _ in 0..<4 where letters.frame.maxX>app.frame.maxX {app.buttons["house.place.1"].firstMatch.swipeLeft()}
+        // Dragged and held, so the row stops where the finger stops: a swipe could throw it past the button.
+        for _ in 0..<5 {
+            let spot=letters.frame
+            if spot.minX>=0 && spot.maxX<=app.frame.maxX {break}
+            let far=max(-240,min(240,app.frame.midX-spot.midX))
+            let hand=app.coordinate(withNormalizedOffset:.zero).withOffset(CGVector(dx:app.frame.midX-far/2,dy:spot.midY))
+            hand.press(forDuration:0.05,thenDragTo:hand.withOffset(CGVector(dx:far,dy:0)),withVelocity:.slow,thenHoldForDuration:0.4)
+        }
         letters.tap()
         let door=app.buttons["house.open"].firstMatch
         XCTAssertTrue(door.waitForExistence(timeout:40))
@@ -343,6 +350,46 @@ final class TodayButtons:XCTestCase {
         XCTAssertFalse(buddha.isSelected)
         app.buttons["altar.done"].firstMatch.tap()
         XCTAssertTrue(picture.waitForExistence(timeout:20))
+    }
+    /// Month to year and back, then a feast of the month.
+    @MainActor func testCalendar() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="180"
+        app.launch()
+        let title=app.buttons["calendar.title"].firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout:60))
+        let before=title.label
+        app.buttons["calendar.next"].firstMatch.tap()
+        expectation(for:NSPredicate(format:"label != %@",before),evaluatedWith:title)
+        waitForExpectations(timeout:15)
+        app.buttons["calendar.today"].firstMatch.tap()
+        expectLabel(title,before)
+        app.buttons["Năm"].firstMatch.tap()
+        let march=app.buttons["calendar.month.3"].firstMatch
+        XCTAssertTrue(march.waitForExistence(timeout:20))
+        march.tap()
+        expectation(for:NSPredicate(format:"label BEGINSWITH %@","Tháng 3,"),evaluatedWith:title)
+        waitForExpectations(timeout:15)
+        app.buttons["calendar.detail"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars.buttons.firstMatch.waitForExistence(timeout:20))
+    }
+    /// One effect off, then everything back to the standard choice.
+    @MainActor func testEffects() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="183"
+        app.launch()
+        let leaves=app.switches["fx.leaves"].firstMatch
+        XCTAssertTrue(leaves.waitForExistence(timeout:60))
+        XCTAssertEqual(leaves.value as? String,"1")
+        leaves.coordinate(withNormalizedOffset:CGVector(dx:0.93,dy:0.5)).tap()
+        expectation(for:NSPredicate(format:"value == '0'"),evaluatedWith:leaves)
+        waitForExpectations(timeout:15)
+        let reset=app.buttons["fx.reset"].firstMatch
+        for _ in 0..<5 where !reset.isHittable {app.swipeUp()}
+        reset.tap()
+        for _ in 0..<5 where !leaves.isHittable {app.swipeDown()}
+        expectation(for:NSPredicate(format:"value == '1'"),evaluatedWith:leaves)
+        waitForExpectations(timeout:15)
     }
     @MainActor func testLockPremium() {
         let app=XCUIApplication()

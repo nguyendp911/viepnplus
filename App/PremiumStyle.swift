@@ -54,7 +54,7 @@ struct WorldThemes:View {
         working=true;defer{working=false}
         active=i;ink=[0,1,4,5][i];landscape=[0,1,2,3][i];poster=[3,0,1,2][i];binding=i%3
         AtelierStore.edit([.studio]){d in d.style.object=[6,0,2,1][i];d.style.tone=[0,4,3,5][i];d.style.ink=[0,2,1,3][i]}
-        info="Đã cập nhật bảng màu, cảnh lịch, nền trong Studio và Widget Studio."
+        info="Đã cập nhật bảng màu, cảnh lịch, nền màn hình khóa và Widget Studio."
         guard icons else{return}
         let app=UIApplication.shared
         guard app.supportsAlternateIcons else{info+=" Máy chưa hỗ trợ đổi biểu tượng.";return}

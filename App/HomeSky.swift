@@ -174,6 +174,7 @@ struct HomeSky:View {
 
 /// What falls in front of the house: rain, fog, lightning and the petals of Tết.
 struct HomeAir:View {
+    @EffectOn(.air) private var lively
     let moment:HomeMoment
     let weather:HomeWeather
     let still:Bool
@@ -230,7 +231,7 @@ struct HomeAir:View {
             if weather.fog>0 || weather.rain>0.6 {
                 LinearGradient(stops:[.init(color:.white.opacity(0),location:0.20),.init(color:Color(red:0.86,green:0.89,blue:0.91).opacity(0.40*weather.fog+0.12*weather.rain),location:0.46),.init(color:.white.opacity(0.06*weather.fog),location:1)],startPoint:.top,endPoint:.bottom)
             }
-            if (weather.rain>0 || weather.snow>0 || petals) && !still {
+            if (weather.rain>0 || weather.snow>0 || petals) && !still && lively {
                 TimelineView(.animation(minimumInterval:1/20,paused:!active)){now in
                     Canvas{g,size in
                         let t=now.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy:86_400)

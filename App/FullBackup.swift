@@ -8,7 +8,7 @@ struct BackupStore {
         "riverScene","riverDensity","tiltScene","todayPaper","timelineSeconds","albumBranchEffect","timeline.care.v1","korean.favorites","korean.slow",
         "pet.trick","pet.walkMinutes","kinFocus.v2","wallet.budget","rites.done","rites.extra","power.saver","tet.card.scene","tet.card.title","tet.card.wish","tet.card.from","tet.card.pets","sharedShortcutLink",AuraLook.key,
         "feel.sound","feel.touch","welcome.v1","house.eve","house.letters",AltarPicture.key,AltarPicture.photoKey,"story.weekly","story.weekday","story.hour","story.read","story.speed",
-        BookDraft.key,"tree.print.title","tree.print.style","tree.print.portraits","tree.print.memorials","tree.print.couplet",CapsuleStore.mineKey,CapsuleStore.nameKey,CapsuleStore.openedKey]
+        BookDraft.key,"tree.print.title","tree.print.style","tree.print.portraits","tree.print.memorials","tree.print.couplet",CapsuleStore.mineKey,CapsuleStore.nameKey,CapsuleStore.openedKey]+LiveEffect.allCases.map(\.key)
     static let sharedKeys=["pet.selected","pet.v1.0","pet.v1.1","pet.v1.2","atelier.v1","atelier.costume","atelier.faces",LockStore.countsKey,LockStore.goalKey]
     private static let fm=FileManager.default
     static var album:URL {URL.documentsDirectory.appendingPathComponent("AlbumTimeline",isDirectory:true)}
@@ -280,8 +280,9 @@ struct FullBackup:View {
         }
     }
     private func rows(_ s:BackupStore.Summary)->some View {
-        let list:[(String,String)]=[("Booking","\(s.events) sự kiện"),("Frame","\(s.photos) ảnh và video"),("WorldLetter","\(s.letters) thư tương lai"),("WorldMic","\(s.voices) bản ghi âm"),
-                     ("Palette","\(s.designs) thiết kế"),("MemoryTree",s.family ? "Gia phả":"Chưa có gia phả")]
+        var list:[(String,String)]=[("Booking","\(s.events) sự kiện"),("Frame","\(s.photos) ảnh và video"),("WorldLetter","\(s.letters) thư tương lai"),("WorldMic","\(s.voices) bản ghi âm"),
+                     ("MemoryTree",s.family ? "Gia phả":"Chưa có gia phả")]
+        if s.designs>0 {list.append(("Palette","\(s.designs) thiết kế cũ"))}
         let columns=[GridItem(.flexible(),alignment:.leading),GridItem(.flexible(),alignment:.leading)]
         return LazyVGrid(columns:columns,spacing:12) {
             ForEach(list.indices,id:\.self){i in

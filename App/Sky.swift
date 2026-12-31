@@ -24,54 +24,58 @@ struct LocalSky:Decodable {
 struct Atmosphere:View {
     let day:Day
     let weather:Int?
+    let play:Bool
+    @ObservedObject private var power=PowerSense.shared
     var body:some View {
-        Canvas { ctx,size in
-            let t = 4.0
-            let w = Double(size.width),h = Double(size.height)
-            let code = weather ?? -1
-            if code>=51 && !(71...77).contains(code) && !(85...86).contains(code) {
-                ctx.fill(Path(CGRect(origin:.zero,size:size)),with:.color(.indigo.opacity(0.24)))
-                var rain = Path()
-                for i in 0..<60 {
-                    let x = Double(i*73%109)/109*w
-                    let y = (Double(i)*0.13+t*1.25).truncatingRemainder(dividingBy:1)*h
-                    rain.move(to:CGPoint(x:x,y:y));rain.addLine(to:CGPoint(x:x-3,y:y+10))
-                }
-                ctx.stroke(rain,with:.color(.white.opacity(0.55)),lineWidth:0.8)
-            } else if (0...1).contains(code) {
-                let alpha = 0.13+0.06*sin(t)
-                for i in 0..<4 {
-                    var ray = Path()
-                    let x = w*(0.32+Double(i)*0.17)
-                    ray.move(to:CGPoint(x:0.72*w,y:0));ray.addLine(to:CGPoint(x:x,y:h))
-                    ray.addLine(to:CGPoint(x:x+15,y:h));ray.closeSubpath()
-                    ctx.fill(ray,with:.color(wheat.opacity(alpha)))
-                }
-            } else if (2...48).contains(code) {
-                for i in 0...3 {
-                    let x = (t*0.025+Double(i)*0.28).truncatingRemainder(dividingBy:1)
-                    ctx.fill(Path(ellipseIn:CGRect(x:x*(w+140)-140,y:12+Double(i)*12,width:140,height:16)),with:.color(.white.opacity(0.24)))
-                }
+        TimelineView(.animation(minimumInterval:1/Double(power.rate(15)),paused:!play)) {tick in
+            Canvas { ctx,size in paint(ctx,size,play ? tick.date.timeIntervalSinceReferenceDate : 4) }
+        }
+    }
+    private func paint(_ ctx:GraphicsContext,_ size:CGSize,_ t:Double) {
+        let w = Double(size.width),h = Double(size.height)
+        let code = weather ?? -1
+        if code>=51 && !(71...77).contains(code) && !(85...86).contains(code) {
+            ctx.fill(Path(CGRect(origin:.zero,size:size)),with:.color(.indigo.opacity(0.24)))
+            var rain = Path()
+            for i in 0..<60 {
+                let x = Double(i*73%109)/109*w
+                let y = (Double(i)*0.13+t*1.25).truncatingRemainder(dividingBy:1)*h
+                rain.move(to:CGPoint(x:x,y:y));rain.addLine(to:CGPoint(x:x-3,y:y+10))
             }
-            let snow = day.m==12 || day.m<=2 || (71...77).contains(code) || (85...86).contains(code)
-            let color:Color = snow ? .white : (day.m<6 ? .pink : (day.m<9 ? .yellow : .orange))
-            for i in 0..<15 {
-                let n = Double(i)
-                let f = (t*0.085+n*0.37).truncatingRemainder(dividingBy:1)
-                var leaf = ctx
-                leaf.translateBy(x:Double(i*47%97)/97*w+11*sin(t+n),y:f*h)
-                leaf.rotate(by:.radians(t+n))
-                leaf.fill(Path(ellipseIn:CGRect(x:0,y:0,width:snow ? 3 : 6,height:3)),with:.color(color.opacity(0.78)))
+            ctx.stroke(rain,with:.color(.white.opacity(0.55)),lineWidth:0.8)
+        } else if (0...1).contains(code) {
+            let alpha = 0.13+0.06*sin(t)
+            for i in 0..<4 {
+                var ray = Path()
+                let x = w*(0.32+Double(i)*0.17)
+                ray.move(to:CGPoint(x:0.72*w,y:0));ray.addLine(to:CGPoint(x:x,y:h))
+                ray.addLine(to:CGPoint(x:x+15,y:h));ray.closeSubpath()
+                ctx.fill(ray,with:.color(wheat.opacity(alpha)))
             }
-            if day.lm==1 && day.ld<=3 || day.d==1 && day.m==1 {
-                for k in 0..<3 {
-                    let u = (t*0.55+Double(k)*0.33).truncatingRemainder(dividingBy:1)
-                    for j in 0..<22 {
-                        let angle = Double(j)*Double.pi/11
-                        let x = w*(0.2+0.3*Double(k))+cos(angle)*u*45
-                        let y = h*0.32+sin(angle)*u*40+u*u*22
-                        ctx.fill(Path(ellipseIn:CGRect(x:x,y:y,width:3,height:3)),with:.color((k==1 ? Color.pink : wheat).opacity(1-u)))
-                    }
+        } else if (2...48).contains(code) {
+            for i in 0...3 {
+                let x = (t*0.025+Double(i)*0.28).truncatingRemainder(dividingBy:1)
+                ctx.fill(Path(ellipseIn:CGRect(x:x*(w+140)-140,y:12+Double(i)*12,width:140,height:16)),with:.color(.white.opacity(0.24)))
+            }
+        }
+        let snow = day.m==12 || day.m<=2 || (71...77).contains(code) || (85...86).contains(code)
+        let color:Color = snow ? .white : (day.m<6 ? .pink : (day.m<9 ? .yellow : .orange))
+        for i in 0..<15 {
+            let n = Double(i)
+            let f = (t*0.085+n*0.37).truncatingRemainder(dividingBy:1)
+            var leaf = ctx
+            leaf.translateBy(x:Double(i*47%97)/97*w+11*sin(t+n),y:f*h)
+            leaf.rotate(by:.radians(t+n))
+            leaf.fill(Path(ellipseIn:CGRect(x:0,y:0,width:snow ? 3 : 6,height:3)),with:.color(color.opacity(0.78)))
+        }
+        if day.lm==1 && day.ld<=3 || day.d==1 && day.m==1 {
+            for k in 0..<3 {
+                let u = (t*0.55+Double(k)*0.33).truncatingRemainder(dividingBy:1)
+                for j in 0..<22 {
+                    let angle = Double(j)*Double.pi/11
+                    let x = w*(0.2+0.3*Double(k))+cos(angle)*u*45
+                    let y = h*0.32+sin(angle)*u*40+u*u*22
+                    ctx.fill(Path(ellipseIn:CGRect(x:x,y:y,width:3,height:3)),with:.color((k==1 ? Color.pink : wheat).opacity(1-u)))
                 }
             }
         }

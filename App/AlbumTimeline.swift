@@ -368,8 +368,8 @@ struct AlbumTimeline:View {
     @State private var expandedDay:Int?
     @State private var reel:MemoryReel?
     @Environment(\.accessibilityReduceMotion) private var reduced
-    @AppStorage("albumBranchEffect") private var effect=1
-    private var activeEffect:Int {reduced || reel != nil || selected != nil ? 0:effect}
+    @EffectOn(.bloom) private var bloom
+    private var activeEffect:Int {bloom && reel == nil && selected == nil ? 1:0}
     private var vinePreview:Bool {
         #if targetEnvironment(simulator)
         return showcase && ["26","27"].contains(ProcessInfo.processInfo.environment["PREVIEW_TAB"] ?? "")
@@ -470,7 +470,7 @@ struct AlbumTimeline:View {
                 } label:{Image(systemName:"shuffle").frame(width:42,height:44)}
                 .accessibilityLabel("Xem ngẫu nhiên tối đa 12 mục")
                 Menu {
-                    Toggle("Hoa nở khi cuộn tới",isOn:Binding(get:{effect != 0},set:{effect=$0 ? 1:0}))
+                    ForEach([LiveEffect.leaves,.bloom,.fireflies]){EffectToggle($0,brief:true)}
                     if reduced {Text("Giảm chuyển động đang bật trên iPhone.")}
                 } label:{Image(systemName:"wand.and.stars").frame(width:42,height:44)}
                 .accessibilityLabel("Hiệu ứng cây")
@@ -574,7 +574,7 @@ struct AlbumTimeline:View {
         ScrollView {
             VStack(spacing:16) {
                 if !vinePreview {
-                MemoryCanopy(photos:list,files:files,care:care,today:careDay,motion:activeEffect != 0,action:{tend($0)})
+                MemoryCanopy(photos:list,files:files,care:care,today:careDay,motion:activeEffect != 0,covered:reel != nil || selected != nil,action:{tend($0)})
                 NavigationLink {
                     OrbitTree(photos:list,files:files,care:care,motion:activeEffect != 0)
                 } label:{
@@ -599,7 +599,7 @@ struct AlbumTimeline:View {
         }
         }.paper()
         .navigationTitle("Album Timeline").navigationBarTitleDisplayMode(.inline)
-        .fullScreenCover(item:$reel){show in MemoryShow(reel:show,files:files,motion:!reduced && effect != 0)}
+        .fullScreenCover(item:$reel){show in MemoryShow(reel:show,files:files,motion:bloom)}
         .sheet(item:$selected){p in MemoryDetail(item:p,files:files){Task{await refresh()}}}
         .onReceive(NotificationCenter.default.publisher(for:.familyArrived)){n in if !showcase,!busy,n.object as? String=="anh" {Task{await refresh()}}}
         .task {

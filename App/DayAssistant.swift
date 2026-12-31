@@ -86,8 +86,8 @@ struct Workday:View {
                 HStack {
                     Text(heading(tick.date)).font(titleFace(21)).accessibilityAddTraits(.isHeader)
                     Spacer()
-                    if !brief || !plan.items.isEmpty {
-                        Text("\(plan.items.filter{$0.done(day)}.count)/\(plan.items.count) xong").font(.caption.bold()).foregroundStyle(brief ? Color.secondary:Color.primary)
+                    if !plan.items.isEmpty {
+                        Text("\(plan.items.filter{$0.done(day)}.count)/\(plan.items.count) xong").font(.caption.bold()).foregroundStyle(.secondary)
                     }
                     Button { b.edit = Reminder(start:day.id) } label:{ Image(systemName:"plus.circle.fill").font(.title2) }.accessibilityLabel("Thêm việc")
                 }
@@ -95,12 +95,11 @@ struct Workday:View {
                 ForEach(plan.items) { item in
                     taskRow(item,conflict:plan.clashes.contains(item.id),next:item.id==next)
                 }
-                if brief {
-                    if plan.items.isEmpty {Text("Chưa có việc nào. Chạm dấu cộng để thêm.").font(.subheadline).foregroundStyle(.secondary)}
-                } else {
+                if plan.items.isEmpty {Text("Chưa có việc nào. Chạm dấu cộng để thêm.").font(.subheadline).foregroundStyle(.secondary)}
+                if !brief {
                 Divider()
                 HStack {
-                    Text("Giờ trống").font(.headline)
+                    Text("Giờ trống").font(.subheadline.weight(.semibold))
                     Spacer()
                     Picker("Thời lượng",selection:$duration) { ForEach([15,30,60,90,120],id:\.self){ n in Text("\(n) phút").tag(n) } }.pickerStyle(.menu)
                 }
@@ -114,7 +113,7 @@ struct Workday:View {
                 }
                 Text("Tính theo lịch ViePN chưa hoàn thành · UTC+7").font(.caption).foregroundStyle(.secondary)
                 }
-            }.tile(brief ? 16:14)
+            }.tile(16)
             .overlay {ArrowRain(trigger:plan.items.filter{$0.done(day)}.count).id(day.id).clipShape(RoundedRectangle(cornerRadius:21))}
         }
     }

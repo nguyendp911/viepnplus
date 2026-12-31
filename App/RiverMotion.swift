@@ -52,6 +52,9 @@ struct RiverBanner:View {
     var day:Day = .today
     var sky:LocalSky? = nil
     @AppStorage("riverScene") private var choice = 0
+    @EffectOn(.scenery) private var lively
+    @Environment(\.scenePhase) private var phase
+    @State private var visible = false
     @AppStorage("motion") private var enabled = true
     @Environment(\.accessibilityReduceMotion) private var reduce
     var body:some View {
@@ -61,10 +64,11 @@ struct RiverBanner:View {
             let dawn = sky?.dawn ?? 360
             let dusk = sky?.dusk ?? 1080
             let style:RiverLight = option != .automatic ? option : (day.lm==8 && day.ld==15 ? .lantern : (now<dawn-30 || now>1320 ? .stars : (now<dawn+130 ? .spring : (now<dusk-75 ? .noon : (now<dusk+30 ? .sunset : .lantern)))))
+            let play = lively && visible && phase == .active
             ZStack(alignment:.bottomLeading) {
-                RiverPainting(style:style)
+                RiverPainting(style:style,play:play)
                     .id(style).transition(.opacity).allowsHitTesting(false).accessibilityHidden(true)
-                Atmosphere(day:day,weather:now>=dawn && now<dusk || (sky?.current.weather_code ?? 0)>1 ? sky?.current.weather_code : nil).allowsHitTesting(false)
+                Atmosphere(day:day,weather:now>=dawn && now<dusk || (sky?.current.weather_code ?? 0)>1 ? sky?.current.weather_code : nil,play:play).allowsHitTesting(false)
                 Menu {
                     Picker("Chọn cảnh",selection:$choice) {
                         ForEach(RiverLight.allCases){ scene in Text(scene.name).tag(scene.id) }
@@ -80,16 +84,20 @@ struct RiverBanner:View {
                 }.padding(.leading,10).accessibilityLabel("Đổi cảnh · "+style.name)
             }.frame(height:112).clipShape(RoundedRectangle(cornerRadius:18))
                 .animation(enabled && !reduce ? .easeInOut(duration:0.65) : nil,value:style)
-        }
+        }.seen($visible)
     }
 }
 
-/// A still picture. It used to move without a break, which kept the phone warm.
+/// A still picture unless the person asks for a moving one: drawing it without a break kept the phone warm.
 private struct RiverPainting:View {
     let style:RiverLight
+    let play:Bool
+    @ObservedObject private var power = PowerSense.shared
     private let density = 1
     var body:some View {
-        Canvas { context,size in paint(&context,size,12) }
+        TimelineView(.animation(minimumInterval:1/Double(power.rate(15)),paused:!play)) { tick in
+            Canvas { context,size in paint(&context,size,play ? tick.date.timeIntervalSinceReferenceDate : 12) }
+        }
     }
     private func paint(_ ctx:inout GraphicsContext,_ size:CGSize,_ t:Double) {
         let w = Double(size.width), h = Double(size.height)

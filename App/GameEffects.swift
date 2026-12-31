@@ -16,12 +16,19 @@ private let frost=Color(red:0.42,green:0.72,blue:1)
 
 private func wrap(_ v:Double)->Double {v-floor(v)}
 
-/// One moment of an effect, drawn once. The blur and the fire are too heavy to repeat all day.
+/// One moment of an effect, drawn once. It moves only when the person switches that on.
 struct EffectLayer:View {
     let draw:(GraphicsContext,CGSize,Double)->Void
+    @EffectOn(.glow) private var lively
+    @Environment(\.scenePhase) private var phase
+    @ObservedObject private var power=PowerSense.shared
+    @State private var visible=false
     var body:some View {
-        Canvas {context,size in draw(context,size,1.7)}
-            .allowsHitTesting(false).accessibilityHidden(true)
+        TimelineView(.animation(minimumInterval:1/Double(power.rate(20)),paused:!(lively && visible && phase == .active))) {tick in
+            Canvas {context,size in
+                draw(context,size,lively ? tick.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy:3600):1.7)
+            }
+        }.seen($visible).allowsHitTesting(false).accessibilityHidden(true)
     }
 }
 
@@ -169,8 +176,7 @@ struct EdgeLight:View {
 /// Triple Shot, once: arrows of light fall and burst when a task is finished. One soft lightning, no strobe.
 struct ArrowRain:View {
     let trigger:Int
-    @AppStorage("motion") private var enabled=true
-    @Environment(\.accessibilityReduceMotion) private var reduce
+    @EffectOn(.arrows) private var enabled
     @State private var start:Date?
     private static let length=2.0
     private func paint(_ c:GraphicsContext,_ size:CGSize,_ t:Double) {
@@ -246,7 +252,7 @@ struct ArrowRain:View {
         }
         .allowsHitTesting(false).accessibilityHidden(true)
         .onChange(of:trigger){old,new in
-            if new>old && enabled && !reduce {start=Date()}
+            if new>old && enabled {start=Date()}
         }
         .task(id:start){
             guard start != nil else{return}

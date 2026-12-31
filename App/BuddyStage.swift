@@ -105,9 +105,14 @@ struct TodayCompanion:View {
     @Environment(\.scenePhase) private var phase
     @State private var pet=PetHome.read(PetHome.selected)
     @State private var visible=false
+    @EffectOn(.companion) private var lively
     var body:some View {
-        Image(pet.lockAsset).renderingMode(.original).resizable().scaledToFit()
-            .frame(width:40,height:40).accessibilityHidden(true)
+        let walks=lively && phase == .active && visible && !pet.asleep
+        TimelineView(.animation(minimumInterval:0.10,paused:!walks)) {tick in
+            let index=Int(tick.date.timeIntervalSinceReferenceDate*10)%24
+            Image(walks ? "PawStep\(pet.kind)_\(index<20 ? index%10:0)":pet.lockAsset).renderingMode(.original).resizable().scaledToFit()
+                .frame(width:40,height:40).accessibilityHidden(true)
+        }
         .onAppear {visible=true;refresh()}
         .onDisappear{visible=false}
         .onChange(of:phase){_,state in if state == .active {refresh()}}

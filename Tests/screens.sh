@@ -100,11 +100,7 @@ for attempt in {1..100}; do
   sleep 1
 done
 test -s "$data/Documents/VersionTwoReady"
-for i in 0 59 119; do
-  cp "$data/Documents/Design-$i.png" "Screens/Design-$i.png"
-done
-echo "Studio export, styles, preset, botanical asset checks passed"
-xcrun simctl io "$UDID" screenshot "Screens/LayerStudio.png"
+echo "Old studio designs, stickers and botanical asset checks passed"
 SIMCTL_CHILD_PREVIEW_TAB=17 xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
 for attempt in {1..90}; do
   if [ -s "$data/Documents/AlbumReady" ]; then break; fi

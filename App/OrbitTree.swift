@@ -13,6 +13,7 @@ struct OrbitTree:View {
     @State private var page=0
     @State private var opened:TreePhoto?
     @State private var spinning=false
+    @EffectOn(.spin) private var spins
     @State private var reset=UUID()
     @State private var busy=false
     private var pageCount:Int {max(1,(photos.count+11)/12)}
@@ -31,7 +32,7 @@ struct OrbitTree:View {
                         Button {spinning.toggle()} label:{Image(systemName:spinning ? "pause.circle.fill":"play.circle.fill").font(.title2).frame(width:44,height:44)}
                             .accessibilityLabel(spinning ? "Dừng xoay":"Tự xoay")
                     }
-                }.padding(8)
+                }.padding(8).onAppear{if spins {spinning=true}}
                 if busy {ProgressView().tint(.white).padding()}
             }.frame(minHeight:260,maxHeight:.infinity)
                 .background(RadialGradient(colors:[Color(red:0.26,green:0.56,blue:0.44),pine,.black.opacity(0.32)],center:.center,startRadius:6,endRadius:300),in:RoundedRectangle(cornerRadius:26)).clipShape(RoundedRectangle(cornerRadius:26))
