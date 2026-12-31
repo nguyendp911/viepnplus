@@ -305,7 +305,7 @@ struct LockStudio:View {
                 Toggle(isOn:$smart) {
                     VStack(alignment:.leading,spacing:2) {
                         Text("Tự đổi bố cục theo ngày")
-                        Text("Đón Tết trong 30 ngày cuối năm, Vòng trăng vào rằm và mùng một. Ngày khác dùng bố cục bạn chọn.").font(.footnote).foregroundStyle(.secondary)
+                        Text("Đón Tết trong 30 ngày cuối năm, Vòng trăng vào rằm và mùng một. Ngày khác dùng bố cục bạn chọn.").font(.footnote).foregroundStyle(Porcelain.quiet)
                     }
                 }.accessibilityIdentifier("lock.smart")
             }

@@ -169,7 +169,7 @@ struct LeaveFinder:View {
                 Spacer()
                 Chip(p.leave.isEmpty ? "Không cần xin":"Xin \(p.leave.count) ngày",tone:p.leave.isEmpty ? nil:vermilion)
             }
-            Text(Day(p.id).label+" – "+Day(p.end).label).font(.subheadline).foregroundStyle(.secondary)
+            Text(Day(p.id).label+" – "+Day(p.end).label).font(.subheadline).foregroundStyle(Porcelain.quiet)
             FlowRow {
                 ForEach(names(p),id:\.self){Chip($0)}
                 if !PublicHoliday.confirmed(Day(p.id).y) {Chip("Dự kiến",tone:.orange)}
@@ -211,14 +211,14 @@ struct CompareDates:View {
                             if !plan.clashes.isEmpty {Chip("\(plan.clashes.count) việc trùng giờ",tone:.orange)}
                         }
                         VStack(alignment:.leading,spacing:6) {
-                            Text("Giờ hoàng đạo").font(.caption.bold()).foregroundStyle(.secondary)
+                            Text("Giờ hoàng đạo").font(.caption.bold()).foregroundStyle(Porcelain.quiet)
                             LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:6),count:3),spacing:6) {
                                 ForEach(d.hours,id:\.self){h in
                                     HStack(spacing:5) {
                                         PrintMark(zodiacArt[h],24)
                                         VStack(alignment:.leading,spacing:0) {
                                             Text(animals[h]).font(.caption.bold())
-                                            Text("\((h*2+23)%24)–\(h*2+1)h").font(.system(size:10)).foregroundStyle(.secondary)
+                                            Text("\((h*2+23)%24)–\(h*2+1)h").font(.system(size:10)).foregroundStyle(Porcelain.quiet)
                                         }
                                         Spacer(minLength:0)
                                     }.padding(6).well(10)

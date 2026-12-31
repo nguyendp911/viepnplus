@@ -249,7 +249,7 @@ struct TetStudio:View {
                                 .clipShape(RoundedRectangle(cornerRadius:15,style:.continuous))
                                 .overlay(RoundedRectangle(cornerRadius:15,style:.continuous).stroke(scene==i ? vermilion:.clear,lineWidth:3))
                             Text(TetCard.scenes[i]).font(.subheadline.weight(.semibold)).foregroundStyle(scene==i ? vermilion:Color.primary)
-                            Text(TetCard.places[i]).font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                            Text(TetCard.places[i]).font(.caption2).foregroundStyle(Porcelain.quiet).multilineTextAlignment(.center)
                         }.contentShape(Rectangle())
                     }.buttonStyle(PressDepth()).accessibilityAddTraits(scene==i ? .isSelected:[])
                 }
@@ -275,10 +275,10 @@ struct TetStudio:View {
             HStack {
                 label("Ảnh gia đình")
                 Spacer()
-                Text("\(photos.count)/6").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                Text("\(photos.count)/6").font(.subheadline.monospacedDigit()).foregroundStyle(Porcelain.quiet)
             }
             if photos.isEmpty {
-                Text("Không bắt buộc. Mỗi ảnh hiện khoảng 3 giây trong khung sơn son.").font(.subheadline).foregroundStyle(.secondary)
+                Text("Không bắt buộc. Mỗi ảnh hiện khoảng 3 giây trong khung sơn son.").font(.subheadline).foregroundStyle(Porcelain.quiet)
             } else {
                 ScrollView(.horizontal,showsIndicators:false) {
                     HStack(spacing:9) {
@@ -316,7 +316,7 @@ struct TetStudio:View {
             TextField("Viết lời chúc",text:$wish,axis:.vertical).lineLimit(3...6).focused($typing)
                 .textFieldStyle(WellField())
                 .onChange(of:wish){_,text in if text.count>TetCard.wishLimit {wish=String(text.prefix(TetCard.wishLimit))}}
-            Text("\(wish.count)/\(TetCard.wishLimit)").font(.caption.monospacedDigit()).foregroundStyle(.secondary).frame(maxWidth:.infinity,alignment:.trailing)
+            Text("\(wish.count)/\(TetCard.wishLimit)").font(.caption.monospacedDigit()).foregroundStyle(Porcelain.quiet).frame(maxWidth:.infinity,alignment:.trailing)
             field("Người gửi, ví dụ Gia đình Minh Anh",$from)
         }.tile()
     }
@@ -334,7 +334,7 @@ struct TetStudio:View {
                         VStack(spacing:4) {
                             Image("Pal3D\(kind)_0").resizable().scaledToFit().frame(height:72).saturation(on ? 1:0).opacity(on ? 1:0.45)
                             HStack(spacing:4) {
-                                Image(systemName:on ? "checkmark.circle.fill":"circle").foregroundStyle(on ? jadeText:Color.secondary)
+                                Image(systemName:on ? "checkmark.circle.fill":"circle").foregroundStyle(on ? jadeText:Porcelain.quiet)
                                 Text(PetHome.read(kind).name).lineLimit(1).minimumScaleFactor(0.7)
                             }.font(.subheadline.weight(.semibold))
                         }.frame(maxWidth:.infinity).padding(.vertical,9).keyFace(false,radius:16).contentShape(Rectangle())
@@ -348,7 +348,7 @@ struct TetStudio:View {
             VStack(spacing:11) {
                 HStack {Text("Đang dựng thiệp").font(.headline);Spacer();Text("\(Int(progress*100))%").font(.headline.monospacedDigit())}
                 ProgressView(value:min(1,progress)).tint(vermilion)
-                Text("Giữ ViePN mở trên màn hình trong lúc dựng.").font(.footnote).foregroundStyle(.secondary)
+                Text("Giữ ViePN mở trên màn hình trong lúc dựng.").font(.footnote).foregroundStyle(Porcelain.quiet)
                 Button("Hủy"){job?.cancel()}.buttonStyle(SoftAction(tone:.red,wide:true))
             }.tile()
         } else if let film=film {
@@ -373,7 +373,7 @@ struct TetStudio:View {
                 screen
                 output
                 Group {scenes;titles;words;pictures;friends}.disabled(busy)
-                Text("Video dọc 1080 × 1920, dài \(Int(TetShow(photos:photos.count).length.rounded())) giây, có nhạc và tiếng pháo hoa. Mọi thứ được dựng ngay trên máy.").font(.footnote).foregroundStyle(.secondary)
+                Text("Video dọc 1080 × 1920, dài \(Int(TetShow(photos:photos.count).length.rounded())) giây, có nhạc và tiếng pháo hoa. Mọi thứ được dựng ngay trên máy.").font(.footnote).foregroundStyle(Porcelain.quiet)
             }.padding(16)
         }
         .scrollDismissesKeyboard(.interactively)

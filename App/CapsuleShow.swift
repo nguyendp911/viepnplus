@@ -133,7 +133,7 @@ struct CapsulePhoto:View {
         ZStack {
             Color(red:0.90,green:0.85,blue:0.75)
             if let image=image {Image(uiImage:image).resizable().scaledToFill()}
-            else if missing {Image(systemName:"photo").font(.title).foregroundStyle(.secondary)}
+            else if missing {Image(systemName:"photo").font(.title).foregroundStyle(Porcelain.quiet)}
             else {ProgressView()}
         }
         .task(id:url){

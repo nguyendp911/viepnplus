@@ -16,6 +16,10 @@ on:
         description: Run just this tap test, for example testCapsule.
         type: string
         default: ''
+      album:
+        description: With pages chosen above, photograph them down to their end, in light and dark.
+        type: boolean
+        default: false
       system:
         description: iOS version of the simulator, for example 18. Empty takes the newest.
         type: string
@@ -75,6 +79,7 @@ jobs:
       - name: Check iPhone interface
         env:
           TABS: ${{ inputs.tabs }}
+          ALBUM: ${{ inputs.album && '1' || '' }}
           SYSTEM: ${{ inputs.system }}
         run: bash Tests/screens.sh
       - uses: actions/upload-artifact@v4

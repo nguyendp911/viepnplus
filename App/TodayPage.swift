@@ -42,7 +42,7 @@ struct Today:View {
 
     var body:some View {
         VStack(spacing:0) {
-            header.padding(.horizontal,17).padding(.top,5).padding(.bottom,7)
+            header.padding(.horizontal,17).padding(.top,5).padding(.bottom,12)
             ScrollView {
                 VStack(spacing:15) {
                     week
@@ -77,9 +77,9 @@ struct Today:View {
                 VStack(alignment:.leading,spacing:1) {
                     HStack(spacing:7) {
                         Text(current ? "Hôm nay":weekdays[x.week]).font(titleFace(28)).foregroundStyle(jadeText)
-                        Image(systemName:"chevron.down").font(.caption.bold()).foregroundStyle(.secondary)
+                        Image(systemName:"chevron.down").font(.caption.bold()).foregroundStyle(Porcelain.quiet)
                     }
-                    Text(current ? weekdays[x.week]+", "+x.label:x.label).font(.subheadline).foregroundStyle(.secondary)
+                    Text(current ? weekdays[x.week]+", "+x.label:x.label).font(.subheadline).foregroundStyle(Porcelain.quiet)
                 }.lineLimit(1).minimumScaleFactor(0.7).contentShape(Rectangle())
             }.buttonStyle(.plain).accessibilityHint("Chọn ngày khác")
             Spacer(minLength:4)
@@ -145,7 +145,7 @@ struct SkyCard:View {
                 if current {sun}
             }
             if current && sky != nil {
-                Link("Dự báo: Open-Meteo",destination:URL(string:"https://open-meteo.com/")!).font(.caption2).foregroundStyle(.secondary)
+                Link("Dự báo: Open-Meteo",destination:URL(string:"https://open-meteo.com/")!).font(.caption2).foregroundStyle(Porcelain.quiet)
             }
         } action:{
             if current {
@@ -173,7 +173,7 @@ struct SkyCard:View {
                 Image(systemName:SkyWords.symbol(now.weather_code,night:night)).font(.title3).foregroundStyle(jadeText)
             }
         } else {
-            figure("–",asked ? "Chưa có dự báo":"Đang tải"){Image(systemName:"cloud").font(.title3).foregroundStyle(.secondary)}
+            figure("–",asked ? "Chưa có dự báo":"Đang tải"){Image(systemName:"cloud").font(.title3).foregroundStyle(Porcelain.quiet)}
         }
     }
     private var season:some View {
@@ -191,7 +191,7 @@ struct SkyCard:View {
         VStack(alignment:.leading,spacing:3) {
             icon().frame(height:28,alignment:.leading)
             Text(value).font(.subheadline.weight(.semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-            Text(caption).font(.caption).foregroundStyle(.secondary).lineLimit(2).fixedSize(horizontal:false,vertical:true)
+            Text(caption).font(.caption).foregroundStyle(Porcelain.quiet).lineLimit(2).fixedSize(horizontal:false,vertical:true)
         }.frame(maxWidth:.infinity,alignment:.leading).accessibilityElement(children:.combine)
     }
 }

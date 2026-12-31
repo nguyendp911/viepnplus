@@ -39,7 +39,7 @@ struct Detail:View {
         return VStack(spacing:2) {
             PrintMark(zodiacArt[h],38)
             Text(stems[((x.id+2440637)*2+h)%10]+" "+animals[h]).font(.subheadline.weight(.semibold)).foregroundStyle(good ? Color.white:Color.primary)
-            Text(hourLabel(h)).font(.caption).foregroundStyle(good ? Color.white.opacity(0.85):Color.secondary)
+            Text(hourLabel(h)).font(.caption).foregroundStyle(good ? Color.white.opacity(0.85):Porcelain.quiet)
         }.lineLimit(1).minimumScaleFactor(0.75).padding(.vertical,8).frame(maxWidth:.infinity).keyFace(good,radius:16)
             .accessibilityElement(children:.combine).accessibilityValue(good ? "Hoàng đạo":"")
     }
@@ -57,7 +57,7 @@ struct Detail:View {
                 let suitable = jobs.indices.filter { rules[$0].contains(x.direct) }.map{jobs[$0]}
                 VStack(alignment:.leading,spacing:8) {
                     Text("Việc hợp ngày").font(.subheadline.bold())
-                    if suitable.isEmpty {Text("Theo bộ lọc này nên hoãn việc lớn.").font(.subheadline).foregroundStyle(.secondary)}
+                    if suitable.isEmpty {Text("Theo bộ lọc này nên hoãn việc lớn.").font(.subheadline).foregroundStyle(Porcelain.quiet)}
                     FlowRow {ForEach(suitable,id:\.self){Chip($0)}}
                 }.padding(.vertical,5)
                 let avoid = jobs.indices.filter { !rules[$0].contains(x.direct) }.map{jobs[$0]}
@@ -80,9 +80,9 @@ struct Detail:View {
                 LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:9),count:3),spacing:9) {
                     ForEach(0..<12,id:\.self){hour($0)}
                 }.bareRow(4)
-                Text("Ô ngọc là giờ hoàng đạo.").font(.footnote).foregroundStyle(.secondary).bareRow(6)
+                Text("Ô ngọc là giờ hoàng đạo.").font(.footnote).foregroundStyle(Porcelain.quiet).bareRow(6)
             }
-        }.paper().navigationTitle(x.name)
+        }.navigationTitle("Chi tiết ngày")
     }
 }
 struct Tools:View {
@@ -212,7 +212,7 @@ struct Tools:View {
                 NavigationLink{matches} label:{Text("Xem \(days.count) ngày hợp · "+jobs[job]).font(.headline).foregroundStyle(jadeText)}
             }
             Section(header:PartTitle("Đã lưu")) {
-                if saved.isEmpty {Text("Chạm sao cạnh một ngày để giữ lại ở đây.").font(.subheadline).foregroundStyle(.secondary)}
+                if saved.isEmpty {Text("Chạm sao cạnh một ngày để giữ lại ở đây.").font(.subheadline).foregroundStyle(Porcelain.quiet)}
                 ForEach(saved,id:\.self){ i in
                     NavigationLink{Detail(x:Day(i))} label:{DateLine(day:Day(i),title:"Ngày "+Day(i).name,detail:Day(i).label)}
                         .swipeActions{Button("Bỏ",role:.destructive){favorites = saved.filter{$0 != i}.map{String($0)}.joined(separator:",")}}
@@ -388,7 +388,7 @@ struct Holidays:View {
                     } header:{PartTitle("Tháng \(m)")}
                 }
             }
-        }.paper().searchable(text:$search,prompt:"Tìm ngày lễ").navigationTitle("Ngày lễ "+String(year))
+        }.searchBar("Tìm ngày lễ",$search).navigationTitle("Ngày lễ "+String(year))
     }
 }
 struct Settings:View {
@@ -475,7 +475,7 @@ struct Settings:View {
                     screens
                     data
                     Text("ViePN Plus · \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") (\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""))\nLịch Việt tính theo UTC+7, giai đoạn 1900–2100. Tiết khí và giờ mặt trời là giá trị gần đúng.")
-                        .font(.footnote).foregroundStyle(.secondary).frame(maxWidth:.infinity).multilineTextAlignment(.center)
+                        .font(.footnote).foregroundStyle(Porcelain.quiet).frame(maxWidth:.infinity).multilineTextAlignment(.center)
                 }.padding(.horizontal,17).padding(.top,4).padding(.bottom,24)
             }
         }.paper().navigationTitle("Cá nhân").toolbar(.hidden,for:.navigationBar).fileImporter(isPresented:$importing,allowedContentTypes:[.json]) { result in

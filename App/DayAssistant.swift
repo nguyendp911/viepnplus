@@ -50,7 +50,7 @@ struct SentenceEntry:View {
                         Notice("Giờ này đã qua. Chỉnh lại giờ trước khi lưu.",warning:true).cardRow()
                     }
                     Button("Xem lại và chỉnh sửa") { b.edit = item }.buttonStyle(SolidAction()).cardRow()
-                } else if !phrase.isEmpty { Text("Chưa nhận ra ngày hoặc giờ. Thử một mẫu dưới đây.").foregroundStyle(.secondary) }
+                } else if !phrase.isEmpty { Text("Chưa nhận ra ngày hoặc giờ. Thử một mẫu dưới đây.").foregroundStyle(Porcelain.quiet) }
             } footer:{Text("Bạn có thể dùng micro trên bàn phím. Nếu thiếu giờ, ViePN dùng 08:00.")}
             Section {
                 ForEach(["Nhắc tôi đóng tiền điện ngày 15 hằng tháng lúc 8 giờ","Họp thứ hai hằng tuần lúc 9h trong 45 phút nhắc trước 15 phút","Tưới cây sau 30 phút","Chuẩn bị lễ rằm hằng tháng lúc 7h","Đón mẹ ngày mai lúc 3 giờ chiều","Đi bộ mỗi ngày lúc 6:30","Đặt vé ngày 25/12 lúc 18h"],id:\.self) { sample in
@@ -87,7 +87,7 @@ struct Workday:View {
                     Text(heading(tick.date)).font(titleFace(21)).accessibilityAddTraits(.isHeader)
                     Spacer()
                     if !plan.items.isEmpty {
-                        Text("\(plan.items.filter{$0.done(day)}.count)/\(plan.items.count) xong").font(.caption.bold()).foregroundStyle(.secondary)
+                        Text("\(plan.items.filter{$0.done(day)}.count)/\(plan.items.count) xong").font(.caption.bold()).foregroundStyle(Porcelain.quiet)
                     }
                     Button { b.edit = Reminder(start:day.id) } label:{ Image(systemName:"plus.circle.fill").font(.title2) }.accessibilityLabel("Thêm việc")
                 }
@@ -95,7 +95,7 @@ struct Workday:View {
                 ForEach(plan.items) { item in
                     taskRow(item,conflict:plan.clashes.contains(item.id),next:item.id==next)
                 }
-                if plan.items.isEmpty {Text("Chưa có việc nào. Chạm dấu cộng để thêm.").font(.subheadline).foregroundStyle(.secondary)}
+                if plan.items.isEmpty {Text("Chưa có việc nào. Chạm dấu cộng để thêm.").font(.subheadline).foregroundStyle(Porcelain.quiet)}
                 if !brief {
                 Divider()
                 HStack {
@@ -111,7 +111,7 @@ struct Workday:View {
                         } }
                     }
                 }
-                Text("Tính theo lịch ViePN chưa hoàn thành · UTC+7").font(.caption).foregroundStyle(.secondary)
+                Text("Tính theo lịch ViePN chưa hoàn thành · UTC+7").font(.caption).foregroundStyle(Porcelain.quiet)
                 }
             }.tile(16)
             .overlay {ArrowRain(trigger:plan.items.filter{$0.done(day)}.count).id(day.id).clipShape(RoundedRectangle(cornerRadius:21))}
@@ -143,7 +143,7 @@ struct Workday:View {
                     Text(planTime(item.clock)).font(.subheadline.monospacedDigit().bold()).foregroundStyle(conflict ? Color.red : inks[item.color])
                     VStack(alignment:.leading) {
                         Text(item.title).strikethrough(item.done(day)).font(.headline)
-                        Text("\(item.minutes) phút"+(item.familyName.isEmpty ? "" : " · "+item.familyName)).font(.caption).foregroundStyle(.secondary)
+                        Text("\(item.minutes) phút"+(item.familyName.isEmpty ? "" : " · "+item.familyName)).font(.caption).foregroundStyle(Porcelain.quiet)
                     }
                     Spacer()
                     if next {Chip("Tiếp theo")}
@@ -179,14 +179,14 @@ struct Moments:View {
         let tet = Day(day.id+day.tet)
         TodayCard("Sắp tới") {
             Button {b.open(tet)} label:{TetCountdown(day:day)}.buttonStyle(.plain).disabled(!Day.range.contains(tet.id))
-            if list.isEmpty {Text("Ghim ngày nhận lương, sinh nhật hoặc kỳ nghỉ của bạn.").font(.subheadline).foregroundStyle(.secondary)}
+            if list.isEmpty {Text("Ghim ngày nhận lương, sinh nhật hoặc kỳ nghỉ của bạn.").font(.subheadline).foregroundStyle(Porcelain.quiet)}
             ForEach(all ? list:Array(list.prefix(Self.few))) { p in
                 Button {b.edit=p.item} label:{
                     HStack(spacing:12) {
                         PrintMark(p.item.art,37)
                         VStack(alignment:.leading,spacing:2) {
                             Text(p.item.title).font(.headline)
-                            Text(p.day.label).font(.caption).foregroundStyle(.secondary)
+                            Text(p.day.label).font(.caption).foregroundStyle(Porcelain.quiet)
                         }.multilineTextAlignment(.leading)
                         Spacer(minLength:4)
                         Text(p.day == day ? "Trong ngày" : "\(p.day.id-day.id) ngày").font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(p.day.id-day.id<=7 ? vermilion:jadeText)
@@ -302,7 +302,7 @@ struct FamilyBoard:View {
                     }.onChange(of:calendarID){_,_ in reload()}
                     if calendar != nil {
                         Button("Tạo trên lịch đã chọn"){newEvent(nil)}.buttonStyle(SoftAction(wide:true)).cardRow()
-                        if entries.isEmpty {Text("Lịch này chưa có sự kiện trong 12 tháng tới.").font(.subheadline).foregroundStyle(.secondary)}
+                        if entries.isEmpty {Text("Lịch này chưa có sự kiện trong 12 tháng tới.").font(.subheadline).foregroundStyle(Porcelain.quiet)}
                         ForEach(Array(entries.enumerated()),id:\.offset){ row in
                             Button {editing = FamilyEdit(event:row.element)} label:{
                                 DateLine(day:Day(row.element.startDate),title:row.element.title ?? "Sự kiện",detail:row.element.startDate.formatted(date:.omitted,time:.shortened))

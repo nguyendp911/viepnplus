@@ -52,11 +52,11 @@ struct SavedAgenda:View {
                     VStack(alignment:.leading,spacing:4){
                         HStack(spacing:5) {
                             if e.priority==true {Image(systemName:"star.fill").foregroundStyle(.orange).font(.caption).accessibilityLabel("Ưu tiên")}
-                            Text(e.title).font(.headline).strikethrough(complete).foregroundStyle(complete ? Color.secondary:Color.primary).lineLimit(2)
+                            Text(e.title).font(.headline).strikethrough(complete).foregroundStyle(complete ? Porcelain.quiet:Color.primary).lineLimit(2)
                         }
                         HStack(spacing:6) {
                             Circle().fill(inks[e.color]).frame(width:7,height:7)
-                            Text(detail).font(.caption).foregroundStyle(.secondary)
+                            Text(detail).font(.caption).foregroundStyle(Porcelain.quiet)
                         }
                     }.multilineTextAlignment(.leading)
                     Spacer(minLength:0)
@@ -75,13 +75,14 @@ struct SavedAgenda:View {
         let past=rows.filter{$0.due==nil}
         VStack(alignment:.leading,spacing:11) {
             Text("Kế hoạch đã lưu").font(titleFace(21)).padding(.leading,4).accessibilityAddTraits(.isHeader)
-            SlabPicker("Lọc kế hoạch",$filter,[(0,"Tất cả"),(1,"Hôm nay"),(2,"Ưu tiên"),(3,"Gia đình")])
+            // Nothing to filter yet.
+            if !b.events.isEmpty {SlabPicker("Lọc kế hoạch",$filter,[(0,"Tất cả"),(1,"Hôm nay"),(2,"Ưu tiên"),(3,"Gia đình")])}
             if rows.isEmpty {
-                if b.events.isEmpty {EmptyHint(art:"Bridge",title:"Chưa có sự kiện",note:"Chạm dấu cộng để tạo lời nhắc đầu tiên.").tile()}
+                if b.events.isEmpty {EmptyHint(art:"Journal",title:"Chưa có kế hoạch nào",note:"Lịch hẹn, ngày giỗ và sinh nhật bạn thêm sẽ nằm ở đây.").tile()}
                 else {Notice("Không có lịch phù hợp. Thử đổi bộ lọc hoặc từ khóa.")}
             }
             LazyVStack(spacing:9){ForEach(open){entry in row(entry)}}
-            if !rows.isEmpty {Text("Nhấn giữ một việc để xóa.").font(.footnote).foregroundStyle(.secondary).padding(.leading,4)}
+            if !rows.isEmpty {Text("Nhấn giữ một việc để xóa.").font(.footnote).foregroundStyle(Porcelain.quiet).padding(.leading,4)}
             if !past.isEmpty {
                 Text("Đã xong hoặc đã qua").font(titleFace(18)).padding(.leading,4).padding(.top,6).accessibilityAddTraits(.isHeader)
                 LazyVStack(spacing:9){ForEach(past){entry in row(entry)}}

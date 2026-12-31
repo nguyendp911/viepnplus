@@ -245,7 +245,7 @@ private struct MemoryBranch:View {
     private var label:some View {
         let d=Day(item.day)
         return VStack(alignment:left ? .leading:.trailing,spacing:5) {
-            Text(weekdays[d.week]).font(.caption.bold()).foregroundStyle(.secondary)
+            Text(weekdays[d.week]).font(.caption.bold()).foregroundStyle(Porcelain.quiet)
             Text("\(d.d) tháng \(d.m)").font(.system(.title3,design:.serif).bold()).foregroundStyle(jadeText)
             if !item.caption.isEmpty {Text(item.caption).font(.subheadline).lineLimit(3)}
             if count>1 {Label(expanded ? "Thu gọn":"Xem cả ngày",systemImage:expanded ? "chevron.up":"chevron.down").font(.caption.bold()).foregroundStyle(jadeText)}
@@ -591,7 +591,7 @@ struct AlbumTimeline:View {
                 if list.isEmpty && !busy {
                     ContentUnavailableView(items.isEmpty ? "Cây kỷ niệm":"Không có ảnh phù hợp",systemImage:"tree.fill",description:Text(items.isEmpty ? "Thêm ảnh hoặc video để cây có thêm nhánh kỷ niệm.":"Thử đổi năm hoặc xóa bộ lọc."))
                 } else {tree(list)}
-                Text("Ảnh (tối đa 2.400 px) và video được sao chép vào máy. Nếu thiếu ngày chụp, ứng dụng dùng ngày thêm. Chạm để xem hoặc sửa ngày.").font(.footnote).foregroundStyle(.secondary)
+                Text("Ảnh (tối đa 2.400 px) và video được sao chép vào máy. Nếu thiếu ngày chụp, ứng dụng dùng ngày thêm. Chạm để xem hoặc sửa ngày.").font(.footnote).foregroundStyle(Porcelain.quiet)
             }.padding()
         }.scrollDismissesKeyboard(.interactively)
         .onChange(of:expandedDay){_,id in

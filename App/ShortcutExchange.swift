@@ -39,7 +39,7 @@ struct ShortcutExchange: View {
                 ShareLink(item:Self.viepn) {
                     Label("Chia sẻ ViePN Lịch khóa",systemImage:"square.and.arrow.up")
                 }.accessibilityIdentifier("shortcut.share")
-                Text("Kiểm tra các tác vụ trước khi thêm. Chọn màn hình khóa muốn cập nhật rồi chạy thử.").font(.footnote).foregroundStyle(.secondary)
+                Text("Kiểm tra các tác vụ trước khi thêm. Chọn màn hình khóa muốn cập nhật rồi chạy thử.").font(.footnote).foregroundStyle(Porcelain.quiet)
             }
             Section(header:PartTitle("Liên kết cá nhân (tùy chọn)")) {
                 Link("Mở ViePN Lịch khóa trong Phím tắt",destination:URL(string:"shortcuts://open-shortcut?name=ViePN%20L%E1%BB%8Bch%20kh%C3%B3a")!)
@@ -63,7 +63,7 @@ struct ShortcutExchange: View {
                 if daily { DatePicker("Giờ chạy",selection:$time,displayedComponents:.hourAndMinute).environment(\.timeZone,.current) }
                 Toggle("Khi đóng ứng dụng",isOn:$closed)
                 if closed { TextField("Tên ứng dụng",text:$apps) }
-                Text(recipe).font(.footnote).foregroundStyle(.secondary)
+                Text(recipe).font(.footnote).foregroundStyle(Porcelain.quiet)
                 ShareLink(item:recipe) { Label("Gửi liên kết kèm lịch chạy",systemImage:"paperplane") }
                     .disabled((!link.isEmpty && url==nil) || (!daily && !closed) || (closed && apps.trimmingCharacters(in:.whitespaces).isEmpty))
             }

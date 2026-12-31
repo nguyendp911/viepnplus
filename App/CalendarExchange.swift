@@ -38,7 +38,7 @@ struct CalendarExchange:View {
                                 }
                                 Text("Tệp · "+summary(incoming))
                                 if let existing=local[incoming.id] {
-                                    Text("Máy · "+summary(existing)).foregroundStyle(.secondary)
+                                    Text("Máy · "+summary(existing)).foregroundStyle(Porcelain.quiet)
                                     Text("Chọn để thay toàn bộ mục này, gồm ghi chú, ảnh, lịch lặp và tiến độ.").foregroundStyle(.orange)
                                 }
                             }.font(.footnote)

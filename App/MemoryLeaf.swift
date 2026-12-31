@@ -88,12 +88,12 @@ struct LeafGuide:View {
                             }.frame(width:68,height:63)
                             VStack(alignment:.leading,spacing:4){
                                 Text(age.label).font(.headline)
-                                Text(age.range).font(.subheadline).foregroundStyle(.secondary)
+                                Text(age.range).font(.subheadline).foregroundStyle(Porcelain.quiet)
                             }
                             Spacer()
                         }.tile(8)
                     }
-                    Text("Nếu thiếu ngày chụp, cây dùng ngày thêm vào album. Bạn có thể mở ảnh hoặc video, sửa Ngày kỷ niệm rồi lưu để đổi màu lá.").font(.footnote).foregroundStyle(.secondary)
+                    Text("Nếu thiếu ngày chụp, cây dùng ngày thêm vào album. Bạn có thể mở ảnh hoặc video, sửa Ngày kỷ niệm rồi lưu để đổi màu lá.").font(.footnote).foregroundStyle(Porcelain.quiet)
                 }.padding()
             }.paper().navigationTitle("Màu lá kỷ niệm").navigationBarTitleDisplayMode(.inline)
             .toolbar {Button("Đóng"){dismiss()}}

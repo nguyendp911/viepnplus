@@ -48,7 +48,7 @@ struct LockPhotoRow:View {
             Toggle(isOn:$on) {
                 VStack(alignment:.leading,spacing:2) {
                     Text("Ảnh của gia đình").font(.headline)
-                    Text(files.isEmpty ? "Chọn tối đa \(LockPhotos.most) ảnh, mỗi ngày một ảnh":"\(files.count) ảnh, mỗi ngày đổi một ảnh").font(.footnote).foregroundStyle(.secondary)
+                    Text(files.isEmpty ? "Chọn tối đa \(LockPhotos.most) ảnh, mỗi ngày một ảnh":"\(files.count) ảnh, mỗi ngày đổi một ảnh").font(.footnote).foregroundStyle(Porcelain.quiet)
                 }
             }.disabled(files.isEmpty).accessibilityIdentifier("lock.photos")
             ScrollView(.horizontal,showsIndicators:false) {

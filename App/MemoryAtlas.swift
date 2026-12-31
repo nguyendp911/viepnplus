@@ -51,7 +51,7 @@ struct MemoryAtlas:View {
                 } else {
                     HStack(spacing:10) {
                         Chip("\(located.count)/\(list.count) đã ghim")
-                        Text("Chọn ảnh bên dưới rồi nhấn giữ trên bản đồ.").font(.footnote).foregroundStyle(.secondary)
+                        Text("Chọn ảnh bên dưới rồi nhấn giữ trên bản đồ.").font(.footnote).foregroundStyle(Porcelain.quiet)
                         Spacer(minLength:0)
                     }
                 }
@@ -61,7 +61,7 @@ struct MemoryAtlas:View {
                             Button {focus=p;point=nil} label:{
                                 VStack {
                                     MemoryImage(photo:p,files:files).frame(width:94,height:82).clipShape(RoundedRectangle(cornerRadius:13))
-                                    Label(shortDate(Day(p.day)),systemImage:p.latitude==nil ? "plus":"mappin").labelStyle(.titleAndIcon).font(.caption.weight(.medium)).foregroundStyle(p.latitude==nil ? Color.secondary:jadeText)
+                                    Label(shortDate(Day(p.day)),systemImage:p.latitude==nil ? "plus":"mappin").labelStyle(.titleAndIcon).font(.caption.weight(.medium)).foregroundStyle(p.latitude==nil ? Porcelain.quiet:jadeText)
                                 }.padding(4).keyFace(focus?.id==p.id,radius:17)
                             }.buttonStyle(PressDepth())
                         }

@@ -277,7 +277,7 @@ struct PrintResult:View {
                 Image(systemName:"checkmark.seal.fill").font(.title2).foregroundStyle(jadeText)
                 VStack(alignment:.leading,spacing:2) {
                     Text("Bản in đã sẵn sàng").font(.headline)
-                    Text(detail+" · "+file.size).font(.subheadline).foregroundStyle(.secondary)
+                    Text(detail+" · "+file.size).font(.subheadline).foregroundStyle(Porcelain.quiet)
                 }
             }
             HStack(spacing:10) {

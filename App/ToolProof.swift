@@ -6,7 +6,7 @@ import SwiftUI
 struct ToolProof:View {
     let page:Int
     @StateObject private var book=Book()
-    static let pages=Array(50..<82)+[180,181,182,183]
+    static let pages=Array(50..<82)+[180,181,182,183,184,185]
     private static func sample()->[Reminder] {
         let today=Day.today.id
         func row(_ offset:Int,_ title:String,_ hour:Int,_ minutes:Int,_ area:Int,_ category:Int,mode:Int=0,money:Int? = nil,member:String? = nil,alerts:[Int]=[0])->Reminder {
@@ -58,6 +58,8 @@ struct ToolProof:View {
         case 181:CalendarPage(span:.week)
         case 182:CalendarPage(span:.year)
         case 183:EffectSettings()
+        case 184:Today()
+        case 185:Events()
         default:OfferingCalendar()
         }
     }

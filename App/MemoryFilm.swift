@@ -112,9 +112,9 @@ struct MemoryFilm:View {
                         ForEach(voices){Text($0.name+String(format:" · %d:%02d",Int($0.seconds)/60,Int($0.seconds)%60)).tag(FilmSound.voice($0.url))}
                         Text("Không có tiếng").tag(FilmSound.none)
                     }
-                    if voices.isEmpty {Text("Ghi lời kể trong Gia phả kể chuyện để lồng giọng người thân vào phim.").font(.footnote).foregroundStyle(.secondary)}
+                    if voices.isEmpty {Text("Ghi lời kể trong Gia phả kể chuyện để lồng giọng người thân vào phim.").font(.footnote).foregroundStyle(Porcelain.quiet)}
                     if !busy {Button("Dựng phim",action:run).buttonStyle(SolidAction()).disabled(scenes.isEmpty)}
-                    Text("Mỗi cảnh dài \(pace) giây, tối đa 36 cảnh. Video 720p."+(pace>2 ? " Cảnh được kéo dài để vừa lời kể.":"")).font(.footnote).foregroundStyle(.secondary)
+                    Text("Mỗi cảnh dài \(pace) giây, tối đa 36 cảnh. Video 720p."+(pace>2 ? " Cảnh được kéo dài để vừa lời kể.":"")).font(.footnote).foregroundStyle(Porcelain.quiet)
                 }.disabled(busy).tile()
                 if busy {
                     VStack(spacing:11) {
@@ -134,7 +134,7 @@ struct MemoryFilm:View {
                     HStack(alignment:.firstTextBaseline) {
                         Text("Chọn cảnh").font(titleFace(20))
                         Spacer()
-                        Text("Chạm để chọn hoặc bỏ").font(.footnote).foregroundStyle(.secondary)
+                        Text("Chạm để chọn hoặc bỏ").font(.footnote).foregroundStyle(Porcelain.quiet)
                     }
                     LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:8),count:3),spacing:8) {
                         ForEach(matches){item in thumb(item,order[item.id])}

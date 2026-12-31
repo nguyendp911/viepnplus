@@ -16,7 +16,8 @@ struct ToolHero<Extra:View>:View {
             HStack(spacing:12) {
                 VStack(alignment:.leading,spacing:6) {
                     Text(title).font(titleFace(24)).fixedSize(horizontal:false,vertical:true)
-                    Text(note).font(.subheadline).foregroundStyle(wheat).fixedSize(horizontal:false,vertical:true)
+                    // The lunar date stays in one piece.
+                    Text(note.replacingOccurrences(of:"Âm ",with:"Âm\u{00A0}")).font(.subheadline).foregroundStyle(wheat).fixedSize(horizontal:false,vertical:true)
                 }
                 Spacer(minLength:0)
                 PrintMark(art,96)
@@ -33,11 +34,11 @@ extension ToolHero where Extra==EmptyView {
 extension View {
     /// Lets a card fill a list row without the default white cell behind it.
     func bareRow(_ top:CGFloat=0)->some View {
-        listRowInsets(EdgeInsets(top:top,leading:0,bottom:0,trailing:0)).listRowBackground(Color.clear).listRowSeparator(.hidden)
+        environment(\.softShade,false).listRowInsets(EdgeInsets(top:top,leading:2.5,bottom:0,trailing:2.5)).listRowBackground(Color.clear).listRowSeparator(.hidden)
     }
     /// A button or a notice between the raised rows. It is a slab or a dent itself, so nothing lies under it.
     func cardRow()->some View {
-        listRowInsets(EdgeInsets(top:6,leading:3,bottom:5,trailing:3)).listRowBackground(Color.clear).listRowSeparator(.hidden)
+        environment(\.softShade,false).listRowInsets(EdgeInsets(top:4,leading:2.5,bottom:4,trailing:2.5)).listRowBackground(Color.clear).listRowSeparator(.hidden)
     }
 }
 
@@ -60,7 +61,7 @@ struct SolidAction:ButtonStyle {
     @Environment(\.isEnabled) private var on
     func makeBody(configuration:Configuration)->some View {
         configuration.label.font(.headline).multilineTextAlignment(.center)
-            .foregroundStyle(on ? Color.white:Color.secondary)
+            .foregroundStyle(on ? Color.white:Porcelain.quiet)
             .padding(.horizontal,16).frame(maxWidth:.infinity,minHeight:50)
             .modifier(ActionFace(shape:RoundedRectangle(cornerRadius:18,style:.continuous),tone:jade,depth:5,on:on))
             .environment(\.sunk,configuration.isPressed).contentShape(Rectangle())
@@ -83,7 +84,7 @@ struct SoftAction:ButtonStyle {
     var wide=false
     @Environment(\.isEnabled) private var on
     func makeBody(configuration:Configuration)->some View {
-        let color=on ? (tone ?? jadeText):Color.secondary
+        let color=on ? (tone ?? jadeText):Porcelain.quiet
         let label=configuration.label.font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
             .foregroundStyle(color).padding(.horizontal,14).frame(maxWidth:wide ? .infinity:nil,minHeight:38)
         return Group {
@@ -98,7 +99,7 @@ struct RoundAction:ButtonStyle {
     var solid=false
     @Environment(\.isEnabled) private var on
     func makeBody(configuration:Configuration)->some View {
-        let color=on ? (tone ?? jadeText):Color.secondary
+        let color=on ? (tone ?? jadeText):Porcelain.quiet
         let label=configuration.label.labelStyle(.iconOnly).font(.body.weight(.semibold))
             .foregroundStyle(solid && on ? Color.white:color).frame(width:38,height:38)
         return Group {
@@ -135,7 +136,7 @@ struct DateLine:View {
             DateBadge(day:day)
             VStack(alignment:.leading,spacing:3) {
                 Text(title).font(.headline).foregroundStyle(.primary)
-                if !detail.isEmpty {Text(detail).font(.subheadline).foregroundStyle(.secondary)}
+                if !detail.isEmpty {Text(detail).font(.subheadline).foregroundStyle(Porcelain.quiet)}
             }.multilineTextAlignment(.leading)
             Spacer(minLength:0)
         }.contentShape(Rectangle())
@@ -169,7 +170,7 @@ struct Facts:View {
             ForEach(rows.indices,id:\.self){i in
                 if i>0 {Divider()}
                 HStack(alignment:.firstTextBaseline) {
-                    Text(rows[i].0).foregroundStyle(.secondary)
+                    Text(rows[i].0).foregroundStyle(Porcelain.quiet)
                     Spacer(minLength:12)
                     Text(rows[i].1).fontWeight(.semibold).multilineTextAlignment(.trailing)
                 }.font(.subheadline).accessibilityElement(children:.combine)
@@ -186,7 +187,7 @@ struct EmptyHint:View {
         VStack(spacing:8) {
             PrintMark(art,84)
             Text(title).font(titleFace(19))
-            Text(note).font(.subheadline).foregroundStyle(.secondary)
+            Text(note).font(.subheadline).foregroundStyle(Porcelain.quiet)
         }
         .multilineTextAlignment(.center).padding(.vertical,16).padding(.horizontal,10).frame(maxWidth:.infinity)
         .accessibilityElement(children:.combine)
@@ -211,9 +212,10 @@ struct Chip:View {
     var tone:Color?
     init(_ text:String,tone:Color? = nil){self.text=text;self.tone=tone}
     var body:some View {
-        let color=tone ?? jadeText
+        // Flat on purpose: only what can be pressed stands out of the page.
+        let color=tone == .gray ? Porcelain.quiet:tone ?? jadeText
         Text(text).font(.caption.weight(.semibold)).foregroundStyle(color).lineLimit(1)
-            .padding(.horizontal,10).padding(.vertical,5).slab(in:Capsule(),depth:2.5,soft:false)
+            .padding(.horizontal,10).padding(.vertical,5).background(color.opacity(0.12),in:Capsule())
     }
 }
 /// Places chips on as many lines as they need.
@@ -250,14 +252,15 @@ struct StepTitle:View {
         HStack(spacing:9) {
             Text(String(number)).font(.footnote.bold()).foregroundStyle(.white).frame(width:25,height:25).slab(in:Circle(),tone:vermilion,depth:2.5,soft:false)
             Text(text).font(titleFace(18)).foregroundStyle(.primary)
-        }.textCase(nil).padding(.vertical,3).accessibilityElement(children:.combine)
+        }.textCase(nil).accessibilityElement(children:.combine).accessibilityAddTraits(.isHeader).listRowInsets(EdgeInsets(top:6,leading:6,bottom:7,trailing:6))
     }
 }
 /// Serif section heading, replacing the small grey capitals.
 struct PartTitle:View {
     let text:String
     init(_ text:String){self.text=text}
-    var body:some View {Text(text).font(titleFace(20)).foregroundStyle(Color.primary).textCase(nil).padding(.vertical,3)}
+    var body:some View {Text(text).font(titleFace(20)).foregroundStyle(Color.primary).textCase(nil).accessibilityAddTraits(.isHeader)
+        .listRowInsets(EdgeInsets(top:6,leading:6,bottom:7,trailing:6))}
 }
 /// Large round microphone, breathing while it listens.
 struct MicButton:View {

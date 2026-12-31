@@ -152,7 +152,7 @@ struct PetRoom:View {
             PetStrip(pet:pet.at(now),now:now,end:until ?? now.addingTimeInterval(Double(minutes)*60))
                 .background(PetStrip.background,in:RoundedRectangle(cornerRadius:24))
                 .allowsHitTesting(false).accessibilityHidden(true)
-            Text("Ngoài màn hình khóa và trên Dynamic Island, bé đổi dáng theo đồng hồ khi iOS cho phép. Mở phòng chơi để xem bé chạy nhảy liên tục.").font(.caption).foregroundStyle(.secondary)
+            Text("Ngoài màn hình khóa và trên Dynamic Island, bé đổi dáng theo đồng hồ khi iOS cho phép. Mở phòng chơi để xem bé chạy nhảy liên tục.").font(.caption).foregroundStyle(Porcelain.quiet)
             if let until=until,until>now {
                 HStack {
                     Label("Đang đồng hành",systemImage:"waveform")
@@ -220,7 +220,7 @@ struct PetRoom:View {
                     }
                     walk(tick.date)
                     Text("\(p.points%10)/10 tim để lên cấp tiếp theo. Mỗi lần chăm được 1 tim. Có thể vuốt ve và ném bóng nhiều lần. Mỗi hoạt động nhận thưởng cách nhau 30 phút. Bé ngủ 30 phút để hồi đầy năng lượng. Chơi cần 10 điểm no và 15 năng lượng.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Porcelain.quiet)
                 }
                 }
             }.padding()

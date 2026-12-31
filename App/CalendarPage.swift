@@ -72,9 +72,9 @@ struct CalendarPage:View {
                 VStack(alignment:.leading,spacing:1) {
                     HStack(spacing:7) {
                         Text(heading).font(titleFace(28)).foregroundStyle(jadeText)
-                        Image(systemName:"chevron.down").font(.caption.bold()).foregroundStyle(.secondary)
+                        Image(systemName:"chevron.down").font(.caption.bold()).foregroundStyle(Porcelain.quiet)
                     }
-                    Text(lunar).font(.subheadline).foregroundStyle(.secondary)
+                    Text(lunar).font(.subheadline).foregroundStyle(Porcelain.quiet)
                 }.lineLimit(1).minimumScaleFactor(0.7).contentShape(Rectangle())
             }.buttonStyle(.plain).accessibilityLabel(heading+", "+lunar).accessibilityHint("Chọn ngày khác").accessibilityIdentifier("calendar.title")
             Spacer(minLength:4)
@@ -114,7 +114,7 @@ struct CalendarPage:View {
             HStack(spacing:0) {
                 ForEach(0..<7,id:\.self){i in
                     Text(i==6 ? "CN":"T\(i+2)").font(.caption.weight(.semibold))
-                        .foregroundStyle(i==6 ? vermilion:Color.secondary).frame(maxWidth:.infinity)
+                        .foregroundStyle(i==6 ? vermilion:Porcelain.quiet).frame(maxWidth:.infinity)
                 }
             }.padding(.bottom,8).accessibilityHidden(true)
             VStack(spacing:6) {
@@ -136,7 +136,7 @@ struct CalendarPage:View {
                 Text(String(a.d)).font(.system(size:18,weight:chosen || now ? .bold:.semibold,design:.rounded)).monospacedDigit()
                     .foregroundStyle(chosen ? Color.white:(red || now ? Porcelain.red:Color.primary)).padding(.top,4)
                 Text(a.ld==1 ? a.lunar:String(a.ld)).font(.system(size:11,weight:feast ? .bold:.regular)).monospacedDigit()
-                    .foregroundStyle(chosen ? Color.white.opacity(0.9):(feast ? Porcelain.red:Color.secondary)).lineLimit(1).minimumScaleFactor(0.7)
+                    .foregroundStyle(chosen ? Color.white.opacity(0.9):(feast ? Porcelain.red:Porcelain.quiet)).lineLimit(1).minimumScaleFactor(0.7)
                 HStack(spacing:3) {
                     ForEach(items.prefix(3)){Circle().fill(chosen ? Color.white:inks[$0.color]).frame(width:5,height:5)}
                 }.frame(height:9)
@@ -180,18 +180,18 @@ private struct DaySummary:View {
                         .foregroundStyle(x.week==6 ? vermilion:jadeText).frame(minWidth:60)
                     VStack(alignment:.leading,spacing:3) {
                         Text(weekdays[x.week]).font(titleFace(21))
-                        Text("Âm lịch "+x.lunar+" · Ngày "+x.name).font(.subheadline).foregroundStyle(.secondary)
+                        Text("Âm lịch "+x.lunar+" · Ngày "+x.name).font(.subheadline).foregroundStyle(Porcelain.quiet)
                         if !x.holiday.isEmpty {Text(x.holiday).font(.subheadline.weight(.semibold)).foregroundStyle(vermilion)}
                     }.multilineTextAlignment(.leading)
                     Spacer(minLength:0)
-                    Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+                    Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(Porcelain.quiet)
                 }
                 FlowRow {
                     Chip(x.lucky ? "Hoàng đạo":"Hắc đạo",tone:x.lucky ? nil:.gray)
                     Chip("Trực "+x.duty,tone:.gray)
                     Chip("Tiết "+x.term,tone:.gray)
                 }
-                Label("Giờ tốt: "+x.hourNames,systemImage:"clock").font(.footnote).foregroundStyle(.secondary)
+                Label("Giờ tốt: "+x.hourNames,systemImage:"clock").font(.footnote).foregroundStyle(Porcelain.quiet)
             }.frame(maxWidth:.infinity,alignment:.leading).tile(16).contentShape(Rectangle())
         }.buttonStyle(PressDepth()).accessibilityIdentifier("calendar.detail")
     }
@@ -226,7 +226,7 @@ private struct MonthNotes:View {
                                     .foregroundStyle(CalendarPage.plain(row.day) || row.day.holiday.isEmpty ? jadeText:vermilion).frame(width:32)
                                 VStack(alignment:.leading,spacing:1) {
                                     Text(row.title).font(.subheadline.weight(.semibold)).multilineTextAlignment(.leading)
-                                    Text(weekdays[row.day.week]+" · Âm lịch "+row.day.lunar).font(.caption).foregroundStyle(.secondary)
+                                    Text(weekdays[row.day.week]+" · Âm lịch "+row.day.lunar).font(.caption).foregroundStyle(Porcelain.quiet)
                                 }
                                 Spacer(minLength:0)
                                 if row.day==x {Image(systemName:"checkmark").font(.caption.bold()).foregroundStyle(jadeText)}
@@ -265,7 +265,7 @@ private struct YearBoard:View {
                         .accessibilityIdentifier("calendar.month.\(m.m)")
                 }
             }
-            Text(note).font(.footnote).foregroundStyle(.secondary).padding(.horizontal,4)
+            Text(note).font(.footnote).foregroundStyle(Porcelain.quiet).padding(.horizontal,4)
         }.task(id:Key(year:year,events:b.events)) {
             var found=[Int:Int]()
             for m in months {

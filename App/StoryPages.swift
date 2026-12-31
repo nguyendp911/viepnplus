@@ -121,14 +121,14 @@ struct StoryHome:View {
                                         Image(systemName:"checkmark.circle.fill").font(.system(size:18)).foregroundStyle(.white,jadeText).background(Circle().fill(.white).padding(2))
                                     }
                                 }
-                            Text(StoryAsk.fill("{x}",call(p))).font(.footnote.weight(on ? .bold:.medium)).foregroundStyle(on ? jadeText:Color.secondary).lineLimit(1)
+                            Text(StoryAsk.fill("{x}",call(p))).font(.footnote.weight(on ? .bold:.medium)).foregroundStyle(on ? jadeText:Porcelain.quiet).lineLimit(1)
                         }.frame(minWidth:66).contentShape(Rectangle())
                     }.buttonStyle(.plain).accessibilityLabel(p.name).accessibilityAddTraits(on ? .isSelected:[])
                 }
                 Button {choosing=true} label:{
                     VStack(spacing:5) {
                         Image(systemName:"person.badge.plus").font(.title3).foregroundStyle(jadeText).frame(width:57,height:57).slab(in:Circle(),depth:3,soft:false)
-                        Text("Người kể").font(.footnote.weight(.medium)).foregroundStyle(.secondary)
+                        Text("Người kể").font(.footnote.weight(.medium)).foregroundStyle(Porcelain.quiet)
                     }.frame(minWidth:66).contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityIdentifier("story.tellers")
             }.padding(.horizontal,2).padding(.vertical,3)
@@ -183,7 +183,7 @@ struct StoryHome:View {
                         NavigationLink {StoryListen(person:row.person.id,kin:kin)} label:{
                             VStack(spacing:9) {
                                 StoryCover(person:row.person,call:call(row.person),side:146)
-                                Text("\(row.clips.count) chuyện · "+storyLength(row.clips.map(\.seconds).reduce(0,+))).font(.footnote.weight(.medium)).foregroundStyle(.secondary)
+                                Text("\(row.clips.count) chuyện · "+storyLength(row.clips.map(\.seconds).reduce(0,+))).font(.footnote.weight(.medium)).foregroundStyle(Porcelain.quiet)
                             }.frame(maxWidth:.infinity).contentShape(Rectangle())
                         }.buttonStyle(PressDepth()).accessibilityIdentifier("story.book")
                     }
@@ -196,7 +196,7 @@ struct StoryHome:View {
             Toggle(isOn:$weekly) {
                 VStack(alignment:.leading,spacing:3) {
                     Text("Nhắc hỏi mỗi tuần").font(.headline)
-                    Text("Gửi sẵn câu hỏi, lần lượt từng người.").font(.footnote).foregroundStyle(.secondary)
+                    Text("Gửi sẵn câu hỏi, lần lượt từng người.").font(.footnote).foregroundStyle(Porcelain.quiet)
                 }
             }.accessibilityIdentifier("story.weekly")
             if weekly {
@@ -237,14 +237,14 @@ struct StoryHome:View {
                     if let p=person {question(p)}
                     else {
                         VStack(spacing:12) {
-                            Text("Chọn người sẽ kể chuyện cho cả nhà.").foregroundStyle(.secondary)
+                            Text("Chọn người sẽ kể chuyện cho cả nhà.").foregroundStyle(Porcelain.quiet)
                             Button("Chọn người kể",systemImage:"person.2.fill"){choosing=true}.buttonStyle(SolidAction())
                         }.tile()
                     }
                     shelf
                     if !asked.isEmpty {reminder}
                 }
-                Text("Bản ghi chỉ nằm trên máy này. Nhớ tạo bản sao trong Cá nhân → Sao lưu toàn bộ.").font(.footnote).foregroundStyle(.secondary).padding(.horizontal,4)
+                Text("Bản ghi chỉ nằm trên máy này. Nhớ tạo bản sao trong Cá nhân → Sao lưu toàn bộ.").font(.footnote).foregroundStyle(Porcelain.quiet).padding(.horizontal,4)
             }.padding(16)
         }.paper().navigationTitle("Chuyện ông bà kể").navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge:.bottom) {if player.current != nil {StoryMiniBar()}}
@@ -266,7 +266,7 @@ struct StoryHome:View {
 }
 
 /// Who is asked, and how the family calls them.
-private struct StoryTellers:View {
+struct StoryTellers:View {
     let graph:KinGraph
     @ObservedObject private var store=StoryStore.shared
     @Environment(\.dismiss) private var dismiss
@@ -293,7 +293,7 @@ private struct StoryTellers:View {
                             }
                             if on {
                                 HStack {
-                                    Text("Gọi là").font(.subheadline).foregroundStyle(.secondary)
+                                    Text("Gọi là").font(.subheadline).foregroundStyle(Porcelain.quiet)
                                     TextField("ông, bà, ngoại, bác Hai…",text:Binding(get:{names[p.id] ?? ""},set:{names[p.id]=$0})).textInputAutocapitalization(.never)
                                 }.padding(.leading,51)
                             }
@@ -475,7 +475,7 @@ struct StoryEditor:View {
             }
             if !store.problem.isEmpty {Notice(store.problem,warning:true).bareRow()}
             Section {
-                if !take.ask.isEmpty {Text(take.ask).font(.system(.body,design:.serif)).italic().foregroundStyle(.secondary)}
+                if !take.ask.isEmpty {Text(take.ask).font(.system(.body,design:.serif)).italic().foregroundStyle(Porcelain.quiet)}
                 TextField(take.ask.isEmpty ? "Tên câu chuyện":"Tên câu chuyện, ví dụ Con trâu đầu đời",text:$take.title)
                 if let clip=clip {
                     let on=player.current?.id==clip.id && player.playing
@@ -555,7 +555,7 @@ struct StoryListen:View {
             StoryCover(person:p,call:call,side:200)
             VStack(spacing:4) {
                 Text(p.name).font(titleFace(24)).multilineTextAlignment(.center)
-                Text(told.isEmpty ? "Chưa có chuyện nào":"\(told.count) chuyện · "+storyLength(told.map(\.seconds).reduce(0,+))).font(.subheadline).foregroundStyle(.secondary)
+                Text(told.isEmpty ? "Chưa có chuyện nào":"\(told.count) chuyện · "+storyLength(told.map(\.seconds).reduce(0,+))).font(.subheadline).foregroundStyle(Porcelain.quiet)
             }
             if !told.isEmpty {
                 Button {if mine {player.toggle()} else {play(nil)}} label:{
@@ -573,8 +573,8 @@ struct StoryListen:View {
                         .frame(width:40,height:40).background(on ? vermilion:jadeText.opacity(0.12),in:Circle())
                     VStack(alignment:.leading,spacing:3) {
                         Text(clip.title).font(.headline).foregroundStyle(.primary).lineLimit(2)
-                        Text(storyTime(clip.seconds)+" · "+Day(clip.take.day).label).font(.caption).monospacedDigit().foregroundStyle(.secondary)
-                        if !clip.take.note.isEmpty {Text(clip.take.note).font(.footnote).foregroundStyle(.secondary).lineLimit(2)}
+                        Text(storyTime(clip.seconds)+" · "+Day(clip.take.day).label).font(.caption).monospacedDigit().foregroundStyle(Porcelain.quiet)
+                        if !clip.take.note.isEmpty {Text(clip.take.note).font(.footnote).foregroundStyle(Porcelain.quiet).lineLimit(2)}
                         if clip.take.keepsake || clip.take.hidden {
                             FlowRow {
                                 if clip.take.keepsake {Chip("Phát ngày giỗ",tone:vermilion)}
@@ -590,7 +590,7 @@ struct StoryListen:View {
                 Button(clip.take.keepsake ? "Bỏ chọn cho ngày giỗ":"Phát vào ngày giỗ",systemImage:"flame"){store.mark(clip,!clip.take.keepsake)}
                 ShareLink(item:clip.url){Label("Gửi bản ghi",systemImage:"square.and.arrow.up")}
                 Button("Xóa bản ghi",systemImage:"trash",role:.destructive){removing=clip}
-            } label:{Image(systemName:"ellipsis.circle").font(.title3).foregroundStyle(.secondary).frame(width:40,height:44)}
+            } label:{Image(systemName:"ellipsis.circle").font(.title3).foregroundStyle(Porcelain.quiet).frame(width:40,height:44)}
                 .accessibilityLabel("Tùy chọn cho "+clip.title)
         }
     }
@@ -623,7 +623,7 @@ struct StoryListen:View {
                             Toggle(isOn:$reads) {
                                 VStack(alignment:.leading,spacing:3) {
                                     Text("Đọc câu hỏi trước mỗi chuyện")
-                                    Text(StoryVoice.available ? "Dùng giọng tiếng Việt của iPhone.":"Máy chưa có giọng tiếng Việt. Tải trong Cài đặt → Trợ năng → Nội dung được đọc.").font(.footnote).foregroundStyle(.secondary)
+                                    Text(StoryVoice.available ? "Dùng giọng tiếng Việt của iPhone.":"Máy chưa có giọng tiếng Việt. Tải trong Cài đặt → Trợ năng → Nội dung được đọc.").font(.footnote).foregroundStyle(Porcelain.quiet)
                                 }
                             }
                             if job != nil {
@@ -686,7 +686,7 @@ private struct StoryGift:View {
         VStack(spacing:16) {
             StoryCover(person:person,call:call,side:150).padding(.top,26)
             Text("Sách nói đã sẵn sàng").font(titleFace(23))
-            Text("Một tệp âm thanh "+weight+", nghe được trên mọi máy.").font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Text("Một tệp âm thanh "+weight+", nghe được trên mọi máy.").font(.subheadline).foregroundStyle(Porcelain.quiet).multilineTextAlignment(.center)
             ShareLink(item:file){Label("Gửi cho cả nhà",systemImage:"square.and.arrow.up")}.buttonStyle(SolidAction())
             Button("Để sau"){dismiss()}.buttonStyle(SoftAction(wide:true))
         }.padding(20).frame(maxWidth:.infinity,maxHeight:.infinity).paper().presentationDetents([.medium,.large])
@@ -742,7 +742,7 @@ struct StoryDoor:View {
         NavigationLink {StoryHome().toolbar(.visible,for:.navigationBar)} label:{
             HStack(spacing:8) {
                 ArtRow(art:"Folk0",title:"Chuyện ông bà kể",subtitle:"Mỗi tuần một câu hỏi, ghép thành sách nói")
-                Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+                Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(Porcelain.quiet)
             }.contentShape(Rectangle())
         }.buttonStyle(PressDepth()).accessibilityIdentifier("story.open")
     }

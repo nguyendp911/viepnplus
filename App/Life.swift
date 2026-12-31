@@ -45,7 +45,7 @@ struct VietHelper:View {
                             PrintMark(["Booking","Tet","Medal","Bridge","Bell"][i],38)
                             Text(q).multilineTextAlignment(.leading).foregroundStyle(.primary)
                             Spacer(minLength:0)
-                            Image(systemName:"arrow.up.left").font(.footnote.bold()).foregroundStyle(.secondary)
+                            Image(systemName:"arrow.up.left").font(.footnote.bold()).foregroundStyle(Porcelain.quiet)
                         }.contentShape(Rectangle())
                     }.buttonStyle(.plain)
                 }
@@ -57,7 +57,7 @@ struct VietHelper:View {
             PrintMark(art,60)
             VStack(alignment:.leading,spacing:4) {
                 Text(big).font(titleFace(23))
-                Text(small).font(.subheadline).foregroundStyle(.secondary)
+                Text(small).font(.subheadline).foregroundStyle(Porcelain.quiet)
             }
             Spacer(minLength:0)
         }.padding(.vertical,4).accessibilityElement(children:.combine)
@@ -87,7 +87,7 @@ struct VietHelper:View {
         } else if key.contains("lich") || key.contains("hom nay") || key.contains("ngay mai") {
             Workday(day:Day(day.id+(key.contains("mai") ? 1 : 0))).buttonStyle(.borderless)
         } else {
-            Text("Mình chưa nhận ra câu này. Hãy thử một câu mẫu bên dưới.").foregroundStyle(.secondary)
+            Text("Mình chưa nhận ra câu này. Hãy thử một câu mẫu bên dưới.").foregroundStyle(Porcelain.quiet)
         }
     }
 }

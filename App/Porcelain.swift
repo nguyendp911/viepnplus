@@ -19,6 +19,8 @@ enum Porcelain {
     static let drop=duo(tint(0x7A622D,0.30),tint(0x000000,0.55))
     static let well=duo(tint(0xE6DCC5),tint(0x101A18))
     static let dent=duo(tint(0x7A622D,0.42),tint(0x000000,0.75))
+    /// Second words. The grey of the system is too faint on ivory, above all for older eyes.
+    static let quiet=duo(tint(0x6E695C),tint(0xABB9B3))
     static let red=duo(tint(0xC8402A),tint(0xFF8A6E))
 }
 /// Raised jade. It follows the theme of the app, like the darker `pine` behind it.
@@ -33,10 +35,13 @@ var jade:Color {
 
 // MARK: Slabs
 
+private struct ShadeKey:EnvironmentKey {static let defaultValue=true}
 private struct SunkKey:EnvironmentKey {static let defaultValue=false}
 extension EnvironmentValues {
     /// True under a finger: every slab inside the button sinks onto its edge.
     var sunk:Bool {get {self[SunkKey.self]} set {self[SunkKey.self]=newValue}}
+    /// False in a list, whose cells would cut a soft shadow off in a straight line.
+    var softShade:Bool {get {self[ShadeKey.self]} set {self[ShadeKey.self]=newValue}}
 }
 struct Slab<S:InsettableShape>:ViewModifier {
     let shape:S
@@ -44,6 +49,7 @@ struct Slab<S:InsettableShape>:ViewModifier {
     let depth:CGFloat
     let soft:Bool
     @Environment(\.sunk) private var sunk
+    @Environment(\.softShade) private var shaded
     @ViewBuilder private var face:some View {
         if let tone {
             shape.fill(tone)
@@ -56,7 +62,7 @@ struct Slab<S:InsettableShape>:ViewModifier {
     }
     private var base:some View {
         shape.fill(tone ?? Porcelain.edge)
-            .shadow(color:soft ? Porcelain.drop:.clear,radius:soft ? 7:0,y:soft ? 6:0)
+            .shadow(color:soft && shaded ? Porcelain.drop:.clear,radius:soft && shaded ? 7:0,y:soft && shaded ? 6:0)
             .overlay(shape.fill(Color.black.opacity(tone==nil ? 0:0.45)))
     }
     func body(content:Content)->some View {
@@ -108,11 +114,11 @@ struct PageHeader<Side:View>:View {
         HStack(spacing:6) {
             VStack(alignment:.leading,spacing:1) {
                 Text(title).font(titleFace(30)).foregroundStyle(jadeText).accessibilityAddTraits(.isHeader)
-                Text(note).font(.subheadline).foregroundStyle(.secondary)
+                Text(note).font(.subheadline).foregroundStyle(Porcelain.quiet)
             }.lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength:4)
             side
-        }.padding(.horizontal,17).padding(.top,5).padding(.bottom,8)
+        }.padding(.horizontal,17).padding(.top,5).padding(.bottom,12)
     }
 }
 /// Jade slab whose picture stands out over the upper edge.
@@ -168,7 +174,7 @@ struct SlabSection<Content:View>:View {
         VStack(alignment:.leading,spacing:9) {
             Text(title).font(titleFace(21)).padding(.leading,4).accessibilityAddTraits(.isHeader)
             VStack(alignment:.leading,spacing:13){content}.frame(maxWidth:.infinity,alignment:.leading).tile(15)
-            if !note.isEmpty {Text(note).font(.footnote).foregroundStyle(.secondary).padding(.horizontal,6)}
+            if !note.isEmpty {Text(note).font(.footnote).foregroundStyle(Porcelain.quiet).padding(.horizontal,6)}
         }
     }
 }
@@ -191,7 +197,7 @@ struct DoorRow<Page:View>:View {
         NavigationLink(destination:Later(page).toolbar(.visible,for:.navigationBar)) {
             HStack(spacing:8) {
                 ArtRow(art:art,title:title,subtitle:note)
-                Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+                Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(Porcelain.quiet)
             }.contentShape(Rectangle())
         }.buttonStyle(PressDepth())
     }
@@ -209,7 +215,7 @@ struct SlabPicker<Value:Hashable>:View {
                 let on=options[i].0==now
                 Button {if !on {choice=options[i].0;Feel.tick()}} label:{
                     Text(options[i].1).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
-                        .foregroundStyle(on ? Color.white:Color.secondary).padding(.horizontal,4)
+                        .foregroundStyle(on ? Color.white:Porcelain.quiet).padding(.horizontal,4)
                         .frame(maxWidth:.infinity,minHeight:33)
                         .modifier(ChosenKey(on:on)).contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected:[])
@@ -230,13 +236,22 @@ struct SearchWell:View {
     @Binding var text:String
     var body:some View {
         HStack(spacing:9) {
-            Image(systemName:"magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
+            Image(systemName:"magnifyingglass").foregroundStyle(Porcelain.quiet).accessibilityHidden(true)
             TextField(prompt,text:$text).textFieldStyle(.plain).submitLabel(.search).autocorrectionDisabled()
             if !text.isEmpty {
-                Button {text=""} label:{Image(systemName:"xmark.circle.fill").foregroundStyle(.secondary).frame(width:32,height:32).contentShape(Rectangle())}
+                Button {text=""} label:{Image(systemName:"xmark.circle.fill").foregroundStyle(Porcelain.quiet).frame(width:32,height:32).contentShape(Rectangle())}
                     .buttonStyle(.plain).accessibilityLabel("Xóa từ tìm")
             }
         }.padding(.horizontal,14).frame(minHeight:46).well(16)
+    }
+}
+extension View {
+    /// The search field of a page, under its title and always at hand.
+    func searchBar(_ prompt:String,_ text:Binding<String>)->some View {
+        safeAreaInset(edge:.top,spacing:0) {
+            SearchWell(prompt:prompt,text:text).padding(.horizontal,18).padding(.top,4).padding(.bottom,9)
+                .background {Porcelain.sky.ignoresSafeArea(edges:.top)}
+        }
     }
 }
 /// How far along, in a groove. Only for jade slabs.
@@ -267,7 +282,8 @@ struct RowSlab:View {
 }
 private struct SlabRows:ViewModifier {
     func body(content:Content)->some View {
-        content.listSectionSpacing(12).environment(\.defaultMinListRowHeight,56).paper()
+        content.listSectionSpacing(14).contentMargins(.top,8,for:.scrollContent)
+            .environment(\.defaultMinListRowHeight,56).environment(\.defaultMinListHeaderHeight,10).paper()
     }
 }
 private extension View {
@@ -346,7 +362,7 @@ struct TabDock:View {
                 } label:{
                     VStack(spacing:2) {
                         PrintMark(art[i],on ? 46:31).padding(.top,on ? -17:0)
-                        Text(names[i]).font(.system(size:11,weight:.semibold)).foregroundStyle(on ? Porcelain.red:Color.secondary).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(names[i]).font(.system(size:11,weight:.semibold)).foregroundStyle(on ? Porcelain.red:Porcelain.quiet).lineLimit(1).minimumScaleFactor(0.8)
                     }.frame(maxWidth:.infinity).frame(height:58,alignment:.bottom).padding(.bottom,7).contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityLabel(names[i])
                     .accessibilityAddTraits(on ? .isSelected:[]).accessibilityIdentifier("tab.\(i)")

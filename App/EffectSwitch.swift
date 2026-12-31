@@ -67,7 +67,7 @@ struct EffectToggle:View {
             else {
                 VStack(alignment:.leading,spacing:3) {
                     Text(effect.title)
-                    Text(effect.note).font(.footnote).foregroundStyle(.secondary)
+                    Text(effect.note).font(.footnote).foregroundStyle(Porcelain.quiet)
                 }
             }
         }.accessibilityIdentifier(effect.key)

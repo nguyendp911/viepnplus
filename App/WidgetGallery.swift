@@ -40,7 +40,7 @@ private struct PlanShelf:View {
     var body:some View {
         VStack(alignment:.leading,spacing:16) {
             card(.systemMedium).aspectRatio(2.13,contentMode:.fit)
-            Text(own ? "Chạm vòng tròn trên widget để đánh dấu xong. Lịch trong app cập nhật khi bạn mở lại.":"Đây là lịch minh họa. Khi bạn thêm lịch, widget sẽ hiện lịch của bạn.").font(.footnote).foregroundStyle(.secondary)
+            Text(own ? "Chạm vòng tròn trên widget để đánh dấu xong. Lịch trong app cập nhật khi bạn mở lại.":"Đây là lịch minh họa. Khi bạn thêm lịch, widget sẽ hiện lịch của bạn.").font(.footnote).foregroundStyle(Porcelain.quiet)
             AtelierPrivacy()
             HStack(alignment:.top,spacing:13) {
                 card(.systemSmall).aspectRatio(1,contentMode:.fit).frame(maxWidth:.infinity)
@@ -50,7 +50,7 @@ private struct PlanShelf:View {
                 }.foregroundStyle(.white).padding(13).frame(maxWidth:.infinity,maxHeight:.infinity).jadeCard(20)
             }
             card(.systemLarge).aspectRatio(0.96,contentMode:.fit)
-            Text("Để thêm, nhấn giữ màn hình chính hoặc màn hình khóa, chọn thêm tiện ích, tìm ViePN Plus rồi chọn Lịch & việc.").font(.footnote).foregroundStyle(.secondary)
+            Text("Để thêm, nhấn giữ màn hình chính hoặc màn hình khóa, chọn thêm tiện ích, tìm ViePN Plus rồi chọn Lịch & việc.").font(.footnote).foregroundStyle(Porcelain.quiet)
         }.onAppear {board=PlanStore.read()}
     }
 }
@@ -109,12 +109,12 @@ struct WidgetGallery:View {
                     sample(.systemSmall).aspectRatio(1,contentMode:.fit).frame(maxWidth:.infinity)
                     VStack(alignment:.leading,spacing:9) {
                         Text(kind.dedicated ? kind.title : "Lịch Việt").font(titleFace(19))
-                        Text(kind.dedicated ? "Chọn đúng tên này khi thêm tiện ích." : "Giữ widget → Sửa tiện ích → "+kind.title+" → "+themes[theme]+".").font(.footnote).foregroundStyle(.secondary)
+                        Text(kind.dedicated ? "Chọn đúng tên này khi thêm tiện ích." : "Giữ widget → Sửa tiện ích → "+kind.title+" → "+themes[theme]+".").font(.footnote).foregroundStyle(Porcelain.quiet)
                         if kind == .weather || kind == .target {Text("Dữ liệu minh họa").font(.caption.bold())}
                     }.frame(maxWidth:.infinity,alignment:.leading)
                 }
                 if kind == .hours {
-                    Text("Có thể thêm riêng tiện ích Sáu giờ hoàng đạo với nền Ngọc bích.").font(.footnote).foregroundStyle(.secondary)
+                    Text("Có thể thêm riêng tiện ích Sáu giờ hoàng đạo với nền Ngọc bích.").font(.footnote).foregroundStyle(Porcelain.quiet)
                 }
                 Text("Màn hình khóa").font(titleFace(19))
                 HStack(spacing:16) {
@@ -124,7 +124,7 @@ struct WidgetGallery:View {
                     .jadeCard(20)
                 Text("Cỡ lớn").font(titleFace(19))
                 sample(.systemLarge).aspectRatio(0.96,contentMode:.fit)
-                Text("Đây là bản xem thử. Để thêm widget, nhấn giữ màn hình chính hoặc màn hình khóa, chọn thêm tiện ích và tìm ViePN Plus. Màu và kích thước có thể thay đổi theo cài đặt iOS.").font(.footnote).foregroundStyle(.secondary)
+                Text("Đây là bản xem thử. Để thêm widget, nhấn giữ màn hình chính hoặc màn hình khóa, chọn thêm tiện ích và tìm ViePN Plus. Màu và kích thước có thể thay đổi theo cài đặt iOS.").font(.footnote).foregroundStyle(Porcelain.quiet)
         }
     }
     func sample(_ family:WidgetFamily)->some View {

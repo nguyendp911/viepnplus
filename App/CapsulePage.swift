@@ -170,7 +170,7 @@ struct CapsulePage:View {
                 .overlay(Circle().strokeBorder(wheat.opacity(0.7),lineWidth:1)).accessibilityHidden(true)
             VStack(alignment:.leading,spacing:3) {
                 Text(n.who).font(.headline).lineLimit(1)
-                Text(detail(n)).font(.subheadline).foregroundStyle(.secondary)
+                Text(detail(n)).font(.subheadline).foregroundStyle(Porcelain.quiet)
             }
             Spacer(minLength:0)
             Menu {
@@ -193,7 +193,7 @@ struct CapsulePage:View {
                 if !notes.isEmpty {Chip("\(notes.count) phần",tone:vermilion)}
             }
             if notes.isEmpty {
-                Text("Chưa có ai. Bạn viết trước một lời chúc nhé, rồi gửi hộp cho cả nhà cùng bỏ thêm vào.").font(.subheadline).foregroundStyle(.secondary)
+                Text("Chưa có ai. Bạn viết trước một lời chúc nhé, rồi gửi hộp cho cả nhà cùng bỏ thêm vào.").font(.subheadline).foregroundStyle(Porcelain.quiet)
             } else {
                 ForEach(notes){n in
                     row(n)
@@ -235,7 +235,7 @@ struct CapsulePage:View {
             Text(String(n)).font(.footnote.bold()).foregroundStyle(.white).frame(width:24,height:24).background(vermilion,in:Circle())
             VStack(alignment:.leading,spacing:3) {
                 Text(title).font(.headline)
-                Text(text).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
+                Text(text).font(.subheadline).foregroundStyle(Porcelain.quiet).fixedSize(horizontal:false,vertical:true)
             }
         }.accessibilityElement(children:.combine)
     }
@@ -246,7 +246,7 @@ struct CapsulePage:View {
             step(2,"Người nhận chạm vào tệp","Chọn mở bằng ViePN Plus. Phần của mọi người tự gộp lại, gửi nhiều lần cũng không bị trùng.")
             step(3,"Ngày 30 gửi lần cuối","Một người đã nhận đủ gửi lại hộp cho nhóm, để máy nào cũng có đủ lời chúc trước giao thừa.")
             GroupHint()
-            Text("Ai không dùng iPhone hoặc chưa cài ViePN thì gửi ảnh và lời chúc qua Zalo, bạn bấm Thêm hộ người nhà.").font(.footnote).foregroundStyle(.secondary)
+            Text("Ai không dùng iPhone hoặc chưa cài ViePN thì gửi ảnh và lời chúc qua Zalo, bạn bấm Thêm hộ người nhà.").font(.footnote).foregroundStyle(Porcelain.quiet)
         }.frame(maxWidth:.infinity,alignment:.leading).tile(16)
     }
 
@@ -269,8 +269,8 @@ struct CapsulePage:View {
                             CapsuleChest(part:1).frame(width:52,height:52)
                             Text("Tết "+lunarYearName(y)).font(.headline)
                             Spacer()
-                            Text("\(store.list(y).count) phần").font(.subheadline).foregroundStyle(.secondary)
-                            Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+                            Text("\(store.list(y).count) phần").font(.subheadline).foregroundStyle(Porcelain.quiet)
+                            Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(Porcelain.quiet)
                         }.contentShape(Rectangle())
                     }.buttonStyle(.plain)
                 }
@@ -300,7 +300,7 @@ struct CapsulePage:View {
                     guide
                 }
                 history
-                Text(shown ? "Lời chúc đến muộn vẫn bỏ thêm vào hộp được.":"Hộp mở theo giờ Việt Nam trên đồng hồ của máy. Trước đó app chỉ cho xem ai đã góp. Tệp gửi đi không có mật khẩu, chỉ nên gửi cho người nhà.").font(.footnote).foregroundStyle(.secondary).frame(maxWidth:.infinity,alignment:.leading)
+                Text(shown ? "Lời chúc đến muộn vẫn bỏ thêm vào hộp được.":"Hộp mở theo giờ Việt Nam trên đồng hồ của máy. Trước đó app chỉ cho xem ai đã góp. Tệp gửi đi không có mật khẩu, chỉ nên gửi cho người nhà.").font(.footnote).foregroundStyle(Porcelain.quiet).frame(maxWidth:.infinity,alignment:.leading)
             }.padding(16)
         }
         .paper().navigationTitle("Hộp thời gian").navigationBarTitleDisplayMode(.inline)
@@ -487,7 +487,7 @@ struct CapsuleWriter:View {
                             ForEach(TetStudio.wishes.indices,id:\.self){i in Button(TetStudio.wishes[i].0){words=TetStudio.wishes[i].1}}
                         } label:{Label("Gợi ý",systemImage:"text.quote")}
                         Spacer()
-                        Text("\(words.count)/\(CapsuleNote.wordLimit)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        Text("\(words.count)/\(CapsuleNote.wordLimit)").font(.caption.monospacedDigit()).foregroundStyle(Porcelain.quiet)
                     }
                 } header:{PartTitle("Lời chúc")}
                 Section {

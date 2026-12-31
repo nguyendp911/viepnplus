@@ -488,8 +488,8 @@ struct HouseDoor:View {
                 PrintMark("AtHouse",96)
             }.padding(17).foregroundStyle(.white)
                 .background {
-                    LinearGradient(colors:[c(l.top*0.62),c(l.mid*0.55),c(l.edge*0.55)],startPoint:.top,endPoint:.bottom).overlay(pine.opacity(0.35)).clipShape(RoundedRectangle(cornerRadius:25,style:.continuous))
-                }.contentShape(Rectangle())
+                    LinearGradient(colors:[c(l.top*0.62),c(l.mid*0.55),c(l.edge*0.55)],startPoint:.top,endPoint:.bottom).overlay(pine.opacity(0.35)).clipShape(RoundedRectangle(cornerRadius:24,style:.continuous))
+                }.slab(in:RoundedRectangle(cornerRadius:24,style:.continuous),tone:c(l.mid*0.4),depth:6).contentShape(Rectangle())
         }.buttonStyle(PressDepth()).accessibilityIdentifier("house.door")
     }
 }

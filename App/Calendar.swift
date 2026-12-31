@@ -87,7 +87,7 @@ struct ArtRow:View {
             PrintMark(art,51)
             VStack(alignment:.leading,spacing:4) {
                 Text(title).font(.headline).foregroundStyle(.primary)
-                if !subtitle.isEmpty {Text(subtitle).font(.subheadline).foregroundStyle(.secondary)}
+                if !subtitle.isEmpty {Text(subtitle).font(.subheadline).foregroundStyle(Porcelain.quiet)}
             }.multilineTextAlignment(.leading)
             Spacer(minLength:0)
         }.contentShape(Rectangle())

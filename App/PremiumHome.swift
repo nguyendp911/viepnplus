@@ -3,7 +3,7 @@ import SwiftUI
 enum LifeTool:Int,CaseIterable,Identifiable {
     case scan,voice,plan,route,review,atlas,film,letters,home,stories,island,evolve,themes,weeks,rare,shift,cash,korea,cloud,privacy,lockWidgets,lockTimers,lockHabits,lockWall
     var id:Int {rawValue}
-    var title:String {["Quét ảnh tạo lịch","Trợ lý giọng nói","Xếp lịch tự động","Nhắc giờ xuất phát","Báo cáo tuần","Địa cầu ký ức","Phim kỷ niệm","Thư tương lai","Nhà gia đình 3D","Chuyện ông bà kể","Thế giới thu nhỏ","Pet tiến hóa","Chủ đề đồng bộ","Dòng đời","Báu vật bốn mùa","Lịch ca xoay","Thu chi theo lịch","Việt Nam · Hàn Quốc","Đồng bộ iCloud","Khóa ứng dụng","Widget khóa Premium","Hẹn giờ trên màn hình khóa","Uống nước và thói quen","Hình nền khóa chuyển động"][id]}
+    var title:String {["Quét ảnh tạo lịch","Trợ lý giọng nói","Xếp lịch tự động","Nhắc giờ xuất phát","Báo cáo tuần","Địa cầu ký ức","Phim kỷ niệm","Thư tương lai","Nhà gia đình 3D","Chuyện ông bà kể","Thế giới thu nhỏ","Pet tiến hóa","Chủ đề đồng bộ","Dòng đời","Báu vật bốn mùa","Lịch ca xoay","Thu chi theo lịch","Việt Nam · Hàn Quốc","Đồng bộ iCloud","Khóa ứng dụng","Widget khóa Premium","Hẹn giờ màn hình khóa","Uống nước, thói quen","Hình nền chuyển động"][id]}
     var art:String {["Booking","WorldMic","WorldPlan","Car","DeskBonsai","WorldGlobe","WorldCinema","WorldLetter","AtHouse","Folk0","WorldIsland","VieBuddy0","Palette","AtSand","WorldDragon","Watch","Gift","DeskKorean","Backup","WorldLotus","Crescent","Watch","Tea","Frame"][id]}
     @ViewBuilder @MainActor var page:some View {
         switch self {
@@ -42,7 +42,7 @@ struct PremiumHome:View {
     @ViewBuilder private func part(_ section:Int)->some View {
         let entries=group(section)
         if !entries.isEmpty {
-            Text(sections[section]).font(titleFace(22))
+            Text(sections[section]).font(titleFace(21)).padding(.leading,4).accessibilityAddTraits(.isHeader)
             LazyVGrid(columns:[GridItem(.flexible(),spacing:13),GridItem(.flexible())],spacing:15) {
                 ForEach(entries){tool in
                     NavigationLink {Later{tool.page}.navigationBarTitleDisplayMode(.inline)} label:{ArtKey(tool.title,art:tool.art,size:72)}
@@ -57,27 +57,24 @@ struct PremiumHome:View {
                 if query.isEmpty {
                     HouseDoor()
                     NavigationLink {LivingWorld()} label:{
-                        HStack(spacing:2) {
-                            VStack(alignment:.leading,spacing:8) {
-                                Text("VIEPN  ·  3.0").font(.caption.bold()).tracking(1.5).foregroundStyle(wheat)
-                                Text("Đảo của bạn").font(titleFace(26)).lineLimit(2)
-                                Label("Vào thế giới 3D",systemImage:"arrow.up.right").font(.footnote.bold())
+                        HeroSlab("WorldIsland") {
+                            VStack(alignment:.leading,spacing:6) {
+                                Text("THẾ GIỚI 3D").font(.caption.bold()).tracking(1.2).foregroundStyle(wheat)
+                                Text("Đảo của bạn").font(titleFace(25))
+                                Text("Dạo quanh đảo và nhà mình").font(.subheadline).foregroundStyle(.white.opacity(0.92))
                             }
-                            Spacer(minLength:0)
-                            PrintMark("WorldIsland",143)
-                        }.padding(17).foregroundStyle(.white)
-                            .jadeCard(25)
+                        }
                     }.buttonStyle(PressDepth()).accessibilityIdentifier("premium.island")
                 }
                 part(4)
                 if query.isEmpty || ["Sổ lì xì sắm Tết","Thiệp Tết","Hộp thời gian gia đình"].contains(where:{$0.localizedCaseInsensitiveContains(query)}) {
-                    Text("Đón Tết").font(titleFace(22))
+                    Text("Đón Tết").font(titleFace(21)).padding(.leading,4).accessibilityAddTraits(.isHeader)
                     TetDoor()
                 }
                 ForEach(0..<4,id:\.self){part($0)}
                 if !query.isEmpty && sections.indices.allSatisfy({group($0).isEmpty}) {ContentUnavailableView.search(text:query)}
             }.padding(16)
         }.paper().navigationTitle("ViePN Premium").navigationBarTitleDisplayMode(.inline)
-            .searchable(text:$query,prompt:"Tìm trong \(LifeTool.allCases.count) tính năng")
+            .searchBar("Tìm trong \(LifeTool.allCases.count) tính năng",$query)
     }
 }

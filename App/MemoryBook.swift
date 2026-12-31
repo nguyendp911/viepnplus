@@ -171,7 +171,7 @@ struct MemoryBook:View {
             }.contentMargins(.horizontal,16,for:.scrollContent).scrollTargetBehavior(.viewAligned).scrollPosition(id:$place)
             .frame(height:(draft.size==0 ? 320:340)+24)
             let n=place ?? 0
-            Text(n==0 ? "Bìa trước":n>=pages.count-1 ? "Bìa sau":"Trang \(n) / \(max(0,pages.count-2))").font(.footnote.weight(.semibold)).foregroundStyle(.secondary).monospacedDigit()
+            Text(n==0 ? "Bìa trước":n>=pages.count-1 ? "Bìa sau":"Trang \(n) / \(max(0,pages.count-2))").font(.footnote.weight(.semibold)).foregroundStyle(Porcelain.quiet).monospacedDigit()
         }.padding(.horizontal,-16)
     }
     private var words:some View {
@@ -198,7 +198,7 @@ struct MemoryBook:View {
                     }
                 }
             }
-            Toggle(isOn:$bleed){VStack(alignment:.leading,spacing:2){Text("Thêm 3 mm để tiệm in xén");Text("Bật khi đặt in ở tiệm. In tại nhà thì tắt.").font(.caption).foregroundStyle(.secondary)}}
+            Toggle(isOn:$bleed){VStack(alignment:.leading,spacing:2){Text("Thêm 3 mm để tiệm in xén");Text("Bật khi đặt in ở tiệm. In tại nhà thì tắt.").font(.caption).foregroundStyle(Porcelain.quiet)}}
                 .onChange(of:bleed){_,_ in file=nil}
         }.tile()
     }
@@ -209,13 +209,13 @@ struct MemoryBook:View {
                 HStack {
                     Text("Chọn ảnh").foregroundStyle(.primary)
                     Spacer()
-                    Text("\(chosen.count) / \(candidates.count)").foregroundStyle(.secondary).monospacedDigit()
-                    Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+                    Text("\(chosen.count) / \(candidates.count)").foregroundStyle(Porcelain.quiet).monospacedDigit()
+                    Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(Porcelain.quiet)
                 }.frame(minHeight:36).contentShape(Rectangle())
             }.buttonStyle(.plain).disabled(candidates.isEmpty)
             Toggle("Chỉ ảnh đã thả tim",isOn:$draft.loved)
-            Toggle(isOn:$draft.notes){VStack(alignment:.leading,spacing:2){Text("Ngày đáng nhớ");Text("Giỗ, sinh nhật, kỷ niệm và lịch có ghi chú").font(.caption).foregroundStyle(.secondary)}}
-            Toggle(isOn:$draft.letters){VStack(alignment:.leading,spacing:2){Text("Thư đã đến ngày mở");Text(letters.isEmpty ? "Năm này chưa có lá nào":"\(letters.count) lá. Thư còn niêm phong không vào sách.").font(.caption).foregroundStyle(.secondary)}}
+            Toggle(isOn:$draft.notes){VStack(alignment:.leading,spacing:2){Text("Ngày đáng nhớ");Text("Giỗ, sinh nhật, kỷ niệm và lịch có ghi chú").font(.caption).foregroundStyle(Porcelain.quiet)}}
+            Toggle(isOn:$draft.letters){VStack(alignment:.leading,spacing:2){Text("Thư đã đến ngày mở");Text(letters.isEmpty ? "Năm này chưa có lá nào":"\(letters.count) lá. Thư còn niêm phong không vào sách.").font(.caption).foregroundStyle(Porcelain.quiet)}}
         }.tile()
     }
     var body:some View {
@@ -241,7 +241,7 @@ struct MemoryBook:View {
                         if !status.isEmpty {Notice(status,warning:status != "Đã hủy.")}
                     }
                     words.disabled(share != nil);format.disabled(share != nil);content.disabled(share != nil)
-                    Text("Số trang luôn chia hết cho 4 để đóng gáy. Trang thừa được để dòng kẻ cho bạn viết tay. Ảnh in ở độ phân giải đã lưu trong album.").font(.footnote).foregroundStyle(.secondary)
+                    Text("Số trang luôn chia hết cho 4 để đóng gáy. Trang thừa được để dòng kẻ cho bạn viết tay. Ảnh in ở độ phân giải đã lưu trong album.").font(.footnote).foregroundStyle(Porcelain.quiet)
                 } else {ProgressView().frame(maxWidth:.infinity,minHeight:240)}
             }.padding(16)
         }.paper().navigationTitle("Sách kỷ niệm").navigationBarTitleDisplayMode(.inline).scrollDismissesKeyboard(.interactively)

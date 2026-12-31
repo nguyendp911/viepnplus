@@ -237,7 +237,7 @@ struct AlarmPage:View {
                         } label:{
                             VStack(alignment:.leading,spacing:2) {
                                 Text(e.title).font(.headline)
-                                Text(planTime(e.clock)+" · "+Reminder.modes[e.mode]).font(.subheadline).foregroundStyle(.secondary)
+                                Text(planTime(e.clock)+" · "+Reminder.modes[e.mode]).font(.subheadline).foregroundStyle(Porcelain.quiet)
                             }
                         }
                     }
@@ -250,7 +250,7 @@ struct AlarmPage:View {
                             KinPortrait(person:p,size:42)
                             VStack(alignment:.leading,spacing:2) {
                                 Text("Giỗ "+p.name).font(.headline)
-                                Text("Ngày \(Day(p.memorial ?? 0).lunar) âm lịch").font(.subheadline).foregroundStyle(.secondary)
+                                Text("Ngày \(Day(p.memorial ?? 0).lunar) âm lịch").font(.subheadline).foregroundStyle(Porcelain.quiet)
                             }
                             Spacer(minLength:0)
                             Button("Bật"){add(p)}.buttonStyle(SoftAction())
@@ -265,7 +265,7 @@ struct AlarmPage:View {
                             PrintMark(e.art,42)
                             VStack(alignment:.leading,spacing:2) {
                                 Text(e.title).font(.headline)
-                                if let n=e.nextOpen(.today) {Text(planTime(e.clock)+" · "+Day(n).label+" · Âm "+Day(n).lunar).font(.subheadline).foregroundStyle(.secondary)}
+                                if let n=e.nextOpen(.today) {Text(planTime(e.clock)+" · "+Day(n).label+" · Âm "+Day(n).lunar).font(.subheadline).foregroundStyle(Porcelain.quiet)}
                             }
                             Spacer(minLength:0)
                             Button("Bật"){set(e,e.badge==0 ? 2:1)}.buttonStyle(SoftAction())

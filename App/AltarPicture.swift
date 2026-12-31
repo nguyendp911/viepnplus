@@ -75,7 +75,7 @@ struct AltarPicker:View {
                         }
                     }
                 }.buttonStyle(PressDepth())
-                Text("Tranh treo giữa bàn thờ, di ảnh người thân ở hai bên. Lựa chọn chỉ lưu trên máy này và trong bản sao lưu của bạn.").font(.footnote).foregroundStyle(.secondary)
+                Text("Tranh treo giữa bàn thờ, di ảnh người thân ở hai bên. Lựa chọn chỉ lưu trên máy này và trong bản sao lưu của bạn.").font(.footnote).foregroundStyle(Porcelain.quiet)
             }.padding(17)
         }.paper().navigationTitle("Tranh thờ").navigationBarTitleDisplayMode(.inline)
         .toolbar {ToolbarItem(placement:.confirmationAction){Button("Xong"){dismiss()}.accessibilityIdentifier("altar.done")}}
@@ -105,7 +105,7 @@ struct AltarPicker:View {
                 }
             VStack(spacing:1) {
                 Text(name).font(.footnote.weight(.semibold)).foregroundStyle(.primary)
-                Text(faith).font(.caption).foregroundStyle(.secondary)
+                Text(faith).font(.caption).foregroundStyle(Porcelain.quiet)
             }.multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
         }.frame(maxWidth:.infinity).contentShape(Rectangle()).accessibilityElement(children:.combine)
     }

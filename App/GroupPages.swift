@@ -18,7 +18,7 @@ struct GroupDoor:View {
         NavigationLink {GroupPage().toolbar(.visible,for:.navigationBar)} label:{
             HStack(spacing:8) {
                 ArtRow(art:"Rings",title:"Nhóm gia đình",subtitle:group.linked ? "\(max(1,group.members.count)) người · cập nhật "+ago(group.last).lowercased():"Nối máy cả nhà: gia phả, ngày giỗ, ảnh, lời kể")
-                Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+                Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(Porcelain.quiet)
             }.contentShape(Rectangle())
         }.buttonStyle(PressDepth()).accessibilityIdentifier("group.open")
     }
@@ -58,7 +58,7 @@ struct GroupPhotoToggle:View {
     var body:some View {
         if group.linked {
             Toggle("Chia sẻ với gia đình",isOn:Binding(get:{item.family==true},set:{item.family=$0 ? true:nil})).tint(pine).disabled(heavy)
-            if heavy {Text("Video dài quá 100 MB chưa chia sẻ được.").font(.footnote).foregroundStyle(.secondary)}
+            if heavy {Text("Video dài quá 100 MB chưa chia sẻ được.").font(.footnote).foregroundStyle(Porcelain.quiet)}
         }
     }
 }
@@ -100,7 +100,7 @@ struct GroupPage:View {
             Text(String(n)).font(.footnote.bold()).foregroundStyle(.white).frame(width:24,height:24).background(vermilion,in:Circle())
             VStack(alignment:.leading,spacing:3) {
                 Text(title).font(.headline)
-                Text(text).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
+                Text(text).font(.subheadline).foregroundStyle(Porcelain.quiet).fixedSize(horizontal:false,vertical:true)
             }
         }.accessibilityElement(children:.combine)
     }
@@ -134,7 +134,7 @@ struct GroupPage:View {
             KinPortrait(person:kin ?? Kin(name:group.name(m.id)),size:46,current:own)
             VStack(alignment:.leading,spacing:3) {
                 Text(group.name(m.id)).font(.headline).lineLimit(1)
-                Text(detail.joined(separator:" · ")).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                Text(detail.joined(separator:" · ")).font(.subheadline).foregroundStyle(Porcelain.quiet).lineLimit(1)
             }
             Spacer(minLength:0)
             if own {
@@ -154,7 +154,7 @@ struct GroupPage:View {
             HStack {
                 Text("Đã dùng trên máy chủ").font(.subheadline)
                 Spacer()
-                Text(ByteCountFormatter.string(fromByteCount:Int64(group.bytes),countStyle:.file)+" / "+ByteCountFormatter.string(fromByteCount:Int64(group.limit),countStyle:.binary)).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                Text(ByteCountFormatter.string(fromByteCount:Int64(group.bytes),countStyle:.file)+" / "+ByteCountFormatter.string(fromByteCount:Int64(group.limit),countStyle:.binary)).font(.subheadline.monospacedDigit()).foregroundStyle(Porcelain.quiet)
             }
             ProgressView(value:min(1,group.bytes/max(1,group.limit))).tint(group.bytes>group.limit*0.9 ? .red:pine)
         }.padding(.vertical,4)
@@ -181,7 +181,7 @@ struct GroupPage:View {
                         Image(systemName:icon(n.kind)).foregroundStyle(jadeText).frame(width:28).accessibilityHidden(true)
                         VStack(alignment:.leading,spacing:2) {
                             Text(group.name(n.author)).fontWeight(.semibold)+Text(" "+n.words)
-                            Text(ago(n.at)).font(.caption).foregroundStyle(.secondary)
+                            Text(ago(n.at)).font(.caption).foregroundStyle(Porcelain.quiet)
                         }.font(.subheadline)
                     }.accessibilityElement(children:.combine)
                 }
@@ -370,7 +370,7 @@ struct GroupInvite:View {
                 VStack(spacing:18) {
                     Text("Mời người nhà").font(titleFace(27))
                     Text("Trên máy người nhà, mở ViePN Plus, vào Nhóm gia đình rồi quét mã này. Camera của iPhone cũng quét được.")
-                        .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        .font(.subheadline).foregroundStyle(Porcelain.quiet).multilineTextAlignment(.center)
                     ZStack {
                         RoundedRectangle(cornerRadius:26,style:.continuous).fill(.white)
                         if let picture=picture {
@@ -389,7 +389,7 @@ struct GroupInvite:View {
                         Button("Hủy mọi mã đã mời",role:.destructive){
                             Task {do {try await group.uninvite();picture=nil;self.made=nil;note="Đã hủy. Các mã và liên kết cũ không dùng được nữa.";problem=""} catch {problem=error.localizedDescription}}
                         }.buttonStyle(SoftAction(tone:.red,wide:true))
-                        Text("Ai có mã đều vào được nhóm và xem được dữ liệu chung. Chỉ gửi cho người nhà.").font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        Text("Ai có mã đều vào được nhóm và xem được dữ liệu chung. Chỉ gửi cho người nhà.").font(.footnote).foregroundStyle(Porcelain.quiet).multilineTextAlignment(.center)
                     } else if !note.isEmpty {
                         Button("Tạo mã mới"){Task {await make()}}.buttonStyle(SolidAction())
                     }
@@ -440,7 +440,7 @@ struct GroupPhotoPicker:View {
     var body:some View {
         ScrollView {
             VStack(alignment:.leading,spacing:12) {
-                Text("Chạm để chọn. Ảnh có dấu tích sẽ hiện trong album của cả nhà, kèm ngày và lời ghi. Nơi chụp không được gửi đi.").font(.subheadline).foregroundStyle(.secondary)
+                Text("Chạm để chọn. Ảnh có dấu tích sẽ hiện trong album của cả nhà, kèm ngày và lời ghi. Nơi chụp không được gửi đi.").font(.subheadline).foregroundStyle(Porcelain.quiet)
                 if !problem.isEmpty {Notice(problem,warning:true)}
                 if loaded && items.isEmpty {EmptyHint(art:"Frame",title:"Album chưa có ảnh",note:"Thêm ảnh trong Album Timeline rồi quay lại đây.")}
                 LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:6),count:3),spacing:6) {

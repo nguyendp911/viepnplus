@@ -123,8 +123,8 @@ struct TreePrint:View {
                             HStack {
                                 Text("In từ").foregroundStyle(.primary)
                                 Spacer()
-                                Text(root?.name ?? "Cả họ").foregroundStyle(.secondary).lineLimit(1)
-                                Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+                                Text(root?.name ?? "Cả họ").foregroundStyle(Porcelain.quiet).lineLimit(1)
+                                Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(Porcelain.quiet)
                             }.frame(minHeight:36).contentShape(Rectangle())
                         }.buttonStyle(.plain)
                         if root != nil {Button("In lại cả họ"){root=nil}.buttonStyle(SoftAction(wide:true))}
@@ -133,7 +133,7 @@ struct TreePrint:View {
                         Toggle("Câu đối hai bên",isOn:$couplet)
                     }.tile()
                 }.disabled(share != nil)
-                Text("Gửi tệp PDF cho tiệm in và dặn in đúng cỡ 100%. Chữ và đường kẻ là nét vẽ nên phóng to vẫn sắc. Nét đứt là con nuôi hoặc con riêng.").font(.footnote).foregroundStyle(.secondary)
+                Text("Gửi tệp PDF cho tiệm in và dặn in đúng cỡ 100%. Chữ và đường kẻ là nét vẽ nên phóng to vẫn sắc. Nét đứt là con nuôi hoặc con riêng.").font(.footnote).foregroundStyle(Porcelain.quiet)
             }.padding(16)
         }.paper().navigationTitle("Gia phả treo tường").navigationBarTitleDisplayMode(.inline).scrollDismissesKeyboard(.interactively)
         .task(id:Recipe(options:options,root:root?.id)){await lay()}

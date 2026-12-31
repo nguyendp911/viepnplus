@@ -49,7 +49,7 @@ struct Treasury:View {
                             VStack(spacing:7){
                                 PrintMark(r.art,102).saturation(available ? 1:0.35).opacity(available ? 1:0.72)
                                 Text(r.name).font(.subheadline.bold())
-                                Text(r.rule).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                                Text(r.rule).font(.footnote).foregroundStyle(Porcelain.quiet).multilineTextAlignment(.center)
                                     .frame(maxWidth:.infinity,minHeight:38,alignment:.top)
                                 Label(available ? (displayed==r.id ? "Đang trưng bày":"Trưng bày"):"Chưa mở",
                                       systemImage:available ? (displayed==r.id ? "checkmark.seal.fill":"plus.circle"):"lock.fill")
@@ -106,13 +106,13 @@ struct LivingWorld:View {
     private func tally(_ icon:String,_ count:Int,_ label:String)->some View {
         VStack(spacing:3) {
             Label(String(count),systemImage:icon).font(.headline.monospacedDigit()).foregroundStyle(jadeText)
-            Text(label).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+            Text(label).font(.caption).foregroundStyle(Porcelain.quiet).lineLimit(1).minimumScaleFactor(0.8)
         }.frame(maxWidth:.infinity).tile(10).accessibilityElement(children:.combine)
     }
     private func door(_ art:String,_ title:String,_ note:String)->some View {
         HStack {
             ArtRow(art:art,title:title,subtitle:note)
-            Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+            Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(Porcelain.quiet)
         }.tile(11)
     }
     var body:some View {
@@ -120,7 +120,7 @@ struct LivingWorld:View {
             VStack(alignment:.leading,spacing:12) {
                 Text(house ? "Nhà của \(people.count) người":(festive ? "Đón Tết trên đảo":"Đảo của bạn")).font(titleFace(25))
                 scene
-                Text(house ? "Kéo để xoay · Chụm để thu phóng":"Chạm bé để biểu diễn · Kéo để xoay · Chụm để thu phóng").font(.caption).foregroundStyle(.secondary)
+                Text(house ? "Kéo để xoay · Chụm để thu phóng":"Chạm bé để biểu diễn · Kéo để xoay · Chụm để thu phóng").font(.caption).foregroundStyle(Porcelain.quiet)
                 if house {
                     if !current.isEmpty {
                         Button(walk ? "Về phòng riêng":"Quây quần bên bàn"){walk.toggle()}.buttonStyle(SolidAction())

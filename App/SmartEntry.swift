@@ -92,7 +92,7 @@ struct SmartEntry:View {
                 } else {
                     Image(systemName:"doc.viewfinder").font(.system(size:44,weight:.light))
                     Text("Chọn ảnh để quét").font(.headline)
-                    Text("Thiệp cưới, vé, hóa đơn hoặc thời khóa biểu").font(.subheadline).foregroundStyle(.secondary)
+                    Text("Thiệp cưới, vé, hóa đơn hoặc thời khóa biểu").font(.subheadline).foregroundStyle(Porcelain.quiet)
                     if busy {ProgressView("Đang đọc ảnh")}
                 }
             }
@@ -107,7 +107,7 @@ struct SmartEntry:View {
                 if voice.recording {voice.stop(cancel:false)} else {Task{await voice.begin()}}
             }.disabled(voice.preparing)
             Text(voice.recording ? "Đang nghe…":voice.preparing ? "Đang chuẩn bị…":"Chạm rồi nói").font(titleFace(20))
-            Text(mode==0 ? "“Họp ngày mai lúc 9 giờ”":"Đọc tên cuộc hẹn cần sửa").font(.subheadline).foregroundStyle(.secondary)
+            Text(mode==0 ? "“Họp ngày mai lúc 9 giờ”":"Đọc tên cuộc hẹn cần sửa").font(.subheadline).foregroundStyle(Porcelain.quiet)
         }.frame(maxWidth:.infinity).padding(.bottom,10)
     }
     var body:some View {
@@ -228,7 +228,7 @@ struct Departure:View {
                 edit=e
             }.buttonStyle(SolidAction()).bareRow(10)
         } else {
-            Text("Chọn cuộc hẹn và nhập số phút đi đường để biết giờ khởi hành.").font(.subheadline).foregroundStyle(.secondary)
+            Text("Chọn cuộc hẹn và nhập số phút đi đường để biết giờ khởi hành.").font(.subheadline).foregroundStyle(Porcelain.quiet)
         }
     }
     var body:some View {
@@ -251,7 +251,7 @@ struct Departure:View {
                             Image(systemName:"mappin").foregroundStyle(vermilion).frame(width:24)
                             VStack(alignment:.leading,spacing:2) {
                                 Text(matches[i].name ?? "Địa điểm").font(.subheadline.weight(.semibold))
-                                Text(matches[i].placemark.title ?? "").font(.caption).foregroundStyle(.secondary)
+                                Text(matches[i].placemark.title ?? "").font(.caption).foregroundStyle(Porcelain.quiet)
                             }.multilineTextAlignment(.leading)
                             Spacer(minLength:0)
                             Text("Chọn").font(.caption.bold()).foregroundStyle(jadeText)

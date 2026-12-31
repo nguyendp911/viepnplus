@@ -26,7 +26,7 @@ struct DeskGallery:View {
         VStack(alignment:.leading,spacing:14) {
             AtelierLink()
             Text("Tiểu cảnh 3D").font(titleFace(26))
-            Text("9 mẫu cho màn hình chính. Chạm vào một mẫu để xem cách cài.").font(.subheadline).foregroundStyle(.secondary)
+            Text("9 mẫu cho màn hình chính. Chạm vào một mẫu để xem cách cài.").font(.subheadline).foregroundStyle(Porcelain.quiet)
             SlabPicker("Kích thước",$size,[(0,"Nhỏ"),(1,"Vừa"),(2,"Lớn")])
             LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:14),count:size==0 && !type.isAccessibilitySize ? 2:1),spacing:20) {
                 ForEach(DeskKind.allCases){kind in
@@ -38,13 +38,13 @@ struct DeskGallery:View {
                             HStack(spacing:4) {
                                 Text(kind.title).font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.76)
                                 Spacer(minLength:0)
-                                Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+                                Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(Porcelain.quiet)
                             }.padding(.horizontal,3)
                         }.contentShape(Rectangle())
                     }.buttonStyle(.plain).accessibilityLabel(kind.title+" 3D").accessibilityHint("Xem các cỡ và cách thêm widget")
                 }
             }
-            Text("Mẫu sinh nhật dùng dữ liệu minh họa. Để thấy đủ màu và ánh sáng, hãy chọn kiểu biểu tượng mặc định trên iPhone.").font(.footnote).foregroundStyle(.secondary)
+            Text("Mẫu sinh nhật dùng dữ liệu minh họa. Để thấy đủ màu và ánh sáng, hãy chọn kiểu biểu tượng mặc định trên iPhone.").font(.footnote).foregroundStyle(Porcelain.quiet)
         }.sheet(item:$selection){kind in
             NavigationStack {
                 ScrollView {
@@ -52,7 +52,7 @@ struct DeskGallery:View {
                         DeskSample(kind:kind,day:day,family:.systemMedium).aspectRatio(2.13,contentMode:.fit)
                         Text(kind.guide)
                         if kind == .birthday {
-                            Text("Ví dụ minh họa. Ngày sinh 29/2 được tính vào 28/2 trong năm thường.").font(.footnote).foregroundStyle(.secondary)
+                            Text("Ví dụ minh họa. Ngày sinh 29/2 được tính vào 28/2 trong năm thường.").font(.footnote).foregroundStyle(Porcelain.quiet)
                         }
                         Text("Thêm vào màn hình chính").font(titleFace(21))
                         Text("1. Nhấn giữ vùng trống trên màn hình chính, rồi chọn thêm tiện ích.")

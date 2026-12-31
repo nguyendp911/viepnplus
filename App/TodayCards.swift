@@ -53,7 +53,7 @@ struct LuckyClock:View {
             Text(clash ? "Kỵ tuổi":hourRange(h)).font(.caption.monospacedDigit())
         }.lineLimit(1).minimumScaleFactor(0.8)
         .frame(maxWidth:.infinity).padding(.vertical,8)
-        .foregroundStyle(active ? Color.white:(clash ? Color.secondary:Color.primary))
+        .foregroundStyle(active ? Color.white:(clash ? Porcelain.quiet:Color.primary))
         .overlay {if active {EdgeLight().padding(-EdgeLight.margin)}}
         .modifier(HourKey(active:active,clash:clash))
         .zIndex(active ? 1:0)
@@ -91,7 +91,7 @@ struct LuckyClock:View {
             if known {ZodiacSeal(asset:zodiacArt[(birth-4)%12],size:42)}
             VStack(alignment:.leading,spacing:2) {
                 Text(known ? "Tuổi "+lunarYearName(birth):"Theo tuổi của bạn").font(.headline)
-                Text(known ? element:"Giờ kỵ, màu, hướng đi").font(.caption).foregroundStyle(.secondary)
+                Text(known ? element:"Giờ kỵ, màu, hướng đi").font(.caption).foregroundStyle(Porcelain.quiet)
             }
             Spacer(minLength:4)
             chooser
@@ -119,13 +119,13 @@ struct LuckyClock:View {
                 HStack {
                     Text("Chi tiết ngày "+day.name).font(.subheadline.weight(.semibold))
                     Spacer(minLength:4)
-                    Text("Trực "+day.duty).font(.subheadline).foregroundStyle(.secondary)
-                    Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+                    Text("Trực "+day.duty).font(.subheadline).foregroundStyle(Porcelain.quiet)
+                    Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(Porcelain.quiet)
                 }.frame(minHeight:32).contentShape(Rectangle())
             }.buttonStyle(.plain)
-            Text("Tham khảo theo quan niệm dân gian.").font(.caption).foregroundStyle(.secondary)
+            Text("Tham khảo theo quan niệm dân gian.").font(.caption).foregroundStyle(Porcelain.quiet)
         } action:{
-            Chip(day.lucky ? "Hoàng đạo":"Hắc đạo",tone:day.lucky ? nil:Color.secondary)
+            Chip(day.lucky ? "Hoàng đạo":"Hắc đạo",tone:day.lucky ? nil:Porcelain.quiet)
         }
     }
 }

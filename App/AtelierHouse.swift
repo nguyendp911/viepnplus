@@ -22,7 +22,7 @@ struct AtelierHouse:View {
                     Label(people.isEmpty ? "Thêm người thân vào Gia phả":"Quản lý gia phả",systemImage:"person.2.fill")
                 }.buttonStyle(SolidAction())
                 if store.busy {ProgressView()}
-                if !store.problem.isEmpty {Text(store.problem).font(.footnote).foregroundStyle(.secondary)}
+                if !store.problem.isEmpty {Text(store.problem).font(.footnote).foregroundStyle(Porcelain.quiet)}
                 if !people.isEmpty {
                     Text("Chạm để chọn nhân vật").font(.subheadline.bold())
                     LazyVGrid(columns:Array(repeating:GridItem(.flexible()),count:3),spacing:10){

@@ -47,14 +47,14 @@ struct LockWidgets:View {
                 VStack(alignment:.leading,spacing:11) {
                     Text("Chuyển động").font(titleFace(19))
                     SlabPicker("Cảnh sau chữ",$air,[(Optional(LockFilm.petals),"Hoa rơi"),(Optional(LockFilm.stars),"Sao"),(Optional(LockFilm.rain),"Mưa"),(Optional(LockFilm.flies),"Đom đóm"),(nil as LockFilm?,"Tắt")])
-                    Text("Mặc định chỉ hình nhỏ như ngọn lửa, trái tim đổi mỗi giây. Thêm cảnh sau chữ thì máy phải vẽ nhiều hơn. Muốn đỡ pin nhất, sửa widget và chọn Đứng yên.").font(.footnote).foregroundStyle(.secondary)
+                    Text("Mặc định chỉ hình nhỏ như ngọn lửa, trái tim đổi mỗi giây. Thêm cảnh sau chữ thì máy phải vẽ nhiều hơn. Muốn đỡ pin nhất, sửa widget và chọn Đứng yên.").font(.footnote).foregroundStyle(Porcelain.quiet)
                 }.tile(16)
                 VStack(alignment:.leading,spacing:11) {
                     Text("Cách thêm").font(titleFace(19))
                     step(1,"Nhấn giữ màn hình khóa, chọn Tùy chỉnh.")
                     step(2,"Chạm vùng tiện ích dưới đồng hồ, tìm ViePN Plus rồi thêm Khóa Premium.")
                     step(3,"Chạm lại vào tiện ích để chọn Nội dung và Chuyển động.")
-                    Text("Bản xem thử dùng dữ liệu mẫu. Uống nước và Thói quen có thể cần Face ID nhận ra bạn trước khi đếm.").font(.footnote).foregroundStyle(.secondary)
+                    Text("Bản xem thử dùng dữ liệu mẫu. Uống nước và Thói quen có thể cần Face ID nhận ra bạn trước khi đếm.").font(.footnote).foregroundStyle(Porcelain.quiet)
                 }.tile(16)
                 if PetHome.shared==nil {
                     Notice("Bản này được ký không có App Group, nên Ngày nhớ chưa hiện được và số ly trên widget đếm riêng với app.",warning:true)
@@ -65,7 +65,7 @@ struct LockWidgets:View {
                     corner("flame.fill","Tuần hương","Đếm 45 phút từ lúc thắp hương")
                     corner("drop.fill","Uống nước","Thêm một ly")
                     corner("house.fill","Ngôi nhà ký ức","Vào thẳng nhà và bàn thờ")
-                    Text("Cần iOS 18. Trong Tùy chỉnh, chạm dấu trừ ở nút đèn pin hoặc máy ảnh rồi tìm ViePN Plus.").font(.footnote).foregroundStyle(.secondary)
+                    Text("Cần iOS 18. Trong Tùy chỉnh, chạm dấu trừ ở nút đèn pin hoặc máy ảnh rồi tìm ViePN Plus.").font(.footnote).foregroundStyle(Porcelain.quiet)
                 }.tile(16)
             }.padding(16)
         }.paper().navigationTitle("Widget khóa").navigationBarTitleDisplayMode(.inline)
@@ -81,7 +81,7 @@ struct LockWidgets:View {
             Image(systemName:icon).font(.headline).foregroundStyle(.white).frame(width:42,height:42).slab(in:Circle(),tone:jade,depth:3,soft:false)
             VStack(alignment:.leading,spacing:1) {
                 Text(title).font(.subheadline.weight(.semibold))
-                Text(note).font(.footnote).foregroundStyle(.secondary)
+                Text(note).font(.footnote).foregroundStyle(Porcelain.quiet)
             }
         }.accessibilityElement(children:.combine)
     }
@@ -112,14 +112,14 @@ struct LockTimers:View {
                                 Image(systemName:p.icon).font(.title3.weight(.semibold)).foregroundStyle(.white).frame(width:42,height:42).slab(in:Circle(),tone:jade,depth:3,soft:false)
                                 VStack(alignment:.leading,spacing:1) {
                                     Text(p.title).font(.headline).lineLimit(1).minimumScaleFactor(0.8)
-                                    Text(p.length).font(.subheadline).foregroundStyle(.secondary)
+                                    Text(p.length).font(.subheadline).foregroundStyle(Porcelain.quiet)
                                 }
                             }.frame(maxWidth:.infinity,alignment:.leading).tile()
                         }.buttonStyle(PressDepth()).disabled(busy).accessibilityIdentifier("lock.timer.\(p.id)")
                     }
                 }
                 if !problem.isEmpty {Notice(problem,warning:true)}
-                Text("Bật thông báo để máy báo chuông khi hết giờ. iOS giữ một lượt đếm tối đa 8 giờ.").font(.footnote).foregroundStyle(.secondary)
+                Text("Bật thông báo để máy báo chuông khi hết giờ. iOS giữ một lượt đếm tối đa 8 giờ.").font(.footnote).foregroundStyle(Porcelain.quiet)
             }.padding(16)
         }.paper().navigationTitle("Hẹn giờ").navigationBarTitleDisplayMode(.inline)
             .task {
@@ -144,7 +144,7 @@ struct LockTimers:View {
             Image(systemName:over ? "bell.badge.fill":plan.icon).font(.title3.weight(.semibold)).foregroundStyle(jadeText).frame(width:34)
             VStack(alignment:.leading,spacing:2) {
                 Text(plan.title).font(.headline)
-                TimerDigits(clock:clock,over:over,align:.leading).font(.subheadline).foregroundStyle(.secondary)
+                TimerDigits(clock:clock,over:over,align:.leading).font(.subheadline).foregroundStyle(Porcelain.quiet)
             }.frame(maxWidth:.infinity,alignment:.leading)
             if !over {
                 Button {act {await LockTimer.change(live.id) {if $0.paused {$0.resume(Date())} else {$0.pause(Date())}}}} label:{
@@ -196,7 +196,7 @@ struct LockHabits:View {
                                     Capsule().fill(jadeText.opacity(0.13))
                                     Capsule().fill(jadeText).frame(height:58*min(1,CGFloat(n)/CGFloat(goal)))
                                 }.frame(width:14,height:58)
-                                Text(d.week==6 ? "CN":"T\(d.week+2)").font(.caption2.weight(d.id==day.id ? .bold:.regular)).foregroundStyle(.secondary)
+                                Text(d.week==6 ? "CN":"T\(d.week+2)").font(.caption2.weight(d.id==day.id ? .bold:.regular)).foregroundStyle(Porcelain.quiet)
                             }.frame(maxWidth:.infinity).accessibilityElement(children:.ignore).accessibilityLabel("\(weekdays[d.week]), \(n) ly")
                         }
                     }
@@ -210,7 +210,7 @@ struct LockHabits:View {
                                 Image(systemName:done ? "checkmark.circle.fill":"circle").font(.title2).foregroundStyle(jadeText)
                                 Text(name).font(.headline).foregroundStyle(.primary)
                                 Spacer(minLength:0)
-                                Text("\(counts.streak(name,on:day.id)) ngày liền").font(.subheadline).foregroundStyle(.secondary)
+                                Text("\(counts.streak(name,on:day.id)) ngày liền").font(.subheadline).foregroundStyle(Porcelain.quiet)
                             }.frame(minHeight:44).contentShape(Rectangle())
                         }.buttonStyle(.plain).accessibilityAddTraits(done ? .isSelected:[])
                     }
@@ -218,7 +218,7 @@ struct LockHabits:View {
                         TextField("Ví dụ: Đi bộ",text:$fresh).textFieldStyle(WellField()).submitLabel(.done).onSubmit(add)
                         Button("Đánh dấu",action:add).buttonStyle(SoftAction()).disabled(fresh.trimmingCharacters(in:.whitespaces).isEmpty)
                     }
-                    Text("Trên widget, chọn Thói quen và ghi đúng tên này ở ô Chữ hiển thị.").font(.footnote).foregroundStyle(.secondary)
+                    Text("Trên widget, chọn Thói quen và ghi đúng tên này ở ô Chữ hiển thị.").font(.footnote).foregroundStyle(Porcelain.quiet)
                 }.tile(16)
             }.padding(16)
         }.paper().navigationTitle("Nước và thói quen").navigationBarTitleDisplayMode(.inline)

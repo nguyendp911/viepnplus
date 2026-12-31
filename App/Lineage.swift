@@ -51,7 +51,7 @@ struct Lineage:View {
             Image("MemoryTree").resizable().scaledToFit().frame(height:175).accessibilityHidden(true)
             Text("Bắt đầu từ bạn").font(titleFace(24))
             Text("Thêm chân dung và ngày sinh của bạn trước. Sau đó nối cha mẹ, anh chị em, bạn đời và con vào cùng một nhánh.")
-                .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center).padding(.horizontal,6)
+                .font(.subheadline).foregroundStyle(Porcelain.quiet).multilineTextAlignment(.center).padding(.horizontal,6)
             Button {draft=KinDraft()} label:{
                 Label("Thêm thành viên",systemImage:"person.badge.plus")
             }.buttonStyle(SolidAction()).accessibilityIdentifier("kin.first")
@@ -63,7 +63,7 @@ struct Lineage:View {
         let groups=Dictionary(grouping:matches){graph.levels[$0.id] ?? 1}
         return LazyVStack(alignment:.leading,spacing:10) {
             TextField("Tìm theo tên hoặc quê quán",text:$query).textFieldStyle(WellField())
-            if matches.isEmpty {Text("Không tìm thấy thành viên.").foregroundStyle(.secondary)}
+            if matches.isEmpty {Text("Không tìm thấy thành viên.").foregroundStyle(Porcelain.quiet)}
             ForEach(groups.keys.sorted(),id:\.self){level in
                 let rows=graph.sorted((groups[level] ?? []).map(\.id))
                 Text("Đời \(level) · \(rows.count) người").font(titleFace(19)).padding(.top,6)
@@ -79,7 +79,7 @@ struct Lineage:View {
             HStack{
                 Text("Hồ sơ").font(titleFace(20))
                 Spacer()
-                if let name=p.nickname,!name.isEmpty {Text(name).font(.subheadline).foregroundStyle(.secondary)}
+                if let name=p.nickname,!name.isEmpty {Text(name).font(.subheadline).foregroundStyle(Porcelain.quiet)}
             }
             if let place=p.origin,!place.isEmpty {Label(place,systemImage:"mappin.and.ellipse").font(.subheadline)}
             if !showcase {
@@ -127,7 +127,7 @@ struct Lineage:View {
                     }.accessibilityLabel("Tùy chọn cho "+q.name)
                 }
             }
-            Text("Anh chị em có chung cha hoặc mẹ được hiển thị tự động. Gỡ liên kết không xóa hồ sơ.").font(.caption).foregroundStyle(.secondary)
+            Text("Anh chị em có chung cha hoặc mẹ được hiển thị tự động. Gỡ liên kết không xóa hồ sơ.").font(.caption).foregroundStyle(Porcelain.quiet)
         }.tile()
     }
     private func branch(_ p:Kin)->some View {
@@ -166,7 +166,7 @@ struct Lineage:View {
                 Image(systemName:lunar ? "leaf.fill":"birthday.cake.fill").foregroundStyle(vermilion).frame(width:28)
                 VStack(alignment:.leading,spacing:3){
                     Text((lunar ? "Ngày mất · ":"Ngày sinh · ")+Day(day).label).font(.subheadline.bold())
-                    Text("Âm "+Day(day).lunar+" · "+Day(day).yearName).font(.caption).foregroundStyle(.secondary)
+                    Text("Âm "+Day(day).lunar+" · "+Day(day).yearName).font(.caption).foregroundStyle(Porcelain.quiet)
                 }
                 Spacer()
                 Image(systemName:"bell.badge").foregroundStyle(vermilion)

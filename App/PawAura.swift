@@ -279,7 +279,7 @@ struct AuraPanel:View {
                         .accessibilityAddTraits(element==i ? .isSelected:[])
                 }
             }
-            Text(note).font(.footnote).foregroundStyle(.secondary)
+            Text(note).font(.footnote).foregroundStyle(Porcelain.quiet)
         }.tile()
         .onAppear{trial=false}
         .onDisappear{trial=false}
@@ -291,7 +291,7 @@ struct AuraPanel:View {
     }
     @ViewBuilder private func swatch(_ i:Int)->some View {
         if i==0 {
-            Image(systemName:"nosign").font(.title2).foregroundStyle(.secondary)
+            Image(systemName:"nosign").font(.title2).foregroundStyle(Porcelain.quiet)
         } else {
             let look=AuraLook(element:i,level:3)
             Circle().fill(RadialGradient(colors:[Color(uiColor:look.core),Color(uiColor:look.base)],center:.center,startRadius:1,endRadius:19))

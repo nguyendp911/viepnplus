@@ -112,7 +112,7 @@ struct FeelSwitches:View {
         Toggle(isOn:$sound) {
             VStack(alignment:.leading,spacing:3) {
                 Text("Âm thanh")
-                Text("Tiếng lật lịch, tiếng từng bé. Im khi máy gạt nút im lặng.").font(.footnote).foregroundStyle(.secondary)
+                Text("Tiếng lật lịch, tiếng từng bé. Im khi máy gạt nút im lặng.").font(.footnote).foregroundStyle(Porcelain.quiet)
             }
         }.accessibilityIdentifier("feel.sound").onChange(of:sound){_,on in if on {Feel.page()}}
         Toggle("Rung khi chạm",isOn:$touch).accessibilityIdentifier("feel.touch").onChange(of:touch){_,on in if on {Feel.tick()}}

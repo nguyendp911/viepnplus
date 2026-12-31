@@ -44,10 +44,10 @@ struct KinRow:View {
             VStack(alignment:.leading,spacing:3){
                 Text(person.name).font(.subheadline.bold()).foregroundStyle(.primary)
                 let line=[subtitle,person.years,person.nickname ?? ""].filter{!$0.isEmpty}.joined(separator:" · ")
-                if !line.isEmpty {Text(line).font(.caption).foregroundStyle(.secondary)}
+                if !line.isEmpty {Text(line).font(.caption).foregroundStyle(Porcelain.quiet)}
             }
             Spacer(minLength:0)
-            Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+            Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(Porcelain.quiet)
         }.contentShape(Rectangle())
     }
 }
@@ -64,7 +64,7 @@ struct KinChooser:View {
             Button {dismiss();choose(p)} label:{KinRow(person:p,subtitle:p.origin ?? "")}
                 .buttonStyle(.plain)
         }}.navigationTitle(title).navigationBarTitleDisplayMode(.inline)
-        .searchable(text:$query,prompt:"Tên, tên gọi hoặc quê quán")
+        .searchBar("Tên, tên gọi hoặc quê quán",$query)
         .overlay {if matches.isEmpty {ContentUnavailableView.search(text:query)}}
     }
 }
@@ -117,7 +117,7 @@ struct KinEditor:View {
             Toggle(name,isOn:Binding(get:{record[keyPath:key] != nil},set:{record[keyPath:key]=$0 ? Day.today.id:nil}))
             if let d=record[keyPath:key] {
                 DatePicker("Dương lịch",selection:Binding(get:{Day(d).date},set:{record[keyPath:key]=Day($0).safe.id}),in:Day(Day.range.lowerBound).date...Day.today.date,displayedComponents:.date)
-                Text("Âm lịch "+Day(d).lunar+" năm "+Day(d).yearName).font(.footnote).foregroundStyle(.secondary)
+                Text("Âm lịch "+Day(d).lunar+" năm "+Day(d).yearName).font(.footnote).foregroundStyle(Porcelain.quiet)
             }
         }
     }

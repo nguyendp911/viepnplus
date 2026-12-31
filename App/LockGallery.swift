@@ -49,7 +49,7 @@ struct StudioSetup: View {
                 if last > 0 {
                     Text("Lần xuất qua Phím tắt • "+Date(timeIntervalSince1970:last).formatted(date:.numeric,time:.shortened))
                 }
-                Text("Chỉ kiểm tra được bước tạo ảnh. Hãy nhìn màn hình khóa để xác nhận iOS đã đặt đúng hình.").font(.footnote).foregroundStyle(.secondary)
+                Text("Chỉ kiểm tra được bước tạo ảnh. Hãy nhìn màn hình khóa để xác nhận iOS đã đặt đúng hình.").font(.footnote).foregroundStyle(Porcelain.quiet)
             }
             Section(header:PartTitle("1   Tạo phím tắt một lần")) {
                 Text("Tạo phím tắt trống và đặt tên chính xác là “"+name+"”.")

@@ -102,7 +102,7 @@ struct AtelierGifts:View {
                     VStack(alignment:.leading,spacing:5){
                         Text(AtelierRewards.badges[i]).font(.subheadline.bold())
                         ProgressView(value:Double(min(n,goal)),total:Double(goal)).tint(.orange)
-                        Text("\(min(n,goal))/\(goal) "+["ngày mở ứng dụng","ngày liên tiếp","ngày liên tiếp","việc hoàn thành","việc hoàn thành","hoa trên cây","tim từ thú cưng","hộp quà"][i]).font(.caption).foregroundStyle(.secondary)
+                        Text("\(min(n,goal))/\(goal) "+["ngày mở ứng dụng","ngày liên tiếp","ngày liên tiếp","việc hoàn thành","việc hoàn thành","hoa trên cây","tim từ thú cưng","hộp quà"][i]).font(.caption).foregroundStyle(Porcelain.quiet)
                     }
                     if n>=goal {Image(systemName:"checkmark.seal.fill").foregroundStyle(.green)}
                 }.tile(10)
@@ -113,10 +113,10 @@ struct AtelierGifts:View {
         ScrollView{
             VStack(alignment:.leading,spacing:15){
                 hero
-                if !note.isEmpty {Text(note).font(.footnote).foregroundStyle(.secondary)}
+                if !note.isEmpty {Text(note).font(.footnote).foregroundStyle(Porcelain.quiet)}
                 NavigationLink("Vào phòng thú cưng"){PetRoom()}.buttonStyle(SoftAction(wide:true))
                 Text("Quà đã mở · \(min(rewards.boxes,12))/12").font(titleFace(22))
-                Text("Chạm vào quà để sử dụng. Sau 12 hộp, bộ quà bắt đầu vòng mới.").font(.footnote).foregroundStyle(.secondary)
+                Text("Chạm vào quà để sử dụng. Sau 12 hộp, bộ quà bắt đầu vòng mới.").font(.footnote).foregroundStyle(Porcelain.quiet)
                 LazyVGrid(columns:Array(repeating:GridItem(.flexible()),count:3),spacing:11) {
                     ForEach(AtelierRewards.gifts.indices,id:\.self){i in
                         let unlocked=i<rewards.boxes

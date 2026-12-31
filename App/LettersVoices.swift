@@ -116,7 +116,7 @@ struct FuturePost:View {
                     VStack(alignment:.leading,spacing:3) {
                         Text("Gửi "+item.who).font(.headline).foregroundStyle(.primary)
                         Text(wait(item,now)).font(.subheadline.weight(.medium)).foregroundStyle(due ? vermilion:jadeText)
-                        Text(Day(item.release).label+(item.media==nil ? "":item.movie ? " · Có video":" · Có ảnh")).font(.caption).foregroundStyle(.secondary)
+                        Text(Day(item.release).label+(item.media==nil ? "":item.movie ? " · Có video":" · Có ảnh")).font(.caption).foregroundStyle(Porcelain.quiet)
                     }.multilineTextAlignment(.leading)
                     Spacer(minLength:0)
                 }.contentShape(Rectangle())
@@ -183,7 +183,7 @@ struct FuturePost:View {
                                 }.clipShape(RoundedRectangle(cornerRadius:18))
                                 ShareLink(item:url){Label("Chia sẻ tệp đính kèm",systemImage:"paperclip")}.buttonStyle(SoftAction(wide:true))
                             }
-                            Text("Mở ngày "+Day(item.release).label).font(.caption).foregroundStyle(.secondary)
+                            Text("Mở ngày "+Day(item.release).label).font(.caption).foregroundStyle(Porcelain.quiet)
                             ShareLink(item:item.body){Label("Chia sẻ lời nhắn",systemImage:"square.and.arrow.up")}.buttonStyle(SolidAction())
                         }.padding(22)
                     }.paper().toolbar{ToolbarItem(placement:.cancellationAction){Button("Đóng"){opened=nil}}}
@@ -309,10 +309,10 @@ struct FamilyVoices:View {
                     }
                 }.frame(height:44).accessibilityHidden(true)
                 Text(time(audio.clock)).font(titleFace(30)).monospacedDigit()
-                Text("Đang ghi · Chạm để dừng và lưu").font(.subheadline).foregroundStyle(.secondary)
+                Text("Đang ghi · Chạm để dừng và lưu").font(.subheadline).foregroundStyle(Porcelain.quiet)
             } else {
                 Text("Ghi lời kể").font(titleFace(20))
-                Text("Hỏi ông bà một câu rồi bấm micro.").font(.subheadline).foregroundStyle(.secondary)
+                Text("Hỏi ông bà một câu rồi bấm micro.").font(.subheadline).foregroundStyle(Porcelain.quiet)
             }
         }.frame(maxWidth:.infinity).padding(.bottom,10)
     }
@@ -327,7 +327,7 @@ struct FamilyVoices:View {
                 Text(stamp(file).formatted(date:.abbreviated,time:.shortened)).font(titles[file.lastPathComponent]==nil ? .subheadline.weight(.semibold):.caption)
                 if on {
                     ProgressView(value:min(audio.clock,max(0.1,audio.length)),total:max(0.1,audio.length)).tint(vermilion)
-                    Text(time(audio.clock)+" / "+time(audio.length)).font(.caption).monospacedDigit().foregroundStyle(.secondary)
+                    Text(time(audio.clock)+" / "+time(audio.length)).font(.caption).monospacedDigit().foregroundStyle(Porcelain.quiet)
                 }
             }
             Spacer(minLength:0)
@@ -356,7 +356,7 @@ struct FamilyVoices:View {
                         if !audio.error.isEmpty {Notice(audio.error,warning:true).cardRow()}
                     }
                     Section {
-                        if clips.isEmpty {Text("Bản ghi đầu tiên sẽ nằm ở đây.").foregroundStyle(.secondary)}
+                        if clips.isEmpty {Text("Bản ghi đầu tiên sẽ nằm ở đây.").foregroundStyle(Porcelain.quiet)}
                         ForEach(clips,id:\.self){file in tape(file)}
                     } header:{PartTitle("Bản ghi trên thiết bị")}
                     Section {

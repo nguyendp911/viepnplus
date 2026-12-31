@@ -191,11 +191,11 @@ struct MotionShelf:View {
             ScrollView(.horizontal,showsIndicators:false) {
                 LazyHStack(spacing:11) {ForEach(LockMotion.allCases){card($0)}}.padding(3)
             }.frame(height:180)
-            if choice==0 {Text("Hoa đào trước Tết, pháo hoa đêm giao thừa, sao băng ngày rằm. Hôm nay là "+LockMotion.season.on(day).title.lowercased()+".").font(.footnote).foregroundStyle(.secondary)}
+            if choice==0 {Text("Hoa đào trước Tết, pháo hoa đêm giao thừa, sao băng ngày rằm. Hôm nay là "+LockMotion.season.on(day).title.lowercased()+".").font(.footnote).foregroundStyle(Porcelain.quiet)}
             Toggle(isOn:$calendar) {
                 VStack(alignment:.leading,spacing:2) {
                     Text("In lịch lên ảnh động")
-                    Text("iOS không cho ảnh động tự đổi theo ngày. Tắt mục này rồi xem ngày bằng widget thì không bao giờ bị cũ.").font(.footnote).foregroundStyle(.secondary)
+                    Text("iOS không cho ảnh động tự đổi theo ngày. Tắt mục này rồi xem ngày bằng widget thì không bao giờ bị cũ.").font(.footnote).foregroundStyle(Porcelain.quiet)
                 }
             }.accessibilityIdentifier("lock.liveCalendar")
             if reduce {Text("iPhone đang bật Giảm chuyển động nên phần xem thử đứng yên.").font(.footnote)}

@@ -31,7 +31,7 @@ struct EvolutionPanel:View {
                         Spacer()
                         if stage<i+1 {Label("\(goals[i]) tim",systemImage:"lock.fill").font(.caption.bold())}
                         else {Image(systemName:trick==i+1 ? "checkmark.circle.fill":"circle").font(.title3)}
-                    }.foregroundStyle(stage<i+1 ? Color.secondary:jadeText)
+                    }.foregroundStyle(stage<i+1 ? Porcelain.quiet:jadeText)
                     .padding(8).keyFace(false)
                     .contentShape(Rectangle())
                 }.buttonStyle(PressDepth()).disabled(stage<i+1)
@@ -129,7 +129,7 @@ struct LifeWeeks:View {
                         }.aspectRatio(52.0/CGFloat(years),contentMode:.fit).accessibilityLabel("\(lived) tuần đã qua trong khung \(years) năm")
                         FlowRow(gap:12) {
                             legend("Đã qua",.teal);legend("Tuần này",.pink);legend("Cột mốc",.orange)
-                            Text("Mỗi hàng 52 tuần").font(.caption).foregroundStyle(.secondary)
+                            Text("Mỗi hàng 52 tuần").font(.caption).foregroundStyle(Porcelain.quiet)
                         }
                     }.tile()
                     Text("Cột mốc").font(titleFace(20))

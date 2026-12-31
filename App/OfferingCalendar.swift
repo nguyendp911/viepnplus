@@ -40,8 +40,8 @@ struct OfferingCalendar:View {
             let on=ticks.contains(item)
             Button {toggle(o,item)} label:{
                 HStack(spacing:12) {
-                    Image(systemName:on ? "checkmark.circle.fill":"circle").font(.title3).foregroundStyle(on ? jadeText:Color.secondary)
-                    Text(item).strikethrough(on).foregroundStyle(on ? Color.secondary:Color.primary).multilineTextAlignment(.leading)
+                    Image(systemName:on ? "checkmark.circle.fill":"circle").font(.title3).foregroundStyle(on ? jadeText:Porcelain.quiet)
+                    Text(item).strikethrough(on).foregroundStyle(on ? Porcelain.quiet:Color.primary).multilineTextAlignment(.leading)
                     Spacer(minLength:0)
                 }.contentShape(Rectangle())
             }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected:[])
@@ -85,7 +85,7 @@ struct OfferingCalendar:View {
                         HStack(spacing:8) {
                             DateLine(day:Day(o.day),title:o.title,detail:"Âm "+Day(o.day).lunar)
                             Text(distance(o)).font(.caption.weight(.semibold)).foregroundStyle(o.day-Day.today.id<=2 ? vermilion:jadeText)
-                            Image(systemName:open ? "chevron.up":"chevron.down").font(.caption.bold()).foregroundStyle(.secondary)
+                            Image(systemName:open ? "chevron.up":"chevron.down").font(.caption.bold()).foregroundStyle(Porcelain.quiet)
                         }
                     }.buttonStyle(.plain)
                     if open {list(o)}

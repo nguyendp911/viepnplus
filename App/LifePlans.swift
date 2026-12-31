@@ -28,10 +28,10 @@ struct SmartPack:View {
                 Section {
                     ForEach(tasks){t in
                         HStack(spacing:12) {
-                            Image(systemName:t.urgent ? "star.fill":"circle.dotted").foregroundStyle(t.urgent ? Color.orange:Color.secondary).frame(width:24)
+                            Image(systemName:t.urgent ? "star.fill":"circle.dotted").foregroundStyle(t.urgent ? Color.orange:Porcelain.quiet).frame(width:24)
                             VStack(alignment:.leading,spacing:2) {
                                 Text(t.title).font(.headline)
-                                Text("\(t.minutes) phút · Hạn "+Day(t.deadline).label).font(.subheadline).foregroundStyle(.secondary)
+                                Text("\(t.minutes) phút · Hạn "+Day(t.deadline).label).font(.subheadline).foregroundStyle(Porcelain.quiet)
                             }
                         }
                     }.onDelete{tasks.remove(atOffsets:$0)}
@@ -77,7 +77,7 @@ struct ShiftPlanner:View {
         let rows=Dictionary(list.map{($0.start,$0)},uniquingKeysWith:{a,_ in a})
         return VStack(spacing:9) {
             LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:4),count:7),spacing:4) {
-                ForEach(0..<7,id:\.self){i in Text(i==6 ? "CN":"T\(i+2)").font(.caption2.bold()).foregroundStyle(.secondary)}
+                ForEach(0..<7,id:\.self){i in Text(i==6 ? "CN":"T\(i+2)").font(.caption2.bold()).foregroundStyle(Porcelain.quiet)}
                 ForEach(0..<(blanks+span),id:\.self){i in
                     if i<blanks {Color.clear.frame(height:44)}
                     else {
@@ -87,7 +87,7 @@ struct ShiftPlanner:View {
                             Text(String(d.d)).font(.footnote.bold()).monospacedDigit()
                             Text(LifePlanner.shifts[kind]).font(.system(size:9,weight:.medium)).lineLimit(1).minimumScaleFactor(0.7)
                         }
-                        .foregroundStyle(kind==0 ? Color.secondary:Color.white)
+                        .foregroundStyle(kind==0 ? Porcelain.quiet:Color.white)
                         .frame(maxWidth:.infinity).frame(height:44)
                         .slab(in:RoundedRectangle(cornerRadius:10,style:.continuous),tone:kind==0 ? nil:Self.tones[kind],depth:2.5,soft:false)
                         .overlay(alignment:.topTrailing){
@@ -112,7 +112,7 @@ struct ShiftPlanner:View {
             }.bareRow()
             Section {
                 VStack(alignment:.leading,spacing:13) {
-                    if pattern.isEmpty {Text("Chạm các nút bên dưới để ghép chu kỳ.").font(.subheadline).foregroundStyle(.secondary)}
+                    if pattern.isEmpty {Text("Chạm các nút bên dưới để ghép chu kỳ.").font(.subheadline).foregroundStyle(Porcelain.quiet)}
                     FlowRow {
                         ForEach(pattern.indices,id:\.self){i in
                             Text(LifePlanner.shifts[pattern[i]]).font(.footnote.bold()).foregroundStyle(.white)
@@ -200,7 +200,7 @@ struct CalendarWallet:View {
                     let tidy=Int(digits).map{$0.formatted(.number.locale(Locale(identifier:"vi_VN")))} ?? ""
                     if tidy != typed {text.wrappedValue=tidy}
                 }
-            Text("đ").font(.title3).foregroundStyle(.secondary)
+            Text("đ").font(.title3).foregroundStyle(Porcelain.quiet)
         }
     }
     @ViewBuilder private func limits(_ spent:Int,_ before:Int)->some View {
@@ -214,7 +214,7 @@ struct CalendarWallet:View {
                         Text("\(Int((share*100).rounded()))%").font(.headline.monospacedDigit()).foregroundStyle(over ? Self.spendTone:jadeText)
                     }
                     ProgressView(value:min(1,share)).tint(over ? Self.spendTone:share>0.8 ? Color.orange:Self.incomeTone)
-                    Text("Đã ghi "+vnd(spent)+" trên hạn mức "+vnd(budget)).font(.footnote).foregroundStyle(.secondary)
+                    Text("Đã ghi "+vnd(spent)+" trên hạn mức "+vnd(budget)).font(.footnote).foregroundStyle(Porcelain.quiet)
                 }.padding(.vertical,4)
             }
             if before>0 {
@@ -222,7 +222,7 @@ struct CalendarWallet:View {
                 Label(change==0 ? "Chi bằng tháng trước":change>0 ? "Chi nhiều hơn tháng trước \(change)%":"Chi ít hơn tháng trước \(-change)%",
                       systemImage:change>0 ? "arrow.up.right":change<0 ? "arrow.down.right":"equal")
                     .foregroundStyle(change>0 ? Self.spendTone:Self.incomeTone)
-                Text("Tháng trước chi "+vnd(before)).font(.footnote).foregroundStyle(.secondary)
+                Text("Tháng trước chi "+vnd(before)).font(.footnote).foregroundStyle(Porcelain.quiet)
             }
             Button(budget>0 ? "Đổi hạn mức":"Đặt hạn mức chi",systemImage:"gauge.with.dots.needle.67percent"){
                 limitText=budget>0 ? budget.formatted(.number.locale(Locale(identifier:"vi_VN"))):"";setting=true
@@ -362,7 +362,7 @@ struct WeekReview:View {
                         .overlay {
                             VStack(spacing:1) {
                                 Text(String(format:"%.1f",Double(total)/60)).font(titleFace(34)).monospacedDigit()
-                                Text("giờ").font(.subheadline).foregroundStyle(.secondary)
+                                Text("giờ").font(.subheadline).foregroundStyle(Porcelain.quiet)
                             }.accessibilityHidden(true)
                         }
                         ForEach(0..<4,id:\.self){i in
@@ -372,7 +372,7 @@ struct WeekReview:View {
                                     HStack {
                                         Text(LifePlanner.areas[i]).font(.subheadline.weight(.semibold))
                                         Spacer()
-                                        Text(length(values[i])).font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
+                                        Text(length(values[i])).font(.subheadline).monospacedDigit().foregroundStyle(Porcelain.quiet)
                                     }
                                     ProgressView(value:Double(values[i]),total:Double(total)).tint(Self.tones[i])
                                 }
@@ -382,7 +382,7 @@ struct WeekReview:View {
                 } else {
                     EmptyHint(art:"Journal",title:"Tuần này còn trống",note:"Thêm lịch trong Kế hoạch để thấy thời gian chia cho công việc, gia đình và nghỉ ngơi.").tile()
                 }
-                Text("Tính từ thời lượng đã lên lịch. Các cuộc hẹn trùng nhau được tính riêng. Mở chi tiết lịch để chọn nhóm.").font(.footnote).foregroundStyle(.secondary).padding(.horizontal,4)
+                Text("Tính từ thời lượng đã lên lịch. Các cuộc hẹn trùng nhau được tính riêng. Mở chi tiết lịch để chọn nhóm.").font(.footnote).foregroundStyle(Porcelain.quiet).padding(.horizontal,4)
             }.padding(16)
         }.paper().navigationTitle("Một tuần của bạn")
     }
@@ -422,7 +422,7 @@ struct SeoulCalendar:View {
                     let names=(d.holiday.isEmpty ? []:["Việt Nam · "+d.holiday])+(LifePlanner.korea(d).map{["Hàn Quốc · "+$0]} ?? [])
                     DateLine(day:d,title:names.first ?? "",detail:names.count>1 ? names[1]:weekdays[d.week]).tile(12)
                 }
-                Text("Lịch Hàn có các lễ dương lịch chính và ba lễ âm năm 2026–2027. Không bao gồm ngày nghỉ bù.").font(.footnote).foregroundStyle(.secondary)
+                Text("Lịch Hàn có các lễ dương lịch chính và ba lễ âm năm 2026–2027. Không bao gồm ngày nghỉ bù.").font(.footnote).foregroundStyle(Porcelain.quiet)
             }.padding()
         }.paper().navigationTitle("Việt Nam · Hàn Quốc")
     }

@@ -135,13 +135,7 @@ struct AtelierCard:View {
                 AtelierPrint(name:"Pal3D\(pet.kind)_\(pose)").frame(width:side*0.62).offset(x:-side*0.18,y:side*0.19)
             }.frame(width:side,height:side)
         default:
-            ZStack(alignment:.topTrailing) {
-                AtelierPrint(name:objectName)
-                if kind == .today {
-                    Image(systemName:rain ? "cloud.rain.fill":phase==3 ? "moon.stars.fill":"sun.max.fill")
-                        .symbolRenderingMode(.multicolor).font(.system(size:side*0.21))
-                }
-            }.frame(width:side,height:side)
+            AtelierPrint(name:objectName).frame(width:side,height:side)
         }
     }
     private var objectName:String {

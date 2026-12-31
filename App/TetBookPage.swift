@@ -80,7 +80,7 @@ struct DongField:View {
                         if n != value {value=n}
                         if tidy(n) != typed {text=tidy(n)}
                     }
-                Text("đ").font(.title3).foregroundStyle(.secondary)
+                Text("đ").font(.title3).foregroundStyle(Porcelain.quiet)
             }
             if !quick.isEmpty {
                 FlowRow(gap:7) {
@@ -243,7 +243,7 @@ struct TetBookPage:View {
         HStack(spacing:12) {
             if !g.received {
                 Button {pay(g)} label:{
-                    Image(systemName:g.done ? "checkmark.circle.fill":"circle").font(.title2).foregroundStyle(g.done ? Self.green:Color.secondary).frame(width:34,height:44).contentShape(Rectangle())
+                    Image(systemName:g.done ? "checkmark.circle.fill":"circle").font(.title2).foregroundStyle(g.done ? Self.green:Porcelain.quiet).frame(width:34,height:44).contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityLabel(g.done ? "Bỏ đánh dấu đã mừng "+g.name:"Đánh dấu đã mừng "+g.name)
             } else {
                 Image(systemName:"gift.fill").foregroundStyle(vermilion).frame(width:34,height:44)
@@ -252,11 +252,11 @@ struct TetBookPage:View {
                 HStack {
                     VStack(alignment:.leading,spacing:3) {
                         Text(g.name).font(.headline).foregroundStyle(.primary)
-                        Text(detail(g)).font(.subheadline).foregroundStyle(.secondary)
+                        Text(detail(g)).font(.subheadline).foregroundStyle(Porcelain.quiet)
                     }.multilineTextAlignment(.leading)
                     Spacer(minLength:6)
                     Text(g.amount==0 ? "Chưa ghi":dong(g.amount)).font(.subheadline.bold()).monospacedDigit()
-                        .foregroundStyle(g.amount==0 ? Color.secondary:g.received ? Self.green:vermilion).lineLimit(1).minimumScaleFactor(0.7)
+                        .foregroundStyle(g.amount==0 ? Porcelain.quiet:g.received ? Self.green:vermilion).lineLimit(1).minimumScaleFactor(0.7)
                 }.contentShape(Rectangle())
             }.buttonStyle(.plain)
         }
@@ -308,13 +308,13 @@ struct TetBookPage:View {
                             Text("\(row.count) tờ").font(.headline).monospacedDigit()
                         }.padding(.vertical,2).accessibilityElement(children:.combine)
                     }
-                    if need.rest>0 {Text("Còn lẻ "+dong(need.rest)+".").font(.footnote).foregroundStyle(.secondary)}
+                    if need.rest>0 {Text("Còn lẻ "+dong(need.rest)+".").font(.footnote).foregroundStyle(Porcelain.quiet)}
                 } label:{
                     HStack(spacing:12) {
                         PrintMark("Pouch",40)
                         VStack(alignment:.leading,spacing:2) {
                             Text("Đổi tiền mới").font(.headline)
-                            Text("\(waiting.count) bao chưa mừng, \(dong(waiting.map(\.amount).reduce(0,+)))").font(.subheadline).foregroundStyle(.secondary)
+                            Text("\(waiting.count) bao chưa mừng, \(dong(waiting.map(\.amount).reduce(0,+)))").font(.subheadline).foregroundStyle(Porcelain.quiet)
                         }
                     }
                 }.tint(vermilion)
@@ -350,13 +350,13 @@ struct TetBookPage:View {
         let late = !t.done && first.id-t.before<Day.today.id
         return HStack(spacing:12) {
             Button {tick(t)} label:{
-                Image(systemName:t.done ? "checkmark.circle.fill":"circle").font(.title2).foregroundStyle(t.done ? Self.green:Color.secondary).frame(width:34,height:44).contentShape(Rectangle())
+                Image(systemName:t.done ? "checkmark.circle.fill":"circle").font(.title2).foregroundStyle(t.done ? Self.green:Porcelain.quiet).frame(width:34,height:44).contentShape(Rectangle())
             }.buttonStyle(.plain).accessibilityLabel((t.done ? "Bỏ đánh dấu xong ":"Đánh dấu xong ")+t.title)
             Button {task=t} label:{
                 HStack(spacing:8) {
                     VStack(alignment:.leading,spacing:3) {
-                        Text(t.title).font(.body.weight(.medium)).strikethrough(t.done).foregroundStyle(t.done ? Color.secondary:Color.primary)
-                        Text(due(t)).font(.subheadline).foregroundStyle(late ? vermilion:Color.secondary)
+                        Text(t.title).font(.body.weight(.medium)).strikethrough(t.done).foregroundStyle(t.done ? Porcelain.quiet:Color.primary)
+                        Text(due(t)).font(.subheadline).foregroundStyle(late ? vermilion:Porcelain.quiet)
                     }.multilineTextAlignment(.leading)
                     Spacer(minLength:4)
                     if t.remind && !t.done {Image(systemName:"bell.fill").font(.footnote).foregroundStyle(jadeText).accessibilityLabel("Có nhắc")}
@@ -469,7 +469,7 @@ private struct Banknote:View {
             .overlay(RoundedRectangle(cornerRadius:6,style:.continuous).stroke(.white.opacity(0.45),lineWidth:1).padding(3))
     }
 }
-private struct GiftSheet:View {
+struct GiftSheet:View {
     @State var gift:Lixi
     let isNew:Bool
     let book:TetBook
@@ -508,7 +508,7 @@ private struct GiftSheet:View {
         }.presentationDetents([.large])
     }
 }
-private struct TaskSheet:View {
+struct TaskSheet:View {
     @State var task:TetTask
     let isNew:Bool
     let save:(TetTask)->Bool
@@ -536,7 +536,7 @@ private struct TaskSheet:View {
         }
     }
 }
-private struct AmountSheet:View {
+struct AmountSheet:View {
     let title:String
     let note:String
     @State var value:Int
@@ -571,10 +571,10 @@ private struct KinPicker:View {
                     let on=chosen.contains(k.id)
                     Button {if !chosen.insert(k.id).inserted {chosen.remove(k.id)}} label:{
                         HStack(spacing:12) {
-                            Image(systemName:on ? "checkmark.circle.fill":"circle").font(.title2).foregroundStyle(on ? jadeText:Color.secondary)
+                            Image(systemName:on ? "checkmark.circle.fill":"circle").font(.title2).foregroundStyle(on ? jadeText:Porcelain.quiet)
                             VStack(alignment:.leading,spacing:2) {
                                 Text(k.name).font(.headline).foregroundStyle(.primary)
-                                Text(age(k).map{"\($0) tuổi · "+Lixi.groups[group(k)]} ?? Lixi.groups[group(k)]).font(.subheadline).foregroundStyle(.secondary)
+                                Text(age(k).map{"\($0) tuổi · "+Lixi.groups[group(k)]} ?? Lixi.groups[group(k)]).font(.subheadline).foregroundStyle(Porcelain.quiet)
                             }
                             Spacer()
                         }.contentShape(Rectangle())

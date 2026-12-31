@@ -48,6 +48,35 @@ PY
   xcrun simctl spawn "$UDID" log show --last 2m --style compact --predicate 'process == "ViePNPlus" AND messageType >= 16' | grep -iE "scenekit|fatal|shader|error:" | cut -c1-500 | tail -8 || true
   rm -f "$HOME"/Library/Logs/DiagnosticReports/ViePNPlus*.ips
 }
+shot() {
+  xcrun simctl io "$UDID" screenshot "Screens/$1.png" >/dev/null 2>&1
+  sips -Z 1000 -s format jpeg -s formatOptions 62 "Screens/$1.png" --out "$RUNNER_TEMP/frame.jpg" >/dev/null
+  echo "SHOT$1"
+  base64 -i "$RUNNER_TEMP/frame.jpg" -b 16000
+  echo ENDSHOT
+}
+turn() {
+  rm -f "$data/Documents/Walk.txt"
+  xcrun simctl spawn "$UDID" notifyutil -p "vn.viepn.$1"
+  for attempt in {1..12}; do [ -s "$data/Documents/Walk.txt" ] && break; sleep 0.5; done
+  sleep 1.6
+}
+# The rest of a page down to its end, then its end and its top once more in the dark.
+album() {
+  local n
+  for n in 1 2 3 4 5; do
+    turn next
+    [ "$(cat "$data/Documents/Walk.txt" 2>/dev/null)" != none ] || break
+    shot "$1_$n"
+    [ "$(cat "$data/Documents/Walk.txt" 2>/dev/null)" = more ] || break
+  done
+  xcrun simctl ui "$UDID" appearance dark
+  sleep 2
+  shot "$1_d9"
+  turn top
+  shot "$1_d0"
+  xcrun simctl ui "$UDID" appearance light
+}
 if [ -n "${TABS:-}" ]; then
   data=$(xcrun simctl get_app_container "$UDID" vn.nguyendp911.viepnplus data)
   for tab in $TABS; do
@@ -67,6 +96,7 @@ if [ -n "${TABS:-}" ]; then
     echo "SHOT$tab"
     base64 -i "$RUNNER_TEMP/frame.jpg" -b 16000
     echo ENDSHOT
+    if [ -n "${ALBUM:-}" ]; then album "$tab"; fi
     fallen "$tab"
     # A page may leave more pictures, such as the sheets of a printed book.
     for extra in "$data"/Documents/Proof-*.jpg; do

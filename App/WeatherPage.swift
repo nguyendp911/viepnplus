@@ -149,14 +149,14 @@ struct WeatherPage:View {
         return HStack(spacing:10) {
             VStack(alignment:.leading,spacing:1) {
                 Text(row.day==Day.today ? "Hôm nay":weekdays[row.day.week]).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
-                Text("\(row.day.d)/\(row.day.m) · \(moon)").font(.caption).foregroundStyle(special ? vermilion:Color.secondary)
+                Text("\(row.day.d)/\(row.day.m) · \(moon)").font(.caption).foregroundStyle(special ? vermilion:Porcelain.quiet)
             }.frame(width:88,alignment:.leading)
             VStack(spacing:1) {
                 Image(systemName:WeekSky.symbol(row.code)).symbolRenderingMode(.multicolor).font(.subheadline).frame(width:36,height:30)
                     .background(LinearGradient(colors:[Color(red:0.24,green:0.52,blue:0.76),Color(red:0.46,green:0.70,blue:0.88)],startPoint:.top,endPoint:.bottom),in:RoundedRectangle(cornerRadius:9))
                 if row.rain>=20 {Text("\(row.rain)%").font(.caption2.bold()).foregroundStyle(.blue)}
             }.frame(width:40)
-            Text("\(Int(row.low.rounded()))°").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary).frame(width:32,alignment:.trailing)
+            Text("\(Int(row.low.rounded()))°").font(.subheadline.monospacedDigit()).foregroundStyle(Porcelain.quiet).frame(width:32,alignment:.trailing)
             GeometryReader {g in
                 let from=(row.low-low)/span*g.size.width,to=(row.high-low)/span*g.size.width
                 ZStack(alignment:.leading) {
@@ -196,7 +196,7 @@ struct WeatherPage:View {
                     HStack {
                         Label("Chọn thành phố",systemImage:"mappin.and.ellipse")
                         Spacer()
-                        Text(here.name).foregroundStyle(Color.secondary)
+                        Text(here.name).foregroundStyle(Porcelain.quiet)
                     }
                 }.foregroundStyle(jadeText)
                 if !finder.problem.isEmpty {Notice(finder.problem,warning:true)}
@@ -225,7 +225,7 @@ struct WeatherPage:View {
         .sheet(isPresented:$choosing){PlacePicker(current:here.name){pick($0)}}
     }
 }
-private struct PlacePicker:View {
+struct PlacePicker:View {
     let current:String
     let choose:(WeatherPlace)->Void
     @Environment(\.dismiss) private var dismiss
@@ -240,7 +240,7 @@ private struct PlacePicker:View {
                         if p.name==current {Image(systemName:"checkmark").foregroundStyle(jadeText)}
                     }.contentShape(Rectangle())
                 }.buttonStyle(.plain)
-            }}.searchable(text:$search,prompt:"Tìm thành phố").navigationTitle("Chọn thành phố").navigationBarTitleDisplayMode(.inline)
+            }}.searchBar("Tìm thành phố",$search).navigationTitle("Chọn thành phố").navigationBarTitleDisplayMode(.inline)
             .toolbar{ToolbarItem(placement:.cancellationAction){Button("Đóng"){dismiss()}}}
         }
     }

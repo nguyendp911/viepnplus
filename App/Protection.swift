@@ -107,7 +107,7 @@ struct DeviceSafety:View {
                     Button("Đồng bộ ngay",systemImage:"arrow.triangle.2.circlepath"){Task{await book.cloudSync()}}.buttonStyle(SolidAction()).disabled(book.cloudBusy).cardRow()
                     Button("Dừng đồng bộ",role:.destructive){sync=false}
                 }else{Button("Kết nối iCloud",systemImage:"icloud.fill"){consent=true}.buttonStyle(SolidAction()).cardRow()}
-                if book.cloudBusy {HStack(spacing:10) {ProgressView();Text("Đang đồng bộ…").foregroundStyle(.secondary)}}
+                if book.cloudBusy {HStack(spacing:10) {ProgressView();Text("Đang đồng bộ…").foregroundStyle(Porcelain.quiet)}}
                 if !book.cloudStatus.isEmpty {Notice(book.cloudStatus).cardRow()}
             } header:{PartTitle("Lịch và Kế hoạch trên iCloud")} footer:{Text("Đồng bộ khi mở ứng dụng và sau khi lưu lịch. Cần đăng nhập iCloud Drive và bản ký có quyền iCloud. Tắt đồng bộ không xóa tệp trên iCloud.")}
         }.paper().navigationTitle("Bảo mật và iCloud")

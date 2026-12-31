@@ -53,7 +53,7 @@ struct KinBranch:View {
                 Text(p.name).font(.system(size:center ? 15:13,weight:.semibold)).multilineTextAlignment(.center)
                     .lineLimit(2).minimumScaleFactor(0.75)
                 Text(selected ? "Đời "+String(graph.levels[p.id] ?? 1):graph.relation(from:member,to:p))
-                    .font(.caption2.bold()).foregroundStyle(selected ? .white:Color.secondary)
+                    .font(.caption2.bold()).foregroundStyle(selected ? .white:Porcelain.quiet)
                     .padding(.horizontal,8).padding(.vertical,2)
                     .background(selected ? jade:Color.clear,in:Capsule())
             }.padding(.horizontal,3).frame(maxWidth:.infinity).contentShape(Rectangle())
@@ -116,7 +116,7 @@ struct KinBranch:View {
                                 HStack(spacing:7){
                                     KinPortrait(person:p,size:32)
                                     VStack(alignment:.leading,spacing:2){
-                                        Text(graph.relation(from:member,to:p)).font(.caption2).foregroundStyle(.secondary)
+                                        Text(graph.relation(from:member,to:p)).font(.caption2).foregroundStyle(Porcelain.quiet)
                                         Text(p.name).font(.caption.bold())
                                     }
                                 }.padding(.trailing,10)
@@ -126,7 +126,7 @@ struct KinBranch:View {
                 }
             }
             if top.isEmpty && bottom.isEmpty && mate==nil && siblings.isEmpty {
-                Text("Thêm người thân để nối nhánh gia đình của "+member.name+".").font(.subheadline).foregroundStyle(.secondary)
+                Text("Thêm người thân để nối nhánh gia đình của "+member.name+".").font(.subheadline).foregroundStyle(Porcelain.quiet)
                     .multilineTextAlignment(.center).padding(.horizontal).padding(.top,12)
             }
             HStack(spacing:8){
@@ -160,7 +160,7 @@ struct KinRoute:View {
                     }.frame(maxWidth:.infinity,alignment:.leading).padding().jadeCard(20)
                     ForEach(Array(path.enumerated()),id:\.element.id){i,p in
                         if i>0 {
-                            Label(graph.relation(from:path[i-1],to:p),systemImage:"arrow.down").font(.caption.bold()).foregroundStyle(.secondary).padding(.leading,16)
+                            Label(graph.relation(from:path[i-1],to:p),systemImage:"arrow.down").font(.caption.bold()).foregroundStyle(Porcelain.quiet).padding(.leading,16)
                         }
                         Button {select(p);dismiss()} label:{KinRow(person:p,subtitle:p.origin ?? "").tile(10)}.buttonStyle(PressDepth())
                     }

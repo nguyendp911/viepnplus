@@ -22,10 +22,10 @@ struct AtelierLink:View {
                 PrintMark("AtSpring",56)
                 VStack(alignment:.leading,spacing:4){
                     Text("Widget Studio").font(.headline)
-                    Text("Bốn mùa · Nhà Việt · Quà mỗi ngày").font(.caption).foregroundStyle(.secondary)
+                    Text("Bốn mùa · Nhà Việt · Quà mỗi ngày").font(.caption).foregroundStyle(Porcelain.quiet)
                 }
                 Spacer()
-                Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+                Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(Porcelain.quiet)
             }.tile(12).contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityIdentifier("atelier.open")
     }
@@ -40,7 +40,7 @@ struct AtelierHub:View {
                 HStack{
                     VStack(alignment:.leading,spacing:4) {
                         Text("Bộ sưu tập 3D").font(titleFace(26))
-                        Text("Chạm để dùng thử và tùy chỉnh").font(.subheadline).foregroundStyle(.secondary)
+                        Text("Chạm để dùng thử và tùy chỉnh").font(.subheadline).foregroundStyle(Porcelain.quiet)
                     }
                     Spacer()
                     NavigationLink{AtelierGifts()} label:{PrintMark("AtGift",51)}.accessibilityLabel("Quà mỗi ngày")
@@ -60,7 +60,7 @@ struct AtelierHub:View {
                                 HStack {
                                     Text(k.title).font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.7)
                                     Spacer(minLength:2)
-                                    Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+                                    Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(Porcelain.quiet)
                                 }.padding(.horizontal,4)
                             }.contentShape(Rectangle())
                         }.buttonStyle(.plain).accessibilityIdentifier("atelier."+k.rawValue)
@@ -145,7 +145,7 @@ struct AtelierDetail:View {
             VStack(alignment:.leading,spacing:16) {
                 AtelierSample(kind:kind,data:demo,date:date,weather:weather)
                     .aspectRatio(2.13,contentMode:.fit)
-                Text(kind.hint).font(.subheadline).foregroundStyle(.secondary)
+                Text(kind.hint).font(.subheadline).foregroundStyle(Porcelain.quiet)
                 options
                 if kind != .season {
                     Button(action:commit){
@@ -185,7 +185,7 @@ struct AtelierDetail:View {
             Picker("Thành phố",selection:$data.style.city){
                 ForEach(cities.indices,id:\.self){i in Text(cities[i]).tag(i)}
             }.pickerStyle(.segmented)
-            if weather==nil {Text("Chưa có dữ liệu thời tiết. Tạm hiển thị tiết khí.").font(.footnote).foregroundStyle(.secondary)}
+            if weather==nil {Text("Chưa có dữ liệu thời tiết. Tạm hiển thị tiết khí.").font(.footnote).foregroundStyle(Porcelain.quiet)}
             Link("Thời tiết từ Open-Meteo",destination:URL(string:"https://open-meteo.com/")!).font(.caption)
             AtelierPrivacy()
             NavigationLink("Mở Kế hoạch"){Events()}.buttonStyle(SoftAction(wide:true)).cardRow()
@@ -248,7 +248,7 @@ struct AtelierDetail:View {
                 ForEach(names.indices,id:\.self){i in
                     Button {index.wrappedValue=i} label:{
                         Circle().fill(colors[i].gradient).frame(width:33,height:33)
-                            .overlay(Circle().stroke(Color.secondary.opacity(0.40)))
+                            .overlay(Circle().stroke(Porcelain.quiet.opacity(0.40)))
                             .padding(3).overlay(Circle().strokeBorder(index.wrappedValue==i ? Color.primary:Color.clear,lineWidth:2))
                     }.accessibilityLabel(names[i])
                 }
@@ -269,7 +269,7 @@ struct AtelierPrivacy:View {
                     busy=true
                     Task {await AtelierSync.setPersonal(value,events:book.events);busy=false}
                 }
-            Text("Cho phép hiện tên lịch, thành viên, sinh nhật, ngày giỗ và tối đa 4 ảnh nhỏ của album trên màn hình chính. Tắt để xóa bản sao của widget.").font(.caption).foregroundStyle(.secondary)
+            Text("Cho phép hiện tên lịch, thành viên, sinh nhật, ngày giỗ và tối đa 4 ảnh nhỏ của album trên màn hình chính. Tắt để xóa bản sao của widget.").font(.caption).foregroundStyle(Porcelain.quiet)
             if busy {ProgressView()}
             if PetHome.shared==nil {
                 Text("Chưa có App Group chung. Widget trên màn hình chính chưa nhận được dữ liệu cá nhân.").font(.footnote).foregroundStyle(.orange)

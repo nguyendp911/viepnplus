@@ -50,7 +50,7 @@ private struct KoreanText:View {
                 .environment(\.locale,Locale(identifier:"ko_KR"))
                 .accessibilityIdentifier("korean.hangul")
             Text(phrase.reading).font(.footnote.italic())
-                .foregroundStyle(onDark ? wheat:Color.secondary)
+                .foregroundStyle(onDark ? wheat:Porcelain.quiet)
             Text(phrase.translation).font(.subheadline)
                 .foregroundStyle(onDark ? .white.opacity(0.96):Color.primary)
         }.frame(maxWidth:.infinity,alignment:.leading).fixedSize(horizontal:false,vertical:true)
@@ -158,7 +158,8 @@ struct KoreanReview:View {
             (filter != 1 || marked.contains($0.id)) && $0.matches(query)
         }
         NavigationStack {
-            VStack(spacing:8){
+            VStack(spacing:10){
+                SearchWell(prompt:"Tiếng Hàn, phiên âm, nghĩa tiếng Việt",text:$query).padding(.horizontal)
                 SlabPicker("Danh sách",$filter,[(0,"14 ngày"),(1,"Đã lưu"),(2,"Tất cả")]).padding(.horizontal)
                 Toggle("Nghe chậm",isOn:$slow).font(.subheadline).padding(.horizontal).tint(pine)
                 SlabList {
@@ -169,7 +170,7 @@ struct KoreanReview:View {
                         let saved=marked.contains(item.id)
                         VStack(alignment:.leading,spacing:4){
                             HStack {
-                                Text(item.topic).font(.caption.bold()).foregroundStyle(.secondary)
+                                Text(item.topic).font(.caption.bold()).foregroundStyle(Porcelain.quiet)
                                 Spacer()
                                 Button {
                                     var next=marked
@@ -190,7 +191,6 @@ struct KoreanReview:View {
                 }
             }.padding(.top,8).paper().navigationTitle("Tiếng Hàn mỗi ngày").navigationBarTitleDisplayMode(.inline)
             .toolbar{Button("Đóng"){dismiss()}}
-            .searchable(text:$query,prompt:"Tiếng Hàn, phiên âm, nghĩa tiếng Việt")
             .onChange(of:slow){_,_ in reader.stop()}
             .onChange(of:filter){_,_ in reader.stop()}
             .onChange(of:phase){_,value in if value != .active {reader.stop()}}

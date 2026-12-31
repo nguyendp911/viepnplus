@@ -36,7 +36,7 @@ struct PowerToggle:View {
         Toggle(isOn:$on) {
             VStack(alignment:.leading,spacing:3) {
                 Text("Giảm hiệu ứng khi pin yếu")
-                Text(power.strained && on ? "Đang giảm: máy bật Nguồn điện thấp, pin dưới 20% hoặc đang ấm lên.":"Tự làm khi pin dưới 20%, máy ấm lên hoặc bật Nguồn điện thấp.").font(.footnote).foregroundStyle(.secondary)
+                Text(power.strained && on ? "Đang giảm: máy bật Nguồn điện thấp, pin dưới 20% hoặc đang ấm lên.":"Tự làm khi pin dưới 20%, máy ấm lên hoặc bật Nguồn điện thấp.").font(.footnote).foregroundStyle(Porcelain.quiet)
             }
         }
     }

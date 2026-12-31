@@ -41,7 +41,7 @@ struct Heritage:View {
             festivalList
             Section {
                 let matches = history.filter{$0.0==b.day.m*100+b.day.d && $0.1<=b.day.y}
-                if matches.isEmpty {Text("Chưa có tư liệu cho ngày đang xem.").foregroundStyle(.secondary)}
+                if matches.isEmpty {Text("Chưa có tư liệu cho ngày đang xem.").foregroundStyle(Porcelain.quiet)}
                 ForEach(matches,id:\.0){ h in milestone(h) }
                 DisclosureGroup("Các mốc lịch sử") {
                     ForEach(history,id:\.0){h in milestone(h)}
@@ -53,7 +53,7 @@ struct Heritage:View {
                 ForEach(Array(["Tết · Lên danh sách người về nhà, chuẩn bị bánh chưng hoặc bánh tét, dọn bàn thờ và hẹn giờ sum họp.","Ngày giỗ · Đối chiếu ngày âm với gia đình, phân công chuẩn bị món quen của người đã khuất và dành thời gian kể chuyện cho con cháu.","Trung thu · Làm lồng đèn, chuẩn bị mâm quả, chia bánh nướng và bánh dẻo cùng trà.","Rằm · Hỏi ý kiến người lớn về nếp nhà, chọn hoa quả theo mùa và sắp xếp buổi cơm chung."].enumerated()),id:\.offset){r in
                     let part=r.element.components(separatedBy:" · ")
                     DisclosureGroup {
-                        Text(part.dropFirst().joined(separator:" · ")).font(.subheadline).lineSpacing(4).foregroundStyle(.secondary)
+                        Text(part.dropFirst().joined(separator:" · ")).font(.subheadline).lineSpacing(4).foregroundStyle(Porcelain.quiet)
                     } label:{
                         HStack(spacing:12) {
                             PrintMark(["Tet","Ancestor","Lantern","FullMoon"][r.offset%4],38)
@@ -70,7 +70,7 @@ struct Heritage:View {
             Text(String(h.1)).font(titleFace(19)).monospacedDigit().foregroundStyle(vermilion).frame(width:52,alignment:.leading)
             VStack(alignment:.leading,spacing:2) {
                 Text(h.2).font(.subheadline.weight(.semibold))
-                Text("Ngày \(h.0%100) tháng \(h.0/100)").font(.caption).foregroundStyle(.secondary)
+                Text("Ngày \(h.0%100) tháng \(h.0/100)").font(.caption).foregroundStyle(Porcelain.quiet)
             }
         }.accessibilityElement(children:.combine)
     }
@@ -89,10 +89,10 @@ struct Heritage:View {
                 if let d=date {DateBadge(day:d)}
                 VStack(alignment:.leading,spacing:3) {
                     Text(s.id).font(.headline).foregroundStyle(.primary)
-                    Text(s.area+" · \(s.d)/\(s.m) âm"+(date==nil ? " · Ngoài phạm vi":"")).font(.subheadline).foregroundStyle(.secondary)
+                    Text(s.area+" · \(s.d)/\(s.m) âm"+(date==nil ? " · Ngoài phạm vi":"")).font(.subheadline).foregroundStyle(Porcelain.quiet)
                 }.multilineTextAlignment(.leading)
                 Spacer(minLength:0)
-                Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+                Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(Porcelain.quiet)
             }.contentShape(Rectangle())
         }.buttonStyle(.plain)
     }
@@ -127,7 +127,7 @@ private struct MealChoice:View {
             PrintMark("Teapot",64)
             VStack(alignment:.leading,spacing:4) {
                 Text(meals[i%meals.count]).font(titleFace(22)).contentTransition(.opacity)
-                Text(weather?.summary ?? "Gợi ý theo mùa "+day.seasonName).font(.footnote).foregroundStyle(.secondary)
+                Text(weather?.summary ?? "Gợi ý theo mùa "+day.seasonName).font(.footnote).foregroundStyle(Porcelain.quiet)
                 Button("Gợi ý món khác",systemImage:"arrow.triangle.2.circlepath"){withAnimation{i+=1}}.buttonStyle(SoftAction()).padding(.top,3)
             }
             Spacer(minLength:0)
