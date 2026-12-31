@@ -57,7 +57,7 @@ private struct PlanShelf:View {
 
 struct WidgetGallery:View {
     let day:Day
-    @State private var shelf=0
+    @State private var shelf=3
     @State var kind:CardKind = .lunar
     @State var theme = 0
     @State var picture = 0
@@ -66,10 +66,11 @@ struct WidgetGallery:View {
     var body:some View {
         ScrollView {
             VStack(alignment:.leading,spacing:16) {
-                SlabPicker("Bộ sưu tập",$shelf,[(0,"Lịch & việc"),(1,"Bộ 3D"),(2,"Lịch & khóa")])
+                SlabPicker("Bộ sưu tập",$shelf,[(3,"Khối 3D"),(1,"Tiểu cảnh"),(0,"Lịch & việc"),(2,"Cổ điển")])
                 switch shelf {
                 case 0:PlanShelf()
                 case 1:DeskGallery(day:day.safe)
+                case 3:CraftShelf(day:day.safe)
                 default:classic
                 }
             }.pageEdge()

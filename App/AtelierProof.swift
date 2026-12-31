@@ -38,25 +38,4 @@ struct AtelierProof:View {
         }.padding(18).background(Color(red:0.94,green:0.92,blue:0.87))
     }
 }
-
-struct OrbitProof:View {
-    @State private var items=[TreePhoto]()
-    @State private var care=TreeCare()
-    @State private var files=AlbumFiles(root:FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
-    var body:some View {
-        OrbitTree(photos:items,files:files,care:care,motion:true).id(items.count)
-            .task {
-                guard items.isEmpty else{return}
-                var result=[TreePhoto]()
-                for i in 0..<12 {
-                    guard let data=UIImage(named:["Brocade","Harbor","HoiAn","Rice"][i%4])?.jpegData(compressionQuality:0.86),
-                          let item=try? await files.add(data,day:Day.today.id-i*93) else{return}
-                    result.append(item)
-                }
-                for i in 0..<24 {care.visit(Day.today.id-i)}
-                items=result
-                try? Data([1]).write(to:URL.documentsDirectory.appendingPathComponent("OrbitReady"))
-            }
-    }
-}
 #endif

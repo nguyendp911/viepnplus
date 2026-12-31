@@ -63,11 +63,11 @@ struct Heritage:View {
                 }
                 NavigationLink{RiteShelf(x:b.day)} label:{ArtRow(art:"Scroll",title:"Tra cứu văn khấn")}
             } header:{PartTitle("Sổ tay phong tục")}
-        }.paper().navigationTitle("Dấu Việt")
+        }.paper().pageTitle("Dấu Việt")
     }
     private func milestone(_ h:(Int,Int,String))->some View {
         HStack(spacing:12) {
-            Text(String(h.1)).font(titleFace(19)).monospacedDigit().foregroundStyle(vermilion).frame(width:52,alignment:.leading)
+            Text(String(h.1)).font(titleFace(19)).monospacedDigit().foregroundStyle(Porcelain.red).frame(width:52,alignment:.leading)
             VStack(alignment:.leading,spacing:2) {
                 Text(h.2).font(.subheadline.weight(.semibold))
                 Text("Ngày \(h.0%100) tháng \(h.0/100)").font(.caption).foregroundStyle(Porcelain.quiet)

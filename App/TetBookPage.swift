@@ -86,7 +86,7 @@ struct DongField:View {
                 FlowRow(gap:7) {
                     ForEach(quick,id:\.self){n in
                         Button {value=n} label:{
-                            Text(shortDong(n)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(value==n ? Color.white:vermilion)
+                            Text(shortDong(n)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(value==n ? Color.white:Porcelain.red)
                                 .padding(.horizontal,13).frame(minHeight:34).keyFace(value==n,radius:17,tone:vermilion)
                         }.buttonStyle(PressDepth())
                     }
@@ -146,6 +146,7 @@ struct TetBookPage:View {
     @State private var task:TetTask?
     @State private var family=false
     @State private var limit=false
+    @State private var studio=false
     @State private var paid:TetTask?
     @State private var card:Lixi?
     @State private var showNotes:Bool
@@ -246,7 +247,7 @@ struct TetBookPage:View {
                     Image(systemName:g.done ? "checkmark.circle.fill":"circle").font(.title2).foregroundStyle(g.done ? Self.green:Porcelain.quiet).frame(width:34,height:44).contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityLabel(g.done ? "Bỏ đánh dấu đã mừng "+g.name:"Đánh dấu đã mừng "+g.name)
             } else {
-                Image(systemName:"gift.fill").foregroundStyle(vermilion).frame(width:34,height:44)
+                Image(systemName:"gift.fill").foregroundStyle(Porcelain.red).frame(width:34,height:44)
             }
             Button {gift=g} label:{
                 HStack {
@@ -256,7 +257,7 @@ struct TetBookPage:View {
                     }.multilineTextAlignment(.leading)
                     Spacer(minLength:6)
                     Text(g.amount==0 ? "Chưa ghi":dong(g.amount)).font(.subheadline.bold()).monospacedDigit()
-                        .foregroundStyle(g.amount==0 ? Porcelain.quiet:g.received ? Self.green:vermilion).lineLimit(1).minimumScaleFactor(0.7)
+                        .foregroundStyle(g.amount==0 ? Porcelain.quiet:g.received ? Self.green:Porcelain.red).lineLimit(1).minimumScaleFactor(0.7)
                 }.contentShape(Rectangle())
             }.buttonStyle(.plain)
         }
@@ -356,7 +357,7 @@ struct TetBookPage:View {
                 HStack(spacing:8) {
                     VStack(alignment:.leading,spacing:3) {
                         Text(t.title).font(.body.weight(.medium)).strikethrough(t.done).foregroundStyle(t.done ? Porcelain.quiet:Color.primary)
-                        Text(due(t)).font(.subheadline).foregroundStyle(late ? vermilion:Porcelain.quiet)
+                        Text(due(t)).font(.subheadline).foregroundStyle(late ? Porcelain.red:Porcelain.quiet)
                     }.multilineTextAlignment(.leading)
                     Spacer(minLength:4)
                     if t.remind && !t.done {Image(systemName:"bell.fill").font(.footnote).foregroundStyle(jadeText).accessibilityLabel("Có nhắc")}
@@ -422,11 +423,12 @@ struct TetBookPage:View {
             SlabPicker("Phần",$part,[(0,"Lì xì"),(1,"Sắm Tết")]).bareRow(4)
             if part==0 {envelopes} else {chores}
             Section {
-                NavigationLink {TetStudio()} label:{TetBanner(scene:0,over:"VIDEO CÓ NHẠC",title:"Làm thiệp Tết",note:"Gửi Zalo cho cả nhà")}.bareRow()
+                Button {studio=true} label:{TetBanner(scene:0,over:"VIDEO CÓ NHẠC",title:"Làm thiệp Tết",note:"Gửi Zalo cho cả nhà")}.buttonStyle(PressDepth()).bareRow()
             }
             options
         }
         .paper().navigationTitle("Sổ Tết").navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(isPresented:$studio){TetStudio()}
         .onAppear {store.follow(calendar)}
         .onChange(of:phase){_,p in if p == .active {store.follow(calendar)}}
         .sheet(item:$gift){g in GiftSheet(gift:g,isNew:!book.gifts.contains{$0.id==g.id},book:book){saved in

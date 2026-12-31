@@ -84,7 +84,7 @@ struct OfferingCalendar:View {
                     Button {withAnimation{opened=open ? "":o.id};extra=""} label:{
                         HStack(spacing:8) {
                             DateLine(day:Day(o.day),title:o.title,detail:"Âm "+Day(o.day).lunar)
-                            Text(distance(o)).font(.caption.weight(.semibold)).foregroundStyle(o.day-Day.today.id<=2 ? vermilion:jadeText)
+                            Text(distance(o)).font(.caption.weight(.semibold)).foregroundStyle(o.day-Day.today.id<=2 ? Porcelain.red:jadeText)
                             Image(systemName:open ? "chevron.up":"chevron.down").font(.caption.bold()).foregroundStyle(Porcelain.quiet)
                         }
                     }.buttonStyle(.plain)

@@ -149,12 +149,12 @@ struct WeatherPage:View {
         return HStack(spacing:10) {
             VStack(alignment:.leading,spacing:1) {
                 Text(row.day==Day.today ? "Hôm nay":weekdays[row.day.week]).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
-                Text("\(row.day.d)/\(row.day.m) · \(moon)").font(.caption).foregroundStyle(special ? vermilion:Porcelain.quiet)
+                Text("\(row.day.d)/\(row.day.m) · \(moon)").font(.caption).foregroundStyle(special ? Porcelain.red:Porcelain.quiet)
             }.frame(width:88,alignment:.leading)
             VStack(spacing:1) {
                 Image(systemName:WeekSky.symbol(row.code)).symbolRenderingMode(.multicolor).font(.subheadline).frame(width:36,height:30)
                     .background(LinearGradient(colors:[Color(red:0.24,green:0.52,blue:0.76),Color(red:0.46,green:0.70,blue:0.88)],startPoint:.top,endPoint:.bottom),in:RoundedRectangle(cornerRadius:9))
-                if row.rain>=20 {Text("\(row.rain)%").font(.caption2.bold()).foregroundStyle(.blue)}
+                if row.rain>=20 {Text("\(row.rain)%").font(.caption2.bold()).foregroundStyle(Porcelain.rain)}
             }.frame(width:40)
             Text("\(Int(row.low.rounded()))°").font(.subheadline.monospacedDigit()).foregroundStyle(Porcelain.quiet).frame(width:32,alignment:.trailing)
             GeometryReader {g in

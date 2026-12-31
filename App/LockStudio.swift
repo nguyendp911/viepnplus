@@ -22,15 +22,28 @@ struct PosterSpec {
     /// Tết, full moon and new moon choose their own layout.
     var smart = false
     var useFamily = false
+    /// Style of a 3D calendar, or -1 for the one of its ground.
+    var craft = -1
     var photo:UIImage?
+    private func ground(_ day:Day)->CraftStyle? { photo == nil ? LockPreset.style(backgroundIndex(day)) : nil }
+    func block(_ day:Day)->(style:CraftStyle,ground:CraftStyle?) {
+        let under = ground(day)
+        return (CraftStyle(rawValue:craft) ?? under ?? LockPreset.form(mode)?.natural ?? .porcelain,under)
+    }
+    /// Colour of the clock in the previews.
+    func clock(_ day:Day)->Color {
+        if let under = ground(day) { return under.skin.on.color }
+        return photo != nil || backgroundIndex(day) >= 2 ? .white : pine
+    }
     /// What this design looks like on one day.
     func dressed(_ day:Day)->Self {
         var x = self
         if useFamily { x.photo = LockPhotos.pick(day) }
         guard smart && mode != 0 else { return x }
-        if day.tet <= 30 { x.mode = 5 }
+        let solid = LockPreset.form(mode) != nil
+        if day.tet <= 30 { x.mode = solid ? LockPreset.layout+CraftForm.count.index : 5 }
         else if day.ld == 1 || day.ld == 15 {
-            x.mode = 10
+            x.mode = solid ? LockPreset.layout+CraftForm.dial.index : 10
             x.height = max(height,0.41)
             x.bottom = min(bottom,0.13)
         }
@@ -48,7 +61,7 @@ struct PosterSpec {
                     width:number("posterWidth",0.9),height:number("posterHeight",0.32),
                     bottom:number("posterBottom",0.15),shade:number("posterShade",0.68),sticker:d.integer(forKey:"posterSticker"),
                     decalX:number("decalX",0.76),decalY:number("decalY",0.36),decalSize:number("decalSize",0.23),agenda:saved,hideTitles:!d.bool(forKey:"posterShowTitles"),
-                    smart:d.bool(forKey:"posterSmart"),useFamily:d.bool(forKey:LockPhotos.key))
+                    smart:d.bool(forKey:"posterSmart"),useFamily:d.bool(forKey:LockPhotos.key),craft:d.object(forKey:"posterCraft") as? Int ?? -1)
     }
 }
 /// The Live Photo needs the picture and what lies on it apart.
@@ -74,7 +87,10 @@ struct Poster:View {
             if spec.mode != 0 && layer != .back {
                 let w = size.width*spec.width
                 let h = size.height*spec.height
-                if [1,2,3,8].contains(spec.mode) {
+                if let form = LockPreset.form(spec.mode) {
+                    CraftPanel(day:x,form:form,spec:spec,w:w,h:h)
+                        .padding(.bottom,size.height*min(spec.bottom,0.72-spec.height))
+                } else if [1,2,3,8].contains(spec.mode) {
                     LunarPaper(x:x,w:w,h:h,theme:spec.binding,shade:spec.shade,mode:spec.mode)
                         .padding(.bottom,size.height*min(spec.bottom,0.72-spec.height))
                 } else {
@@ -92,6 +108,27 @@ struct Poster:View {
         }.overlay { if layer != .back { WordMark(style:spec.lettering,size:size) } }.clipped()
     }
 
+}
+/// A 3D calendar on the wallpaper: free on its own ground, on a dark plate over paintings and photos.
+private struct CraftPanel:View {
+    let day:Day
+    let form:CraftForm
+    let spec:PosterSpec
+    let w,h:CGFloat
+    var body:some View {
+        let look = spec.block(day), free = look.ground != nil
+        CraftView(form:form,style:look.style,facts:CraftFacts(day),size:.panel,bare:!free,over:look.ground)
+            .padding(free ? 0 : w*0.03)
+            .frame(width:w,height:h)
+            .background {
+                if !free {
+                    let deep = look.style.bright ? Color(red:0.03,green:0.13,blue:0.14) : look.style.skin.ground[1].color
+                    RoundedRectangle(cornerRadius:w*0.075,style:.continuous).fill(deep.opacity(spec.shade))
+                        .overlay { RoundedRectangle(cornerRadius:w*0.075,style:.continuous).strokeBorder(.white.opacity(0.22),lineWidth:1) }
+                        .shadow(color:.black.opacity(0.3),radius:w*0.04,y:w*0.022)
+                }
+            }
+    }
 }
 @MainActor func renderPoster(_ day:Day,spec:PosterSpec,layer:PosterLayer = .all)->UIImage? {
     let screen = UIScreen.main.bounds
@@ -113,6 +150,72 @@ struct WallpaperIntent:AppIntent {
         return .result(value:IntentFile(data:png,filename:"LichViet.png",type:.png))
     }
 }
+/// The wallpaper with a clock and widgets over it, as large as the space allows.
+struct LockStage:View {
+    let day:Day
+    /// Already dressed for the day.
+    let spec:PosterSpec
+    let motion:LockMotion?
+    let moves:Bool
+    let tall:CGFloat
+    var clock = true
+    var body:some View {
+        let bounds = UIScreen.main.bounds
+        let h = 430*max(bounds.height,bounds.width)/min(bounds.height,bounds.width)
+        let scale = min(0.53,tall/h), size = CGSize(width:430,height:h)
+        LockScene(motion:motion,moves:moves,size:size,bright:spec.brightness(day),detail:0.4) {
+            Poster(x:day,spec:spec,size:size,layer:.back)
+        } front: { ZStack(alignment:.top) {
+            Poster(x:day,spec:spec,size:size,layer:.front)
+            if clock {
+                VStack(spacing:4) {
+                    Text(weekdays[day.week]+", "+day.label).font(.system(size:22,weight:.semibold))
+                    Text("09:41").font(.system(size:100,weight:.semibold,design:.rounded))
+                    HStack(spacing:14) {
+                        widget(.sun,.accessoryRectangular).frame(width:172,height:72)
+                        widget(.water,.accessoryCircular).frame(width:72,height:72)
+                        widget(.love,.accessoryCircular).frame(width:72,height:72)
+                    }.padding(.top,6)
+                }.foregroundStyle(motion == nil ? spec.clock(day) : Color.white).padding(.top,78)
+                HStack {
+                    corner("checklist")
+                    Spacer()
+                    corner("moon.stars.fill")
+                }.padding(.horizontal,46).padding(.bottom,48).frame(height:h,alignment:.bottom)
+            }
+        } }.frame(width:430,height:h).clipShape(RoundedRectangle(cornerRadius:53))
+        .scaleEffect(scale).frame(width:430*scale,height:h*scale)
+        .shadow(color:.black.opacity(0.18),radius:12,y:6)
+        .accessibilityElement(children:.ignore).accessibilityLabel("Xem thử màn hình khóa")
+    }
+    /// Widgets of ViePN beside the scene.
+    private func widget(_ face:LockFace,_ family:WidgetFamily)->some View {
+        var facts=LockFacts.sample(day,face)
+        facts.lively=motion != nil
+        return LockPro(face:face,now:day.date.addingTimeInterval(34_860),family:family,facts:facts).allowsHitTesting(false)
+    }
+    private func corner(_ icon:String)->some View {
+        Image(systemName:icon).font(.system(size:21,weight:.medium)).foregroundStyle(.white).frame(width:52,height:52).background(.black.opacity(0.38),in:Circle())
+    }
+}
+@MainActor enum LockSaver {
+    /// Puts the wallpaper in Photos and says what to do next.
+    static func save(_ day:Day,_ spec:PosterSpec,_ motion:LockMotion?,progress:@escaping @MainActor (Double)->Void) async -> String {
+        let p = await PHPhotoLibrary.requestAuthorization(for:.addOnly)
+        guard p == .authorized || p == .limited else {return "Hãy cho phép ViePN Plus thêm ảnh trong Cài đặt iOS."}
+        do {
+            if let motion {
+                let files = try await LockLive.make(day,spec,motion,progress:progress)
+                defer { LockLive.discard(files) }
+                try await LockLive.store(files)
+                return "Đã lưu ảnh động. Vào Cài đặt → Hình nền → Thêm hình nền mới → Ảnh, chọn ảnh vừa lưu và bật nút Live Photo ở góc dưới bên trái. Ảnh chuyển động mỗi lần bạn bật màn hình."
+            }
+            guard let pic = renderPoster(day,spec:spec) else {return "Không thể xuất ảnh."}
+            try await PHPhotoLibrary.shared().performChanges { _ = PHAssetChangeRequest.creationRequestForAsset(from:pic) }
+            return "Đã lưu. Mở Ảnh, chọn Chia sẻ → Dùng làm hình nền."+(spec.mode == 0 ? "" : " Lịch trong ảnh không tự cập nhật.")
+        } catch {return error.localizedDescription}
+    }
+}
 struct LockStudio:View {
     @State var selected:Day
     @AppStorage("posterArt") var art = 0
@@ -128,6 +231,7 @@ struct LockStudio:View {
     @AppStorage("posterSmart") private var smart = false
     @AppStorage(LockPhotos.key) private var family = false
     @AppStorage("posterMode") var mode = 1
+    @AppStorage("posterCraft") private var craft = -1
     @AppStorage("posterWidth") var width = 0.9
     @AppStorage("posterHeight") var height = 0.32
     @AppStorage("posterBottom") var bottom = 0.15
@@ -146,7 +250,7 @@ struct LockStudio:View {
     @State var saving = false
     @State var showTime = true
     @State var typing = false
-    var spec:PosterSpec { PosterSpec(art:art,mode:LockDesign.titles.indices.contains(mode) ? mode : 1,binding:binding,width:min(1,max(0.65,width)),height:safeHeight,bottom:min(0.24,max(0.06,bottom)),shade:min(0.95,max(0.4,shade)),lettering:typeBinding.wrappedValue,sticker:sticker,decalX:decalX,decalY:decalY,decalSize:decalSize,agenda:[9,14].contains(mode) ? events : [],hideTitles:!showTitles,smart:smart,useFamily:family) }
+    var spec:PosterSpec { PosterSpec(art:art,mode:LockDesign.titles.indices.contains(mode) ? mode : 1,binding:binding,width:min(1,max(0.65,width)),height:safeHeight,bottom:min(0.24,max(0.06,bottom)),shade:min(0.95,max(0.4,shade)),lettering:typeBinding.wrappedValue,sticker:sticker,decalX:decalX,decalY:decalY,decalSize:decalSize,agenda:[9,14].contains(mode) ? events : [],hideTitles:!showTitles,smart:smart,useFamily:family,craft:craft) }
     private var moving:LockMotion { LockMotion(rawValue:motion) ?? .season }
     /// A Live Photo carries the calendar only if asked: it cannot follow the days.
     private var shown:PosterSpec {
@@ -156,42 +260,8 @@ struct LockStudio:View {
     }
     private var safeHeight:Double { min(0.55,max(0.23,height)) }
     var preview:some View {
-        let bounds = UIScreen.main.bounds
-        let h = 430*max(bounds.height,bounds.width)/min(bounds.height,bounds.width)
-        let scale = min(0.53,bounds.height*(typing ? 0.19 : 0.36)/h)
-        let worn = shown.dressed(selected), size = CGSize(width:430,height:h)
-        return LockScene(motion:live ? moving.on(selected) : nil,moves:live && !reduce && !saving,size:size,bright:worn.brightness(selected),detail:0.4) {
-            Poster(x:selected,spec:worn,size:size,layer:.back)
-        } front: { ZStack(alignment:.top) {
-            Poster(x:selected,spec:worn,size:size,layer:.front)
-            if showTime {
-                VStack(spacing:4) {
-                    Text(weekdays[selected.week]+", "+selected.label).font(.system(size:22,weight:.semibold))
-                    Text("09:41").font(.system(size:100,weight:.semibold,design:.rounded))
-                    HStack(spacing:14) {
-                        widget(.sun,.accessoryRectangular).frame(width:172,height:72)
-                        widget(.water,.accessoryCircular).frame(width:72,height:72)
-                        widget(.love,.accessoryCircular).frame(width:72,height:72)
-                    }.padding(.top,6)
-                }.foregroundStyle(worn.photo != nil || live || spec.backgroundIndex(selected) >= 2 ? Color.white : pine).padding(.top,78)
-                HStack {
-                    corner("checklist")
-                    Spacer()
-                    corner("moon.stars.fill")
-                }.padding(.horizontal,46).padding(.bottom,48).frame(height:h,alignment:.bottom)
-            }
-        } }.frame(width:430,height:h).clipShape(RoundedRectangle(cornerRadius:53))
-        .scaleEffect(scale).frame(width:430*scale,height:h*scale)
-        .shadow(color:.black.opacity(0.18),radius:12,y:6)
-    }
-    /// Widgets of ViePN beside the scene.
-    private func widget(_ face:LockFace,_ family:WidgetFamily)->some View {
-        var facts=LockFacts.sample(selected,face)
-        facts.lively=live
-        return LockPro(face:face,now:selected.date.addingTimeInterval(34_860),family:family,facts:facts).allowsHitTesting(false)
-    }
-    private func corner(_ icon:String)->some View {
-        Image(systemName:icon).font(.system(size:21,weight:.medium)).foregroundStyle(.white).frame(width:52,height:52).background(.black.opacity(0.38),in:Circle())
+        LockStage(day:selected,spec:shown.dressed(selected),motion:live ? moving.on(selected) : nil,moves:live && !reduce && !saving,
+                  tall:UIScreen.main.bounds.height*(typing ? 0.19 : 0.36),clock:showTime)
     }
     var body:some View {
         VStack(spacing:10) {
@@ -206,11 +276,15 @@ struct LockStudio:View {
                         Button {
                             if live { liveCalendar = i != 0 }
                             if !live || i != 0 { mode = i }
-                            if i == 9 || i == 14 { section = 3 }
-                            if i == 10 && height < 0.4 { height = 0.41; bottom = min(bottom,0.13) }
+                            if i == 9 || i == 14 || LockPreset.form(i) != nil { section = 3 }
+                            if LockDesign.tall(i) && height < 0.4 { height = LockPreset.form(i) == nil ? 0.41 : 0.42; bottom = min(bottom,0.13) }
                         } label: {
                             VStack(spacing:4) {
-                                Image(LockDesign.icons[i]).resizable().scaledToFit().frame(width:40,height:40).shadow(color:.black.opacity(0.18),radius:2,y:1)
+                                if let form = LockPreset.form(i) {
+                                    CraftTile(form:form,style:form.natural,facts:CraftFacts(selected),corner:9).frame(width:40,height:40)
+                                } else {
+                                    Image(LockDesign.icons[i]).resizable().scaledToFit().frame(width:40,height:40).shadow(color:.black.opacity(0.18),radius:2,y:1)
+                                }
                                 Text(LockDesign.titles[i]).font(.caption.bold()).lineLimit(1)
                             }.padding(8).frame(minWidth:79)
                             .keyFace(shown.mode == i,radius:16)
@@ -228,6 +302,7 @@ struct LockStudio:View {
                     case 0:
                         LockPhotoRow()
                         ScenePicker(art:$art).disabled(family).opacity(family ? 0.45 : 1)
+                        NavigationLink { LockLibrary() } label: { Label("Xem kho mẫu có sẵn",systemImage:"square.grid.2x2.fill") }.buttonStyle(SoftAction())
                         Toggle("Đổi cảnh mỗi ngày",isOn:Binding(get:{ art == 3 },set:{ art = $0 ? 3 : spec.backgroundIndex(selected) }))
                     case 1:
                         LetterStudio(style:typeBinding,typing:$typing)
@@ -307,6 +382,12 @@ struct LockStudio:View {
                     }
                 }.accessibilityIdentifier("lock.smart")
             }
+            if LockPreset.form(mode) != nil {
+                VStack(alignment:.leading,spacing:8) {
+                    Text("Phong cách khối").font(.subheadline.bold())
+                    CraftSwatches(choice:$craft,first:[(-1,"Theo nền","photo.fill")])
+                }
+            }
             if mode == 14 {
                 Toggle("Hiện tên người trên ảnh",isOn:$showTitles)
                 Text("Lấy ngày giỗ, sinh nhật và kỷ niệm lặp hằng năm trong Kế hoạch.").font(.footnote).foregroundStyle(Porcelain.quiet)
@@ -322,7 +403,7 @@ struct LockStudio:View {
                 control("Rộng",$width,0.65...1.0)
                 control("Cao",$height,0.23...0.55)
                 control("Nâng lên",Binding(get:{min(bottom,0.72-safeHeight)},set:{bottom = $0}),0.06...min(0.24,0.72-safeHeight))
-                control([1,2,3,8].contains(mode) ? "Nét tranh" : "Nền tối",$shade,0.4...0.95)
+                if LockPreset.form(mode) == nil || spec.block(selected).ground == nil || family { control([1,2,3,8].contains(mode) ? "Nét tranh" : "Nền tối",$shade,0.4...0.95) }
                 DatePicker("Ngày hiển thị",selection:Binding(get:{selected.date},set:{selected = Day($0).safe}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
             }
             Toggle("Xem thử đồng hồ và widget",isOn:$showTime)
@@ -343,24 +424,9 @@ struct LockStudio:View {
     }
     @MainActor func save() async {
         saving = true
-        defer {saving = false}
-        let p = await PHPhotoLibrary.requestAuthorization(for:.addOnly)
-        guard p == .authorized || p == .limited else {message = "Hãy cho phép ViePN Plus thêm ảnh trong Cài đặt iOS.";return}
-        if live {
-            share = 0
-            do {
-                let files = try await LockLive.make(selected,shown,moving) { share = $0 }
-                defer { LockLive.discard(files) }
-                try await LockLive.store(files)
-                message = "Đã lưu ảnh động. Vào Cài đặt → Hình nền → Thêm hình nền mới → Ảnh, chọn ảnh vừa lưu và bật nút Live Photo ở góc dưới bên trái. Ảnh chuyển động mỗi lần bạn bật màn hình."
-            } catch { message = error.localizedDescription }
-            return
-        }
-        guard let pic = renderPoster(selected,spec:spec) else {message = "Không thể xuất ảnh.";return}
-        do {
-            try await PHPhotoLibrary.shared().performChanges { _ = PHAssetChangeRequest.creationRequestForAsset(from:pic) }
-            message = "Đã lưu. Mở Ảnh, chọn Chia sẻ → Dùng làm hình nền. Lịch trong ảnh không tự cập nhật."
-        } catch {message = error.localizedDescription}
+        share = 0
+        message = await LockSaver.save(selected,live ? shown : spec,live ? moving : nil) { share = $0 }
+        saving = false
     }
 }
 private struct ScenePicker: View {
@@ -368,7 +434,7 @@ private struct ScenePicker: View {
     var body:some View {
         ScrollView(.horizontal,showsIndicators:false) {
             LazyHStack(spacing:10) {
-                ForEach(PaperScene.ids,id:\.self) { i in
+                ForEach(PaperScene.grounds+PaperScene.ids,id:\.self) { i in
                     Button { art = i } label: {
                         VStack {
                             Color.clear.frame(width:76,height:128).background { PaperScene(id:i) }

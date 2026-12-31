@@ -20,7 +20,7 @@ enum AtelierKind:String,CaseIterable,Identifiable {
     var hint:String {
         switch self {
         case .today:return "Thời tiết và lịch sắp tới. Sau 20 giờ, xem trước ngày mai."
-        case .tree:return "Cây lớn dần theo số ngày ghé thăm. Mở album để xoay cây và chăm hoa."
+        case .tree:return "Cây lớn dần theo số ngày ghé thăm. Mở album để chăm hoa và xem ảnh."
         case .family:return "Xem sinh nhật, ngày giỗ và việc của người thân trong Gia phả và Kế hoạch."
         case .pet:return "Nhà của bạn nhỏ đổi ánh sáng và tư thế theo giờ. Chạm để vào phòng chơi."
         case .sand:return "Đếm tới sự kiện bạn chọn. Nếu chưa đặt mốc riêng, dùng lịch hẹn kế tiếp."

@@ -20,8 +20,10 @@ final class TodayButtons:XCTestCase {
         app.launchEnvironment["PREVIEW_TAB"]="40"
         app.launch()
         let button=app.descendants(matching:.any).matching(identifier:"life.2").firstMatch
-        XCTAssertTrue(button.waitForExistence(timeout:45))
-        for _ in 0..<4 where !button.isHittable {app.swipeUp()}
+        // The grid is lazy: a key further down does not exist until it is near.
+        XCTAssertTrue(app.descendants(matching:.any).matching(identifier:"premium.library").firstMatch.waitForExistence(timeout:45))
+        for _ in 0..<9 where !(button.exists && button.isHittable) {app.swipeUp()}
+        XCTAssertTrue(button.exists)
         button.tap()
         let field=app.textFields["Tên việc"]
         XCTAssertTrue(field.waitForExistence(timeout:25))
@@ -358,6 +360,18 @@ final class TodayButtons:XCTestCase {
         app.launch()
         let calendar=app.buttons["tab.1"].firstMatch
         XCTAssertTrue(calendar.waitForExistence(timeout:60))
+        // From every other tab, one tap leads back to today.
+        let home=app.buttons["tab.0"].firstMatch
+        let week=app.buttons["home.photos"].firstMatch
+        for other in 1...4 {
+            app.buttons["tab.\(other)"].firstMatch.tap()
+            XCTAssertTrue(app.buttons["tab.\(other)"].firstMatch.isSelected)
+            XCTAssertFalse(home.isSelected)
+            home.tap()
+            XCTAssertTrue(home.isSelected)
+            expectation(for:NSPredicate(format:"isHittable == true"),evaluatedWith:week)
+            waitForExpectations(timeout:15)
+        }
         calendar.tap()
         XCTAssertTrue(app.buttons["calendar.title"].firstMatch.waitForExistence(timeout:20))
         app.buttons["tab.2"].firstMatch.tap()
@@ -379,7 +393,12 @@ final class TodayButtons:XCTestCase {
         XCTAssertFalse(app.buttons["Thời tiết"].firstMatch.exists)
         door.tap()
         XCTAssertTrue(app.navigationBars.buttons.firstMatch.waitForExistence(timeout:20))
-        XCTAssertTrue(app.buttons["tab.3"].firstMatch.waitForExistence(timeout:20))
+        // The lit tab, tapped once more, goes back to its first page.
+        let explore=app.buttons["tab.3"].firstMatch
+        XCTAssertTrue(explore.waitForExistence(timeout:20))
+        explore.tap()
+        XCTAssertTrue(app.buttons["explore.search"].firstMatch.waitForExistence(timeout:20))
+        XCTAssertTrue(explore.isSelected)
     }
     /// Month to year and back, then a feast of the month.
     @MainActor func testCalendar() {
@@ -446,6 +465,53 @@ final class TodayButtons:XCTestCase {
         expectLabel(cups,"\(before+1)/8 ly")
     }
     /// Makes a moving wallpaper and puts it into Photos.
+    /// From the library to one wallpaper, another style, and on to the studio with it.
+    @MainActor func testLibrary() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="40"
+        app.launch()
+        func part(_ id:String)->XCUIElement {app.descendants(matching:.any).matching(identifier:id).firstMatch}
+        let door=part("premium.library")
+        XCTAssertTrue(door.waitForExistence(timeout:60))
+        for _ in 0..<4 where !door.isHittable {app.swipeUp(velocity:.slow)}
+        door.tap()
+        let night=part("wall.shelf.1")
+        XCTAssertTrue(night.waitForExistence(timeout:40))
+        night.tap()
+        let wall=part("wall.0")
+        XCTAssertTrue(wall.waitForExistence(timeout:40))
+        wall.tap()
+        let style=part("craft.style.3")
+        XCTAssertTrue(style.waitForExistence(timeout:40),String(app.debugDescription.replacingOccurrences(of:"\n",with:"|").prefix(3000)))
+        for _ in 0..<4 where !style.isHittable {app.swipeUp(velocity:.slow)}
+        style.tap()
+        expectation(for:NSPredicate(format:"isSelected == true"),evaluatedWith:style)
+        waitForExpectations(timeout:20)
+        XCTAssertTrue(part("wall.save").exists)
+        let studio=part("wall.studio")
+        for _ in 0..<5 where !studio.isHittable {app.swipeUp(velocity:.slow)}
+        studio.tap()
+        XCTAssertTrue(part("lock.save").waitForExistence(timeout:40))
+    }
+    /// The widget shelf: one style for all, one calendar up close, and back.
+    @MainActor func testCraft() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="196"
+        app.launch()
+        func part(_ id:String)->XCUIElement {app.descendants(matching:.any).matching(identifier:id).firstMatch}
+        let style=part("craft.style.1")
+        XCTAssertTrue(style.waitForExistence(timeout:60))
+        style.tap()
+        expectation(for:NSPredicate(format:"isSelected == true"),evaluatedWith:style)
+        waitForExpectations(timeout:20)
+        let tile=part("craft.plain")
+        XCTAssertTrue(tile.waitForExistence(timeout:30))
+        for _ in 0..<4 where !tile.isHittable {app.swipeUp(velocity:.slow)}
+        tile.tap()
+        XCTAssertTrue(app.navigationBars["Tháng khối nổi 3D"].waitForExistence(timeout:30))
+        app.buttons["Đóng"].firstMatch.tap()
+        XCTAssertTrue(tile.waitForExistence(timeout:30))
+    }
     @MainActor func testLockLive() {
         let app=XCUIApplication()
         app.launchEnvironment["PREVIEW_TAB"]="176"

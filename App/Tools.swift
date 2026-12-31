@@ -318,8 +318,8 @@ struct Tools:View {
     private var extraDoors:[Door] {
         [
             Door("Premium","WorldIsland","đảo báu vật ca xoay thu chi trợ lý"){PremiumHome()},Door("Thú cưng","VieBuddy1","chó mèo thỏ sân chơi"){PetRoom()},tool(10,"hình nền"),
-            Door("Widget Studio","AtSpring","bốn mùa nhà Việt quà"){AtelierHub()},Door("Kho widget","DeskKarst","màn hình chính"){WidgetGallery(day:x)},Door("Lịch khóa","Watch","phím tắt iCloud"){ShortcutExchange()},
-            Door("Phím tắt","Palette","tự đổi hình nền"){StudioSetup()},Door("Hẹn giờ khóa","Tea","tập trung tuần hương bánh chưng"){LockTimers()},Door("Báo thức","Bell","ngày quan trọng"){AlarmPage()}
+            Door("Widget Studio","AtSpring","bốn mùa nhà Việt quà"){AtelierHub()},Door("Kho widget","DeskKarst","màn hình chính khối 3D phong cách lịch bloc"){WidgetGallery(day:x)},Door("Kho màn hình khóa","Crescent","hình nền khóa mẫu có sẵn lịch 3D ảnh động"){LockLibrary()},
+            Door("Phím tắt","Palette","tự đổi hình nền lịch khóa iCloud"){StudioSetup()},Door("Hẹn giờ khóa","Tea","tập trung tuần hương bánh chưng"){LockTimers()},Door("Báo thức","Bell","ngày quan trọng"){AlarmPage()}
         ]
     }
     private var shelves:[Shelf] {
@@ -351,7 +351,7 @@ struct Tools:View {
                     if found.isEmpty {EmptyHint(art:"Compass",title:"Không thấy công cụ nào",note:"Thử một từ khác, ví dụ: giỗ, ảnh, widget.").tile()}
                     if !searching {coming}
                 }.padding(.horizontal,17).padding(.bottom,24)
-            }.scrollDismissesKeyboard(.immediately)
+            }.underHeader().scrollDismissesKeyboard(.immediately)
         }.paper().navigationTitle("Khám phá").toolbar(.hidden,for:.navigationBar)
     }
     private var found:[Shelf] {
@@ -388,12 +388,22 @@ struct Tools:View {
 }
 struct Holidays:View {
     @EnvironmentObject var b:Book
-    let year:Int
-    @State var search = ""
+    @State private var year:Int
+    @State private var search:String
+    init(year:Int,search:String="") {
+        // Late in December nothing is left of this year, so the page opens on the next one.
+        let now=Day.today
+        let over=year==now.y && !(now.id...now.id+31).contains{Day($0).y==year && !Day($0).holiday.isEmpty}
+        _year=State(initialValue:over ? year+1:year);_search=State(initialValue:search)
+    }
+    private func turn(_ n:Int) {year=min(max(1900,year+n),2100)}
     var body:some View {
         let first = Day(vn.date(from:DateComponents(year:year,month:1,day:1))!).id
         let list = (first..<first+366).map{Day($0)}.filter{$0.y==year && !$0.holiday.isEmpty && (search.isEmpty || $0.holiday.localizedCaseInsensitiveContains(search))}
         let today = Day.today.id
+        // What is still to come stands first in this year; what is over can be scrolled back to.
+        let next = year==Day.today.y && search.isEmpty ? list.first(where:{$0.id>=today})?.id:nil
+        ScrollViewReader {scroll in
         SlabList {
             if list.isEmpty {EmptyHint(art:"SolarDay",title:"Không thấy ngày lễ",note:"Thử một từ khác.")}
             ForEach(1...12,id:\.self){m in
@@ -407,13 +417,25 @@ struct Holidays:View {
                                     if a.id==today {Chip("Hôm nay",tone:vermilion)}
                                     else if a.id>today && a.id-today<=60 {Text("còn \(a.id-today) ngày").font(.caption.weight(.semibold)).foregroundStyle(jadeText)}
                                     PrintMark(a.festival ?? "Swallow",38)
-                                }.opacity(a.id<today && year==Day.today.y ? 0.55:1)
-                            }.buttonStyle(.plain)
+                                }.opacity(a.id<today && year==Day.today.y ? 0.6:1)
+                            }.buttonStyle(.plain).id(a.id)
                         }
                     } header:{PartTitle("Tháng \(m)")}
                 }
             }
-        }.searchBar("Tìm ngày lễ",$search).navigationTitle("Ngày lễ "+String(year))
+        }
+        .task(id:year) {
+            guard let next,next != list.first?.id else {return}
+            try? await Task.sleep(for:.milliseconds(80))
+            scroll.scrollTo(next,anchor:.center)
+        }
+        }.searchBar("Tìm ngày lễ",$search).navigationTitle("Ngày lễ "+String(year)).navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItemGroup(placement:.topBarTrailing) {
+                Button("Năm trước",systemImage:"chevron.left"){turn(-1)}.disabled(year<=1900)
+                Button("Năm sau",systemImage:"chevron.right"){turn(1)}.disabled(year>=2100)
+            }
+        }.tint(jadeText)
     }
 }
 struct Settings:View {
@@ -461,7 +483,9 @@ struct Settings:View {
             Divider()
             DoorRow("Tea","Hẹn giờ trên màn hình khóa","Tập trung, tuần hương, nồi bánh chưng"){LockTimers()}
             Divider()
-            DoorRow("DeskKarst","Kho widget","Bộ 3D · Xem mẫu và cách cài"){WidgetGallery(day:b.day)}
+            DoorRow("DeskKarst","Kho widget","Khối 3D 12 phong cách, tiểu cảnh, lịch và việc"){WidgetGallery(day:b.day)}
+            Divider()
+            DoorRow("Frame","Kho màn hình khóa","\(LockPreset.all.count) mẫu dùng ngay, ảnh tĩnh và ảnh động"){LockLibrary()}
             Divider()
             DoorRow("Watch","Widget & trực tiếp","Đếm ngược và Dynamic Island"){IslandPanel()}
         }
@@ -502,7 +526,7 @@ struct Settings:View {
                     Text("ViePN Plus · \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") (\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""))\nLịch Việt tính theo UTC+7, giai đoạn 1900–2100. Tiết khí và giờ mặt trời là giá trị gần đúng.")
                         .font(.footnote).foregroundStyle(Porcelain.quiet).frame(maxWidth:.infinity).multilineTextAlignment(.center)
                 }.padding(.horizontal,17).padding(.top,4).padding(.bottom,24)
-            }
+            }.underHeader()
         }.paper().navigationTitle("Cá nhân").toolbar(.hidden,for:.navigationBar).fileImporter(isPresented:$importing,allowedContentTypes:[.json]) { result in
             do {
                 let url = try result.get()

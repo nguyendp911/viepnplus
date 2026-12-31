@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 python3 Tests/generate.py
-swiftc -O Shared/Day.swift Shared/DeskModel.swift Shared/AtelierModel.swift Shared/Planning.swift Shared/PlanBoard.swift Shared/LunarDay.swift Shared/LockLogic.swift App/PremiumLogic.swift App/KinGraph.swift App/TreeCare.swift App/KoreanPhrases.swift App/PawMotion.swift Shared/PetModel.swift App/OfferingLogic.swift App/BackupPack.swift App/FilmMusic.swift App/TetLogic.swift App/TetShow.swift App/LockMotion.swift App/LivePair.swift Shared/LockFilm.swift App/PrintKit.swift App/BookPlan.swift App/TreePlan.swift App/AlarmPlan.swift App/HomeLogic.swift App/StoryLogic.swift App/CapsuleLogic.swift Tests/main.swift -o /tmp/viepn-tests
+swiftc -O Shared/Day.swift Shared/DeskModel.swift Shared/AtelierModel.swift Shared/Planning.swift Shared/PlanBoard.swift Shared/LunarDay.swift Shared/LockLogic.swift Shared/CraftLogic.swift App/PremiumLogic.swift App/KinGraph.swift App/TreeCare.swift App/KoreanPhrases.swift App/PawMotion.swift Shared/PetModel.swift App/OfferingLogic.swift App/BackupPack.swift App/FilmMusic.swift App/TetLogic.swift App/TetShow.swift App/LockMotion.swift App/LivePair.swift Shared/LockFilm.swift App/PrintKit.swift App/BookPlan.swift App/TreePlan.swift App/AlarmPlan.swift App/HomeLogic.swift App/StoryLogic.swift App/CapsuleLogic.swift Tests/main.swift -o /tmp/viepn-tests
 /tmp/viepn-tests
 sips -z 1024 1024 Icon.png --out App/Assets.xcassets/AppIcon.appiconset/Icon.png
 swift Tests/Artwork.swift

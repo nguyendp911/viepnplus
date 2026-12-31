@@ -250,7 +250,7 @@ private struct MemoryBranch:View {
             if !item.caption.isEmpty {Text(item.caption).font(.subheadline).lineLimit(3)}
             if count>1 {Label(expanded ? "Thu gọn":"Xem cả ngày",systemImage:expanded ? "chevron.up":"chevron.down").font(.caption.bold()).foregroundStyle(jadeText)}
 
-            if item.favorite {Image(systemName:"heart.fill").foregroundStyle(vermilion)}
+            if item.favorite {Image(systemName:"heart.fill").foregroundStyle(Porcelain.red)}
         }.multilineTextAlignment(left ? .leading:.trailing).frame(maxWidth:.infinity,alignment:left ? .leading:.trailing)
     }
     var body:some View {
@@ -575,12 +575,6 @@ struct AlbumTimeline:View {
             VStack(spacing:16) {
                 if !vinePreview {
                 MemoryCanopy(photos:list,files:files,care:care,today:careDay,motion:activeEffect != 0,covered:reel != nil || selected != nil,action:{tend($0)})
-                NavigationLink {
-                    OrbitTree(photos:list,files:files,care:care,motion:activeEffect != 0)
-                } label:{
-                    HStack {PrintMark("DeskBonsai",46);Text("Xoay cây kỷ niệm 3D").font(.headline);Spacer();Image(systemName:"rotate.3d")}
-                        .foregroundStyle(.white).padding(11).jadeCard(18)
-                }.buttonStyle(PressDepth()).accessibilityIdentifier("album.orbit")
                 controls
                 if !list.isEmpty {highlights(list)}
                 HStack {

@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 /// Collects every store of the app into one BackupPack, and puts missing pieces back from one.
 struct BackupStore {
     static let keys=["ink","style","motion","wall","landscape","city","guideYear","favorites","life.born","world.theme","world.collection","world.display",
-        "posterArt","posterMode","posterWidth","posterHeight","posterBottom","posterShade","posterSticker","posterShowTitles","posterSmart","posterLive","posterLiveCalendar","posterMotion","decalX","decalY","decalSize","lunarBinding",
+        "posterArt","posterMode","posterCraft","posterWidth","posterHeight","posterBottom","posterShade","posterSticker","posterShowTitles","posterSmart","posterLive","posterLiveCalendar","posterMotion","decalX","decalY","decalSize","lunarBinding",
         "riverScene","riverDensity","tiltScene","todayPaper","timelineSeconds","albumBranchEffect","timeline.care.v1","korean.favorites","korean.slow",
         "pet.trick","pet.walkMinutes","kinFocus.v2","wallet.budget","rites.done","rites.extra","power.saver","tet.card.scene","tet.card.title","tet.card.wish","tet.card.from","tet.card.pets","sharedShortcutLink",AuraLook.key,
         "feel.sound","feel.touch","welcome.v1","house.eve","house.letters",AltarPicture.key,AltarPicture.photoKey,"story.weekly","story.weekday","story.hour","story.read","story.speed",

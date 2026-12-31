@@ -193,9 +193,9 @@ struct GroupPage:View {
         } header:{PartTitle("Máy này chia sẻ")} footer:{Text("Tắt một mục thì máy này ngừng gửi và nhận mục đó, những gì đã có vẫn giữ nguyên.")}
         Section {
             if group.limit>0 {used}
-            if group.pass?.boss==false {Button("Nhận quyền chủ nhóm"){making=true}}
-            Button("Rời nhóm",role:.destructive){leaving=true}.accessibilityIdentifier("group.leave")
-            if group.pass?.boss==true {Button("Đóng nhóm và xóa khỏi máy chủ",role:.destructive){closing=true}}
+            if group.pass?.boss==false {Button("Nhận quyền chủ nhóm",systemImage:"key.fill"){making=true}.buttonStyle(SoftAction(wide:true)).cardRow()}
+            Button("Rời nhóm",systemImage:"rectangle.portrait.and.arrow.right",role:.destructive){leaving=true}.buttonStyle(SoftAction(tone:vermilion,wide:true)).cardRow().accessibilityIdentifier("group.leave")
+            if group.pass?.boss==true {Button("Đóng nhóm và xóa khỏi máy chủ",systemImage:"trash",role:.destructive){closing=true}.buttonStyle(SoftAction(tone:vermilion,wide:true)).cardRow()}
         } header:{PartTitle("Máy chủ")} footer:{Text("Thông báo có thể tới trễ vì iPhone tự chọn lúc kiểm tra. Mở ứng dụng thì tin mới về ngay.")}
     }
     var body:some View {

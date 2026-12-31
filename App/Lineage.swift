@@ -152,13 +152,13 @@ struct Lineage:View {
             item.member=p.name;item.alerts=[0,3,7];b.edit=item
         } label:{
             HStack(spacing:10){
-                Image(systemName:lunar ? "leaf.fill":"birthday.cake.fill").foregroundStyle(vermilion).frame(width:28)
+                Image(systemName:lunar ? "leaf.fill":"birthday.cake.fill").foregroundStyle(Porcelain.red).frame(width:28)
                 VStack(alignment:.leading,spacing:3){
                     Text((lunar ? "Ngày mất · ":"Ngày sinh · ")+Day(day).label).font(.subheadline.bold())
                     Text("Âm "+Day(day).lunar+" · "+Day(day).yearName).font(.caption).foregroundStyle(Porcelain.quiet)
                 }
                 Spacer()
-                Image(systemName:"bell.badge").foregroundStyle(vermilion)
+                Image(systemName:"bell.badge").foregroundStyle(Porcelain.red)
             }.contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityHint(lunar ? "Tạo lịch giỗ âm lịch":"Nhắc sinh nhật hằng năm")
     }

@@ -32,7 +32,7 @@ struct VietHelper:View {
                 HStack(spacing:10) {
                     Image(systemName:"text.bubble.fill").foregroundStyle(jadeText)
                     TextField("Hôm nay tôi có lịch gì?",text:$text,axis:.vertical).font(.title3)
-                    if !text.isEmpty {Button("Xóa câu hỏi",systemImage:"xmark"){text=""}.buttonStyle(RoundAction(tone:.secondary))}
+                    if !text.isEmpty {Button("Xóa câu hỏi",systemImage:"xmark"){text=""}.buttonStyle(RoundAction(tone:Porcelain.quiet))}
                 }
             }
             if !text.isEmpty {

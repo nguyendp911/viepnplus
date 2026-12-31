@@ -44,7 +44,7 @@ struct ShortcutExchange: View {
             Section(header:PartTitle("Liên kết cá nhân (tùy chọn)")) {
                 Link("Mở ViePN Lịch khóa trong Phím tắt",destination:URL(string:"shortcuts://open-shortcut?name=ViePN%20L%E1%BB%8Bch%20kh%C3%B3a")!)
                 Text("Dán liên kết khác nếu muốn gửi phím tắt riêng kèm lịch chạy.").font(.footnote)
-                TextField("https://www.icloud.com/shortcuts/…",text:$link).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                TextField("Liên kết phím tắt",text:$link,prompt:Text(verbatim:"icloud.com/shortcuts/…")).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                 if let url {
                     ShareLink(item:url) { Label("Chia sẻ liên kết cá nhân",systemImage:"square.and.arrow.up") }
                     Button("Quên liên kết trên máy",role:.destructive) { link = "" }

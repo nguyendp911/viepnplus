@@ -42,7 +42,7 @@ struct Today:View {
 
     var body:some View {
         VStack(spacing:0) {
-            header.padding(.horizontal,17).padding(.top,5).padding(.bottom,12)
+            header.padding(.horizontal,17).padding(.top,5).padding(.bottom,2)
             ScrollView {
                 VStack(spacing:15) {
                     week
@@ -55,7 +55,7 @@ struct Today:View {
                     StoryNudge()
                     DailyCard(day:x)
                 }.padding(.horizontal,17).padding(.bottom,24)
-            }
+            }.underHeader()
         }.paper().toolbar(.hidden,for:.navigationBar)
         .confirmationDialog("Hình nền và màn hình khóa",isPresented:$showPictures,titleVisibility:.visible) {
             Button("Màn hình khóa"){studio = true}

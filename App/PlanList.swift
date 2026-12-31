@@ -41,12 +41,12 @@ struct SavedAgenda:View {
         let e=entry.event
         let date=Day(entry.due ?? e.start)
         let complete=e.done(date),today=e.occurs(.today)
-        let detail=[date.label,planTime(e.clock),e.familyName,Reminder.modes[e.mode]].filter{!$0.isEmpty}.joined(separator:" · ")
+        let detail=[today ? "Hôm nay":weekdays[date.week],planTime(e.clock),e.familyName,Reminder.modes[e.mode]].filter{!$0.isEmpty}.joined(separator:" · ")
         return HStack(spacing:10) {
             if today {
                 Button {toggle(e)} label:{DoneMedallion(done:e.done(.today))}.buttonStyle(.plain)
-                    .accessibilityLabel(e.done(.today) ? "Mở lại hôm nay":"Xong hôm nay")
-            }
+                    .accessibilityLabel(e.done(.today) ? "Mở lại hôm nay":"Xong hôm nay").frame(width:46)
+            } else {DateBadge(day:date).opacity(complete ? 0.6:1)}
             Button {b.edit=e} label:{
                 HStack(spacing:10) {
                     VStack(alignment:.leading,spacing:4){

@@ -23,7 +23,7 @@ struct CalendarPage:View {
             VStack(spacing:10) {
                 header
                 controls
-            }.padding(.horizontal,17).padding(.top,5).padding(.bottom,10)
+            }.padding(.horizontal,17).padding(.top,5)
             ScrollView {
                 VStack(spacing:15) {
                     if span == .year {
@@ -39,7 +39,7 @@ struct CalendarPage:View {
                     }
                     TodayCard("Công cụ lịch") {PlanHub(day:x)}
                 }.padding(.horizontal,17).padding(.bottom,24)
-            }
+            }.underHeader()
         }.paper().navigationTitle("Lịch").toolbar(.hidden,for:.navigationBar)
         .sheet(isPresented:$choosing) {
             DatePicker("Chọn ngày",selection:Binding(get:{x.date},set:{b.day = Day($0).safe;choosing = false}),in:Day(Day.range.lowerBound).date...Day(Day.range.upperBound).date,displayedComponents:.date)
@@ -114,7 +114,7 @@ struct CalendarPage:View {
             HStack(spacing:0) {
                 ForEach(0..<7,id:\.self){i in
                     Text(i==6 ? "CN":"T\(i+2)").font(.caption.weight(.semibold))
-                        .foregroundStyle(i==6 ? vermilion:Porcelain.quiet).frame(maxWidth:.infinity)
+                        .foregroundStyle(i==6 ? Porcelain.red:Porcelain.quiet).frame(maxWidth:.infinity)
                 }
             }.padding(.bottom,8).accessibilityHidden(true)
             VStack(spacing:6) {
@@ -177,11 +177,11 @@ private struct DaySummary:View {
             VStack(alignment:.leading,spacing:12) {
                 HStack(spacing:14) {
                     Text(String(x.d)).font(.system(size:50,weight:.semibold,design:.serif)).monospacedDigit()
-                        .foregroundStyle(x.week==6 ? vermilion:jadeText).frame(minWidth:60)
+                        .foregroundStyle(x.week==6 ? Porcelain.red:jadeText).frame(minWidth:60)
                     VStack(alignment:.leading,spacing:3) {
                         Text(weekdays[x.week]).font(titleFace(21))
                         Text("Âm lịch "+x.lunar+" · Ngày "+x.name).font(.subheadline).foregroundStyle(Porcelain.quiet)
-                        if !x.holiday.isEmpty {Text(x.holiday).font(.subheadline.weight(.semibold)).foregroundStyle(vermilion)}
+                        if !x.holiday.isEmpty {Text(x.holiday).font(.subheadline.weight(.semibold)).foregroundStyle(Porcelain.red)}
                     }.multilineTextAlignment(.leading)
                     Spacer(minLength:0)
                     Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(Porcelain.quiet)
@@ -223,7 +223,7 @@ private struct MonthNotes:View {
                         Button {b.day=row.day} label:{
                             HStack(spacing:12) {
                                 Text(String(row.day.d)).font(titleFace(20)).monospacedDigit()
-                                    .foregroundStyle(CalendarPage.plain(row.day) || row.day.holiday.isEmpty ? jadeText:vermilion).frame(width:32)
+                                    .foregroundStyle(CalendarPage.plain(row.day) || row.day.holiday.isEmpty ? jadeText:Porcelain.red).frame(width:32)
                                 VStack(alignment:.leading,spacing:1) {
                                     Text(row.title).font(.subheadline.weight(.semibold)).multilineTextAlignment(.leading)
                                     Text(weekdays[row.day.week]+" · Âm lịch "+row.day.lunar).font(.caption).foregroundStyle(Porcelain.quiet)
@@ -288,7 +288,7 @@ private struct MonthMini:View {
         let today=Day.today.id,days=first.count,lead=first.week,tint=jadeText,base=first.id
         let current=(base..<(base+days)).contains(today)
         VStack(alignment:.leading,spacing:5) {
-            Text("Tháng \(first.m)").font(.subheadline.weight(.semibold)).foregroundStyle(current ? vermilion:Color.primary)
+            Text("Tháng \(first.m)").font(.subheadline.weight(.semibold)).foregroundStyle(current ? Porcelain.red:Color.primary)
             Canvas {c,size in
                 let side=size.width/7
                 for i in 0..<days {
@@ -297,7 +297,7 @@ private struct MonthMini:View {
                     let disc=Path(ellipseIn:CGRect(x:at.x-side*0.48,y:at.y-side*0.48,width:side*0.96,height:side*0.96))
                     if now {c.fill(disc,with:.color(vermilion))}
                     else if n>0 {c.fill(disc,with:.color(tint.opacity(min(0.42,0.12+0.08*Double(n)))))}
-                    let ink:Color=now ? .white:(sunday ? vermilion:.primary)
+                    let ink:Color=now ? .white:(sunday ? Porcelain.red:.primary)
                     c.draw(Text(String(i+1)).font(.system(size:side*0.56,weight:now || n>0 ? .bold:.regular)).foregroundStyle(ink),at:at)
                 }
             }.aspectRatio(7.0/6,contentMode:.fit)

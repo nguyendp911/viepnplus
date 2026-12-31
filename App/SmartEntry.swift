@@ -244,11 +244,11 @@ struct Departure:View {
             } header:{StepTitle(1,"Cuộc hẹn cần đến")}
             Section {
                 place("Điểm đi","circle.circle.fill",jadeText,$from,start,true).onChange(of:from){_,_ in start=nil;travel=0}
-                place("Điểm đến","mappin.circle.fill",vermilion,$to,end,false).onChange(of:to){_,_ in end=nil;travel=0}
+                place("Điểm đến","mappin.circle.fill",Porcelain.red,$to,end,false).onChange(of:to){_,_ in end=nil;travel=0}
                 ForEach(matches.indices,id:\.self){i in
                     Button {if origin {start=matches[i]}else{end=matches[i]};matches=[]} label:{
                         HStack(spacing:10) {
-                            Image(systemName:"mappin").foregroundStyle(vermilion).frame(width:24)
+                            Image(systemName:"mappin").foregroundStyle(Porcelain.red).frame(width:24)
                             VStack(alignment:.leading,spacing:2) {
                                 Text(matches[i].name ?? "Địa điểm").font(.subheadline.weight(.semibold))
                                 Text(matches[i].placemark.title ?? "").font(.caption).foregroundStyle(Porcelain.quiet)

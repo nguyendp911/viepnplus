@@ -76,7 +76,7 @@ struct KinBranch:View {
             if mate != nil {
                 HStack(spacing:0){
                     Rectangle().fill(gold.opacity(0.6)).frame(height:1)
-                    Image(systemName:"heart.fill").font(.caption).foregroundStyle(vermilion).padding(.horizontal,4)
+                    Image(systemName:"heart.fill").font(.caption).foregroundStyle(Porcelain.red).padding(.horizontal,4)
                     Rectangle().fill(gold.opacity(0.6)).frame(height:1)
                 }.frame(width:54,height:65).allowsHitTesting(false)
             }

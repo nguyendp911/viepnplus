@@ -32,7 +32,7 @@ struct IslandPanel:View {
                 Section {
                     ForEach(running,id:\.id){a in
                         HStack(spacing:12) {
-                            Image(systemName:"timer").foregroundStyle(vermilion)
+                            Image(systemName:"timer").foregroundStyle(Porcelain.red)
                             VStack(alignment:.leading,spacing:2) {
                                 Text(a.attributes.title).font(.headline)
                                 if a.content.state.end>Date() {Text(timerInterval:Date()...a.content.state.end,countsDown:true).font(.subheadline).monospacedDigit().foregroundStyle(Porcelain.quiet)}

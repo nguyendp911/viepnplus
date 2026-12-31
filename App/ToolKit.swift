@@ -86,7 +86,7 @@ struct SoftAction:ButtonStyle {
     var wide=false
     @Environment(\.isEnabled) private var on
     func makeBody(configuration:Configuration)->some View {
-        let color=on ? (tone ?? jadeText):Porcelain.quiet
+        let color=on ? Porcelain.ink(tone ?? jadeText):Porcelain.quiet
         let label=configuration.label.font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
             .foregroundStyle(color).padding(.horizontal,14).frame(maxWidth:wide ? .infinity:nil,minHeight:38)
         return Group {
@@ -101,7 +101,7 @@ struct RoundAction:ButtonStyle {
     var solid=false
     @Environment(\.isEnabled) private var on
     func makeBody(configuration:Configuration)->some View {
-        let color=on ? (tone ?? jadeText):Porcelain.quiet
+        let color=on ? Porcelain.ink(tone ?? jadeText):Porcelain.quiet
         let label=configuration.label.labelStyle(.iconOnly).font(.body.weight(.semibold))
             .foregroundStyle(solid && on ? Color.white:color).frame(width:38,height:38)
         return Group {
@@ -215,7 +215,7 @@ struct Chip:View {
     init(_ text:String,tone:Color? = nil){self.text=text;self.tone=tone}
     var body:some View {
         // Flat on purpose: only what can be pressed stands out of the page.
-        let color=tone == .gray ? Porcelain.quiet:tone ?? jadeText
+        let color=tone == .gray ? Porcelain.quiet:Porcelain.ink(tone ?? jadeText)
         Text(text).font(.caption.weight(.semibold)).foregroundStyle(color).lineLimit(1)
             .padding(.horizontal,10).padding(.vertical,5).background(color.opacity(0.12),in:Capsule())
     }
@@ -228,7 +228,7 @@ struct FlowRow:Layout {
         var points=[CGPoint]()
         for v in views {
             let size=v.sizeThatFits(ProposedViewSize(width:width,height:nil))
-            if x>0 && x+size.width>width {x=0;y+=line+gap;line=0}
+            if x>0 && x+size.width>width+0.5 {x=0;y+=line+gap;line=0}
             points.append(CGPoint(x:x,y:y))
             x+=size.width+gap
             line=max(line,size.height)
@@ -253,7 +253,7 @@ struct StepTitle:View {
     var body:some View {
         HStack(spacing:9) {
             Text(String(number)).font(.footnote.bold()).foregroundStyle(.white).frame(width:25,height:25).slab(in:Circle(),tone:vermilion,depth:2.5,soft:false)
-            Text(text).font(titleFace(18)).foregroundStyle(.primary)
+            Text(text).font(titleFace(18)).foregroundStyle(Color.primary)
         }.textCase(nil).accessibilityElement(children:.combine).accessibilityAddTraits(.isHeader).listRowInsets(EdgeInsets(top:6,leading:6,bottom:7,trailing:6))
     }
 }

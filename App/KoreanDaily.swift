@@ -179,7 +179,7 @@ struct KoreanReview:View {
                                 } label:{
                                     Image(systemName:saved ? "bookmark.fill":"bookmark")
                                         .frame(width:43,height:40).contentShape(Rectangle())
-                                }.buttonStyle(.plain).foregroundStyle(vermilion)
+                                }.buttonStyle(.plain).foregroundStyle(Porcelain.red)
                                 .accessibilityLabel(saved ? "Bỏ lưu câu":"Lưu câu")
                             }
                             HStack(spacing:8){

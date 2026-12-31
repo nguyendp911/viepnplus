@@ -185,7 +185,7 @@ done
 cat "$data/Documents/StoryReport.txt"; echo
 grep -q Xong "$data/Documents/StoryReport.txt"
 
-for tab in 170 171 172 173 174 175 176 177 110 112 113 114 115 116 117 118 119 120 121 123 125 126 140 141 142 143 130 131 132 133 134 135 136 137 138 82 83 85 99 96 97 98 100 101 47 48 80 81 77 40 41 42 43 44 45 29 30 31 32 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7 8 9; do
+for tab in 170 171 172 173 174 175 176 177 110 112 113 114 115 116 117 118 119 120 121 123 125 126 140 141 142 143 130 131 132 133 134 135 136 137 138 82 83 85 99 96 97 98 100 101 47 48 80 81 77 40 41 42 43 44 45 30 31 32 26 27 25 23 24 20 19 18 0 1 2 3 4 5 6 7 8 9; do
   SIMCTL_CHILD_PREVIEW_TAB=$tab xcrun simctl launch --terminate-running-process "$UDID" vn.nguyendp911.viepnplus
   if [ "$tab" = 43 ]; then
     for attempt in {1..150}; do
@@ -196,15 +196,6 @@ for tab in 170 171 172 173 174 175 176 177 110 112 113 114 115 116 117 118 119 1
     test -s "$data/Documents/FilmOK"
     cp "$data/Documents/ViePN-Movie.mp4" Screens/ViePN-Movie.mp4
     echo "Vie3: MP4 720x1280 including photo and movie, music track, duration and frame decode passed"
-  fi
-  if [ "$tab" = 29 ]; then
-    for attempt in {1..75}; do
-      if [ -s "$data/Documents/OrbitReady" ]; then break; fi
-      sleep 1
-    done
-    test -s "$data/Documents/OrbitReady"
-    sleep 7
-    echo "Atelier: 12 leaf portraits loaded for SceneKit"
   fi
   if [ "$tab" = 26 ] || [ "$tab" = 27 ]; then
     for attempt in {1..70}; do

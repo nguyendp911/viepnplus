@@ -6,7 +6,7 @@ import UserNotifications
 import EventKit
 import UniformTypeIdentifiers
 
-let inks:[Color] = [Color(red:0.77,green:0.21,blue:0.11),Color(red:0.04,green:0.44,blue:0.38),.indigo,.pink,.orange,.purple,.blue,.brown,.mint,.cyan]
+let inks:[Color] = [Porcelain.red,Porcelain.sea,.indigo,.pink,.orange,.purple,.blue,.brown,.mint,.cyan]
 let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế","Biển Đông","Gốm","Lúa non","Trời thu"]
 @main struct ViePN:App {
     @StateObject var book = Book()
@@ -181,19 +181,25 @@ struct Home:View {
     /// A new number builds the tab again from its first page.
     @State private var roots=[0,0,0,0,0]
     private func root<Page:View>(_ i:Int,@ViewBuilder _ page:()->Page)->some View {
-        NavigationStack(root:page).id(roots[i]).toolbar(.hidden,for:.tabBar).tag(i)
+        // The stack keeps its number to itself. Seen by the TabView, five pages numbered 0 were one page
+        // to iOS, which then reported the first tab whatever was open.
+        ZStack {NavigationStack(root:page).id(roots[i])}.toolbar(.hidden,for:.tabBar).tag(i)
+    }
+    private func choose(_ i:Int) {
+        if b.tab==i {roots[i]+=1} else {b.tab=i;Feel.tick()}
     }
     /// The bar stands below the pages, not over them, so nothing ends up behind it.
     private var tabs:some View {
         VStack(spacing:0) {
-            TabView(selection:$b.tab) {
+            // Only the dock and links choose a tab, so nothing the system writes back is taken.
+            TabView(selection:Binding(get:{b.tab},set:{_ in})) {
                 root(0){Today()}
                 root(1){CalendarPage()}
                 root(2){Events()}
                 root(3){Tools()}
                 root(4){Settings()}
             }
-            if !dock.hidden {TabDock(tab:b.tab,open:{b.tab=$0}){roots[b.tab]+=1}}
+            if !dock.hidden {TabDock(tab:b.tab,tap:choose)}
         }.background(Porcelain.ground.ignoresSafeArea())
         .onReceive(NotificationCenter.default.publisher(for:UIResponder.keyboardWillShowNotification)){_ in dock.typing=true}
         .onReceive(NotificationCenter.default.publisher(for:UIResponder.keyboardWillHideNotification)){_ in dock.typing=false}
@@ -224,7 +230,6 @@ struct Home:View {
                 case "46":PetShowcase()
                 case "47":AuraShowcase()
                 case "48":EffectProof()
-                case "29":OrbitProof()
                 case "30":AtelierHub()
                 case "31":AtelierGifts()
                 case "32":AtelierDetail(kind:.studio)
@@ -241,6 +246,7 @@ struct Home:View {
                 case let tab? where LockProof.pages.contains(Int(tab) ?? 0):LockProof(page:Int(tab) ?? 0)
                 case let tab? where ToolProof.pages.contains(Int(tab) ?? 0):ToolProof(page:Int(tab) ?? 0)
                 case let tab? where SheetProof.pages.contains(Int(tab) ?? 0):SheetProof(page:Int(tab) ?? 0)
+                case let tab? where CraftProof.pages.contains(Int(tab) ?? 0):CraftProof(page:Int(tab) ?? 0)
                 default: LockStudio(selected:.today)
                 }
             }
@@ -359,7 +365,7 @@ struct Events:View {
                         ReminderSettings()
                     }
                 }.padding(.horizontal,17).padding(.bottom,24)
-            }.scrollDismissesKeyboard(.immediately)
+            }.underHeader().scrollDismissesKeyboard(.immediately)
         }.paper().overlay {ArrowRain(trigger:b.events.filter{$0.occurs(.today) && $0.done(.today)}.count)}
         .navigationTitle("Kế hoạch").toolbar(.hidden,for:.navigationBar)
     }

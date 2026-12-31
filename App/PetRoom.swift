@@ -146,8 +146,8 @@ struct PetRoom:View {
                 Label("Màn hình khóa",systemImage:"lock.fill")
                 Spacer()
                 Text(!embedded ? "Bản Core":(allowed ? "Sẵn sàng":"Chưa cấp quyền"))
-                    .font(.caption.bold()).foregroundStyle(embedded && allowed ? jadeText:vermilion)
-                    .padding(.horizontal,9).padding(.vertical,5).background((embedded && allowed ? jadeText:vermilion).opacity(0.12),in:Capsule())
+                    .font(.caption.bold()).foregroundStyle(embedded && allowed ? jadeText:Porcelain.red)
+                    .padding(.horizontal,9).padding(.vertical,5).background((embedded && allowed ? jadeText:Porcelain.red).opacity(0.12),in:Capsule())
             }.font(.subheadline)
             PetStrip(pet:pet.at(now),now:now,end:until ?? now.addingTimeInterval(Double(minutes)*60))
                 .background(PetStrip.background,in:RoundedRectangle(cornerRadius:24))
@@ -180,7 +180,7 @@ struct PetRoom:View {
                     Label("Bắt đầu đồng hành",systemImage:"play.fill")
                 }.buttonStyle(SolidAction()).accessibilityIdentifier("pet.start")
             }
-            if !message.isEmpty {Text(message).font(.footnote).foregroundStyle(vermilion)}
+            if !message.isEmpty {Text(message).font(.footnote).foregroundStyle(Porcelain.red)}
             Divider()
             DisclosureGroup("Live Photo của "+pet.name) {PawWallpaperPanel(kind:pet.kind).id(pet.kind).padding(.vertical,8)}
             DisclosureGroup("Cách đưa bé ra màn hình khóa",isExpanded:$showHelp){
@@ -189,7 +189,7 @@ struct PetRoom:View {
                     Text("2. Chạm vào thẻ hoặc Dynamic Island để mở app và chăm bé.")
                     Text("3. Để hiện ngoài phiên, nhấn giữ màn hình khóa → Tùy chỉnh → Thêm tiện ích → Thú cưng ViePN.")
                     if PetHome.shared==nil {
-                        Text("Widget chưa đồng bộ. Khi ký lại, giữ tiện ích LichViet và cấp cùng App Group cho cả app và tiện ích.").fontWeight(.semibold).foregroundStyle(vermilion)
+                        Text("Widget chưa đồng bộ. Khi ký lại, giữ tiện ích LichViet và cấp cùng App Group cho cả app và tiện ích.").fontWeight(.semibold).foregroundStyle(Porcelain.red)
                     }
                 }.font(.footnote).padding(.top,8)
             }.font(.subheadline.bold())

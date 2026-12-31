@@ -1,17 +1,21 @@
 import SwiftUI
 
 enum LockDesign {
-    static let titles = ["Chỉ tranh","Lịch tháng","Lịch ngày","Lịch bloc","Con giáp","Đón Tết","Vạn niên","Phong thủy","Âm lịch chi tiết","Lịch hẹn & việc","Vòng trăng","Chữ lớn","Năm trong chấm","Lời hay","Ngày nhớ"]
+    /// The 3D calendars follow the older layouts, whose numbers are saved on phones.
+    static let titles = older + CraftForm.allCases.map {$0 == .bloc ? "Bloc 3D" : $0.title}
+    private static let older = ["Chỉ tranh","Lịch tháng","Lịch ngày","Lịch bloc","Con giáp","Đón Tết","Vạn niên","Phong thủy","Âm lịch chi tiết","Lịch hẹn & việc","Vòng trăng","Chữ lớn","Năm trong chấm","Lời hay","Ngày nhớ"]
     static let icons = ["Frame","Tiles","SolarDay","Scroll","Dragon","Tet","Bronze","Compass","FullMoon","Bell","Crescent","Fan","Tiles","Journal","Ancestor"]
     /// Order in the studio, newest first.
-    static let order = [12,14,13,10,11,1,8,9,5,4,6,7,3,2,0]
+    static let order = CraftForm.allCases.map {LockPreset.layout+$0.index} + [12,14,13,10,11,1,8,9,5,4,6,7,3,2,0]
+    /// Round and square panels need more height than the flat ones.
+    static func tall(_ mode:Int) -> Bool { mode == 10 || LockPreset.form(mode) != nil }
 }
 
 extension PosterSpec {
     func backgroundIndex(_ day: Day) -> Int {
         let ids = PaperScene.ids
         if art == 3 { return ids[((day.id % ids.count) + ids.count) % ids.count] }
-        return ids.contains(art) ? art : 0
+        return ids.contains(art) || LockPreset.style(art) != nil ? art : 0
     }
     /// How much a night has to darken this picture.
     func brightness(_ day: Day) -> Double {
@@ -45,7 +49,7 @@ struct StudioSetup: View {
             Section(header:PartTitle("Kiểm tra cập nhật")) {
                 Label(failed ? "Lần tạo ảnh gần nhất bị lỗi" : stale ? "Chưa tạo ảnh hôm nay" : "Đã tạo ảnh hôm nay",
                       systemImage:failed || stale ? "exclamationmark.circle" : "checkmark.circle.fill")
-                    .foregroundStyle(failed || stale ? vermilion : jadeText)
+                    .foregroundStyle(failed || stale ? Porcelain.red : jadeText)
                 if last > 0 {
                     Text("Lần xuất qua Phím tắt • "+Date(timeIntervalSince1970:last).formatted(date:.numeric,time:.shortened))
                 }
@@ -106,13 +110,18 @@ struct PaperScene: View {
     static let originals = [("Mùa vàng","Brocade"),("Bến đêm","Harbor")]
     static let ids = [0,1,2] + Array(4..<(4+designs.count+originals.count))
     /// Pictures of the evening and the night.
-    static let dark: Set<Int> = [2,6,10,11,12,18,20]
-    static func title(_ i:Int) -> String { i >= 4+designs.count ? originals[i-4-designs.count].0 : (i < 3 ? places[i] : designs[i-4].name) }
+    static let dark: Set<Int> = Set([2,6,10,11,12,18,20]).union(grounds.filter {LockPreset.style($0)?.bright == false})
+    /// Grounds of the twelve 3D styles.
+    static let grounds = CraftStyle.allCases.map {LockPreset.ground+$0.rawValue}
+    static func title(_ i:Int) -> String { LockPreset.style(i)?.title ?? plainTitle(i) }
+    private static func plainTitle(_ i:Int) -> String { i >= 4+designs.count ? originals[i-4-designs.count].0 : (i < 3 ? places[i] : designs[i-4].name) }
     private func tint(_ hex:Int) -> Color {
         Color(red:Double(hex >> 16)/255, green:Double((hex >> 8) & 255)/255, blue:Double(hex & 255)/255)
     }
     var body:some View {
-        if id >= 4+Self.designs.count {
+        if let style = LockPreset.style(id) {
+            CraftGround(style:style,across:318)
+        } else if id >= 4+Self.designs.count {
             let printID = id-4-Self.designs.count
             if Self.originals.indices.contains(printID) {
                 Color.clear.background { Image(Self.originals[printID].1).resizable().scaledToFill() }.clipped().allowsHitTesting(false)

@@ -139,20 +139,20 @@ struct StoryHome:View {
         let done=store.book.told(p.id,in:week)
         VStack(alignment:.leading,spacing:14) {
             HStack {
-                Text(done ? "Tuần này đã kể, hỏi thêm nhé":"Câu hỏi tuần này").font(.subheadline.weight(.bold)).foregroundStyle(vermilion)
+                Text(done ? "Tuần này đã kể, hỏi thêm nhé":"Câu hỏi tuần này").font(.subheadline.weight(.bold)).foregroundStyle(Porcelain.red)
                 Spacer(minLength:0)
                 if let q=prompt {
-                    Label(StoryAsk.chapters[q.chapter],systemImage:StoryAsk.icons[q.chapter]).font(.caption.weight(.semibold)).foregroundStyle(brown.opacity(0.7)).lineLimit(1)
+                    Label(StoryAsk.chapters[q.chapter],systemImage:StoryAsk.icons[q.chapter]).font(.caption.weight(.semibold)).foregroundStyle(Porcelain.quiet).lineLimit(1)
                 }
             }
             if let q=prompt {
-                Text(q.ask).font(titleFace(25)).lineSpacing(5).foregroundStyle(brown).fixedSize(horizontal:false,vertical:true).accessibilityIdentifier("story.question")
+                Text(q.ask).font(titleFace(25)).lineSpacing(5).foregroundStyle(Color.primary).fixedSize(horizontal:false,vertical:true).accessibilityIdentifier("story.question")
                 HStack(alignment:.top,spacing:8) {
                     Image(systemName:"arrow.turn.down.right").font(.caption.bold()).foregroundStyle(brass).padding(.top,3)
-                    Text(q.hint).font(.subheadline).foregroundStyle(brown.opacity(0.75)).fixedSize(horizontal:false,vertical:true)
+                    Text(q.hint).font(.subheadline).foregroundStyle(Porcelain.quiet).fixedSize(horizontal:false,vertical:true)
                 }
             } else {
-                Text("Đã hỏi hết 70 câu rồi. Viết câu của riêng nhà mình, hoặc cứ để "+call(p)+" kể tự do.").font(titleFace(20)).foregroundStyle(brown)
+                Text("Đã hỏi hết 70 câu rồi. Viết câu của riêng nhà mình, hoặc cứ để "+call(p)+" kể tự do.").font(titleFace(20)).foregroundStyle(Color.primary)
             }
             Button {studio=StoryStudioTicket(person:p,call:call(p),prompt:prompt)} label:{
                 Label("Ghi lời "+call(p)+" kể",systemImage:"mic.fill")
@@ -162,15 +162,14 @@ struct StoryHome:View {
                     Button("Câu khác") {
                         store.change{b in b.pass(p.id,q.key,week:week)}
                         Feel.page();remind()
-                    }.buttonStyle(SoftAction(tone:Color(red:0.05,green:0.37,blue:0.32),wide:true)).accessibilityIdentifier("story.other")
+                    }.buttonStyle(SoftAction(wide:true)).accessibilityIdentifier("story.other")
                 }
-                Button("Tự viết câu") {words="";writing=true}.buttonStyle(SoftAction(tone:Color(red:0.05,green:0.37,blue:0.32),wide:true)).accessibilityIdentifier("story.write")
-                Button("Kể tự do") {studio=StoryStudioTicket(person:p,call:call(p),prompt:nil)}.buttonStyle(SoftAction(tone:Color(red:0.05,green:0.37,blue:0.32),wide:true))
+                Button("Tự viết câu") {words="";writing=true}.buttonStyle(SoftAction(wide:true)).accessibilityIdentifier("story.write")
+                Button("Kể tự do") {studio=StoryStudioTicket(person:p,call:call(p),prompt:nil)}.buttonStyle(SoftAction(wide:true))
             }
         }
         .padding(18).frame(maxWidth:.infinity,alignment:.leading)
         .slab(in:RoundedRectangle(cornerRadius:24,style:.continuous),depth:6)
-        .environment(\.colorScheme,.light)
     }
     private var shelf:some View {
         VStack(alignment:.leading,spacing:12) {
@@ -603,7 +602,7 @@ struct StoryListen:View {
                     if !player.problem.isEmpty {Notice(player.problem,warning:true).onTapGesture{player.problem=""}}
                     ForEach(chapters,id:\.id){part in
                         VStack(alignment:.leading,spacing:11) {
-                            Label {PartTitle(StoryAsk.chapters[part.id])} icon:{Image(systemName:StoryAsk.icons[part.id]).foregroundStyle(vermilion)}
+                            Label {PartTitle(StoryAsk.chapters[part.id])} icon:{Image(systemName:StoryAsk.icons[part.id]).foregroundStyle(Porcelain.red)}
                             VStack(spacing:11) {
                                 ForEach(part.clips){clip in
                                     row(clip)
@@ -732,6 +731,7 @@ struct StoryMiniBar:View {
             }
             .padding(.horizontal,15).padding(.vertical,9).foregroundStyle(.white)
             .jadeCard(24).padding(.horizontal,12).padding(.bottom,6)
+            .background {LinearGradient(colors:[Porcelain.ground.opacity(0),Porcelain.ground],startPoint:.top,endPoint:.center).ignoresSafeArea(edges:.bottom)}
         }
     }
 }
@@ -777,7 +777,7 @@ struct StoryNudge:View {
                     HStack(spacing:12) {
                         PrintMark("Folk0",54)
                         VStack(alignment:.leading,spacing:4) {
-                            Text("Tuần này hỏi "+line.call).font(.caption.bold()).foregroundStyle(vermilion)
+                            Text("Tuần này hỏi "+line.call).font(.caption.bold()).foregroundStyle(Porcelain.red)
                             Text(line.ask).font(.system(.subheadline,design:.serif).weight(.semibold)).foregroundStyle(.primary).multilineTextAlignment(.leading).lineLimit(3)
                         }
                         Spacer(minLength:0)

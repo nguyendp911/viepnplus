@@ -245,10 +245,10 @@ struct TetStudio:View {
                     Button {scene=i} label:{
                         VStack(spacing:6) {
                             Color.clear.aspectRatio(1.05,contentMode:.fit)
-                                .overlay(alignment:.trailing){Image("TetBanner\(i)").resizable().scaledToFill().offset(x:-14)}
+                                .overlay(alignment:.trailing){Image("TetBanner\(i)").resizable().scaledToFill()}
                                 .clipShape(RoundedRectangle(cornerRadius:15,style:.continuous))
                                 .overlay(RoundedRectangle(cornerRadius:15,style:.continuous).stroke(scene==i ? vermilion:.clear,lineWidth:3))
-                            Text(TetCard.scenes[i]).font(.subheadline.weight(.semibold)).foregroundStyle(scene==i ? vermilion:Color.primary)
+                            Text(TetCard.scenes[i]).font(.subheadline.weight(.semibold)).foregroundStyle(scene==i ? Porcelain.red:Color.primary)
                             Text(TetCard.places[i]).font(.caption2).foregroundStyle(Porcelain.quiet).multilineTextAlignment(.center)
                         }.contentShape(Rectangle())
                     }.buttonStyle(PressDepth()).accessibilityAddTraits(scene==i ? .isSelected:[])
@@ -406,11 +406,12 @@ private struct TetControls:View {
     var body:some View {
         ZStack(alignment:.bottom) {
             Button {player.playing ? player.rest():player.play()} label:{
-                ZStack {
+                // In the corner, so that it covers neither the wishes nor the three pets.
+                ZStack(alignment:.topTrailing) {
                     Color.clear
                     if !player.playing {
-                        Image(systemName:"play.fill").font(.title.weight(.bold)).foregroundStyle(.white).frame(width:68,height:68)
-                            .background(.black.opacity(0.42),in:Circle()).overlay(Circle().stroke(.white.opacity(0.75),lineWidth:1.5))
+                        Image(systemName:"play.fill").font(.title3.weight(.bold)).foregroundStyle(.white).frame(width:52,height:52)
+                            .background(.black.opacity(0.42),in:Circle()).overlay(Circle().stroke(.white.opacity(0.75),lineWidth:1.5)).padding(14)
                     }
                 }.contentShape(Rectangle())
             }.buttonStyle(.plain).accessibilityLabel(player.playing ? "Dừng xem thử":"Xem thử có nhạc").accessibilityIdentifier("tet.play")

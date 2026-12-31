@@ -129,7 +129,7 @@ struct AlarmField:View {
                 Task {denied = !(await RealAlarm.request())}
             })) {
                 Text("Tắt").tag(0);Text("Đúng giờ").tag(1);Text("Tối hôm trước và đúng giờ").tag(2)
-            } label:{Label("Báo thức",systemImage:"alarm.fill")}
+            } label:{Label {Text("Báo thức")} icon:{Image(systemName:"alarm.fill").symbolRenderingMode(.monochrome).foregroundStyle(jadeText)}}
             if (item.alarm ?? 0)>0 && (denied || RealAlarm.permission == .denied) {AlarmDenied()}
         } header:{PartTitle("Báo thức thật")} footer:{
             Text(RealAlarm.supported ? "Kêu cả khi máy im lặng hoặc bật Tập trung.\((item.alarm ?? 0)==2 ? " Tối hôm trước kêu lúc \(AlarmPlan.eveHour):00.":"")":"Báo thức xuyên chế độ im lặng cần iOS 26. Trên máy này app gửi 3 thông báo, cách nhau 5 phút.")

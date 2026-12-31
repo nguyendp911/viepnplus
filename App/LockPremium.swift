@@ -56,6 +56,7 @@ struct LockWidgets:View {
                     step(3,"Chạm lại vào tiện ích để chọn Nội dung và Chuyển động.")
                     Text("Bản xem thử dùng dữ liệu mẫu. Uống nước và Thói quen có thể cần Face ID nhận ra bạn trước khi đếm.").font(.footnote).foregroundStyle(Porcelain.quiet)
                 }.tile(16)
+                CraftStrips(day:Day(now).safe)
                 if PetHome.shared==nil {
                     Notice("Bản này được ký không có App Group, nên Ngày nhớ chưa hiện được và số ly trên widget đếm riêng với app.",warning:true)
                 }

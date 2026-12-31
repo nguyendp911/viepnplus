@@ -13,7 +13,7 @@ struct PlanHub:View {
             tool("Tìm ngày","Compass"){DayFinder(start:day)}
             tool("So sánh","Tiles"){CompareDates(start:day)}
             tool("Kỳ nghỉ","Boat"){LeaveFinder(start:day)}
-            tool("Nhập nhanh","Journal"){SentenceEntry()}
+            tool("Nhập lịch","Journal"){SentenceEntry()}
             tool("Gia đình","Folk0") {
                 FamilyBoard().toolbar {
                     ToolbarItem(placement:.topBarTrailing) {
@@ -100,7 +100,7 @@ struct DayFinder:View {
                     VStack(alignment:.leading,spacing:11){
                         HStack(alignment:.top) {
                             DateLine(day:r.day,title:weekdays[r.day.week]+" · "+planTime(r.time),detail:"Âm "+r.day.lunar)
-                            if best {Label("Hợp nhất",systemImage:"crown.fill").font(.caption.bold()).foregroundStyle(.white).padding(.horizontal,9).padding(.vertical,5).slab(in:Capsule(),tone:vermilion,depth:2.5,soft:false)}
+                            if best {Label("Hợp nhất",systemImage:"crown.fill").font(.caption.bold()).foregroundStyle(.white).labelStyle(.titleAndIcon).padding(.horizontal,10).padding(.vertical,5).background(vermilion,in:Capsule()).fixedSize()}
                         }
                         FlowRow {
                             ForEach(r.reason.components(separatedBy:" · "),id:\.self){word in Chip(word,tone:word=="Xung tuổi" ? .orange:nil)}
@@ -207,7 +207,7 @@ struct CompareDates:View {
                         FlowRow {
                             if !d.holiday.isEmpty {Chip(d.holiday,tone:vermilion)}
                             Chip(d.lucky ? "Hoàng đạo":"Hắc đạo",tone:d.lucky ? nil:.gray)
-                            Chip(plan.items.isEmpty ? "Trống lịch":"\(plan.items.count) việc",tone:plan.items.isEmpty ? nil:.blue)
+                            Chip(plan.items.isEmpty ? "Trống lịch":"\(plan.items.count) việc",tone:plan.items.isEmpty ? nil:Porcelain.rain)
                             if !plan.clashes.isEmpty {Chip("\(plan.clashes.count) việc trùng giờ",tone:.orange)}
                         }
                         VStack(alignment:.leading,spacing:6) {

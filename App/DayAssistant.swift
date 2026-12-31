@@ -105,11 +105,12 @@ struct Workday:View {
                 }
                 if free.isEmpty {Text("Không còn khoảng phù hợp từ 8h đến 21h.").font(.footnote)}
                 else {
+                    // Runs to the edges of the card, with room for the shade of the keys.
                     ScrollView(.horizontal,showsIndicators:false) {
                         HStack { ForEach(free,id:\.self){ t in
                             Button(planTime(t)) { var draft = Reminder(start:day.id,hour:t/60,minute:t%60);draft.duration = duration;b.edit=draft }.buttonStyle(SoftAction())
-                        } }
-                    }
+                        } }.padding(.horizontal,16).padding(.vertical,8)
+                    }.padding(.horizontal,-16).padding(.vertical,-8)
                 }
                 Text("Tính theo lịch ViePN chưa hoàn thành · UTC+7").font(.caption).foregroundStyle(Porcelain.quiet)
                 }
@@ -189,7 +190,7 @@ struct Moments:View {
                             Text(p.day.label).font(.caption).foregroundStyle(Porcelain.quiet)
                         }.multilineTextAlignment(.leading)
                         Spacer(minLength:4)
-                        Text(p.day == day ? "Trong ngày" : "\(p.day.id-day.id) ngày").font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(p.day.id-day.id<=7 ? vermilion:jadeText)
+                        Text(p.day == day ? "Trong ngày" : "\(p.day.id-day.id) ngày").font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(p.day.id-day.id<=7 ? Porcelain.red:jadeText)
                     }.contentShape(Rectangle())
                 }.buttonStyle(.plain)
             }
@@ -234,7 +235,7 @@ struct FamilyBoard:View {
                         HStack(spacing:7) {
                             ForEach([""]+relatives,id:\.self){name in
                                 Button(name.isEmpty ? "Tất cả":name){member=name}
-                                    .buttonStyle(SoftAction(tone:member==name ? vermilion:.secondary)).accessibilityAddTraits(member==name ? .isSelected:[])
+                                    .buttonStyle(SoftAction(tone:member==name ? vermilion:Porcelain.quiet)).accessibilityAddTraits(member==name ? .isSelected:[])
                             }
                         }.padding(.vertical,2)
                     }
@@ -245,7 +246,7 @@ struct FamilyBoard:View {
                         Button {b.edit = p.item} label:{
                             HStack(spacing:8) {
                                 DateLine(day:p.day,title:p.item.title,detail:p.item.familyName+" · Âm "+p.day.lunar)
-                                Text(p.day.id<=Day.today.id ? "Hôm nay":"còn \(p.day.id-Day.today.id) ngày").font(.caption.weight(.semibold)).foregroundStyle(p.day.id-Day.today.id<=7 ? vermilion:jadeText)
+                                Text(p.day.id<=Day.today.id ? "Hôm nay":"còn \(p.day.id-Day.today.id) ngày").font(.caption.weight(.semibold)).foregroundStyle(p.day.id-Day.today.id<=7 ? Porcelain.red:jadeText)
                                 PrintMark(p.item.art,38)
                             }
                         }.buttonStyle(.plain)

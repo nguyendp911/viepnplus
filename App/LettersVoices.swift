@@ -115,7 +115,7 @@ struct FuturePost:View {
                     }
                     VStack(alignment:.leading,spacing:3) {
                         Text("Gửi "+item.who).font(.headline).foregroundStyle(.primary)
-                        Text(wait(item,now)).font(.subheadline.weight(.medium)).foregroundStyle(due ? vermilion:jadeText)
+                        Text(wait(item,now)).font(.subheadline.weight(.medium)).foregroundStyle(due ? Porcelain.red:jadeText)
                         Text(Day(item.release).label+(item.media==nil ? "":item.movie ? " · Có video":" · Có ảnh")).font(.caption).foregroundStyle(Porcelain.quiet)
                     }.multilineTextAlignment(.leading)
                     Spacer(minLength:0)

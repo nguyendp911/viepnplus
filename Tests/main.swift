@@ -947,3 +947,48 @@ do {
     precondition(LivePair.fit(1290,2796)==(886,1920) && LivePair.fit(900,1950)==(886,1920) && LivePair.fit(750,1334)==(750,1334))
     print("Lock screen extras: hours by age, sun, cities, water, habits, family days and timers passed")
 }
+do {
+    // Lettering can be read in all twelve styles.
+    for style in CraftStyle.allCases {
+        let s=style.skin,far=s.ground[0],near=s.ground[1],mid=far.mix(near,0.5)
+        for ground in [far,mid,near] {
+            precondition(Tone.contrast(s.on,ground)>=4.5,"\(style) on ground")
+            precondition(Tone.contrast(s.label,ground)>=3,"\(style) label")
+        }
+        precondition(Tone.contrast(s.accentInk,s.accent[1].over(mid))>=4,"\(style) accent")
+        for i in 0..<5 {precondition(Tone.contrast(s.ink,s.tile(i)[0].over(mid))>=4,"\(style) face \(i)")}
+        precondition(s.face.count==3 && s.accent.count==3 && s.mix.allSatisfy{$0.count==3})
+        precondition(s.bare.on == .white)
+    }
+    precondition(CraftSkin.mono.accentInk.cut && !CraftSkin.mono.ink.cut)
+    // Facts of the day.
+    let a=CraftFacts(Day.from(2027,1,31,false)!)
+    precondition(a.d==31 && a.m==1 && a.y==2027 && a.count==31 && a.lunar.count==31 && a.lunar[30]==a.ld && a.elapsed==31)
+    precondition((a.blanks+a.d-1)%7==a.week && a.row.count==7 && a.row[a.week].day==31 && a.row[a.week].lunar==a.ld)
+    precondition(a.event=="Tết" && a.left==a.day.tet && a.tiles.joined()==String(a.day.tet))
+    precondition(a.period == -1 && CraftFacts(a.day,hour:23).period==0 && CraftFacts(a.day,hour:0).period==0 && CraftFacts(a.day,hour:9).period==5)
+    precondition(CraftFacts.span(0)=="23–1 giờ" && CraftFacts.span(5)=="9–11 giờ")
+    for id in stride(from:a.day.id,to:a.day.id+800,by:13) {
+        let day=Day(id).safe,f=CraftFacts(day),late=CraftFacts(day,hour:22)
+        precondition(!f.soon.isEmpty && !late.soon.isEmpty && !f.soon.contains("Tý") && !f.soon.contains("Sửu"))
+        precondition(f.lunar.allSatisfy{(1...30).contains($0)} && f.blanks<7 && !f.moonNote.isEmpty)
+        for form in CraftForm.allCases {precondition(!f.spoken(form).isEmpty)}
+        precondition(CraftStyle.allCases.contains(.daily(day)) && CraftStyle.allCases.contains(.season(day)))
+    }
+    precondition(CraftStyle.daily(Day(5))==CraftStyle.daily(Day(17)) && CraftStyle.daily(Day(-1)) == .ink)
+    // A day of one's own: still ahead, today, and long ago.
+    let own=CraftFacts(a.day,event:" Sinh nhật mẹ ",target:Day(a.day.id+12))
+    precondition(own.left==12 && own.event=="Sinh nhật mẹ" && own.tiles==["1","2"] && own.caption=="ngày nữa tới Sinh nhật mẹ")
+    precondition(CraftFacts(a.day,target:a.day).tiles==["Hôm nay"] && CraftFacts(a.day,target:a.day).event=="ngày hẹn")
+    let past=CraftFacts(a.day,event:"Ngày cưới",target:Day.from(2019,2,3,false)!)
+    precondition(past.left==3,"anniversary \(past.left)")
+    // Every shelf has something, and all numbers fit what the studio understands.
+    let all=LockPreset.all
+    precondition(all.count==54 && Set(all.map(\.id)).count==54 && Set(all.map(\.name)).count==54)
+    for shelf in LockPreset.Shelf.allCases {precondition(all.filter{$0.on(shelf)}.count>=6,shelf.title)}
+    precondition(Set(all.compactMap{LockPreset.form($0.mode)}).count==CraftForm.allCases.count)
+    precondition(Set(all.filter{$0.mode>=LockPreset.layout}.compactMap{LockPreset.style($0.art)}).count==CraftStyle.allCases.count)
+    precondition(all.allSatisfy{LockPreset.form($0.mode) != nil || (0..<LockPreset.layout).contains($0.mode)})
+    precondition(LockPreset.form(14)==nil && LockPreset.form(15) == .plain && LockPreset.form(25) == .bloc && LockPreset.form(26)==nil && LockPreset.style(3)==nil && LockPreset.style(112)==nil)
+    print("3D calendars: 12 styles read well, day facts, countdowns and 54 lock screens passed")
+}

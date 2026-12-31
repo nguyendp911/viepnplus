@@ -107,10 +107,14 @@ struct MemoryFilm:View {
                     TextField("Tiêu đề phim",text:$heading).font(titleFace(20)).textFieldStyle(WellField())
                     SlabPicker("Chủ đề",$interval,[(0,"Tháng"),(1,"Năm"),(2,"Sinh nhật"),(3,"Yêu thích")])
                     if interval != 3 {DatePicker("Mốc",selection:$date,displayedComponents:.date)}
+                    HStack {
+                    Text("Âm thanh")
+                    Spacer(minLength:8)
                     Picker("Âm thanh",selection:$sound) {
                         Text("Nhạc đàn tranh").tag(FilmSound.music)
                         ForEach(voices){Text($0.name+String(format:" · %d:%02d",Int($0.seconds)/60,Int($0.seconds)%60)).tag(FilmSound.voice($0.url))}
                         Text("Không có tiếng").tag(FilmSound.none)
+                    }.labelsHidden()
                     }
                     if voices.isEmpty {Text("Ghi lời kể trong Gia phả kể chuyện để lồng giọng người thân vào phim.").font(.footnote).foregroundStyle(Porcelain.quiet)}
                     if !busy {Button("Dựng phim",action:run).buttonStyle(SolidAction()).disabled(scenes.isEmpty)}

@@ -185,13 +185,20 @@ struct FestivalWidget:Widget {
     var body:some Widget {VietWidget()
         PlanWidget()
         FestivalWidget()
-        TaskLauncher()
-        AppointmentLauncher()
+        CraftCollection().body
+        Launchers().body
         LunarDeskWidget()
         SeasonDeskWidget()
         MoonDeskWidget()
         AnimalDeskWidget()
         ExtraCorners().body}
+}
+/// A bundle holds ten entries at most, so small families share one.
+struct Launchers:WidgetBundle {
+    var body:some Widget {
+        TaskLauncher()
+        AppointmentLauncher()
+    }
 }
 struct ExtraCorners:WidgetBundle {
     var body:some Widget {HoursDeskWidget();PersonalCorner();IslandClock();LockProWidget();LockTimerLive();PetLiveWidget();PetDeskWidget();DeskCollection().body;AtelierWidgets().body;QuickControls().body}

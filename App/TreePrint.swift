@@ -118,7 +118,11 @@ struct TreePrint:View {
                     }.tile()
                     VStack(alignment:.leading,spacing:12) {
                         Text("Khổ giấy và nội dung").font(titleFace(20))
-                        Picker("Khổ giấy",selection:$paper){ForEach(TreePaper.allCases,id:\.self){Text($0.title).tag($0)}}
+                        HStack {
+                            Text("Khổ giấy")
+                            Spacer(minLength:8)
+                            Picker("Khổ giấy",selection:$paper){ForEach(TreePaper.allCases,id:\.self){Text($0.title).tag($0)}}.labelsHidden()
+                        }
                         NavigationLink {KinChooser(people:graph.people,title:"In từ ai trở xuống?"){root=$0}} label:{
                             HStack {
                                 Text("In từ").foregroundStyle(.primary)

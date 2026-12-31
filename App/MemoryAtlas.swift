@@ -68,7 +68,7 @@ struct MemoryAtlas:View {
                     }
                 }.frame(height:125)
             }
-        }.padding(.horizontal,12).paper().navigationTitle("Địa cầu ký ức").navigationBarTitleDisplayMode(.inline)
+        }.padding(.horizontal,12).paper().pageTitle("Địa cầu ký ức").navigationBarTitleDisplayMode(.inline)
             .task{await reload()}
             .sheet(item:$opened){item in
                 VStack {

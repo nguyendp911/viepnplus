@@ -22,6 +22,12 @@ enum Porcelain {
     /// Second words. The grey of the system is too faint on ivory, above all for older eyes.
     static let quiet=duo(tint(0x6E695C),tint(0xABB9B3))
     static let red=duo(tint(0xC8402A),tint(0xFF8A6E))
+    static let sea=duo(tint(0x0A7061),tint(0x7FD6B4))
+    static let rain=duo(tint(0x2A6FA8),tint(0x8CC4EE))
+    /// Switches and cursors: jade that reads on ivory and on the dark page.
+    static let live=duo(tint(0x1B7A62),tint(0x46B394))
+    /// The red of the slabs is too deep for words on a dark page.
+    static func ink(_ tone:Color)->Color {tone==vermilion ? red:tone}
 }
 /// Raised jade. It follows the theme of the app, like the darker `pine` behind it.
 var jade:Color {
@@ -86,7 +92,7 @@ extension View {
         padding(inset).slab(in:RoundedRectangle(cornerRadius:22,style:.continuous))
     }
     func paper()->some View {
-        textFieldStyle(WellField()).tint(jadeText).scrollContentBackground(.hidden)
+        textFieldStyle(WellField()).tint(Porcelain.live).scrollContentBackground(.hidden)
             .background(LinearGradient(colors:[Porcelain.sky,Porcelain.ground],startPoint:.top,endPoint:.bottom).ignoresSafeArea())
     }
 }
@@ -118,7 +124,7 @@ struct PageHeader<Side:View>:View {
             }.lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength:4)
             side
-        }.padding(.horizontal,17).padding(.top,5).padding(.bottom,12)
+        }.padding(.horizontal,17).padding(.top,5).padding(.bottom,2)
     }
 }
 /// Jade slab whose picture stands out over the upper edge.
@@ -154,7 +160,7 @@ struct ArtKey<Icon:View>:View {
             Text(title).font(size<50 ? .caption2.weight(.semibold):.footnote.weight(.semibold))
                 .foregroundStyle(chosen ? Color.white:Color.primary).lineLimit(1).minimumScaleFactor(0.68)
         }
-        .frame(maxWidth:.infinity).padding(.horizontal,5).padding(.bottom,10)
+        .frame(maxWidth:.infinity).padding(.horizontal,size<50 ? 2:5).padding(.bottom,10)
         .slab(in:RoundedRectangle(cornerRadius:size<50 ? 15:19,style:.continuous),tone:chosen ? jade:nil,depth:size<50 ? 4:5)
         .padding(.top,lift).contentShape(Rectangle())
     }
@@ -251,7 +257,23 @@ extension View {
         safeAreaInset(edge:.top,spacing:0) {
             SearchWell(prompt:prompt,text:text).padding(.horizontal,18).padding(.top,4).padding(.bottom,9)
                 .background {Porcelain.sky.ignoresSafeArea(edges:.top)}
+                .overlay(alignment:.bottom) {SoftEdge().offset(y:SoftEdge.height)}
         }
+    }
+    /// A page that scrolls under its own header fades out there instead of being cut.
+    func underHeader()->some View {contentMargins(.top,SoftEdge.height,for:.scrollContent).overlay(alignment:.top) {SoftEdge()}}
+    /// For pages with a map, which puts the plain title of the system back.
+    func pageTitle(_ text:String)->some View {
+        navigationTitle(text).toolbar {ToolbarItem(placement:.principal) {
+            Text(text).font(titleFace(18)).foregroundStyle(jadeText).lineLimit(1).accessibilityAddTraits(.isHeader)
+        }}
+    }
+}
+private struct SoftEdge:View {
+    static let height:CGFloat=12
+    var body:some View {
+        LinearGradient(colors:[Porcelain.sky,Porcelain.sky.opacity(0)],startPoint:.top,endPoint:.bottom)
+            .frame(height:Self.height).allowsHitTesting(false).accessibilityHidden(true)
     }
 }
 /// How far along, in a groove. Only for jade slabs.
@@ -341,11 +363,10 @@ extension View {
     func withoutDock()->some View {modifier(HoldsDock())}
 }
 struct TabDock:View {
-    /// A plain number: read through a binding inside the loop, a change made elsewhere left the old tab lit.
+    /// The lit tab. It only colours the bar: a tap reports its own number, and the page decides
+    /// from the live value whether to change tab or to go back to the first page.
     let tab:Int
-    let open:(Int)->Void
-    /// A tap on the tab that is already open.
-    let again:()->Void
+    let tap:(Int)->Void
     private let names=["Hôm nay","Lịch","Kế hoạch","Khám phá","Cá nhân"]
     private let art=["SolarDay","Booking","Bell","Compass","Palette"]
     /// The home indicator leaves room below; the bar takes half of it.
@@ -358,7 +379,7 @@ struct TabDock:View {
             ForEach(names.indices,id:\.self){i in
                 let on=tab==i
                 Button {
-                    if on {again()} else {open(i);Feel.tick()}
+                    tap(i)
                 } label:{
                     VStack(spacing:2) {
                         PrintMark(art[i],on ? 46:31).padding(.top,on ? -17:0)
@@ -387,6 +408,20 @@ enum SystemLook {
         let title=UINavigationBar.appearance()
         title.largeTitleTextAttributes=[.font:face(32),.foregroundColor:UIColor(jadeText)]
         title.titleTextAttributes=[.font:face(18),.foregroundColor:UIColor(jadeText)]
+        // Once the page moves, its title stands on solid porcelain instead of on whatever slides under it.
+        let bar=UINavigationBarAppearance()
+        bar.configureWithOpaqueBackground()
+        bar.backgroundColor=UIColor(Porcelain.sky)
+        bar.shadowColor=UIColor(Porcelain.edge).withAlphaComponent(0.55)
+        bar.titleTextAttributes=title.titleTextAttributes ?? [:]
+        bar.largeTitleTextAttributes=title.largeTitleTextAttributes ?? [:]
+        let rest=UINavigationBarAppearance()
+        rest.configureWithTransparentBackground()
+        rest.titleTextAttributes=bar.titleTextAttributes
+        rest.largeTitleTextAttributes=bar.largeTitleTextAttributes
+        title.standardAppearance=bar
+        title.compactAppearance=bar
+        title.scrollEdgeAppearance=rest
         let choice=UISegmentedControl.appearance()
         choice.backgroundColor=UIColor(Porcelain.well)
         choice.selectedSegmentTintColor=UIColor(jade)

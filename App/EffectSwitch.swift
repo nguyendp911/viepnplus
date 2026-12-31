@@ -4,11 +4,11 @@ import SwiftUI
 /// on the page of today warmed the phone, so they start switched off.
 enum LiveEffect:String,CaseIterable,Identifiable {
     case leaves,bloom,arrows,air
-    case scenery,petals,glow,companion,fireflies,spin
+    case scenery,petals,glow,companion,fireflies
     var id:String {rawValue}
     var key:String {"fx."+rawValue}
     static let light:[LiveEffect]=[.leaves,.bloom,.arrows,.air]
-    static let heavy:[LiveEffect]=[.scenery,.petals,.glow,.companion,.fireflies,.spin]
+    static let heavy:[LiveEffect]=[.scenery,.petals,.glow,.companion,.fireflies]
     var standard:Bool {
         // The album kept its own choice before this page existed.
         if self == .bloom {return UserDefaults.standard.object(forKey:"albumBranchEffect") as? Int != 0}
@@ -25,7 +25,6 @@ enum LiveEffect:String,CaseIterable,Identifiable {
         case .glow:return "Lửa Tết và viền giờ tốt"
         case .companion:return "Thú cưng bước đi"
         case .fireflies:return "Đom đóm trên dây hoa"
-        case .spin:return "Cây 3D tự xoay"
         }
     }
     var note:String {
@@ -39,7 +38,6 @@ enum LiveEffect:String,CaseIterable,Identifiable {
         case .glow:return "Tờ lịch, thẻ Tết và thẻ Giờ tốt ở Hôm nay"
         case .companion:return "Hình nhỏ ở lối tắt Thú cưng"
         case .fireflies:return "Dọc theo dòng thời gian của Album"
-        case .spin:return "Ngay khi mở cây kỷ niệm 3D"
         }
     }
 }
