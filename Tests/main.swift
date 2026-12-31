@@ -1,4 +1,11 @@
 import Foundation
+setvbuf(stdout,nil,_IONBF,0)
+/// Optimised builds drop the words of a failed check, so this one says where it stopped.
+func precondition(_ ok:@autoclosure ()->Bool,_ note:@autoclosure ()->String="",line:Int=#line) {
+    if ok() {return}
+    print("FAILED Tests/main.swift:\(line) \(note())")
+    exit(1)
+}
 for n in Day.range {
     let d = Day(n)
     precondition(d.ld > 0 && d.ld <= 30 && d.hours.count == 6)
@@ -962,7 +969,8 @@ do {
     }
     precondition(CraftSkin.mono.accentInk.cut && !CraftSkin.mono.ink.cut)
     // Facts of the day.
-    let a=CraftFacts(Day.from(2027,1,31,false)!)
+    func sun(_ y:Int,_ m:Int,_ d:Int)->Day {Day(vn.date(from:DateComponents(year:y,month:m,day:d))!)}
+    let a=CraftFacts(sun(2027,1,31))
     precondition(a.d==31 && a.m==1 && a.y==2027 && a.count==31 && a.lunar.count==31 && a.lunar[30]==a.ld && a.elapsed==31)
     precondition((a.blanks+a.d-1)%7==a.week && a.row.count==7 && a.row[a.week].day==31 && a.row[a.week].lunar==a.ld)
     precondition(a.event=="Tết" && a.left==a.day.tet && a.tiles.joined()==String(a.day.tet))
@@ -980,7 +988,7 @@ do {
     let own=CraftFacts(a.day,event:" Sinh nhật mẹ ",target:Day(a.day.id+12))
     precondition(own.left==12 && own.event=="Sinh nhật mẹ" && own.tiles==["1","2"] && own.caption=="ngày nữa tới Sinh nhật mẹ")
     precondition(CraftFacts(a.day,target:a.day).tiles==["Hôm nay"] && CraftFacts(a.day,target:a.day).event=="ngày hẹn")
-    let past=CraftFacts(a.day,event:"Ngày cưới",target:Day.from(2019,2,3,false)!)
+    let past=CraftFacts(a.day,event:"Ngày cưới",target:sun(2019,2,3))
     precondition(past.left==3,"anniversary \(past.left)")
     // Every shelf has something, and all numbers fit what the studio understands.
     let all=LockPreset.all
