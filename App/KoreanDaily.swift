@@ -161,10 +161,10 @@ struct KoreanReview:View {
             VStack(spacing:10){
                 SearchWell(prompt:"Tiếng Hàn, phiên âm, nghĩa tiếng Việt",text:$query).padding(.horizontal)
                 SlabPicker("Danh sách",$filter,[(0,"14 ngày"),(1,"Đã lưu"),(2,"Tất cả")]).padding(.horizontal)
-                Toggle("Nghe chậm",isOn:$slow).font(.subheadline).padding(.horizontal).tint(pine)
+                Toggle("Nghe chậm",isOn:$slow).font(.subheadline).padding(.horizontal,20)
                 SlabList {
                     if list.isEmpty {
-                        ContentUnavailableView("Chưa có câu phù hợp",systemImage:"bookmark",description:Text("Chạm dấu trang để lưu câu muốn ôn lại."))
+                        EmptyHint(art:"Journal",title:"Chưa có câu phù hợp",note:"Chạm dấu trang để lưu câu muốn ôn lại.")
                     }
                     ForEach(list){item in
                         let saved=marked.contains(item.id)

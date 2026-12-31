@@ -49,22 +49,26 @@ struct SeasonGuide:View {
                         Spacer()
                         Button { shift += 1; chosen = nil } label: { Label("Năm sau",systemImage:"chevron.right") }.buttonStyle(RoundAction()).disabled(year>=2100)
                     }.padding(.horizontal,4)
-                    ForEach(yearTerms) { d in
-                        Button {
-                            chosen = d
-                            withAnimation { proxy.scrollTo("card",anchor:.top) }
-                        } label: {
-                            HStack {
-                                Text("\(d.d)/\(d.m)").monospacedDigit().frame(width:58)
-                                Text(d.term).bold()
-                                Spacer()
-                                Text("≈ "+d.crossing).monospacedDigit()
-                                Image(systemName:d == focus.termStart ? "checkmark.circle.fill" : "chevron.up")
-                            }.font(.subheadline).tile(12)
-                        }.buttonStyle(PressDepth())
+                    LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:11),count:2),spacing:12) {
+                        ForEach(yearTerms) { d in
+                            let on=d == focus.termStart
+                            Button {
+                                chosen = d
+                                withAnimation { proxy.scrollTo("card",anchor:.top) }
+                            } label: {
+                                VStack(alignment:.leading,spacing:3) {
+                                    Text(d.term).font(.headline)
+                                    Text("\(d.d)/\(d.m) · "+d.crossing).font(.subheadline).monospacedDigit().foregroundStyle(on ? Color.white.opacity(0.88):Porcelain.quiet)
+                                }.foregroundStyle(on ? Color.white:Color.primary).lineLimit(1).minimumScaleFactor(0.8)
+                                    .padding(.horizontal,14).padding(.vertical,11).frame(maxWidth:.infinity,alignment:.leading).keyFace(on,radius:17).contentShape(Rectangle())
+                            }.buttonStyle(PressDepth()).accessibilityAddTraits(on ? .isSelected:[])
+                        }
                     }
-                    Link("Tham khảo · Đài thiên văn Hồng Kông",destination:URL(string:"https://www.hko.gov.hk/en/gts/time/24solarterms.htm")!)
-                }.padding()
+                    VStack(alignment:.leading,spacing:8) {
+                        Text("Giờ Việt Nam, tính gần đúng. Đặc điểm mùa theo Bắc bán cầu, không phải dự báo cho nơi bạn ở.")
+                        Link("Tham khảo · Đài thiên văn Hồng Kông",destination:URL(string:"https://www.hko.gov.hk/en/gts/time/24solarterms.htm")!)
+                    }.font(.footnote).foregroundStyle(Porcelain.quiet).padding(.horizontal,6)
+                }.padding(.horizontal,17).padding(.top,8).padding(.bottom,28)
             }
         }.paper().navigationTitle("Tiết khí").navigationBarTitleDisplayMode(.inline)
         .toolbar { Button("Ngày đã chọn") { shift = 0; chosen = nil } }
@@ -73,22 +77,25 @@ struct SeasonGuide:View {
         let d = focus
         let a = d.termStart
         let b = d.followingTerm
+        let rows:[(String,String)] = [("Bắt đầu","\(a.label), \(a.crossing)"),("Âm lịch","\(a.lunar) năm \(a.yearName)"),("Kinh độ Mặt Trời","\(d.termID*15)°"),("Tiếp theo","\(b.term), \(b.label)")]
         return VStack(alignment:.leading,spacing:12) {
             HStack {
                 VStack(alignment:.leading,spacing:5) {
-                    Text("MÙA "+d.seasonName.uppercased()+"  •  "+(d.termID%2 == 0 ? "TRUNG KHÍ" : "TIẾT")).font(.caption.bold()).foregroundStyle(wheat)
-                    Text(d.term).font(titleFace(32))
+                    Text("MÙA "+d.seasonName.uppercased()+" · "+(d.termID%2 == 0 ? "TRUNG KHÍ" : "TIẾT")).font(.caption.bold()).foregroundStyle(wheat)
+                    Text(d.term).font(titleFace(30))
                 }
                 Spacer()
-                PrintMark(["Swallow","SolarDay","FullMoon","Tea"][((d.termID+3)%24)/6],58)
+                PrintMark(["Swallow","SolarDay","FullMoon","Tea"][((d.termID+3)%24)/6],86)
             }
             Text(notes[d.termID]).lineSpacing(4)
-            Divider().overlay(wheat)
-            Text("Kinh độ hoàng đạo Mặt Trời  ·  \(d.termID*15)°")
-            Text("Bắt đầu  ·  "+a.label+"  ≈ "+a.crossing)
-            Text("Âm lịch  ·  "+a.lunar+" năm "+a.yearName)
-            Text("Tiếp theo  ·  "+b.term+"  ·  "+b.label+"  ≈ "+b.crossing)
-            Text("Giờ Việt Nam (UTC+7), tính gần đúng. Lịch đánh dấu cả ngày chuyển tiết. Đặc điểm mùa theo Bắc bán cầu, không phải dự báo địa phương.").font(.footnote).foregroundStyle(wheat)
+            Divider().overlay(wheat.opacity(0.7))
+            ForEach(rows,id:\.0){row in
+                HStack(alignment:.firstTextBaseline) {
+                    Text(row.0).foregroundStyle(wheat)
+                    Spacer(minLength:12)
+                    Text(row.1).fontWeight(.semibold).multilineTextAlignment(.trailing)
+                }.accessibilityElement(children:.combine)
+            }
         }.font(.subheadline).padding(20).foregroundStyle(.white).jadeCard(24)
     }
 }

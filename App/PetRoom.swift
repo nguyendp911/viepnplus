@@ -146,8 +146,8 @@ struct PetRoom:View {
                 Label("Màn hình khóa",systemImage:"lock.fill")
                 Spacer()
                 Text(!embedded ? "Bản Core":(allowed ? "Sẵn sàng":"Chưa cấp quyền"))
-                    .font(.caption.bold()).foregroundStyle(embedded && allowed ? pine:vermilion)
-                    .padding(.horizontal,9).padding(.vertical,5).slab(in:Capsule(),depth:2.5,soft:false)
+                    .font(.caption.bold()).foregroundStyle(embedded && allowed ? jadeText:vermilion)
+                    .padding(.horizontal,9).padding(.vertical,5).background((embedded && allowed ? jadeText:vermilion).opacity(0.12),in:Capsule())
             }.font(.subheadline)
             PetStrip(pet:pet.at(now),now:now,end:until ?? now.addingTimeInterval(Double(minutes)*60))
                 .background(PetStrip.background,in:RoundedRectangle(cornerRadius:24))
@@ -223,7 +223,7 @@ struct PetRoom:View {
                         .font(.footnote).foregroundStyle(Porcelain.quiet)
                 }
                 }
-            }.padding()
+            }.pageEdge()
         }.paper().navigationTitle("Thú cưng").navigationBarTitleDisplayMode(.inline)
         .fullScreenCover(isPresented:$outdoors){PetOutdoors()}
         .onAppear {

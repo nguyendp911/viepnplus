@@ -76,7 +76,7 @@ struct AltarPicker:View {
                     }
                 }.buttonStyle(PressDepth())
                 Text("Tranh treo giữa bàn thờ, di ảnh người thân ở hai bên. Lựa chọn chỉ lưu trên máy này và trong bản sao lưu của bạn.").font(.footnote).foregroundStyle(Porcelain.quiet)
-            }.padding(17)
+            }.pageEdge()
         }.paper().navigationTitle("Tranh thờ").navigationBarTitleDisplayMode(.inline)
         .toolbar {ToolbarItem(placement:.confirmationAction){Button("Xong"){dismiss()}.accessibilityIdentifier("altar.done")}}
         .onChange(of:picked){_,item in
@@ -95,7 +95,7 @@ struct AltarPicker:View {
     }
     private func cell<Art:View>(_ name:String,_ faith:String,on:Bool,@ViewBuilder art:()->Art)->some View {
         VStack(spacing:6) {
-            Color(uiColor:.secondarySystemGroupedBackground).aspectRatio(0.8,contentMode:.fit)
+            Color.clear.aspectRatio(0.8,contentMode:.fit)
                 .overlay {art()}
                 .clipShape(RoundedRectangle(cornerRadius:12,style:.continuous))
                 .slab(in:RoundedRectangle(cornerRadius:12,style:.continuous),depth:4)

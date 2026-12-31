@@ -43,6 +43,8 @@ extension View {
 }
 
 extension View {
+    /// The margins every page shares.
+    func pageEdge()->some View {padding(.horizontal,17).padding(.top,8).padding(.bottom,28)}
     /// A white button that floats over a picture. Older phones keep the dark disc with a thin ring.
     @ViewBuilder func floating<S:Shape>(_ flat:Color,in shape:S)->some View {
         #if compiler(>=6.2)

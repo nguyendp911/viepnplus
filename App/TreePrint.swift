@@ -134,7 +134,7 @@ struct TreePrint:View {
                     }.tile()
                 }.disabled(share != nil)
                 Text("Gửi tệp PDF cho tiệm in và dặn in đúng cỡ 100%. Chữ và đường kẻ là nét vẽ nên phóng to vẫn sắc. Nét đứt là con nuôi hoặc con riêng.").font(.footnote).foregroundStyle(Porcelain.quiet)
-            }.padding(16)
+            }.pageEdge()
         }.paper().navigationTitle("Gia phả treo tường").navigationBarTitleDisplayMode(.inline).scrollDismissesKeyboard(.interactively)
         .task(id:Recipe(options:options,root:root?.id)){await lay()}
         .onDisappear{if viewing==nil {job?.cancel()}}

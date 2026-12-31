@@ -61,7 +61,7 @@ struct Treasury:View {
                         }.disabled(!available).buttonStyle(PressDepth())
                     }
                 }
-            }.padding(14)
+            }.pageEdge()
         }.paper().navigationTitle("Báu vật bốn mùa").onAppear{LifeWorld.collect(data)}
     }
 }
@@ -155,7 +155,7 @@ struct LivingWorld:View {
                     NavigationLink {LivingWorld(house:true)} label:{door("AtHouse","Nhà gia đình","Vào thăm các phòng 3D")}.buttonStyle(PressDepth())
                     Link("Thời tiết từ Open-Meteo",destination:URL(string:"https://open-meteo.com/")!).font(.caption)
                 }
-            }.padding(15)
+            }.pageEdge()
         }.paper().navigationTitle(house ? "Nhà gia đình 3D":"Thế giới thu nhỏ").navigationBarTitleDisplayMode(.inline)
             .task {
                 now=Date();data=AtelierStore.read()

@@ -245,7 +245,7 @@ struct StoryHome:View {
                     if !asked.isEmpty {reminder}
                 }
                 Text("Bản ghi chỉ nằm trên máy này. Nhớ tạo bản sao trong Cá nhân → Sao lưu toàn bộ.").font(.footnote).foregroundStyle(Porcelain.quiet).padding(.horizontal,4)
-            }.padding(16)
+            }.pageEdge()
         }.paper().navigationTitle("Chuyện ông bà kể").navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge:.bottom) {if player.current != nil {StoryMiniBar()}}
         .task {await kin.load();await store.load();remind()}
@@ -637,7 +637,7 @@ struct StoryListen:View {
                 } else if kin.loaded {
                     EmptyHint(art:"MemoryTree",title:"Không còn trong Gia phả",note:"Người này đã được gỡ khỏi Gia phả. Bản ghi vẫn nằm trên máy.").tile()
                 } else {ProgressView().frame(maxWidth:.infinity).padding(40)}
-            }.padding(16)
+            }.pageEdge()
         }.paper().navigationTitle("Sách nói").navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge:.bottom) {if player.current != nil {StoryMiniBar()}}
         .task {

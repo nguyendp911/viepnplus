@@ -82,7 +82,7 @@ struct WorldThemes:View {
                 }
                 if !info.isEmpty {Text(info)}
                 NavigationLink("Xuất nền màn hình khóa"){LockStudio(selected:.today)}.buttonStyle(SoftAction(wide:true))
-            }.padding()
+            }.pageEdge()
         }.paper().navigationTitle("Chủ đề đồng bộ")
     }
 }
@@ -147,7 +147,7 @@ struct LifeWeeks:View {
                         }.buttonStyle(PressDepth())
                     }
                 }
-            }.padding()
+            }.pageEdge()
         }.paper().navigationTitle("Dòng đời")
     }
 }

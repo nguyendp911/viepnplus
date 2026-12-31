@@ -264,7 +264,7 @@ struct DoneMedallion:View {
     var body:some View {
         ZStack {
             Image(systemName:done ? "checkmark.circle.fill" : "circle")
-                .font(.title2).foregroundStyle(done ? pine : vermilion)
+                .font(.title2).foregroundStyle(done ? jadeText : vermilion)
                 .scaleEffect(1+sin(.pi*spread)*0.26)
             if done && enabled && !reduce {
                 ForEach(0..<10,id:\.self){ i in

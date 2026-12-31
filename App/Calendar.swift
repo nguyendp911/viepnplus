@@ -110,7 +110,7 @@ struct Gallery:View {
                             .clipShape(RoundedRectangle(cornerRadius:22,style:.continuous)).slab(in:RoundedRectangle(cornerRadius:22,style:.continuous),depth:5)
                     }
                 }
-            }.padding()
+            }.pageEdge()
         }.paper().navigationTitle("Tranh quê hương")
     }
 }

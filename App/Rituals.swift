@@ -177,16 +177,17 @@ struct RiteReader: View {
     }
     var body:some View {
         ScrollView {
-            DisclosureGroup("Điền lời khấn và chỉnh cỡ chữ") {
+            VStack(spacing:16) {
+            DisclosureGroup {
                 VStack(spacing:12) {
                     TextField("Họ và tên người khấn",text:$name)
                     TextField("Địa chỉ hành lễ",text:$place)
                     if !r.detail.isEmpty { TextField(r.detail,text:$work) }
                     if r.verse.contains("{ngày}") { Toggle("Dùng ngày âm "+x.lunar+" năm "+x.yearName,isOn:$dated) }
                     Stepper("Cỡ chữ \(Int(size))",value:$size,in:16...34,step:2)
-                    Text("Chỉ dùng trong lần đọc này. Kiểm tra thông tin cá nhân trước khi chia sẻ.").font(.caption)
-                }.textFieldStyle(WellField()).padding(.top)
-            }.tile()
+                    Text("Chỉ dùng trong lần đọc này. Kiểm tra thông tin cá nhân trước khi chia sẻ.").font(.footnote).foregroundStyle(Porcelain.quiet).frame(maxWidth:.infinity,alignment:.leading)
+                }.textFieldStyle(WellField()).padding(.top,14)
+            } label:{Text("Điền tên và chỉnh cỡ chữ").font(.headline).foregroundStyle(.primary)}.tile()
             VStack(spacing:16) {
                 PrintMark(r.icon,64)
                 Text(r.title).font(titleFace(26)).multilineTextAlignment(.center).foregroundStyle(Color(red:0.5,green:0.09,blue:0.05))
@@ -199,7 +200,8 @@ struct RiteReader: View {
                 RoundedRectangle(cornerRadius:18).strokeBorder(Color(red:0.51,green:0.13,blue:0.08),lineWidth:3)
                 RoundedRectangle(cornerRadius:12).strokeBorder(Color(red:0.7,green:0.49,blue:0.17),lineWidth:1).padding(7)
             }.clipShape(RoundedRectangle(cornerRadius:18)).slab(in:RoundedRectangle(cornerRadius:18),depth:6)
-        }.padding(.horizontal,14).paper().scrollDismissesKeyboard(.interactively)
+            }.pageEdge()
+        }.paper().scrollDismissesKeyboard(.interactively)
         .navigationTitle("Văn khấn").navigationBarTitleDisplayMode(.inline)
         .toolbar { ShareLink(item:r.title+"\n\n"+words) }
     }

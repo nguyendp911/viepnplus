@@ -67,10 +67,9 @@ struct Detail:View {
                         FlowRow {ForEach(avoid,id:\.self){Chip($0,tone:.gray)}}
                     }.padding(.vertical,5)
                 }
-                Text("Quan niệm dân gian để tham khảo. Bộ lọc dùng trực ngày, hoàng đạo và chi xung.").font(.caption)
+                Text("Quan niệm dân gian để tham khảo. Bộ lọc dùng trực ngày, hoàng đạo và chi xung.").font(.footnote).foregroundStyle(Porcelain.quiet)
             }
             Section(header:PartTitle("Mặt trời và mặt trăng")) {
-                ArtRow(art:"Watch",title:"Nhịp mặt trời")
                 SlabPicker("Thành phố",$city,[(0,"Hà Nội"),(1,"Đà Nẵng"),(2,"TP.HCM")])
                 LabeledContent("Mọc – lặn (ước tính)",value:x.daylight([21.03,16.05,10.78][city],[105.85,108.2,106.7][city]))
                 let light = Int(50-50*cos(Double(x.ld-1)*2*Double.pi/29.53))
@@ -90,11 +89,15 @@ struct Tools:View {
     var only:Int?
     @EnvironmentObject var b:Book
     @State var year = Day.today.ly
-    @State var month = 1
-    @State var day = 1
+    @State var month = Day.today.lm
+    @State var day = Day.today.ld
     @State var born = 1990
     @State var job = 0
-    @State var leap = false
+    @State var leap = Day.today.leap
+    /// Which way the converter turns, and the solar date it starts from.
+    @State private var toLunar = true
+    @State private var solar = Date()
+    @State private var listing = false
     @State var end = Day.today.shift(3).date
     @AppStorage("favorites") var favorites = ""
     @State private var query = ""
@@ -116,40 +119,60 @@ struct Tools:View {
             return candidate
         }
     }
+    private func starred(_ id:Int)->some View {
+        let on=saved.contains(id)
+        return Button("Lưu ngày",systemImage:on ? "star.fill" : "star") {
+            favorites = (on ? saved.filter{$0 != id} : saved+[id]).map{String($0)}.joined(separator:",")
+        }.buttonStyle(RoundAction(tone:on ? .orange:Porcelain.quiet)).accessibilityLabel(on ? "Bỏ lưu ngày":"Lưu ngày")
+    }
     var matches:some View {
-        SlabList {
-            ToolHero(jobArt[job],jobs[job],days.isEmpty ? "Không có ngày hợp trong khoảng này.":"\(days.count) ngày hợp từ "+x.label+".").bareRow()
-            if days.isEmpty {EmptyHint(art:"SolarDay",title:"Chưa tìm thấy ngày",note:"Quay lại và nới rộng khoảng ngày.")}
+        let list=days
+        return SlabList {
+            ToolHero(jobArt[job],jobs[job],list.isEmpty ? "Không có ngày hợp trong khoảng này.":"\(list.count) ngày hợp, từ "+x.label+" đến "+Day(end).label+".").bareRow()
+            if list.isEmpty {EmptyHint(art:"SolarDay",title:"Chưa tìm thấy ngày",note:"Quay lại và nới rộng khoảng ngày.")}
             Section {
-                ForEach(days){ a in
+                ForEach(list){ a in
                     HStack {
                         NavigationLink{ Detail(x:a) } label:{DateLine(day:a,title:"Ngày "+a.name,detail:weekdays[a.week]+" · Trực "+a.duty+" · Âm "+a.lunar)}
-                        Button("Lưu ngày",systemImage:saved.contains(a.id) ? "star.fill" : "star") {
-                            favorites = (saved.contains(a.id) ? saved.filter{$0 != a.id} : saved+[a.id]).map{String($0)}.joined(separator:",")
-                        }.buttonStyle(RoundAction(tone:saved.contains(a.id) ? .orange:.secondary))
+                        starred(a.id)
                     }
                 }
-            } footer:{Text("Lọc theo hoàng đạo, trực phù hợp và tránh chi xung năm sinh. Tối đa 366 ngày. Chạm sao để lưu.")}
-        }.paper().navigationTitle(jobs[job])
+            } footer:{Text("Lọc theo hoàng đạo, trực phù hợp và tránh chi xung năm sinh. Chạm sao để lưu.")}
+        }.navigationTitle(jobs[job])
     }
+    /// Only some years repeat a month.
+    private var twice:Bool {Almanac.shared.months.contains{$0[1]==year && $0[2]==month && $0[3]==1}}
+    private var length:Int {Day.from(year,month,30,leap && twice)==nil ? 29:30}
     var converter:some View {
-        SlabForm {
-            if let a = Day.from(year,month,day,leap) {
-                ToolHero(a.sign,a.label,weekdays[a.week]+" · Ngày "+a.name){
-                    Text("Âm \(day)/\(month)"+(leap ? " nhuận":"")+" · Năm "+lunarYearName(year)).font(.subheadline.weight(.semibold))
-                }.bareRow()
+        let lunar=Day.from(year,month,min(day,length),leap && twice)
+        let found:Day? = toLunar ? Day(solar).safe:lunar
+        return SlabForm {
+            SlabPicker("Chiều đổi",$toLunar,[(true,"Dương sang âm"),(false,"Âm sang dương")]).bareRow()
+            if let a=found {
+                ToolHero(a.sign,toLunar ? "Ngày "+a.lunar+" âm":a.label,weekdays[a.week]+(toLunar ? ", "+a.label:" · Âm "+a.lunar)){
+                    HStack(spacing:9) {
+                        FigureTile(value:a.name,caption:"Ngày",icon:"sun.max.fill")
+                        FigureTile(value:a.yearName,caption:"Năm",icon:"calendar")
+                    }
+                }.bareRow(12)
             } else {
-                ToolHero("Swap","Không có ngày này","Tháng âm này thiếu ngày hoặc không nhuận.").bareRow()
+                ToolHero("Swap","Ngoài khoảng lịch","Lịch có từ năm 1900 đến 2100.").bareRow(12)
             }
             Section {
-                Picker("Năm",selection:$year){ForEach(1899...2100,id:\.self){Text(String($0)+" · "+lunarYearName($0)).tag($0)}}
-                Stepper(value:$month,in:1...12){LabeledContent("Tháng",value:month==1 ? "Giêng":month==12 ? "Chạp":String(month))}
-                Stepper(value:$day,in:1...30){LabeledContent("Ngày",value:String(day))}
-                Toggle("Tháng nhuận",isOn:$leap)
-            } header:{PartTitle("Ngày âm lịch")}
-            Button("Mở ngày này trong Lịch"){if let a = Day.from(year,month,day,leap) {b.open(a)}}
-                .buttonStyle(SolidAction()).disabled(Day.from(year,month,day,leap)==nil).bareRow(10)
-        }.paper().navigationTitle("Đổi ngày âm")
+                if toLunar {
+                    DatePicker("Ngày dương lịch",selection:$solar,in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
+                        .datePickerStyle(.wheel).labelsHidden().frame(maxWidth:.infinity).frame(height:172).clipped()
+                } else {
+                    HStack(spacing:0) {
+                        Picker("Ngày",selection:Binding(get:{min(day,length)},set:{day=$0})){ForEach(1...length,id:\.self){Text(String($0)).tag($0)}}
+                        Picker("Tháng",selection:$month){ForEach(1...12,id:\.self){Text($0==1 ? "Giêng":$0==12 ? "Chạp":"Tháng \($0)").tag($0)}}
+                        Picker("Năm",selection:$year){ForEach(1900...2100,id:\.self){Text(String($0)).tag($0)}}
+                    }.pickerStyle(.wheel).frame(height:172).clipped()
+                    if twice {Toggle("Tháng nhuận",isOn:$leap)}
+                }
+            } header:{PartTitle(toLunar ? "Ngày dương lịch":"Ngày âm lịch")}
+            Button("Mở ngày này trong Lịch"){if let a=found {b.open(a)}}.buttonStyle(SolidAction()).disabled(found==nil).bareRow(12)
+        }.navigationTitle("Đổi âm dương")
     }
     var saved:[Int] { favorites.split(separator:",").compactMap{Int($0)} }
     @ViewBuilder var period:some View {
@@ -171,6 +194,7 @@ struct Tools:View {
             Facts([("Âm lịch ngày đầu",x.lunar+" · "+x.yearName),("Âm lịch ngày cuối",last.lunar+" · "+last.yearName)])
         }
     }
+    private static let heavy:Set<String> = ["Tam Tai","Kim Lâu","Lục Hoang Ốc","Tam Địa Sát","Ngũ Thọ Tử"]
     var ageInfo:String {
         let age = x.ly-born+1
         guard age>0 else {return ""}
@@ -180,16 +204,6 @@ struct Tools:View {
         let houses = ["Lục Hoang Ốc","Nhất Cát","Nhì Nghi","Tam Địa Sát","Tứ Tấn Tài","Ngũ Thọ Tử"]
         return [tam,kim,houses[(age/10+age%10)%6]].joined(separator:" · ")
     }
-    var ageSection:some View {
-        Section(header:PartTitle("Năm sinh âm lịch")) {
-            ArtRow(art:zodiacArt[(born-4)%12],title:lunarYearName(born),subtitle:elements[(born-4)%60/2])
-            Picker("Năm sinh",selection:$born){ForEach(1900...2100,id:\.self){Text(String($0)).tag($0)}}
-            if x.ly >= born {
-                Facts([("Tuổi mụ",String(x.ly-born+1)),("Cung phi nam / nữ",palace)])
-                Text(ageInfo).font(.footnote)
-            }
-        }
-    }
     var jobGrid:some View {
         LazyVGrid(columns:Array(repeating:GridItem(.flexible()),count:3),spacing:10) {
             ForEach(jobs.indices,id:\.self){i in
@@ -197,28 +211,39 @@ struct Tools:View {
                     VStack {
                         PrintMark(jobArt[i],60)
                         Text(jobs[i]).font(.caption.weight(.medium)).lineLimit(1).minimumScaleFactor(0.7)
-                    }.padding(.vertical,8).frame(maxWidth:.infinity).foregroundStyle(job==i ? Color.white:Color.primary).keyFace(job==i)
-                }.buttonStyle(PressDepth())
+                    }.padding(.vertical,8).frame(maxWidth:.infinity).foregroundStyle(job==i ? Color.white:Color.primary).keyFace(job==i).contentShape(Rectangle())
+                }.buttonStyle(PressDepth()).accessibilityAddTraits(job==i ? .isSelected:[])
             }
         }
     }
     var fortune:some View {
-        SlabList {
-            period
-            ageSection
-            Section(header:PartTitle("Ngày tốt · tham khảo")) {
-                ArtRow(art:"Compass",title:"Chọn việc xem ngày")
-                jobGrid
-                NavigationLink{matches} label:{Text("Xem \(days.count) ngày hợp · "+jobs[job]).font(.headline).foregroundStyle(jadeText)}
-            }
-            Section(header:PartTitle("Đã lưu")) {
-                if saved.isEmpty {Text("Chạm sao cạnh một ngày để giữ lại ở đây.").font(.subheadline).foregroundStyle(Porcelain.quiet)}
-                ForEach(saved,id:\.self){ i in
-                    NavigationLink{Detail(x:Day(i))} label:{DateLine(day:Day(i),title:"Ngày "+Day(i).name,detail:Day(i).label)}
-                        .swipeActions{Button("Bỏ",role:.destructive){favorites = saved.filter{$0 != i}.map{String($0)}.joined(separator:",")}}
+        let count=days.count
+        return SlabList {
+            ToolHero("Compass",count==0 ? "Chưa có ngày hợp":"\(count) ngày hợp",jobs[job]+", từ "+x.label+" đến "+Day(end).label+".").bareRow()
+            Section {jobGrid.bareRow(2)} header:{PartTitle("Bạn định làm gì")}
+            Section {
+                DatePicker("Từ ngày",selection:Binding(get:{x.date},set:{b.day = Day($0).safe}),in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
+                DatePicker("Đến ngày",selection:$end,in:Day(-25567).date...Day(47846).date,displayedComponents:.date)
+                Picker("Năm sinh âm lịch",selection:$born){ForEach(1900...2100,id:\.self){Text(String($0)).tag($0)}}
+                if x.ly >= born {
+                    VStack(alignment:.leading,spacing:8) {
+                        Facts([("Tuổi",lunarYearName(born)),("Tuổi mụ",String(x.ly-born+1)),("Cung phi nam / nữ",palace)])
+                        FlowRow {ForEach(ageInfo.components(separatedBy:" · "),id:\.self){word in Chip(word,tone:Self.heavy.contains(word) ? .orange:nil)}}
+                    }.padding(.vertical,3)
+                }
+            } header:{PartTitle("Khoảng ngày và tuổi")} footer:{Text("Tìm tối đa 366 ngày kể từ ngày đầu.")}
+            Button(count==0 ? "Không có ngày hợp":"Xem \(count) ngày hợp"){listing=true}.buttonStyle(SolidAction()).disabled(count==0).bareRow(12)
+            if !saved.isEmpty {
+                Section(header:PartTitle("Ngày đã lưu")) {
+                    ForEach(saved,id:\.self){ i in
+                        HStack {
+                            NavigationLink{Detail(x:Day(i))} label:{DateLine(day:Day(i),title:"Ngày "+Day(i).name,detail:weekdays[Day(i).week]+" · Âm "+Day(i).lunar)}
+                            starred(i)
+                        }
+                    }
                 }
             }
-        }.paper().navigationTitle("Xem ngày tốt")
+        }.navigationTitle("Xem ngày tốt").navigationDestination(isPresented:$listing){matches}
     }
     let icons = ["Swap","Span","Bronze","Compass","Swallow","Scroll","Weather","Destiny","Frame","SolarDay","Tiles","Watch"]
     let titles = ["Đổi âm dương","Đếm ngày","Vạn niên","Xem ngày tốt","Ngày lễ","Văn khấn","Thời tiết","Tuổi & mệnh","Bộ sưu tập","Tiết khí","Màn hình khóa","Phím tắt"]
@@ -272,7 +297,7 @@ struct Tools:View {
     private func tool(_ i:Int,_ words:String="")->Door {Door(titles[i],icons[i],words){destination(i)}}
     private var dayDoors:[Door] {
         [
-            tool(0,"đổi ngày âm lịch dương lịch"),tool(3,"cưới hỏi khai trương nhập trạch"),tool(2,"can chi trực hoàng đạo"),
+            tool(0,"đổi ngày âm lịch dương lịch chuyển"),tool(3,"cưới hỏi khai trương nhập trạch"),tool(2,"can chi trực hoàng đạo"),
             tool(1,"khoảng cách hai ngày"),tool(4,"lễ hội Việt Nam"),tool(9,"mùa thời vụ"),
             tool(7,"cung mệnh ngũ hành con giáp"),Door("Kỳ nghỉ","Boat","nghỉ phép du lịch"){LeaveFinder(start:x)},tool(6,"mưa nắng nhiệt độ")
         ]

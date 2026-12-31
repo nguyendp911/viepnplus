@@ -72,7 +72,7 @@ struct WidgetGallery:View {
                 case 1:DeskGallery(day:day.safe)
                 default:classic
                 }
-            }.padding(.horizontal,17).padding(.bottom,24)
+            }.pageEdge()
         }.paper().navigationTitle("Kho widget").navigationBarTitleDisplayMode(.inline)
     }
     private var classic:some View {

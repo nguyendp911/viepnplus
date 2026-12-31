@@ -94,7 +94,7 @@ struct LeafGuide:View {
                         }.tile(8)
                     }
                     Text("Nếu thiếu ngày chụp, cây dùng ngày thêm vào album. Bạn có thể mở ảnh hoặc video, sửa Ngày kỷ niệm rồi lưu để đổi màu lá.").font(.footnote).foregroundStyle(Porcelain.quiet)
-                }.padding()
+                }.pageEdge()
             }.paper().navigationTitle("Màu lá kỷ niệm").navigationBarTitleDisplayMode(.inline)
             .toolbar {Button("Đóng"){dismiss()}}
         }

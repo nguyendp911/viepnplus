@@ -165,7 +165,7 @@ struct KinRoute:View {
                         Button {select(p);dismiss()} label:{KinRow(person:p,subtitle:p.origin ?? "").tile(10)}.buttonStyle(PressDepth())
                     }
                     if path.isEmpty {Text("Mở hồ sơ trong sơ đồ, chọn Thêm người thân rồi chọn Đã có để liên kết hai nhánh.").font(.subheadline)}
-                }.padding()
+                }.pageEdge()
             }.paper().navigationTitle("Quan hệ họ hàng").navigationBarTitleDisplayMode(.inline)
                 .toolbar{Button("Đóng"){dismiss()}}
         }

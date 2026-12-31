@@ -67,7 +67,7 @@ struct LockWidgets:View {
                     corner("house.fill","Ngôi nhà ký ức","Vào thẳng nhà và bàn thờ")
                     Text("Cần iOS 18. Trong Tùy chỉnh, chạm dấu trừ ở nút đèn pin hoặc máy ảnh rồi tìm ViePN Plus.").font(.footnote).foregroundStyle(Porcelain.quiet)
                 }.tile(16)
-            }.padding(16)
+            }.pageEdge()
         }.paper().navigationTitle("Widget khóa").navigationBarTitleDisplayMode(.inline)
     }
     private func step(_ n:Int,_ text:String)->some View {
@@ -120,7 +120,7 @@ struct LockTimers:View {
                 }
                 if !problem.isEmpty {Notice(problem,warning:true)}
                 Text("Bật thông báo để máy báo chuông khi hết giờ. iOS giữ một lượt đếm tối đa 8 giờ.").font(.footnote).foregroundStyle(Porcelain.quiet)
-            }.padding(16)
+            }.pageEdge()
         }.paper().navigationTitle("Hẹn giờ").navigationBarTitleDisplayMode(.inline)
             .task {
                 await LockTimer.sweep()
@@ -220,7 +220,7 @@ struct LockHabits:View {
                     }
                     Text("Trên widget, chọn Thói quen và ghi đúng tên này ở ô Chữ hiển thị.").font(.footnote).foregroundStyle(Porcelain.quiet)
                 }.tile(16)
-            }.padding(16)
+            }.pageEdge()
         }.paper().navigationTitle("Nước và thói quen").navigationBarTitleDisplayMode(.inline)
             .onChange(of:phase) {_,p in if p == .active {counts=LockStore.counts;goal=LockStore.goal}}
     }

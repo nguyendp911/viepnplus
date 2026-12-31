@@ -184,23 +184,6 @@ struct WeatherPage:View {
                 ToolHero("Weather",here.name,failed ? "Chưa tải được dự báo.":"Đang tải dự báo 7 ngày…").bareRow()
             }
             if failed {Notice(data==nil ? "Không kết nối được. Kiểm tra mạng rồi thử lại.":"Không kết nối được. Đang hiện dự báo đã lưu.",warning:true).bareRow()}
-            Section {
-                Button {finder.start()} label:{
-                    HStack {
-                        Label("Dùng vị trí của tôi",systemImage:here.here ? "location.fill":"location")
-                        Spacer()
-                        if finder.busy {ProgressView()}
-                    }
-                }.foregroundStyle(jadeText).disabled(finder.busy)
-                Button {choosing=true} label:{
-                    HStack {
-                        Label("Chọn thành phố",systemImage:"mappin.and.ellipse")
-                        Spacer()
-                        Text(here.name).foregroundStyle(Porcelain.quiet)
-                    }
-                }.foregroundStyle(jadeText)
-                if !finder.problem.isEmpty {Notice(finder.problem,warning:true)}
-            } footer:{Text("Vị trí được làm tròn khoảng 1 km rồi gửi tới Open-Meteo để lấy dự báo. ViePN không lưu lịch sử di chuyển.")}
             if let sky=data?.sky {
                 let rows=sky.rows
                 Section {
@@ -218,6 +201,23 @@ struct WeatherPage:View {
             } else if failed {
                 Button("Thử lại"){turn+=1}.buttonStyle(SolidAction()).disabled(busy).bareRow(10)
             }
+            Section {
+                Button {finder.start()} label:{
+                    HStack {
+                        Label("Dùng vị trí của tôi",systemImage:here.here ? "location.fill":"location")
+                        Spacer()
+                        if finder.busy {ProgressView()}
+                    }
+                }.foregroundStyle(jadeText).disabled(finder.busy)
+                Button {choosing=true} label:{
+                    HStack {
+                        Label("Chọn thành phố",systemImage:"mappin.and.ellipse")
+                        Spacer()
+                        Text(here.name).foregroundStyle(Porcelain.quiet)
+                    }
+                }.foregroundStyle(jadeText)
+                if !finder.problem.isEmpty {Notice(finder.problem,warning:true)}
+            } header:{PartTitle("Nơi xem")} footer:{Text("Vị trí được làm tròn khoảng 1 km rồi gửi tới Open-Meteo để lấy dự báo. ViePN không lưu lịch sử di chuyển.")}
         }.paper().navigationTitle("Thời tiết")
         .task(id:here.name+"\(here.latitude),\(here.longitude),\(turn)"){await load(here,force:turn>0)}
         .refreshable {await load(here,force:true)}

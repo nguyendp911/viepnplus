@@ -233,7 +233,7 @@ struct CompareDates:View {
                         Button("Chọn ngày này"){ b.edit = Reminder(start:d.id) }.buttonStyle(SoftAction(tone:vermilion,wide:true))
                     }.tile(16)
                 }
-            }.padding(16)
+            }.pageEdge()
         }.paper().navigationTitle("So sánh ba ngày")
     }
 }

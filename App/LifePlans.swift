@@ -383,7 +383,7 @@ struct WeekReview:View {
                     EmptyHint(art:"Journal",title:"Tuần này còn trống",note:"Thêm lịch trong Kế hoạch để thấy thời gian chia cho công việc, gia đình và nghỉ ngơi.").tile()
                 }
                 Text("Tính từ thời lượng đã lên lịch. Các cuộc hẹn trùng nhau được tính riêng. Mở chi tiết lịch để chọn nhóm.").font(.footnote).foregroundStyle(Porcelain.quiet).padding(.horizontal,4)
-            }.padding(16)
+            }.pageEdge()
         }.paper().navigationTitle("Một tuần của bạn")
     }
 }
@@ -423,7 +423,7 @@ struct SeoulCalendar:View {
                     DateLine(day:d,title:names.first ?? "",detail:names.count>1 ? names[1]:weekdays[d.week]).tile(12)
                 }
                 Text("Lịch Hàn có các lễ dương lịch chính và ba lễ âm năm 2026–2027. Không bao gồm ngày nghỉ bù.").font(.footnote).foregroundStyle(Porcelain.quiet)
-            }.padding()
+            }.pageEdge()
         }.paper().navigationTitle("Việt Nam · Hàn Quốc")
     }
 }

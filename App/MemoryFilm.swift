@@ -140,7 +140,7 @@ struct MemoryFilm:View {
                         ForEach(matches){item in thumb(item,order[item.id])}
                     }
                 }
-            }.padding(16)
+            }.pageEdge()
         }.paper().navigationTitle("Phim kỷ niệm").navigationBarTitleDisplayMode(.inline)
         .task{voices=await FilmVoice.all()}
         .task{do{items=try await files.list().0.sorted{$0.stamp<$1.stamp}}catch{message=error.localizedDescription}}

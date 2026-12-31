@@ -65,7 +65,7 @@ struct KinChooser:View {
                 .buttonStyle(.plain)
         }}.navigationTitle(title).navigationBarTitleDisplayMode(.inline)
         .searchBar("Tên, tên gọi hoặc quê quán",$query)
-        .overlay {if matches.isEmpty {ContentUnavailableView.search(text:query)}}
+        .overlay {if matches.isEmpty {EmptyHint(art:"MemoryTree",title:"Không thấy ai",note:"Thử tên khác hoặc quê quán.").padding(30)}}
     }
 }
 

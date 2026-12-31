@@ -303,12 +303,12 @@ private struct MemoryDetail:View {
                         TextField("Viết vài dòng về khoảnh khắc này",text:$item.caption,axis:.vertical)
                             .lineLimit(2...5).textFieldStyle(WellField())
                             .onChange(of:item.caption){_,s in if s.count>180 {item.caption=String(s.prefix(180))}}
-                        Toggle("Yêu thích",isOn:$item.favorite).tint(pine)
+                        Toggle("Yêu thích",isOn:$item.favorite)
                         GroupPhotoToggle(item:$item,files:files)
                         Button("Xóa khỏi album",role:.destructive){deleting=true}.buttonStyle(SoftAction(tone:.red,wide:true))
                     }
                     Text(errorText).foregroundStyle(.red)
-                }.padding().disabled(busy)
+                }.pageEdge().disabled(busy)
             }.paper().navigationTitle("Kỷ niệm").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement:.cancellationAction){Button("Đóng"){dismiss()}.disabled(busy)}
@@ -439,17 +439,17 @@ struct AlbumTimeline:View {
                     }
                     Toggle("Chỉ mục yêu thích",isOn:$hearts)
                     Toggle("Mới nhất trước",isOn:$descending)
-                } label:{Label(year==0 ? "Mọi năm":String(year),systemImage:"slider.horizontal.3")}
+                } label:{Label(year==0 ? "Mọi năm":String(year),systemImage:"slider.horizontal.3")}.buttonStyle(SoftAction())
                 Spacer()
                 PhotosPicker(selection:$picks,maxSelectionCount:20,matching:.any(of:[.images,.videos]),preferredItemEncoding:.current){
                     Label("Thêm ảnh, video",systemImage:"plus")
                 }.buttonStyle(SoftAction())
             }.disabled(busy)
             if busy {ProgressView(progress)}
-            if !message.isEmpty {Text(message).font(.footnote)}
-            if !warning.isEmpty {Text(warning).foregroundStyle(.red)}
+            if !message.isEmpty {Notice(message)}
+            if !warning.isEmpty {Notice(warning,warning:true)}
             if !items.isEmpty {
-                TextField("Tìm chú thích hoặc ngày",text:$query).textFieldStyle(WellField())
+                SearchWell(prompt:"Tìm chú thích hoặc ngày",text:$query)
             }
             if hearts || year != 0 || !query.isEmpty {
                 Button("Xóa bộ lọc") {year=0;hearts=false;query=""}.buttonStyle(SoftAction()).disabled(busy)
@@ -474,18 +474,18 @@ struct AlbumTimeline:View {
                     if reduced {Text("Giảm chuyển động đang bật trên iPhone.")}
                 } label:{Image(systemName:"wand.and.stars").frame(width:42,height:44)}
                 .accessibilityLabel("Hiệu ứng cây")
-            }.padding(.horizontal,14).padding(.vertical,4).foregroundStyle(.white).jadeCard(18)
+            }.padding(.horizontal,16).padding(.vertical,5).foregroundStyle(.white).jadeCard(18)
             if let first=past.first {
                 Button {reel=MemoryReel(title:"Ngày này năm xưa",photos:past)} label:{
                     HStack {
-                        Color.clear.frame(width:54,height:54).overlay{MemoryImage(photo:first,files:files)}.clipShape(RoundedRectangle(cornerRadius:10))
-                        VStack(alignment:.leading) {
+                        Color.clear.frame(width:54,height:54).overlay{MemoryImage(photo:first,files:files)}.clipShape(RoundedRectangle(cornerRadius:12,style:.continuous))
+                        VStack(alignment:.leading,spacing:3) {
                             Text("Ngày này năm xưa").font(.headline)
-                            Text("\(past.count) mục · "+Day(first.day).label).font(.caption)
-                        }
+                            Text("\(past.count) mục · "+Day(first.day).label).font(.subheadline).foregroundStyle(Porcelain.quiet)
+                        }.padding(.leading,4)
                         Spacer()
-                        Image(systemName:"clock.arrow.circlepath")
-                    }.tile(9)
+                        Image(systemName:"play.fill").foregroundStyle(jadeText).padding(.trailing,6)
+                    }.tile(11)
                 }.accessibilityIdentifier("album.past")
             }
         }.buttonStyle(.plain).disabled(busy)
@@ -589,10 +589,10 @@ struct AlbumTimeline:View {
                 }.buttonStyle(PressDepth())
                 }
                 if list.isEmpty && !busy {
-                    ContentUnavailableView(items.isEmpty ? "Cây kỷ niệm":"Không có ảnh phù hợp",systemImage:"tree.fill",description:Text(items.isEmpty ? "Thêm ảnh hoặc video để cây có thêm nhánh kỷ niệm.":"Thử đổi năm hoặc xóa bộ lọc."))
+                    EmptyHint(art:"Frame",title:items.isEmpty ? "Cây đang chờ ảnh đầu tiên":"Không có ảnh phù hợp",note:items.isEmpty ? "Thêm ảnh hoặc video để cây có thêm nhánh kỷ niệm.":"Thử đổi năm hoặc xóa bộ lọc.").tile()
                 } else {tree(list)}
                 Text("Ảnh (tối đa 2.400 px) và video được sao chép vào máy. Nếu thiếu ngày chụp, ứng dụng dùng ngày thêm. Chạm để xem hoặc sửa ngày.").font(.footnote).foregroundStyle(Porcelain.quiet)
-            }.padding()
+            }.pageEdge()
         }.scrollDismissesKeyboard(.interactively)
         .onChange(of:expandedDay){_,id in
             if let id=id {proxy.scrollTo(id,anchor:.top)}

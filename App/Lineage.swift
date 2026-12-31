@@ -62,8 +62,8 @@ struct Lineage:View {
         let matches=graph.people.filter{$0.matches(query)}
         let groups=Dictionary(grouping:matches){graph.levels[$0.id] ?? 1}
         return LazyVStack(alignment:.leading,spacing:10) {
-            TextField("Tìm theo tên hoặc quê quán",text:$query).textFieldStyle(WellField())
-            if matches.isEmpty {Text("Không tìm thấy thành viên.").foregroundStyle(Porcelain.quiet)}
+            SearchWell(prompt:"Tìm theo tên hoặc quê quán",text:$query)
+            if matches.isEmpty {EmptyHint(art:"MemoryTree",title:"Không thấy ai",note:"Thử tên khác hoặc quê quán.").tile()}
             ForEach(groups.keys.sorted(),id:\.self){level in
                 let rows=graph.sorted((groups[level] ?? []).map(\.id))
                 Text("Đời \(level) · \(rows.count) người").font(titleFace(19)).padding(.top,6)
@@ -84,7 +84,7 @@ struct Lineage:View {
             if let place=p.origin,!place.isEmpty {Label(place,systemImage:"mappin.and.ellipse").font(.subheadline)}
             if !showcase {
                 StoryKinLink(person:p)
-                NavigationLink {FamilyVoices(member:p.id)} label:{Label("Tiểu sử và lời kể",systemImage:"waveform")}
+                NavigationLink {FamilyVoices(member:p.id)} label:{Label("Tiểu sử và lời kể",systemImage:"waveform")}.buttonStyle(SoftAction(wide:true))
             }
             if let day=p.birthday {reminder(p,day,false)}
             if let day=p.memorial {reminder(p,day,true)}
@@ -123,7 +123,7 @@ struct Lineage:View {
                         }
                         Button("Gỡ liên kết",role:.destructive){disconnect=q}
                     } label:{
-                        Image(systemName:"ellipsis.circle").font(.title3).frame(width:40,height:44)
+                        Image(systemName:"ellipsis").font(.body.weight(.semibold)).frame(width:40,height:44).contentShape(Rectangle())
                     }.accessibilityLabel("Tùy chọn cho "+q.name)
                 }
             }
@@ -133,28 +133,17 @@ struct Lineage:View {
     private func branch(_ p:Kin)->some View {
         VStack(spacing:12) {
             KinBranch(graph:graph,member:p,choose:select,edit:{draft=KinDraft(person:p)},add:{draft=KinDraft(anchor:p)}).id(p.id)
-            if graph.people.count>1 {
-                NavigationLink {
-                    KinChooser(people:graph.people.filter{$0.id != p.id},title:"Xem quan hệ với ai?"){person in route=person}
-                } label:{
-                    HStack {
-                        Image(systemName:"point.3.connected.trianglepath.dotted")
-                        Text("Tra quan hệ họ hàng").font(.subheadline.bold())
-                        Spacer()
-                        Image(systemName:"chevron.right").font(.caption)
-                    }.tile(15)
-                }.buttonStyle(PressDepth()).accessibilityIdentifier("kin.trace")
-            }
-            NavigationLink {TreePrint(graph:graph,focus:p)} label:{
-                HStack {
-                    Image(systemName:"printer.fill")
-                    Text("In gia phả treo tường").font(.subheadline.bold())
-                    Spacer()
-                    Image(systemName:"chevron.right").font(.caption)
-                }.tile(15)
-            }.buttonStyle(PressDepth()).accessibilityIdentifier("kin.print")
             profile(p)
             if !graph.direct(p).isEmpty {relatives(p)}
+            VStack(spacing:13) {
+                if graph.people.count>1 {
+                    DoorRow("Rings","Tra quan hệ họ hàng","Chọn một người để biết gọi nhau thế nào"){
+                        KinChooser(people:graph.people.filter{$0.id != p.id},title:"Xem quan hệ với ai?"){person in route=person}
+                    }.accessibilityIdentifier("kin.trace")
+                    Divider()
+                }
+                DoorRow("Frame","In gia phả treo tường","Khổ lớn, nhiều kiểu trang trí"){TreePrint(graph:graph,focus:p)}.accessibilityIdentifier("kin.print")
+            }.tile(15)
         }
     }
     private func reminder(_ p:Kin,_ day:Int,_ lunar:Bool)->some View {
@@ -214,7 +203,7 @@ struct Lineage:View {
                 Button {export(false)}label:{Label("Xuất không kèm ảnh",systemImage:"square.and.arrow.up")}
                 Button {export(true)}label:{Label("Xuất kèm chân dung",systemImage:"person.crop.square")}
             }
-        }label:{Image(systemName:"ellipsis.circle")}.accessibilityLabel("Nhập hoặc xuất gia phả")
+        }label:{Image(systemName:"ellipsis")}.accessibilityLabel("Nhập hoặc xuất gia phả")
     }
     private var contents:some View {
         ScrollViewReader { proxy in
@@ -223,12 +212,12 @@ struct Lineage:View {
                     banner.id("kin.top")
                     if !store.loaded {
                         if store.busy {ProgressView()}
-                        else {Button("Đọc lại gia phả"){Task{await store.load()}}}
+                        else {Button("Đọc lại gia phả"){Task{await store.load()}}.buttonStyle(SolidAction())}
                     } else if let p=store.active {
                         SlabPicker("Chế độ",$mode,[(0,"Sơ đồ"),(1,"Danh sách")])
                         if mode==0 {branch(p)} else {directory}
                     } else {empty}
-                }.padding(.horizontal,14).padding(.vertical,10)
+                }.padding(.horizontal,17).padding(.top,8).padding(.bottom,28)
             }.scrollDismissesKeyboard(.interactively)
             .onChange(of:store.focus){_,_ in proxy.scrollTo("kin.top",anchor:.top)}
             .onChange(of:mode){_,_ in proxy.scrollTo("kin.top",anchor:.top)}
@@ -236,7 +225,7 @@ struct Lineage:View {
         .toolbar {
             ToolbarItemGroup(placement:.topBarTrailing) {
                 actions.disabled(!store.loaded || store.busy)
-                Button {draft=KinDraft()} label:{Image(systemName:"plus.circle.fill")}
+                Button {draft=KinDraft()} label:{Image(systemName:"plus")}
                     .accessibilityLabel("Thêm thành viên").accessibilityIdentifier("kin.new").disabled(!store.loaded || store.busy)
             }
         }

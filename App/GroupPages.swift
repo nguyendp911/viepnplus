@@ -57,7 +57,7 @@ struct GroupPhotoToggle:View {
     }
     var body:some View {
         if group.linked {
-            Toggle("Chia sẻ với gia đình",isOn:Binding(get:{item.family==true},set:{item.family=$0 ? true:nil})).tint(pine).disabled(heavy)
+            Toggle("Chia sẻ với gia đình",isOn:Binding(get:{item.family==true},set:{item.family=$0 ? true:nil})).disabled(heavy)
             if heavy {Text("Video dài quá 100 MB chưa chia sẻ được.").font(.footnote).foregroundStyle(Porcelain.quiet)}
         }
     }
@@ -156,7 +156,7 @@ struct GroupPage:View {
                 Spacer()
                 Text(ByteCountFormatter.string(fromByteCount:Int64(group.bytes),countStyle:.file)+" / "+ByteCountFormatter.string(fromByteCount:Int64(group.limit),countStyle:.binary)).font(.subheadline.monospacedDigit()).foregroundStyle(Porcelain.quiet)
             }
-            ProgressView(value:min(1,group.bytes/max(1,group.limit))).tint(group.bytes>group.limit*0.9 ? .red:pine)
+            ProgressView(value:min(1,group.bytes/max(1,group.limit))).tint(group.bytes>group.limit*0.9 ? .red:jadeText)
         }.padding(.vertical,4)
     }
     @ViewBuilder private var inside:some View {
@@ -393,7 +393,7 @@ struct GroupInvite:View {
                     } else if !note.isEmpty {
                         Button("Tạo mã mới"){Task {await make()}}.buttonStyle(SolidAction())
                     }
-                }.padding(20)
+                }.pageEdge()
             }.paper().navigationBarTitleDisplayMode(.inline)
             .toolbar{ToolbarItem(placement:.confirmationAction){Button("Xong"){dismiss()}}}
             .task {await make()}
@@ -457,7 +457,7 @@ struct GroupPhotoPicker:View {
                         }.buttonStyle(.plain).accessibilityLabel(p.caption.isEmpty ? "Ảnh ngày "+Day(p.day).label:p.caption).accessibilityAddTraits(on ? .isSelected:[])
                     }
                 }
-            }.padding(14)
+            }.pageEdge()
         }.paper().navigationTitle(chosen.isEmpty ? "Chọn ảnh chia sẻ":"Đã chọn \(chosen.count)").navigationBarTitleDisplayMode(.inline)
         .toolbar{ToolbarItem(placement:.confirmationAction){Button("Lưu"){save()}.disabled(saving || chosen==before)}}
         .task {if !loaded {await load()}}

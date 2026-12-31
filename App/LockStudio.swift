@@ -214,18 +214,12 @@ struct LockStudio:View {
                                 Text(LockDesign.titles[i]).font(.caption.bold()).lineLimit(1)
                             }.padding(8).frame(minWidth:79)
                             .keyFace(shown.mode == i,radius:16)
-                            .foregroundStyle(shown.mode == i ? Color.white : pine)
-                        }.buttonStyle(.plain).accessibilityAddTraits(shown.mode == i ? .isSelected : [])
+                            .foregroundStyle(shown.mode == i ? Color.white : Color.primary)
+                        }.buttonStyle(PressDepth()).accessibilityAddTraits(shown.mode == i ? .isSelected : [])
                     }
                 }.padding(.horizontal)
             }.frame(height:84) }
-            Picker("Kho trang trí",selection:$section) {
-                if live { Text("Động").tag(4) }
-                Text("Hình nền").tag(0)
-                Text("Chữ").tag(1)
-                Text("Sticker").tag(2)
-                Text("Bố cục").tag(3)
-            }.pickerStyle(.segmented).padding(.horizontal)
+            SlabPicker("Kho trang trí",$section,shelves).padding(.horizontal)
             ScrollView {
                 VStack(spacing:13) {
                     switch section {
@@ -299,6 +293,10 @@ struct LockStudio:View {
         #endif
         .alert("Hình nền",isPresented:Binding(get:{!message.isEmpty},set:{_ in message = ""})){Button("Đóng") {}} message:{Text(message)}
     }
+    private var shelves:[(Int,String)] {
+        let all=[(4,"Động"),(0,"Hình nền"),(1,"Chữ"),(2,"Sticker"),(3,"Bố cục")]
+        return live ? all:Array(all.dropFirst())
+    }
     private var layoutControls:some View {
         VStack(spacing:13) {
             if mode != 0 {
@@ -311,7 +309,7 @@ struct LockStudio:View {
             }
             if mode == 14 {
                 Toggle("Hiện tên người trên ảnh",isOn:$showTitles)
-                Text("Lấy ngày giỗ, sinh nhật và kỷ niệm lặp hằng năm trong Kế hoạch.").font(.footnote)
+                Text("Lấy ngày giỗ, sinh nhật và kỷ niệm lặp hằng năm trong Kế hoạch.").font(.footnote).foregroundStyle(Porcelain.quiet)
             }
             if mode == 9 {
                 Toggle("Hiện tên việc trên ảnh",isOn:$showTitles)

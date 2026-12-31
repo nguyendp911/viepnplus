@@ -102,8 +102,10 @@ struct TearSheet:View {
             page(day).rotation3DEffect(.degrees(Double(offset)*0.16),axis:(x:0,y:1,z:0),anchor:offset<0 ? .leading : .trailing)
                 .overlay {if festive {FeatherFall()}}
                 .offset(x:offset).turnCalendar(day.id)
-                .overlay(alignment:.topLeading){
-                    Image(systemName:"arrow.left.arrow.right").font(.caption.bold()).padding(7).background(.thinMaterial,in:Capsule()).padding(.top,58).padding(.leading,14).allowsHitTesting(false)
+                .overlay {
+                    // The sheet turns under a sideways swipe.
+                    HStack {Image(systemName:"chevron.compact.left");Spacer();Image(systemName:"chevron.compact.right")}
+                        .font(.title2).foregroundStyle(pine.opacity(0.35)).padding(.horizontal,7).allowsHitTesting(false).accessibilityHidden(true)
                 }
         }.clipShape(Rectangle().inset(by:-16)).contentShape(Rectangle())
         .simultaneousGesture(DragGesture(minimumDistance:12).onChanged{v in

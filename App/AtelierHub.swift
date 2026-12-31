@@ -37,17 +37,9 @@ struct AtelierHub:View {
     var body:some View {
         ScrollView {
             LazyVStack(alignment:.leading,spacing:15){
-                HStack{
-                    VStack(alignment:.leading,spacing:4) {
-                        Text("Bộ sưu tập 3D").font(titleFace(26))
-                        Text("Chạm để dùng thử và tùy chỉnh").font(.subheadline).foregroundStyle(Porcelain.quiet)
-                    }
-                    Spacer()
-                    NavigationLink{AtelierGifts()} label:{PrintMark("AtGift",51)}.accessibilityLabel("Quà mỗi ngày")
-                }
+                ToolHero("AtSpring","Bộ sưu tập 3D","Chạm một mẫu để dùng thử và tùy chỉnh.")
                 NavigationLink {AtelierDetail(kind:.studio)} label:{
                     Label("Tạo widget của bạn",systemImage:"paintpalette.fill")
-                        
                 }.buttonStyle(SolidAction()).accessibilityIdentifier("atelier.create")
                 AtelierPrivacy()
                 SlabPicker("Kích thước",$size,[(0,"Vừa"),(1,"Nhỏ"),(2,"Lớn")])
@@ -66,7 +58,7 @@ struct AtelierHub:View {
                         }.buttonStyle(.plain).accessibilityIdentifier("atelier."+k.rawValue)
                     }
                 }
-            }.padding(16)
+            }.pageEdge()
         }.paper().navigationTitle("Widget Studio").navigationBarTitleDisplayMode(.inline)
             .task{
                 data=AtelierStore.read()
@@ -161,7 +153,7 @@ struct AtelierDetail:View {
                     }
                 }.font(.subheadline).tile()
                 AtelierSample(kind:kind,data:demo,date:date,family:.systemLarge,weather:weather).aspectRatio(0.96,contentMode:.fit)
-            }.padding(17)
+            }.pageEdge()
         }.paper().navigationTitle(kind.title).navigationBarTitleDisplayMode(.inline)
         .onAppear {
             manual=data.style.destination != nil
@@ -182,9 +174,7 @@ struct AtelierDetail:View {
         switch kind {
         case .studio:design
         case .today:
-            Picker("Thành phố",selection:$data.style.city){
-                ForEach(cities.indices,id:\.self){i in Text(cities[i]).tag(i)}
-            }.pickerStyle(.segmented)
+            SlabPicker("Thành phố",$data.style.city,cities.indices.map{($0,cities[$0])})
             if weather==nil {Text("Chưa có dữ liệu thời tiết. Tạm hiển thị tiết khí.").font(.footnote).foregroundStyle(Porcelain.quiet)}
             Link("Thời tiết từ Open-Meteo",destination:URL(string:"https://open-meteo.com/")!).font(.caption)
             AtelierPrivacy()
@@ -194,9 +184,9 @@ struct AtelierDetail:View {
             if manual {
                 TextField("Tên sự kiện",text:$data.style.occasion).textFieldStyle(WellField())
                 DatePicker("Đếm đến",selection:$chosen,in:Day(Day.range.lowerBound).date...Day(Day.range.upperBound).date).environment(\.timeZone,zone)
-                if chosen<=Date(){Text("Mốc này đã qua. Hãy chọn giờ khác để đếm tiếp.").font(.footnote)}
+                if chosen<=Date(){Notice("Mốc này đã qua. Hãy chọn giờ khác để đếm tiếp.",warning:true)}
             } else {
-                Text("Tự chọn cuộc hẹn chưa hoàn thành gần nhất. Nếu lịch trống, đồng hồ đếm đến nửa đêm.").font(.footnote)
+                Text("Tự chọn cuộc hẹn chưa hoàn thành gần nhất. Nếu lịch trống, đồng hồ đếm đến nửa đêm.").font(.footnote).foregroundStyle(Porcelain.quiet)
             }
             AtelierPrivacy()
         case .flip:
@@ -208,15 +198,14 @@ struct AtelierDetail:View {
                 Spacer()
                 Button("Ngày sau",systemImage:"chevron.right"){offset+=1}.buttonStyle(RoundAction())
             }.buttonStyle(SoftAction())
-            Picker("Chất liệu",selection:$data.style.finish){
-                ForEach(AtelierStyle.finishes.indices,id:\.self){i in Text(AtelierStyle.finishes[i]).tag(i)}
-            }.pickerStyle(.segmented)
+            SlabPicker("Chất liệu",$data.style.finish,AtelierStyle.finishes.indices.map{($0,AtelierStyle.finishes[$0])})
         case .season:
-            Picker("Xem mùa",selection:Binding(get:{previewSeason ?? AtelierData.season(.today)},set:{previewSeason=$0})){
-                ForEach(0..<4,id:\.self){i in Text(["Xuân","Hạ","Thu","Đông"][i]).tag(i)}
-            }.pickerStyle(.segmented)
-            if previewSeason != nil {Button("Trở về mùa hiện tại"){previewSeason=nil}}
-            Text("Xem thử ngày "+Day(date).label).font(.caption)
+            SlabPicker("Xem mùa",Binding(get:{previewSeason ?? AtelierData.season(.today)},set:{previewSeason=$0}),[(0,"Xuân"),(1,"Hạ"),(2,"Thu"),(3,"Đông")])
+            HStack {
+                Text("Xem thử ngày "+Day(date).label).font(.subheadline).foregroundStyle(Porcelain.quiet)
+                Spacer()
+                if previewSeason != nil {Button("Về hiện tại"){previewSeason=nil}.buttonStyle(SoftAction())}
+            }
             NavigationLink("Khám phá 24 tiết khí"){SeasonGuide(x:Day(date))}.buttonStyle(SoftAction(wide:true)).cardRow()
         default:EmptyView()
         }

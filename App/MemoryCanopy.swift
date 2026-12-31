@@ -211,12 +211,12 @@ struct MemoryCanopy:View {
             VStack(spacing:3) {
                 Image(TreeCare.tools[i]).resizable().scaledToFit().frame(width:36,height:34)
                     .overlay(alignment:.topTrailing){
-                        if done {Image(systemName:"checkmark.circle.fill").foregroundStyle(.white,pine).offset(x:9,y:-4)}
+                        if done {Image(systemName:"checkmark.circle.fill").foregroundStyle(.white,jade).offset(x:9,y:-4)}
                     }
                 Text(TreeCare.names[i]).font(.caption.bold()).minimumScaleFactor(0.75)
             }.frame(maxWidth:.infinity).padding(.vertical,7)
-            .background(done ? pine.opacity(0.11):Color.white.opacity(0.85),in:RoundedRectangle(cornerRadius:14))
-        }.buttonStyle(.plain).disabled(done)
+            .foregroundStyle(done ? Porcelain.quiet:Color.primary).keyFace(false).opacity(done ? 0.75:1).contentShape(Rectangle())
+        }.buttonStyle(PressDepth()).disabled(done)
         .accessibilityValue(done ? "Đã xong":"Chưa làm").accessibilityIdentifier("tree.task.\(i)")
     }
     var body:some View {
@@ -224,11 +224,11 @@ struct MemoryCanopy:View {
             HStack(spacing:6) {
                 tree
                 VStack(alignment:.leading,spacing:7) {
-                    Button {rules=true} label:{Label("Cây kỷ niệm",systemImage:"info.circle").font(.subheadline.bold())}
-                    Text("\(care.blooms) hoa").font(.system(.title2,design:.serif).bold())
+                    Button {rules=true} label:{Label("Cây kỷ niệm",systemImage:"info.circle").font(.subheadline.bold())}.foregroundStyle(jadeText)
+                    Text("\(care.blooms) hoa").font(titleFace(24))
                     Text("\(care.days) ngày ghé thăm").font(.caption)
-                    if motion {Text(prints.isEmpty ? "Chạm cây để tung hoa":"Chạm cây để tung lá ảnh").font(.caption2.italic())}
-                    ProgressView(value:Double(care.completed(today)),total:3).tint(pine)
+                    if motion {Text(prints.isEmpty ? "Chạm cây để tung hoa":"Chạm cây để tung lá ảnh").font(.caption).foregroundStyle(Porcelain.quiet)}
+                    ProgressView(value:Double(care.completed(today)),total:3).tint(jadeText)
                     Text(care.completed(today)==3 ? "Đã nhận hoa thưởng" : "Chăm cây \(care.completed(today))/3 · +1 hoa").font(.caption.bold())
                 }.frame(maxWidth:.infinity,alignment:.leading)
             }
@@ -245,9 +245,8 @@ struct MemoryCanopy:View {
                     }.padding(.horizontal,7).frame(minHeight:34).contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityIdentifier("tree.leafGuide")
             }
-            HStack { ForEach(0..<3,id:\.self){i in taskButton(i)} }
-        }.padding(10).foregroundStyle(pine)
-        .background(LinearGradient(colors:[Color(red:0.98,green:0.95,blue:0.83),Color(red:0.82,green:0.92,blue:0.82)],startPoint:.topLeading,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:22))
+            HStack(spacing:9) { ForEach(0..<3,id:\.self){i in taskButton(i)} }
+        }.tile(13)
         .sheet(isPresented:$leafGuide){LeafGuide(photo:prints.first?.photo)}
         .alert("Cây kỷ niệm",isPresented:$rules){
             Button("Đã hiểu"){}

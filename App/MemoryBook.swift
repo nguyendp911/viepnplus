@@ -243,7 +243,7 @@ struct MemoryBook:View {
                     words.disabled(share != nil);format.disabled(share != nil);content.disabled(share != nil)
                     Text("Số trang luôn chia hết cho 4 để đóng gáy. Trang thừa được để dòng kẻ cho bạn viết tay. Ảnh in ở độ phân giải đã lưu trong album.").font(.footnote).foregroundStyle(Porcelain.quiet)
                 } else {ProgressView().frame(maxWidth:.infinity,minHeight:240)}
-            }.padding(16)
+            }.pageEdge()
         }.paper().navigationTitle("Sách kỷ niệm").navigationBarTitleDisplayMode(.inline).scrollDismissesKeyboard(.interactively)
         .task {
             guard shelf==nil else{return}
@@ -294,7 +294,7 @@ private struct BookPhotoPicker:View {
                             .overlay(alignment:.bottomLeading){Text(shortDate(Day(p.day))).font(.caption2.bold()).foregroundStyle(.white).padding(.horizontal,7).padding(.vertical,4).background(.black.opacity(0.45),in:Capsule()).padding(6)}
                     }.buttonStyle(.plain).accessibilityLabel("Ảnh "+Day(p.day).label).accessibilityAddTraits(off ? []:.isSelected)
                 }
-            }.padding(14)
+            }.pageEdge()
         }.paper().navigationTitle("Chọn ảnh").navigationBarTitleDisplayMode(.inline)
         .toolbar {
             Menu {

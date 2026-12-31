@@ -45,7 +45,7 @@ struct StudioSetup: View {
             Section(header:PartTitle("Kiểm tra cập nhật")) {
                 Label(failed ? "Lần tạo ảnh gần nhất bị lỗi" : stale ? "Chưa tạo ảnh hôm nay" : "Đã tạo ảnh hôm nay",
                       systemImage:failed || stale ? "exclamationmark.circle" : "checkmark.circle.fill")
-                    .foregroundStyle(failed || stale ? vermilion : pine)
+                    .foregroundStyle(failed || stale ? vermilion : jadeText)
                 if last > 0 {
                     Text("Lần xuất qua Phím tắt • "+Date(timeIntervalSince1970:last).formatted(date:.numeric,time:.shortened))
                 }
