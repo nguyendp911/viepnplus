@@ -356,6 +356,8 @@ extension View {
     static let shared=DockState()
     @Published private var pages=Set<UUID>()
     @Published var typing=false
+    /// The lit tab. The bar listens to it by itself, without waiting for the page around it to be drawn again.
+    @Published var lit=0
     var hidden:Bool {typing || !pages.isEmpty}
     func hold(_ id:UUID,_ on:Bool) {if on {pages.insert(id)} else {pages.remove(id)}}
 }
@@ -369,10 +371,11 @@ extension View {
     func withoutDock()->some View {modifier(HoldsDock())}
 }
 struct TabDock:View {
-    /// The lit tab. It only colours the bar: a tap reports its own number, and the page decides
+    /// It only colours the bar: a tap reports its own number, and the page decides
     /// from the live value whether to change tab or to go back to the first page.
-    let tab:Int
+    @ObservedObject private var state=DockState.shared
     let tap:(Int)->Void
+    init(tap:@escaping (Int)->Void) {self.tap=tap}
     private let names=["Hôm nay","Lịch","Kế hoạch","Khám phá","Cá nhân"]
     private let art=["SolarDay","Booking","Bell","Compass","Palette"]
     /// The home indicator leaves room below; the bar takes half of it.
@@ -383,7 +386,7 @@ struct TabDock:View {
     var body:some View {
         HStack(spacing:0) {
             ForEach(names.indices,id:\.self){i in
-                let on=tab==i
+                let on=state.lit==i
                 Button {
                     tap(i)
                 } label:{

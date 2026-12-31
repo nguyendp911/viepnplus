@@ -179,9 +179,6 @@ struct Home:View {
     @AppStorage("korean.favorites") private var koreanFavorites=""
     @State var last = Day.today
     @ObservedObject private var dock=DockState.shared
-    /// The lit tab of the bar. Beside the TabView the bar kept showing the tab before the change,
-    /// so it is told the new number in an update of its own.
-    @State private var lit=0
     /// A new number builds the tab again from its first page.
     @State private var roots=[0,0,0,0,0]
     private func root<Page:View>(_ i:Int,@ViewBuilder _ page:()->Page)->some View {
@@ -190,7 +187,7 @@ struct Home:View {
         ZStack {NavigationStack(root:page).id(roots[i])}.toolbar(.hidden,for:.tabBar).tag(i)
     }
     private func choose(_ i:Int) {
-        if b.tab==i {roots[i]+=1} else {b.tab=i;Feel.tick()}
+        if b.tab==i {roots[i]+=1} else {b.tab=i;dock.lit=i;Feel.tick()}
     }
     /// The bar stands below the pages, not over them, so nothing ends up behind it.
     private var tabs:some View {
@@ -203,9 +200,9 @@ struct Home:View {
                 root(3){Tools()}
                 root(4){Settings()}
             }
-            if !dock.hidden {TabDock(tab:lit,tap:choose)}
+            if !dock.hidden {TabDock(tap:choose)}
         }.background(Porcelain.ground.ignoresSafeArea())
-        .onReceive(b.$tab.receive(on:DispatchQueue.main)){lit=$0}
+        .onReceive(b.$tab.receive(on:DispatchQueue.main)){if dock.lit != $0 {dock.lit=$0}}
         .onReceive(NotificationCenter.default.publisher(for:UIResponder.keyboardWillShowNotification)){_ in dock.typing=true}
         .onReceive(NotificationCenter.default.publisher(for:UIResponder.keyboardWillHideNotification)){_ in dock.typing=false}
     }
