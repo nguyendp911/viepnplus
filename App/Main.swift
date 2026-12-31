@@ -12,6 +12,7 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
     @StateObject var book = Book()
     @AppStorage("ink") var ink = 0
     @AppStorage("style") var style = 0
+    init() {SystemLook.install()}
     var body:some Scene {
         WindowGroup {
             ProtectedHome().environmentObject(book)
@@ -176,14 +177,29 @@ struct Home:View {
     @AppStorage("korean.slow") private var slowKorean=false
     @AppStorage("korean.favorites") private var koreanFavorites=""
     @State var last = Day.today
+    @ObservedObject private var dock=DockState.shared
+    /// A new number builds the tab again from its first page.
+    @State private var roots=[0,0,0,0,0]
+    private func root<Page:View>(_ i:Int,@ViewBuilder _ page:()->Page)->some View {
+        NavigationStack(root:page).id(roots[i]).toolbar(.hidden,for:.tabBar).tag(i)
+    }
+    /// The bar stands below the pages, not over them, so nothing ends up behind it.
+    private var tabs:some View {
+        VStack(spacing:0) {
+            TabView(selection:$b.tab) {
+                root(0){Today()}
+                root(1){CalendarPage()}
+                root(2){Events()}
+                root(3){Tools()}
+                root(4){Settings()}
+            }
+            if !dock.hidden {TabDock(tab:$b.tab){roots[b.tab]+=1}}
+        }.background(Porcelain.ground.ignoresSafeArea())
+        .onReceive(NotificationCenter.default.publisher(for:UIResponder.keyboardWillShowNotification)){_ in dock.typing=true}
+        .onReceive(NotificationCenter.default.publisher(for:UIResponder.keyboardWillHideNotification)){_ in dock.typing=false}
+    }
     var body:some View {
-        TabView(selection:$b.tab) {
-            NavigationStack { Today() }.tabItem { Label("Hôm nay",systemImage:"sun.max") }.tag(0)
-            NavigationStack { CalendarPage() }.tabItem { Label("Lịch",systemImage:"calendar") }.tag(1)
-            NavigationStack { Events() }.tabItem { Label("Kế hoạch",systemImage:"bell") }.tag(2)
-            NavigationStack { Tools() }.tabItem { Label("Khám phá",systemImage:"square.grid.2x2") }.tag(3)
-            NavigationStack { Settings() }.tabItem { Label("Cá nhân",systemImage:"gearshape") }.tag(4)
-        }.quietTabs().background {CapsuleGate()}.background {GroupGate()}
+        tabs.background {CapsuleGate()}.background {GroupGate()}
         #if targetEnvironment(simulator)
         .fullScreenCover(isPresented:.constant((Int(ProcessInfo.processInfo.environment["PREVIEW_TAB"] ?? "") ?? 0) >= 5)){
             NavigationStack {
@@ -311,49 +327,60 @@ struct Home:View {
 }
 struct Events:View {
     @EnvironmentObject var b:Book
-    @State var query = ""
+    @State private var query = ""
+    @State private var searching = false
     var body:some View {
-        List {
-            AgendaProgress(events:b.events).listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-            Section {
-                NavigationLink { SentenceEntry() } label: { ArtRow(art:"Bell",title:"Nhập lịch bằng một câu",subtitle:"“Họp ngày mai lúc 9 giờ”") }
-                NavigationLink {AlarmPage()} label:{ ArtRow(art:"Bell",title:"Báo thức ngày quan trọng",subtitle:"Giỗ và việc lớn, kêu cả khi máy im lặng") }
-                NavigationLink {IslandPanel()} label:{ ArtRow(art:"Watch",title:"Đếm ngược trực tiếp",subtitle:"Màn hình khóa và Dynamic Island") }
+        VStack(spacing:0) {
+            PageHeader("Kế hoạch",weekdays[Day.today.week]+", "+Day.today.label) {
+                Button("Tìm kế hoạch",systemImage:searching ? "xmark":"magnifyingglass"){searching.toggle();query=""}
+                    .buttonStyle(RoundAction()).accessibilityIdentifier("plan.search")
+                Button("Thêm",systemImage:"plus"){b.edit = Reminder(start:b.day.id)}
+                    .buttonStyle(RoundAction(tone:vermilion,solid:true)).accessibilityIdentifier("plan.add")
             }
-            SavedAgenda(query:query)
-            Section {
-                OccasionGrid(selected:nil){i in
-                    var event = Reminder(start:b.day.id)
-                    event.category = i
-                    event.mode = [6,4,4,0,5,5,0,0,0][i]
-                    if i==4 || i==5 {
-                        let d = b.day.id
-                        event.start = (d...min(d+30,Day.range.upperBound)).first(where:{Day($0).ld==(i==4 ? 15 : 1)}) ?? d
-                        event.title = occasionNames[i]
+            ScrollView {
+                VStack(alignment:.leading,spacing:20) {
+                    if searching {SearchWell(prompt:"Tìm theo tên, ghi chú, người thân",text:$query)}
+                    else {AgendaProgress(events:b.events)}
+                    SavedAgenda(query:query)
+                    if !searching {
+                        VStack(alignment:.leading,spacing:13) {
+                            Text("Tạo nhanh").font(titleFace(21)).padding(.leading,4).accessibilityAddTraits(.isHeader)
+                            OccasionGrid(selected:nil,action:make)
+                        }
+                        SlabSection("Cách nhập và nhắc") {
+                            DoorRow("Journal","Nhập lịch bằng một câu","“Họp ngày mai lúc 9 giờ”"){SentenceEntry()}
+                            Divider()
+                            DoorRow("Bell","Báo thức ngày quan trọng","Giỗ và việc lớn, kêu cả khi máy im lặng"){AlarmPage()}
+                            Divider()
+                            DoorRow("Watch","Đếm ngược trực tiếp","Màn hình khóa và Dynamic Island"){IslandPanel()}
+                        }
+                        ReminderSettings()
                     }
-                    b.edit = event
-                }
-            } header:{PartTitle("Tạo nhanh")}
-            ReminderSettings()
+                }.padding(.horizontal,17).padding(.bottom,24)
+            }.scrollDismissesKeyboard(.immediately)
         }.paper().overlay {ArrowRain(trigger:b.events.filter{$0.occurs(.today) && $0.done(.today)}.count)}
-        .navigationTitle("Kế hoạch").searchable(text:$query)
-        .toolbar { Button("Thêm",systemImage:"plus"){ b.edit = Reminder(start:b.day.id) } }
+        .navigationTitle("Kế hoạch").toolbar(.hidden,for:.navigationBar)
+    }
+    private func make(_ i:Int) {
+        var event = Reminder(start:b.day.id)
+        event.category = i
+        event.mode = [6,4,4,0,5,5,0,0,0][i]
+        if i==4 || i==5 {
+            let d = b.day.id
+            event.start = (d...min(d+30,Day.range.upperBound)).first(where:{Day($0).ld==(i==4 ? 15 : 1)}) ?? d
+            event.title = occasionNames[i]
+        }
+        b.edit = event
     }
 }
 struct OccasionGrid:View {
     let selected:Int?
     let action:(Int)->Void
     var body:some View {
-        LazyVGrid(columns:Array(repeating:GridItem(.flexible()),count:3),spacing:10) {
+        LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:11),count:3),spacing:14) {
             ForEach(marks.indices,id:\.self){i in
-                Button {action(i)} label:{
-                    VStack(spacing:6) {
-                        PrintMark(marks[i],66)
-                        Text(occasionNames[i]).font(.footnote.weight(.medium)).lineLimit(1).minimumScaleFactor(0.7)
-                    }.frame(maxWidth:.infinity).padding(.vertical,7)
-                    .background(selected==i ? vermilion.opacity(0.13) : .clear,in:RoundedRectangle(cornerRadius:16))
-                    .overlay(RoundedRectangle(cornerRadius:16).stroke(selected==i ? vermilion : .clear))
-                }.buttonStyle(PressDepth())
+                Button {action(i)} label:{ArtKey(occasionNames[i],art:marks[i],chosen:selected==i)}
+                    .buttonStyle(PressDepth()).accessibilityAddTraits(selected==i ? .isSelected:[])
             }
         }
     }
@@ -463,7 +490,7 @@ private struct ReminderSettings:View {
     @State private var status = "Đang kiểm tra…"
     @State private var needsPermission = false
     var body:some View {
-        Section("Nhắc trên màn hình khóa") {
+        SlabSection("Nhắc trên màn hình khóa") {
             Button {
                 if needsPermission {
                     Task {
@@ -476,7 +503,7 @@ private struct ReminderSettings:View {
                 } else if let url = URL(string:UIApplication.openNotificationSettingsURLString) {
                     UIApplication.shared.open(url)
                 }
-            } label: { Label(status,systemImage:"bell.badge") }
+            } label: { Label(status,systemImage:"bell.badge") }.buttonStyle(SoftAction(wide:true))
             Toggle("Ẩn tên trong thông báo",isOn:$hide).onChange(of:hide) { _,_ in book.refresh() }
             Text("Chọn Nhắc việc hoặc Lịch hẹn rồi đặt giờ. iOS có thể trì hoãn thông báo khi bật Tập trung. Ứng dụng lên lịch 60 thông báo gần nhất mỗi lần mở.").font(.footnote)
         }.task(id:phase) { if phase == .active { await check() } }

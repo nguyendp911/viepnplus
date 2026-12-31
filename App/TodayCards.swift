@@ -19,6 +19,15 @@ private struct ZodiacSeal:View {
 
 private func hourRange(_ h:Int)->String {"\((2*h+23)%24)–\(2*h+1)h"}
 
+/// A good hour is raised, the present one in jade; an hour against the reader's age lies flat.
+private struct HourKey:ViewModifier {
+    let active:Bool
+    let clash:Bool
+    @ViewBuilder func body(content:Content)->some View {
+        if clash && !active {content.well(12).padding(.bottom,3)}
+        else {content.slab(in:RoundedRectangle(cornerRadius:12,style:.continuous),tone:active ? jade:nil,depth:3,soft:false)}
+    }
+}
 /// Lucky hours of the day and, once the birth year is known, what they mean for that age.
 struct LuckyClock:View {
     let day:Day
@@ -45,8 +54,8 @@ struct LuckyClock:View {
         }.lineLimit(1).minimumScaleFactor(0.8)
         .frame(maxWidth:.infinity).padding(.vertical,8)
         .foregroundStyle(active ? Color.white:(clash ? Color.secondary:Color.primary))
-        .background(active ? pine:jadeText.opacity(clash ? 0.03:0.08),in:RoundedRectangle(cornerRadius:12))
         .overlay {if active {EdgeLight().padding(-EdgeLight.margin)}}
+        .modifier(HourKey(active:active,clash:clash))
         .zIndex(active ? 1:0)
         .accessibilityElement(children:.ignore)
         .accessibilityLabel(animals[h]+" "+hourRange(h)+(clash ? ", kỵ tuổi":""))

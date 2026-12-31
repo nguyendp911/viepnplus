@@ -63,20 +63,20 @@ struct DateStrip:View {
     @EnvironmentObject var b:Book
     let x:Day
     var body:some View {
-        HStack(spacing:2) {
+        HStack(spacing:6) {
             ForEach(0..<7,id:\.self) { n in
                 let a = Day(x.id-x.week+n)
                 Button { b.day = a } label:{
-                    VStack(spacing:6) {
+                    VStack(spacing:4) {
                         Text(n==6 ? "CN" : "T\(n+2)").font(.caption2.bold()).opacity(0.8)
                         Text(String(a.d)).font(titleFace(20))
-                        Circle().fill(a==Day.today || a.festival != nil ? (x==a ? wheat : vermilion) : .clear).frame(width:4,height:4)
-                    }.frame(maxWidth:.infinity).padding(.vertical,8)
-                    .foregroundStyle(x==a ? Color.white : n==6 ? vermilion : Color.primary)
-                    .background(x==a ? vermilion : Color.clear,in:Capsule())
-                }.disabled(!Day.range.contains(a.id)).accessibilityLabel(weekdays[n]+" "+a.label)
+                        Circle().fill(a==Day.today || a.festival != nil ? (x==a ? wheat : vermilion) : .clear).frame(width:5,height:5)
+                    }.frame(maxWidth:.infinity).padding(.vertical,7)
+                    .foregroundStyle(x==a ? Color.white : n==6 ? Porcelain.red : Color.primary)
+                    .slab(in:RoundedRectangle(cornerRadius:14,style:.continuous),tone:x==a ? vermilion:nil,depth:4,soft:false)
+                }.disabled(!Day.range.contains(a.id)).accessibilityLabel(weekdays[n]+" "+a.label).accessibilityAddTraits(x==a ? .isSelected:[])
             }
-        }.buttonStyle(.plain)
+        }.buttonStyle(PressDepth())
     }
 }
 struct ArtRow:View {

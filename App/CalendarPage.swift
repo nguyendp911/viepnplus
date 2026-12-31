@@ -25,7 +25,7 @@ struct CalendarPage:View {
                 controls
             }.padding(.horizontal,17).padding(.top,5).padding(.bottom,10)
             ScrollView {
-                VStack(spacing:13) {
+                VStack(spacing:15) {
                     if span == .year {
                         YearBoard(year:x.y) {month in
                             b.day=Day(month).safe
@@ -79,19 +79,13 @@ struct CalendarPage:View {
             }.buttonStyle(.plain).accessibilityLabel(heading+", "+lunar).accessibilityHint("Chọn ngày khác").accessibilityIdentifier("calendar.title")
             Spacer(minLength:4)
             if x != .today {Button("Hôm nay"){withAnimation(fade){b.day = .today}}.buttonStyle(SoftAction()).fixedSize().accessibilityIdentifier("calendar.today")}
-            Button {b.edit = Reminder(start:x.id)} label:{
-                Image(systemName:"plus").font(.body.bold()).foregroundStyle(.white)
-                    .frame(width:38,height:38).background(vermilion,in:Circle())
-                    .frame(width:44,height:44).contentShape(Rectangle())
-            }.buttonStyle(.plain).accessibilityLabel("Thêm sự kiện").accessibilityIdentifier("calendar.add")
+            Button {b.edit = Reminder(start:x.id)} label:{Image(systemName:"plus")}.buttonStyle(RoundAction(tone:vermilion,solid:true)).accessibilityLabel("Thêm sự kiện").accessibilityIdentifier("calendar.add")
         }
     }
     private var controls:some View {
         HStack(spacing:4) {
             Button("Trước",systemImage:"chevron.left"){move(-1)}.accessibilityIdentifier("calendar.back")
-            Picker("Khoảng xem",selection:$span.animation(fade)) {
-                ForEach(Span.allCases){Text($0.title).tag($0)}
-            }.pickerStyle(.segmented)
+            SlabPicker("Khoảng xem",$span.animation(fade),Span.allCases.map{($0,$0.title)})
             Button("Sau",systemImage:"chevron.right"){move(1)}.accessibilityIdentifier("calendar.next")
         }.buttonStyle(RoundAction())
     }
@@ -123,47 +117,56 @@ struct CalendarPage:View {
                         .foregroundStyle(i==6 ? vermilion:Color.secondary).frame(maxWidth:.infinity)
                 }
             }.padding(.bottom,8).accessibilityHidden(true)
-            VStack(spacing:0) {
+            VStack(spacing:6) {
                 ForEach(0..<weeks,id:\.self){w in
-                    Divider().opacity(0.6)
-                    HStack(spacing:0) {
+                    HStack(spacing:5) {
                         ForEach(0..<7,id:\.self){n in cell(Day(start+7*w+n))}
-                    }.padding(.vertical,3)
+                    }
                 }
             }.id(start).transition(.opacity)
         }.tile(12).simultaneousGesture(swipe)
     }
     private func cell(_ a:Day)->some View {
-        let chosen=a==x,now=a == .today
+        let chosen=a==x,now=a == .today,outside=span == .month && a.m != x.m
         let feast=a.ld==1 || a.ld==15
         let red=a.week==6 || !a.holiday.isEmpty && !Self.plain(a)
         let items=b.events.filter{$0.occurs(a)}
         return Button {b.day=a} label:{
             VStack(spacing:0) {
-                Text(String(a.d)).font(.system(size:19,weight:chosen || now ? .bold:.medium,design:.rounded)).monospacedDigit()
-                    .foregroundStyle(chosen ? Color.white:(red || now ? vermilion:Color.primary))
-                    .frame(width:36,height:36)
-                    .background {
-                        if chosen {Circle().fill(now ? vermilion:pine)}
-                        else if now {Circle().strokeBorder(vermilion,lineWidth:1.5)}
-                    }
+                Text(String(a.d)).font(.system(size:18,weight:chosen || now ? .bold:.semibold,design:.rounded)).monospacedDigit()
+                    .foregroundStyle(chosen ? Color.white:(red || now ? Porcelain.red:Color.primary)).padding(.top,4)
                 Text(a.ld==1 ? a.lunar:String(a.ld)).font(.system(size:11,weight:feast ? .bold:.regular)).monospacedDigit()
-                    .foregroundStyle(feast ? vermilion:Color.secondary).lineLimit(1).minimumScaleFactor(0.7)
+                    .foregroundStyle(chosen ? Color.white.opacity(0.9):(feast ? Porcelain.red:Color.secondary)).lineLimit(1).minimumScaleFactor(0.7)
                 HStack(spacing:3) {
-                    ForEach(items.prefix(3)){Circle().fill(inks[$0.color]).frame(width:5,height:5)}
-                }.frame(height:8)
-            }.frame(maxWidth:.infinity).contentShape(Rectangle())
-        }.buttonStyle(.plain).contextMenu {
+                    ForEach(items.prefix(3)){Circle().fill(chosen ? Color.white:inks[$0.color]).frame(width:5,height:5)}
+                }.frame(height:9)
+            }.frame(maxWidth:.infinity).modifier(DayKey(outside:outside,chosen:chosen,now:now)).contentShape(Rectangle())
+        }.buttonStyle(PressDepth()).contextMenu {
             Button("Thêm lịch hẹn"){b.edit=Reminder(start:a.id,category:3)}
             Button("Nhắc việc"){b.edit=Reminder(start:a.id,category:7)}
             Button("Ngày giỗ"){b.edit=Reminder(start:a.id,mode:6,category:0)}
-        }.disabled(!Day.range.contains(a.id)).opacity(span == .month && a.m != x.m ? 0.3:1)
+        }.disabled(!Day.range.contains(a.id)).opacity(outside ? 0.38:1)
         .accessibilityLabel(weekdays[a.week]+" "+a.label+", âm lịch "+a.lunar+(a.holiday.isEmpty ? "":", "+a.holiday))
         .accessibilityValue(items.isEmpty ? "Không có lịch":"\(items.count) lịch")
         .accessibilityAddTraits(chosen ? .isSelected:[]).accessibilityIdentifier("calendar.day.\(a.id)")
     }
     /// The first and the full moon of an ordinary month: worth a mark on the lunar date, not a red day.
     static func plain(_ a:Day)->Bool {["Mùng một","Ngày rằm"].contains(a.holiday)}
+}
+
+/// One day of the grid: a raised key, red when chosen, ringed when it is today, flat outside the month.
+private struct DayKey:ViewModifier {
+    let outside:Bool
+    let chosen:Bool
+    let now:Bool
+    @ViewBuilder func body(content:Content)->some View {
+        let shape=RoundedRectangle(cornerRadius:11,style:.continuous)
+        if outside && !chosen {content.padding(.bottom,3)}
+        else {
+            content.overlay {if now && !chosen {shape.strokeBorder(vermilion,lineWidth:1.5)}}
+                .slab(in:shape,tone:chosen ? vermilion:nil,depth:3,soft:false)
+        }
+    }
 }
 
 /// The chosen day in one look. Everything else about it is one tap away.
@@ -190,7 +193,7 @@ private struct DaySummary:View {
                 }
                 Label("Giờ tốt: "+x.hourNames,systemImage:"clock").font(.footnote).foregroundStyle(.secondary)
             }.frame(maxWidth:.infinity,alignment:.leading).tile(16).contentShape(Rectangle())
-        }.buttonStyle(.plain).accessibilityIdentifier("calendar.detail")
+        }.buttonStyle(PressDepth()).accessibilityIdentifier("calendar.detail")
     }
 }
 
@@ -255,16 +258,15 @@ private struct YearBoard:View {
     }
     var body:some View {
         VStack(alignment:.leading,spacing:14) {
-            LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:14),count:3),spacing:18) {
+            LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:9),count:3),spacing:10) {
                 ForEach(months){m in
                     Button {open(m.id)} label:{MonthMini(first:m,counts:counts)}
-                        .buttonStyle(.plain).accessibilityLabel("Tháng \(m.m)").accessibilityValue("\(total(m)) lượt lịch")
+                        .buttonStyle(PressDepth()).accessibilityLabel("Tháng \(m.m)").accessibilityValue("\(total(m)) lượt lịch")
                         .accessibilityIdentifier("calendar.month.\(m.m)")
                 }
             }
-            Divider()
-            Text(note).font(.footnote).foregroundStyle(.secondary)
-        }.tile(16).task(id:Key(year:year,events:b.events)) {
+            Text(note).font(.footnote).foregroundStyle(.secondary).padding(.horizontal,4)
+        }.task(id:Key(year:year,events:b.events)) {
             var found=[Int:Int]()
             for m in months {
                 for id in m.id..<(m.id+m.count) {
@@ -299,6 +301,6 @@ private struct MonthMini:View {
                     c.draw(Text(String(i+1)).font(.system(size:side*0.56,weight:now || n>0 ? .bold:.regular)).foregroundStyle(ink),at:at)
                 }
             }.aspectRatio(7.0/6,contentMode:.fit)
-        }.contentShape(Rectangle())
+        }.padding(8).slab(in:RoundedRectangle(cornerRadius:15,style:.continuous),depth:4).contentShape(Rectangle())
     }
 }

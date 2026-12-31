@@ -162,7 +162,7 @@ struct KinRoute:View {
                         if i>0 {
                             Label(graph.relation(from:path[i-1],to:p),systemImage:"arrow.down").font(.caption.bold()).foregroundStyle(.secondary).padding(.leading,16)
                         }
-                        Button {select(p);dismiss()} label:{KinRow(person:p,subtitle:p.origin ?? "").tile(10)}.buttonStyle(.plain)
+                        Button {select(p);dismiss()} label:{KinRow(person:p,subtitle:p.origin ?? "").tile(10)}.buttonStyle(PressDepth())
                     }
                     if path.isEmpty {Text("Mở hồ sơ trong sơ đồ, chọn Thêm người thân rồi chọn Đã có để liên kết hai nhánh.").font(.subheadline)}
                 }.padding()

@@ -744,7 +744,12 @@ struct StoryMiniBar:View {
 /// A row that leads to the front page from the lists of tools.
 struct StoryDoor:View {
     var body:some View {
-        NavigationLink {StoryHome()} label:{ArtRow(art:"Folk0",title:"Chuyện ông bà kể",subtitle:"Mỗi tuần một câu hỏi, ghép thành sách nói")}.accessibilityIdentifier("story.open")
+        NavigationLink {StoryHome().toolbar(.visible,for:.navigationBar)} label:{
+            HStack(spacing:8) {
+                ArtRow(art:"Folk0",title:"Chuyện ông bà kể",subtitle:"Mỗi tuần một câu hỏi, ghép thành sách nói")
+                Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+            }.contentShape(Rectangle())
+        }.buttonStyle(PressDepth()).accessibilityIdentifier("story.open")
     }
 }
 /// In the profile of the family tree.

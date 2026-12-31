@@ -351,6 +351,36 @@ final class TodayButtons:XCTestCase {
         app.buttons["altar.done"].firstMatch.tap()
         XCTAssertTrue(picture.waitForExistence(timeout:20))
     }
+    /// The five tabs of the raised bar, then the search of the tools.
+    @MainActor func testDock() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="0"
+        app.launch()
+        let calendar=app.buttons["tab.1"].firstMatch
+        XCTAssertTrue(calendar.waitForExistence(timeout:60))
+        calendar.tap()
+        XCTAssertTrue(app.buttons["calendar.title"].firstMatch.waitForExistence(timeout:20))
+        app.buttons["tab.2"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["plan.add"].firstMatch.waitForExistence(timeout:20))
+        app.buttons["tab.4"].firstMatch.tap()
+        XCTAssertTrue(app.descendants(matching:.any).matching(identifier:"group.open").firstMatch.waitForExistence(timeout:20))
+        app.buttons["tab.3"].firstMatch.tap()
+        let search=app.buttons["explore.search"].firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout:20))
+        XCTAssertTrue(app.buttons["tab.3"].firstMatch.isSelected)
+        search.tap()
+        let field=app.textFields["Tìm công cụ"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout:20))
+        field.tap()
+        // Without accents, and by a word that is not in the title.
+        field.typeText("nghi phep\n")
+        let door=app.buttons["Kỳ nghỉ"].firstMatch
+        XCTAssertTrue(door.waitForExistence(timeout:20))
+        XCTAssertFalse(app.buttons["Thời tiết"].firstMatch.exists)
+        door.tap()
+        XCTAssertTrue(app.navigationBars.buttons.firstMatch.waitForExistence(timeout:20))
+        XCTAssertTrue(app.buttons["tab.3"].firstMatch.waitForExistence(timeout:20))
+    }
     /// Month to year and back, then a feast of the month.
     @MainActor func testCalendar() {
         let app=XCUIApplication()

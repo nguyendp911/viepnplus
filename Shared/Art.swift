@@ -29,18 +29,6 @@ struct PrintMark:View {
     let size:CGFloat
     init(_ name:String,_ size:CGFloat = 44){self.name = name;self.size = size}
     var body:some View {
-        AtelierPrint(name:name).frame(width:size,height:size).shadow(color:.black.opacity(0.17),radius:size*0.036,y:size*0.029).accessibilityHidden(true)
-    }
-}
-struct Paper:ViewModifier {
-    @Environment(\.colorScheme) var scheme
-    func body(content:Content)->some View {
-        content.scrollContentBackground(.hidden).background((scheme == .dark ? Color(red:0.065,green:0.105,blue:0.1) : Color(red:0.978,green:0.963,blue:0.923)).ignoresSafeArea())
-    }
-}
-extension View {
-    func paper()->some View {modifier(Paper())}
-    func tile(_ inset:CGFloat = 14)->some View {
-        padding(inset).background(Color(uiColor:.secondarySystemGroupedBackground),in:RoundedRectangle(cornerRadius:21,style:.continuous))
+        AtelierPrint(name:name).frame(width:size,height:size).shadow(color:.black.opacity(0.24),radius:size*0.045,y:size*0.05).accessibilityHidden(true)
     }
 }

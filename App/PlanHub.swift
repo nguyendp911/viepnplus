@@ -5,19 +5,16 @@ struct PlanHub:View {
     let day:Day
     private func tool<Page:View>(_ name:String,_ icon:String,@ViewBuilder page:()->Page)->some View {
         NavigationLink(destination:page().toolbar(.visible,for:.navigationBar)) {
-            VStack(spacing:6) {
-                Image(systemName:icon).font(.title3).foregroundStyle(jadeText).frame(height:28)
-                Text(name).font(.caption.weight(.medium)).lineLimit(1).minimumScaleFactor(0.72)
-            }.frame(maxWidth:.infinity,minHeight:52).contentShape(Rectangle())
-        }.buttonStyle(.plain)
+            ArtKey(name,art:icon,size:46)
+        }.buttonStyle(PressDepth())
     }
     var body:some View {
-        HStack(spacing:2) {
-            tool("Tìm ngày","sparkle.magnifyingglass"){DayFinder(start:day)}
-            tool("So sánh","rectangle.split.2x1"){CompareDates(start:day)}
-            tool("Kỳ nghỉ","airplane"){LeaveFinder(start:day)}
-            tool("Nhập nhanh","text.bubble"){SentenceEntry()}
-            tool("Gia đình","person.2") {
+        HStack(spacing:6) {
+            tool("Tìm ngày","Compass"){DayFinder(start:day)}
+            tool("So sánh","Tiles"){CompareDates(start:day)}
+            tool("Kỳ nghỉ","Boat"){LeaveFinder(start:day)}
+            tool("Nhập nhanh","Journal"){SentenceEntry()}
+            tool("Gia đình","Folk0") {
                 FamilyBoard().toolbar {
                     ToolbarItem(placement:.topBarTrailing) {
                         NavigationLink {Lineage()} label:{Label("Gia phả",systemImage:"tree.fill")}.accessibilityIdentifier("family.lineage")

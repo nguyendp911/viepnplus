@@ -14,7 +14,7 @@ struct TodayCard<Content:View,Action:View>:View {
     var body:some View {
         VStack(alignment:.leading,spacing:12) {
             HStack {
-                Text(title).font(titleFace(21)).accessibilityAddTraits(.isHeader)
+                Text(title).font(titleFace(22)).accessibilityAddTraits(.isHeader)
                 Spacer(minLength:8)
                 action
             }.frame(minHeight:32)
@@ -44,7 +44,7 @@ struct Today:View {
         VStack(spacing:0) {
             header.padding(.horizontal,17).padding(.top,5).padding(.bottom,7)
             ScrollView {
-                VStack(spacing:13) {
+                VStack(spacing:15) {
                     week
                     sheet
                     shortcuts
@@ -86,11 +86,7 @@ struct Today:View {
             if !current {Button("Về hôm nay"){b.day = .today}.buttonStyle(SoftAction()).fixedSize()}
             Button("Hình nền và màn hình khóa",systemImage:"photo.on.rectangle"){showPictures = true}
                 .buttonStyle(RoundAction()).accessibilityIdentifier("home.photos")
-            Button {b.edit = Reminder(start:x.id)} label:{
-                Image(systemName:"plus").font(.body.bold()).foregroundStyle(.white)
-                    .frame(width:38,height:38).background(vermilion,in:Circle())
-                    .frame(width:44,height:44).contentShape(Rectangle())
-            }.buttonStyle(.plain).accessibilityLabel("Thêm sự kiện").accessibilityIdentifier("home.add")
+            Button {b.edit = Reminder(start:x.id)} label:{Image(systemName:"plus")}.buttonStyle(RoundAction(tone:vermilion,solid:true)).accessibilityLabel("Thêm sự kiện").accessibilityIdentifier("home.add")
         }
     }
     /// The sheet turns day by day, so the strip above it turns week by week.
@@ -110,29 +106,22 @@ struct Today:View {
         if !paperView,let art=x.festival {ArtRow(art:art,title:x.holiday,subtitle:"Âm lịch "+x.lunar).tile()}
     }
     private var shortcuts:some View {
-        HStack(alignment:.top,spacing:0) {
-            shortcut("Nhập nhanh","home.sentence"){SentenceEntry()} icon:{symbol("text.bubble.fill")}
+        HStack(alignment:.top,spacing:9) {
+            shortcut("Nhập nhanh","home.sentence"){SentenceEntry()} icon:{PrintMark("Journal",54)}
             shortcut("Gia đình","home.family"){
                 FamilyBoard().toolbar {
                     ToolbarItem(placement:.topBarTrailing){
                         NavigationLink {Lineage()} label:{Label("Gia phả",systemImage:"tree.fill")}.accessibilityIdentifier("family.lineage")
                     }
                 }
-            } icon:{symbol("person.2.fill")}
-            shortcut("Hỏi ViePN","home.ask"){VietHelper()} icon:{symbol("sparkles")}
-            shortcut("Thú cưng","home.pet"){PetRoom()} icon:{TodayCompanion()}
-        }.tile(8)
-    }
-    private func symbol(_ name:String)->some View {
-        Image(systemName:name).font(.title3).foregroundStyle(jadeText)
+            } icon:{PrintMark("Folk0",54)}
+            shortcut("Hỏi ViePN","home.ask"){VietHelper()} icon:{PrintMark("WorldMic",54)}
+            shortcut("Thú cưng","home.pet"){PetRoom()} icon:{TodayCompanion().scaleEffect(1.4)}
+        }
     }
     private func shortcut<Page:View,Icon:View>(_ title:String,_ id:String,@ViewBuilder page:()->Page,@ViewBuilder icon:()->Icon)->some View {
-        NavigationLink(destination:page().toolbar(.visible,for:.navigationBar)) {
-            VStack(spacing:4) {
-                icon().frame(width:40,height:40)
-                Text(title).font(.caption.weight(.medium)).foregroundStyle(.primary).lineLimit(1).minimumScaleFactor(0.7)
-            }.frame(maxWidth:.infinity,minHeight:62).contentShape(Rectangle())
-        }.buttonStyle(PressDepth()).accessibilityIdentifier(id)
+        NavigationLink(destination:page().toolbar(.visible,for:.navigationBar)) {ArtKey(title,size:54,icon:icon)}
+            .buttonStyle(PressDepth()).accessibilityIdentifier(id)
     }
 }
 

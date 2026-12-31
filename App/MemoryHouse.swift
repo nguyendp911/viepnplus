@@ -396,7 +396,7 @@ struct MemoryHouse:View {
         }
         .environment(\.colorScheme,.dark).dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .navigationTitle("").navigationBarTitleDisplayMode(.inline).toolbarBackground(.hidden,for:.navigationBar).toolbarColorScheme(.dark,for:.navigationBar)
-        .toolbar(.hidden,for:.tabBar)
+        .withoutDock()
         .toolbar {ToolbarItem(placement:.topBarTrailing){menu}}
         .navigationDestination(item:$open){HomeDoors.page($0).toolbar(.visible,for:.navigationBar)}
         .task {

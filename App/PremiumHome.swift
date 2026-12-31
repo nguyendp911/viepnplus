@@ -1,22 +1,5 @@
 import SwiftUI
 
-struct PremiumDoor:View {
-    var body:some View {
-        NavigationLink {PremiumHome().toolbar(.visible,for:.navigationBar)}label:{
-            HStack(spacing:12) {
-                PrintMark("WorldIsland",74)
-                VStack(alignment:.leading,spacing:4){
-                    Text("ViePN Premium").font(titleFace(22))
-                    Text("Màn hình khóa · Đảo 3D · Ký ức").font(.subheadline).foregroundStyle(wheat)
-                }
-                Spacer()
-                Image(systemName:"chevron.right")
-            }.padding(13).foregroundStyle(.white)
-                .background(LinearGradient(colors:[pine,Color(red:0.02,green:0.12,blue:0.17)],startPoint:.leading,endPoint:.trailing),in:RoundedRectangle(cornerRadius:20))
-                .contentShape(Rectangle())
-        }.buttonStyle(.plain).accessibilityIdentifier("premium.open")
-    }
-}
 enum LifeTool:Int,CaseIterable,Identifiable {
     case scan,voice,plan,route,review,atlas,film,letters,home,stories,island,evolve,themes,weeks,rare,shift,cash,korea,cloud,privacy,lockWidgets,lockTimers,lockHabits,lockWall
     var id:Int {rawValue}

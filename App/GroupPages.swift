@@ -15,9 +15,12 @@ private func ago(_ date:Date?)->String {
 struct GroupDoor:View {
     @ObservedObject private var group=FamilyGroup.shared
     var body:some View {
-        NavigationLink {GroupPage()} label:{
-            ArtRow(art:"Rings",title:"Nhóm gia đình",subtitle:group.linked ? "\(max(1,group.members.count)) người · cập nhật "+ago(group.last).lowercased():"Nối máy cả nhà: gia phả, ngày giỗ, ảnh, lời kể")
-        }.accessibilityIdentifier("group.open")
+        NavigationLink {GroupPage().toolbar(.visible,for:.navigationBar)} label:{
+            HStack(spacing:8) {
+                ArtRow(art:"Rings",title:"Nhóm gia đình",subtitle:group.linked ? "\(max(1,group.members.count)) người · cập nhật "+ago(group.last).lowercased():"Nối máy cả nhà: gia phả, ngày giỗ, ảnh, lời kể")
+                Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+            }.contentShape(Rectangle())
+        }.buttonStyle(PressDepth()).accessibilityIdentifier("group.open")
     }
 }
 /// Under the guide of the time capsule.

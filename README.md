@@ -3,11 +3,14 @@ SwiftUI cho iPhone chạy iOS 17 trở lên. Dùng lịch âm Việt Nam UTC+7, 
 
 ## ViePN Plus 2.0
 
+- **Giao diện Sứ ngà**: thẻ và nút là khối sứ nổi có cạnh dày, bấm vào thì lún xuống; ô nhập và thanh chọn lõm vào trang. Mọi khối vẽ tĩnh, không tốn pin khi đứng yên. Màu và khối nằm trong `App/Porcelain.swift`, có cả chế độ tối.
+- **Thanh dưới** dùng hình 3D, mục đang mở to hơn. Chạm lại mục đang mở để về trang đầu của mục đó. Thanh tự ẩn khi gõ chữ và trong Ngôi nhà ký ức.
+- **Khám phá** xếp công cụ thành bốn nhóm, có ô tìm nhận cả chữ không dấu.
 - **Hôm nay** đi từ tờ lịch, bốn lối tắt, việc trong ngày, trời và trăng (thời tiết Open-Meteo của thành phố đã chọn), ngày sắp tới, giờ tốt đến câu mỗi ngày. Vuốt ngang tờ lịch để chuyển ngày, vuốt dải tuần để chuyển tuần. Album, Ngôi nhà ký ức, Premium và Widget Studio mở từ **Khám phá**. Độ nghiêng là tùy chọn trong Cá nhân. Pha trăng là ước tính từ số ngày của tháng âm, không dùng cho quan sát thiên văn chính xác.
 - **Hỏi ViePN** trả lời các dạng câu có sẵn ngay trên máy. Thử “Tháng này tôi rảnh ngày nào?” hoặc “Nhắc tôi đóng tiền điện ngày 15 hằng tháng lúc 8 giờ”. Xem lại nội dung trước khi lưu.
 - **Khu vườn** đếm số lần hoàn thành còn lưu trong lịch. **Nhật ký** lưu ảnh và tâm trạng riêng trên iPhone. Nhớ lưu trước khi chuyển ngày.
 - **Lịch** tìm ngày theo tiêu chí, so sánh ba ngày, xem mức bận theo năm và ước tính kỳ nghỉ. Mỗi lịch chưa có thời lượng được tính 30 phút. Giờ trống chỉ đối chiếu sự kiện trong ViePN.
-- **Kế hoạch** quản lý việc lặp, thông báo, các lần hoàn thành và đếm ngược trực tiếp trong tám giờ trước lịch hẹn. Không tự tải lịch cá nhân lên máy chủ.
+- **Kế hoạch** quản lý việc lặp, thông báo, các lần hoàn thành (chạm vòng tròn để đánh dấu, nhấn giữ một việc để xóa) và đếm ngược trực tiếp trong tám giờ trước lịch hẹn. Không tự tải lịch cá nhân lên máy chủ.
 - **Khám phá → Dấu Việt** có bản đồ tuyển chọn, câu chuyện ngắn luân phiên, tiết khí, món ăn và phong tục. Vị trí và mốc hội dùng để tham khảo.
 - **Cá nhân → Gia phả** tạo nhánh theo cha hoặc mẹ. Nhấn vào ngày sinh hoặc giỗ để tạo lịch nhắc riêng. Xuất và gộp tệp gia phả qua Tệp. Để cùng chỉnh sửa sự kiện, mở Gia đình và kết nối một lịch Apple đã chia sẻ.
 - **Khám phá → Chuyện ông bà kể** gợi mỗi tuần một câu hỏi cho từng người trong gia phả, ghi âm câu trả lời và ghép thành sách nói theo chương. Sách phát tiếp khi khóa máy, có thể gửi thành một tệp. Bản ghi chỉ nằm trên máy và đi cùng Sao lưu toàn bộ.

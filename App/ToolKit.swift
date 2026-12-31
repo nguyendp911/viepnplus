@@ -19,20 +19,12 @@ struct ToolHero<Extra:View>:View {
                     Text(note).font(.subheadline).foregroundStyle(wheat).fixedSize(horizontal:false,vertical:true)
                 }
                 Spacer(minLength:0)
-                PrintMark(art,88)
+                PrintMark(art,96)
             }
             extra
         }
         .padding(18).frame(maxWidth:.infinity,alignment:.leading).foregroundStyle(.white)
-        .background {
-            RoundedRectangle(cornerRadius:24,style:.continuous)
-                .fill(LinearGradient(colors:[pine,Color(red:0.03,green:0.12,blue:0.20)],startPoint:.topLeading,endPoint:.bottomTrailing))
-                .overlay(alignment:.trailing){
-                    Circle().fill(RadialGradient(colors:[wheat.opacity(0.24),.clear],center:.center,startRadius:0,endRadius:125))
-                        .frame(width:250,height:250).offset(x:62,y:-18)
-                }
-                .clipShape(RoundedRectangle(cornerRadius:24,style:.continuous))
-        }
+        .slab(in:RoundedRectangle(cornerRadius:24,style:.continuous),tone:jade,depth:6)
     }
 }
 extension ToolHero where Extra==EmptyView {
@@ -50,35 +42,18 @@ extension View {
 }
 
 extension View {
-    /// Surface of a control: Liquid Glass on iOS 26, the flat colour on older phones.
-    /// The system turns glass solid by itself when the person asks for less transparency.
-    @ViewBuilder func surface<S:Shape,F:ShapeStyle>(_ flat:F,glass tint:Color?,in shape:S)->some View {
-        #if compiler(>=6.2)
-        if #available(iOS 26.0,*) {glassEffect(.regular.tint(tint).interactive(),in:shape)}
-        else {background(flat,in:shape)}
-        #else
-        background(flat,in:shape)
-        #endif
-    }
     /// A white button that floats over a picture. Older phones keep the dark disc with a thin ring.
     @ViewBuilder func floating<S:Shape>(_ flat:Color,in shape:S)->some View {
-        if #available(iOS 26.0,*) {surface(flat,glass:.black.opacity(0.22),in:shape)}
-        else {background(flat,in:shape).overlay(shape.stroke(.white.opacity(0.38)))}
-    }
-    /// Lets the floating tab bar shrink while reading.
-    @ViewBuilder func quietTabs()->some View {
         #if compiler(>=6.2)
-        if #available(iOS 26.0,*) {tabBarMinimizeBehavior(.onScrollDown)} else {self}
+        if #available(iOS 26.0,*) {glassEffect(.regular.tint(.black.opacity(0.22)).interactive(),in:shape)}
+        else {background(flat,in:shape).overlay(shape.stroke(.white.opacity(0.38)))}
         #else
-        self
+        background(flat,in:shape).overlay(shape.stroke(.white.opacity(0.38)))
         #endif
     }
 }
-/// Corners follow the rounder shapes of iOS 26.
-var controlCorner:CGFloat {
-    if #available(iOS 26.0,*) {return 25}
-    return 16
-}
+/// White and wheat buttons stand on pictures and dark pages, where porcelain would swallow their letters.
+private func onPicture(_ tone:Color?)->Bool {tone == .white || tone==wheat}
 
 /// The one main action of a page.
 struct SolidAction:ButtonStyle {
@@ -87,9 +62,19 @@ struct SolidAction:ButtonStyle {
         configuration.label.font(.headline).multilineTextAlignment(.center)
             .foregroundStyle(on ? Color.white:Color.secondary)
             .padding(.horizontal,16).frame(maxWidth:.infinity,minHeight:50)
-            .surface(on ? AnyShapeStyle(LinearGradient(colors:[pine.opacity(0.88),pine],startPoint:.top,endPoint:.bottom)):AnyShapeStyle(Color.gray.opacity(0.16)),glass:on ? pine:Color.gray.opacity(0.22),in:RoundedRectangle(cornerRadius:controlCorner,style:.continuous))
-            .contentShape(Rectangle())
-            .scaleEffect(configuration.isPressed ? 0.98:1).opacity(configuration.isPressed ? 0.88:1)
+            .modifier(ActionFace(shape:RoundedRectangle(cornerRadius:18,style:.continuous),tone:jade,depth:5,on:on))
+            .environment(\.sunk,configuration.isPressed).contentShape(Rectangle())
+    }
+}
+/// Raised while it can be pressed, a dent in the page while it cannot.
+private struct ActionFace<S:InsettableShape>:ViewModifier {
+    let shape:S
+    let tone:Color?
+    let depth:CGFloat
+    let on:Bool
+    @ViewBuilder func body(content:Content)->some View {
+        if on {content.slab(in:shape,tone:tone,depth:depth)}
+        else {content.background(shape.fill(Porcelain.well.shadow(.inner(color:Porcelain.dent,radius:2,y:1.5)))).padding(.bottom,depth)}
     }
 }
 /// Secondary actions, side by side or on their own.
@@ -99,22 +84,27 @@ struct SoftAction:ButtonStyle {
     @Environment(\.isEnabled) private var on
     func makeBody(configuration:Configuration)->some View {
         let color=on ? (tone ?? jadeText):Color.secondary
-        return configuration.label.font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
-            .foregroundStyle(color).padding(.horizontal,14)
-            .frame(maxWidth:wide ? .infinity:nil,minHeight:40)
-            .surface(color.opacity(configuration.isPressed ? 0.24:0.12),glass:color.opacity(0.14),in:Capsule())
-            .contentShape(Capsule())
+        let label=configuration.label.font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
+            .foregroundStyle(color).padding(.horizontal,14).frame(maxWidth:wide ? .infinity:nil,minHeight:38)
+        return Group {
+            if onPicture(tone) {label.background(color.opacity(configuration.isPressed ? 0.28:0.15),in:Capsule()).overlay(Capsule().strokeBorder(color.opacity(0.35),lineWidth:1))}
+            else {label.modifier(ActionFace(shape:Capsule(),tone:nil,depth:3,on:on))}
+        }.environment(\.sunk,configuration.isPressed).contentShape(Capsule())
     }
 }
-/// Round icon button, at least 44 points wide to touch.
+/// Round icon button, at least 44 points wide to touch. A solid one is the page's own colour with a white sign.
 struct RoundAction:ButtonStyle {
     var tone:Color?
+    var solid=false
     @Environment(\.isEnabled) private var on
     func makeBody(configuration:Configuration)->some View {
         let color=on ? (tone ?? jadeText):Color.secondary
-        return configuration.label.labelStyle(.iconOnly).font(.body.weight(.semibold)).foregroundStyle(color)
-            .frame(width:38,height:38).surface(color.opacity(configuration.isPressed ? 0.26:0.12),glass:color.opacity(0.14),in:Circle())
-            .frame(width:44,height:44).contentShape(Rectangle())
+        let label=configuration.label.labelStyle(.iconOnly).font(.body.weight(.semibold))
+            .foregroundStyle(solid && on ? Color.white:color).frame(width:38,height:38)
+        return Group {
+            if onPicture(tone) {label.background(color.opacity(configuration.isPressed ? 0.28:0.15),in:Circle()).overlay(Circle().strokeBorder(color.opacity(0.35),lineWidth:1))}
+            else {label.modifier(ActionFace(shape:Circle(),tone:solid ? tone ?? jade:nil,depth:3,on:on))}
+        }.environment(\.sunk,configuration.isPressed).frame(width:44,height:44).contentShape(Rectangle())
     }
 }
 
@@ -131,7 +121,7 @@ struct DateBadge:View {
         }
         .frame(width:46,height:50).background(Color(red:1,green:0.985,blue:0.94))
         .clipShape(RoundedRectangle(cornerRadius:11,style:.continuous))
-        .overlay(RoundedRectangle(cornerRadius:11,style:.continuous).stroke(Color.black.opacity(0.09),lineWidth:0.7))
+        .slab(in:RoundedRectangle(cornerRadius:11,style:.continuous),depth:3)
         .accessibilityElement(children:.ignore).accessibilityLabel(weekdays[day.week]+", "+day.label)
     }
 }
@@ -166,7 +156,7 @@ struct FigureTile:View {
             Text(value).font(titleFace(value.count>9 ? 16:20)).monospacedDigit().foregroundStyle(tone ?? .white).lineLimit(1).minimumScaleFactor(0.7)
         }
         .padding(12).frame(maxWidth:.infinity,alignment:.leading)
-        .background(.white.opacity(0.11),in:RoundedRectangle(cornerRadius:15,style:.continuous))
+        .background(RoundedRectangle(cornerRadius:15,style:.continuous).fill(Color.black.opacity(0.2).shadow(.inner(color:.black.opacity(0.4),radius:2.5,y:2))))
         .accessibilityElement(children:.combine)
     }
 }
@@ -195,7 +185,7 @@ struct Notice:View {
             Image(systemName:warning ? "exclamationmark.triangle.fill":"info.circle.fill").foregroundStyle(warning ? Color.orange:jadeText)
         }
         .padding(12).frame(maxWidth:.infinity,alignment:.leading)
-        .background((warning ? Color.orange:jadeText).opacity(0.11),in:RoundedRectangle(cornerRadius:14,style:.continuous))
+        .well(15)
     }
 }
 /// Small word on a tinted capsule.
@@ -206,7 +196,7 @@ struct Chip:View {
     var body:some View {
         let color=tone ?? jadeText
         Text(text).font(.caption.weight(.semibold)).foregroundStyle(color).lineLimit(1)
-            .padding(.horizontal,9).padding(.vertical,5).background(color.opacity(0.13),in:Capsule())
+            .padding(.horizontal,10).padding(.vertical,5).slab(in:Capsule(),depth:2.5,soft:false)
     }
 }
 /// Places chips on as many lines as they need.
@@ -241,7 +231,7 @@ struct StepTitle:View {
     init(_ number:Int,_ text:String){self.number=number;self.text=text}
     var body:some View {
         HStack(spacing:9) {
-            Text(String(number)).font(.footnote.bold()).foregroundStyle(.white).frame(width:24,height:24).background(vermilion,in:Circle())
+            Text(String(number)).font(.footnote.bold()).foregroundStyle(.white).frame(width:25,height:25).slab(in:Circle(),tone:vermilion,depth:2.5,soft:false)
             Text(text).font(titleFace(18)).foregroundStyle(.primary)
         }.textCase(nil).padding(.vertical,3).accessibilityElement(children:.combine)
     }
@@ -250,7 +240,7 @@ struct StepTitle:View {
 struct PartTitle:View {
     let text:String
     init(_ text:String){self.text=text}
-    var body:some View {Text(text).font(titleFace(18)).foregroundStyle(.primary).textCase(nil).padding(.vertical,3)}
+    var body:some View {Text(text).font(titleFace(20)).foregroundStyle(.primary).textCase(nil).padding(.vertical,3)}
 }
 /// Large round microphone, breathing while it listens.
 struct MicButton:View {
@@ -275,8 +265,7 @@ struct MicButton:View {
                         }
                     }
                 }
-                Circle().fill(LinearGradient(colors:active ? [Color(red:0.93,green:0.33,blue:0.20),vermilion]:[pine.opacity(0.85),pine],startPoint:.top,endPoint:.bottom))
-                    .frame(width:88,height:88).shadow(color:.black.opacity(0.22),radius:8,y:5)
+                Color.clear.frame(width:88,height:88).slab(in:Circle(),tone:active ? vermilion:jade,depth:6).offset(y:3)
                 Image(systemName:active ? "stop.fill":"mic.fill").font(.system(size:33,weight:.semibold)).foregroundStyle(.white)
             }.frame(width:148,height:148).contentShape(Circle()).opacity(on ? 1:0.5)
         }.buttonStyle(.plain).accessibilityLabel(label)

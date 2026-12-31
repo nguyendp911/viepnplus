@@ -95,6 +95,8 @@ struct Tools:View {
     @State var leap = false
     @State var end = Day.today.shift(3).date
     @AppStorage("favorites") var favorites = ""
+    @State private var query = ""
+    @State private var searching = false
     var x:Day { b.day }
     var palace:String {
         let sum = String(born).compactMap { $0.wholeNumberValue }.reduce(0,+)
@@ -250,60 +252,109 @@ struct Tools:View {
     var body:some View {
         if let only=only {destination(only)} else {menu}
     }
+    /// One key of the page. Its words are what the search looks through besides the title.
+    private struct Door:Identifiable {
+        let title:String
+        let art:String
+        let words:String
+        let page:@MainActor ()->AnyView
+        var id:String {title}
+        init<Page:View>(_ title:String,_ art:String,_ words:String="",@ViewBuilder _ page:@escaping @MainActor ()->Page) {
+            self.title=title;self.art=art;self.words=words;self.page={AnyView(page())}
+        }
+        func fits(_ text:String)->Bool {text.isEmpty || title.localizedStandardContains(text) || words.localizedStandardContains(text)}
+    }
+    private struct Shelf:Identifiable {
+        let title:String
+        let doors:[Door]
+        var id:String {title}
+    }
+    private func tool(_ i:Int,_ words:String="")->Door {Door(titles[i],icons[i],words){destination(i)}}
+    private var dayDoors:[Door] {
+        [
+            tool(0,"đổi ngày âm lịch dương lịch"),tool(3,"cưới hỏi khai trương nhập trạch"),tool(2,"can chi trực hoàng đạo"),
+            tool(1,"khoảng cách hai ngày"),tool(4,"lễ hội Việt Nam"),tool(9,"mùa thời vụ"),
+            tool(7,"cung mệnh ngũ hành con giáp"),Door("Kỳ nghỉ","Boat","nghỉ phép du lịch"){LeaveFinder(start:x)},tool(6,"mưa nắng nhiệt độ")
+        ]
+    }
+    private var homeDoors:[Door] {
+        [
+            Door("Nhóm gia đình","Rings","nối máy chia sẻ"){GroupPage()},Door("Gia phả","MemoryTree","họ hàng thế hệ"){Lineage()},Door("Lịch cúng","Ancestor","rằm mùng một ngày giỗ"){OfferingCalendar()},
+            Door("Nhà ký ức","AtHouse","ngôi nhà bàn thờ tranh thờ"){MemoryHouse()},Door("Album","Frame","ảnh video cây kỷ niệm timeline"){AlbumTimeline()},Door("Sách kỷ niệm","Journal","in ảnh thư"){MemoryBook()},
+            Door("Chuyện ông bà","Folk0","kể chuyện sách nói ghi âm"){StoryHome()},Door("Thư tương lai","WorldLetter","hẹn ngày mở"){FuturePost()},Door("Phim kỷ niệm","WorldCinema","video"){MemoryFilm()}
+        ]
+    }
+    private var feastDoors:[Door] {
+        [
+            Door("Sổ Tết","Gift","lì xì sắm Tết"){TetBookPage()},Door("Thiệp Tết","Fireworks","video chúc mừng năm mới"){TetStudio()},Door("Hộp thời gian","Archive","giao thừa lời chúc"){CapsulePage()},
+            Door("Dấu Việt","Drum","lễ hội ẩm thực phong tục"){Heritage()},tool(5,"cúng khấn rằm giỗ"),Door("Tranh quê","Bridge","bộ sưu tập phong cảnh"){Gallery()}
+        ]
+    }
+    private var extraDoors:[Door] {
+        [
+            Door("Premium","WorldIsland","đảo báu vật ca xoay thu chi trợ lý"){PremiumHome()},Door("Thú cưng","VieBuddy1","chó mèo thỏ sân chơi"){PetRoom()},tool(10,"hình nền"),
+            Door("Widget Studio","AtSpring","bốn mùa nhà Việt quà"){AtelierHub()},Door("Kho widget","DeskKarst","màn hình chính"){WidgetGallery(day:x)},Door("Lịch khóa","Watch","phím tắt iCloud"){ShortcutExchange()},
+            Door("Phím tắt","Palette","tự đổi hình nền"){StudioSetup()},Door("Hẹn giờ khóa","Tea","tập trung tuần hương bánh chưng"){LockTimers()},Door("Báo thức","Bell","ngày quan trọng"){AlarmPage()}
+        ]
+    }
+    private var shelves:[Shelf] {
+        [Shelf(title:"Lịch và ngày tốt",doors:dayDoors),
+         Shelf(title:"Gia đình và ký ức",doors:homeDoors),
+         Shelf(title:"Tết và nếp Việt",doors:feastDoors),
+         Shelf(title:"Màn hình và tiện ích",doors:extraDoors)]
+    }
     private var menu:some View {
-        ScrollView {
-            VStack(alignment:.leading,spacing:20) {
-                Button { b.open(x) } label:{
-                    HStack {
-                        VStack(alignment:.leading,spacing:7) {
-                            Text(x.label+"   ·   "+x.term).font(.subheadline.bold()).foregroundStyle(wheat)
-                            Text("Ngày "+x.name).font(titleFace(25))
-                            Text("Âm "+x.lunar+" · "+x.yearName).font(.subheadline)
+        VStack(spacing:0) {
+            PageHeader("Khám phá","Công cụ, gia đình và ký ức") {
+                Button("Tìm công cụ",systemImage:searching ? "xmark":"magnifyingglass"){searching.toggle();query=""}
+                    .buttonStyle(RoundAction()).accessibilityIdentifier("explore.search")
+            }
+            ScrollView {
+                VStack(alignment:.leading,spacing:22) {
+                    if searching {SearchWell(prompt:"Tìm công cụ",text:$query)} else {today}
+                    ForEach(found){shelf in
+                        VStack(alignment:.leading,spacing:12) {
+                            Text(shelf.title).font(titleFace(22)).padding(.leading,4).accessibilityAddTraits(.isHeader)
+                            LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:11),count:3),spacing:15) {
+                                ForEach(shelf.doors){door in
+                                    NavigationLink {Later(door.page).toolbar(.visible,for:.navigationBar)} label:{ArtKey(door.title,art:door.art)}
+                                        .buttonStyle(PressDepth())
+                                }
+                            }
                         }
-                        Spacer()
-                        PrintMark(x.sign,69).padding(4)
-                    }.foregroundStyle(.white).padding(20).background(pine,in:RoundedRectangle(cornerRadius:21))
-                }.buttonStyle(.plain)
-                NavigationLink {Heritage()} label:{ArtRow(art:"Bronze",title:"Dấu Việt",subtitle:"Lễ hội, chuyện Việt, ẩm thực và phong tục").tile()}.buttonStyle(.plain)
-                LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:10),count:3),spacing:12) {
-                    ForEach(icons.indices,id:\.self){i in
-                        NavigationLink {destination(i)} label:{
-                            VStack(spacing:10) {
-                                PrintMark(icons[i],72)
-                                Text(titles[i]).font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.72)
-                            }.frame(maxWidth:.infinity).padding(.vertical,10).tile(6)
-                        }.buttonStyle(PressDepth())
                     }
-                }
-                NavigationLink {ShortcutExchange()} label:{
-                    ArtRow(art:icons[11],title:"ViePN Lịch khóa",subtitle:"Mở trên iCloud hoặc chia sẻ phím tắt").tile()
-                }.buttonStyle(.plain)
-                NavigationLink {PetRoom()} label:{
-                    ArtRow(art:"VieBuddy1",title:"Thú cưng",subtitle:"Dynamic Island · Màn hình khóa").tile()
-                }.buttonStyle(.plain)
-                GroupDoor().tile().buttonStyle(.plain)
-                TetDoor()
-                StoryDoor().tile().buttonStyle(.plain)
-                NavigationLink {AlbumTimeline()} label:{ArtRow(art:"Frame",title:"Album Timeline",subtitle:"Ảnh và video trên cây kỷ niệm").tile()}.buttonStyle(.plain)
-                NavigationLink {MemoryBook()} label:{ArtRow(art:"Journal",title:"Sách kỷ niệm",subtitle:"Gom ảnh, ngày nhớ và thư cả năm để in").tile()}.buttonStyle(.plain)
-                NavigationLink {OfferingCalendar()} label:{ArtRow(art:"Ancestor",title:"Lịch cúng",subtitle:"Rằm, mùng một, ngày giỗ và đồ cần chuẩn bị").tile()}.buttonStyle(.plain)
-                HouseDoor()
-                PremiumDoor()
-                AtelierLink()
-                NavigationLink {WidgetGallery(day:x)} label:{
-                    HStack {
-                        ArtRow(art:"DeskKarst",title:"Kho widget",subtitle:"18 widget 3D · Bộ cổ điển")
-                        Image(systemName:"chevron.right").font(.caption.bold())
-                    }.tile()
-                }.buttonStyle(.plain)
-                Text("Sắp đến").font(titleFace(22))
-                ForEach(upcoming) { a in
-                    Button {b.open(a)} label:{
-                        ArtRow(art:a.festival ?? "Swallow",title:a.holiday,subtitle:a.label+" · Âm "+a.lunar).tile()
-                    }.buttonStyle(.plain)
-                }
-            }.padding(.horizontal,17).padding(.bottom,30)
-        }.paper().navigationTitle("Khám phá")
+                    if found.isEmpty {EmptyHint(art:"Compass",title:"Không thấy công cụ nào",note:"Thử một từ khác, ví dụ: giỗ, ảnh, widget.").tile()}
+                    if !searching {coming}
+                }.padding(.horizontal,17).padding(.bottom,24)
+            }.scrollDismissesKeyboard(.immediately)
+        }.paper().navigationTitle("Khám phá").toolbar(.hidden,for:.navigationBar)
+    }
+    private var found:[Shelf] {
+        let text=query.trimmingCharacters(in:.whitespacesAndNewlines)
+        return shelves.map{Shelf(title:$0.title,doors:$0.doors.filter{$0.fits(text)})}.filter{!$0.doors.isEmpty}
+    }
+    private var today:some View {
+        Button { b.open(x) } label:{
+            HeroSlab(x.sign) {
+                VStack(alignment:.leading,spacing:6) {
+                    Text(x.label+"  ·  "+x.term).font(.subheadline.bold()).foregroundStyle(wheat)
+                    Text("Ngày "+x.name).font(titleFace(25))
+                    Text("Âm "+x.lunar+" · "+x.yearName).font(.subheadline)
+                }.lineLimit(1).minimumScaleFactor(0.75)
+            }.contentShape(Rectangle())
+        }.buttonStyle(PressDepth())
+    }
+    private var coming:some View {
+        SlabSection("Sắp đến") {
+            ForEach(upcoming) { a in
+                Button {b.open(a)} label:{
+                    HStack(spacing:8) {
+                        DateLine(day:a,title:a.holiday,detail:weekdays[a.week]+" · Âm "+a.lunar)
+                        PrintMark(a.festival ?? "Swallow",44)
+                    }
+                }.buttonStyle(PressDepth())
+            }
+        }
     }
     var upcoming:[Day] {
         let now = Day.today.id
@@ -348,52 +399,86 @@ struct Settings:View {
     @AppStorage("wall") var wall = Data()
     @State var picture:PhotosPickerItem?
     @State var importing = false
-    var body:some View {
-        Form {
-            Section {
-                GroupDoor()
-                NavigationLink {Lineage()} label:{ArtRow(art:"MemoryTree",title:"Gia phả",subtitle:"Chân dung, các thế hệ và quan hệ họ hàng")}
-                StoryDoor()
-                NavigationLink {AlbumTimeline()} label:{ArtRow(art:"Frame",title:"Album Timeline",subtitle:"Ảnh và video trên cây kỷ niệm")}
-                NavigationLink {MemoryBook()} label:{ArtRow(art:"Journal",title:"Sách kỷ niệm",subtitle:"Ảnh, ngày nhớ và thư trong năm, in thành sách")}
-                NavigationLink {PetRoom()} label:{ArtRow(art:"VieBuddy1",title:"Thú cưng",subtitle:"Chăm bé, sân chơi và hào quang")}
-            } header:{PartTitle("Gia đình và kỷ niệm")}
-            Section {
-                Picker("Màu chủ đạo",selection:$ink){ForEach(themes.indices,id:\.self){Text(themes[$0]).tag($0)}}
-                Picker("Chế độ",selection:$style){Text("Hệ thống").tag(0);Text("Sáng").tag(1);Text("Tối").tag(2)}
-                NavigationLink {Gallery()} label:{ArtRow(art:"Bridge",title:"Tranh quê hương",subtitle:"Chọn tranh cho tờ lịch")}
-                PhotosPicker(selection:$picture,matching:.images){Label("Đổi tranh trang chủ",systemImage:"photo")}.onChange(of:picture){ _,p in Task {
-                    if let d = try? await p?.loadTransferable(type:Data.self),let im = UIImage(data:d),let data = im.preparingThumbnail(of:CGSize(width:1400,height:1400))?.jpegData(compressionQuality:0.85) { wall = data }
-                }}
-                if !wall.isEmpty {Button("Bỏ ảnh cá nhân",role:.destructive){wall = Data()}}
-            } header:{PartTitle("Diện mạo")}
-            Section {
-                NavigationLink {EffectSettings()} label:{ArtRow(art:"PinkPetal",title:"Hiệu ứng",subtitle:motion ? "Bật, tắt từng loại chuyển động":"Đang tắt hết")}.accessibilityIdentifier("settings.effects")
-                MotionControls()
-            } header:{PartTitle("Hiệu ứng và phong cảnh")}
-            Section {
-                FeelSwitches()
-                Button("Xem lại màn chào",systemImage:"sparkles"){UserDefaults.standard.set(false,forKey:WelcomeGate.key)}
-            } header:{PartTitle("Âm thanh và rung")}
-            Section {
-                NavigationLink {LockStudio(selected:b.day,events:b.events)} label:{ArtRow(art:"Tiles",title:"Màn hình khóa",subtitle:"Hình nền toàn màn hình và widget")}
-                NavigationLink {LockWidgets()} label:{ArtRow(art:"Crescent",title:"Widget khóa Premium",subtitle:"Mười một mẫu dưới đồng hồ và nút góc màn hình")}
-                NavigationLink {LockTimers()} label:{ArtRow(art:"Tea",title:"Hẹn giờ trên màn hình khóa",subtitle:"Tập trung, tuần hương, nồi bánh chưng")}
-                NavigationLink {WidgetGallery(day:b.day)} label:{ ArtRow(art:"DeskKarst",title:"Kho widget",subtitle:"Bộ 3D · Xem mẫu và cách cài") }
-                NavigationLink {IslandPanel()} label:{ArtRow(art:"Watch",title:"Widget & trực tiếp",subtitle:"Đếm ngược và Dynamic Island")}
-            } header:{PartTitle("Màn hình và widget")} footer:{Text("Nhấn giữ màn hình chính, chọn thêm tiện ích rồi tìm ViePN Plus. Nhấn giữ widget để chọn kiểu lịch. Bản có widget cần giữ tiện ích khi ký IPA.")}
-            Section {
-                NavigationLink {FullBackup()} label:{ArtRow(art:"Backup",title:"Sao lưu toàn bộ",subtitle:"Ảnh, thư, giọng nói, lịch, gia phả và cài đặt")}
-                NavigationLink {DeviceSafety()} label:{ArtRow(art:"WorldLotus",title:"Bảo mật và iCloud",subtitle:"Khóa ứng dụng, đồng bộ lịch")}
-                NavigationLink{CalendarExchange()} label:{ArtRow(art:"Swap",title:"Đối chiếu lịch",subtitle:"Ghép lịch hai máy qua iCloud Drive")}
-                if !b.events.isEmpty { ShareLink(item:b.path){ArtRow(art:"Backup",title:"Sao lưu sự kiện",subtitle:"\(b.events.count) sự kiện, gửi thành một tệp")} }
-                Button {importing = true} label:{ArtRow(art:"Archive",title:"Nhập bản sao JSON",subtitle:"Chỉ thêm sự kiện chưa có")}
-            } header:{PartTitle("Bảo mật và dữ liệu")} footer:{Text("Hãy sao lưu trước khi gỡ ứng dụng.")}
-            Section {} footer:{
-                Text("ViePN Plus · \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") (\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""))\nLịch Việt tính theo UTC+7, giai đoạn 1900–2100. Tiết khí và giờ mặt trời là giá trị gần đúng.")
-                    .frame(maxWidth:.infinity).multilineTextAlignment(.center)
+    private var family:some View {
+        SlabSection("Gia đình và kỷ niệm") {
+            GroupDoor()
+            Divider()
+            DoorRow("MemoryTree","Gia phả","Chân dung, các thế hệ và quan hệ họ hàng"){Lineage()}
+            Divider()
+            StoryDoor()
+            Divider()
+            DoorRow("Frame","Album Timeline","Ảnh và video trên cây kỷ niệm"){AlbumTimeline()}
+            Divider()
+            DoorRow("Journal","Sách kỷ niệm","Ảnh, ngày nhớ và thư trong năm, in thành sách"){MemoryBook()}
+            Divider()
+            DoorRow("VieBuddy1","Thú cưng","Chăm bé, sân chơi và hào quang"){PetRoom()}
+        }
+    }
+    private var looks:some View {
+        SlabSection("Diện mạo") {
+            SlabPicker("Chế độ",$style,[(0,"Hệ thống"),(1,"Sáng"),(2,"Tối")])
+            LabeledContent("Màu chủ đạo") {
+                Picker("Màu chủ đạo",selection:$ink){ForEach(themes.indices,id:\.self){Text(themes[$0]).tag($0)}}.pickerStyle(.menu)
             }
-        }.paper().navigationTitle("Cá nhân").fileImporter(isPresented:$importing,allowedContentTypes:[.json]) { result in
+            Divider()
+            DoorRow("Bridge","Tranh quê hương","Chọn tranh cho tờ lịch"){Gallery()}
+            PhotosPicker(selection:$picture,matching:.images){Label("Đổi tranh trang chủ",systemImage:"photo")}.buttonStyle(SoftAction(wide:true)).onChange(of:picture){ _,p in Task {
+                if let d = try? await p?.loadTransferable(type:Data.self),let im = UIImage(data:d),let data = im.preparingThumbnail(of:CGSize(width:1400,height:1400))?.jpegData(compressionQuality:0.85) { wall = data }
+            }}
+            if !wall.isEmpty {Button("Bỏ ảnh cá nhân",role:.destructive){wall = Data()}.buttonStyle(SoftAction(tone:.red,wide:true))}
+        }
+    }
+    private var screens:some View {
+        SlabSection("Màn hình và widget",note:"Nhấn giữ màn hình chính, chọn thêm tiện ích rồi tìm ViePN Plus. Nhấn giữ widget để chọn kiểu lịch. Bản có widget cần giữ tiện ích khi ký IPA.") {
+            DoorRow("Tiles","Màn hình khóa","Hình nền toàn màn hình và widget"){LockStudio(selected:b.day,events:b.events)}
+            Divider()
+            DoorRow("Crescent","Widget khóa Premium","Mười một mẫu dưới đồng hồ và nút góc màn hình"){LockWidgets()}
+            Divider()
+            DoorRow("Tea","Hẹn giờ trên màn hình khóa","Tập trung, tuần hương, nồi bánh chưng"){LockTimers()}
+            Divider()
+            DoorRow("DeskKarst","Kho widget","Bộ 3D · Xem mẫu và cách cài"){WidgetGallery(day:b.day)}
+            Divider()
+            DoorRow("Watch","Widget & trực tiếp","Đếm ngược và Dynamic Island"){IslandPanel()}
+        }
+    }
+    private var data:some View {
+        SlabSection("Bảo mật và dữ liệu",note:"Hãy sao lưu trước khi gỡ ứng dụng.") {
+            DoorRow("Backup","Sao lưu toàn bộ","Ảnh, thư, giọng nói, lịch, gia phả và cài đặt"){FullBackup()}
+            Divider()
+            DoorRow("WorldLotus","Bảo mật và iCloud","Khóa ứng dụng, đồng bộ lịch"){DeviceSafety()}
+            Divider()
+            DoorRow("Swap","Đối chiếu lịch","Ghép lịch hai máy qua iCloud Drive"){CalendarExchange()}
+            Divider()
+            if !b.events.isEmpty {
+                ShareLink(item:b.path){ArtRow(art:"Backup",title:"Sao lưu sự kiện",subtitle:"\(b.events.count) sự kiện, gửi thành một tệp")}.buttonStyle(PressDepth())
+                Divider()
+            }
+            Button {importing = true} label:{ArtRow(art:"Archive",title:"Nhập bản sao JSON",subtitle:"Chỉ thêm sự kiện chưa có")}.buttonStyle(PressDepth())
+        }
+    }
+    var body:some View {
+        VStack(spacing:0) {
+            PageHeader("Cá nhân","Gia đình, diện mạo và dữ liệu") {EmptyView()}
+            ScrollView {
+                VStack(alignment:.leading,spacing:24) {
+                    family
+                    looks
+                    SlabSection("Hiệu ứng và phong cảnh") {
+                        DoorRow("PinkPetal","Hiệu ứng",motion ? "Bật, tắt từng loại chuyển động":"Đang tắt hết"){EffectSettings()}.accessibilityIdentifier("settings.effects")
+                        Divider()
+                        MotionControls()
+                    }
+                    SlabSection("Âm thanh và rung") {
+                        FeelSwitches()
+                        Button("Xem lại màn chào",systemImage:"sparkles"){UserDefaults.standard.set(false,forKey:WelcomeGate.key)}.buttonStyle(SoftAction(wide:true))
+                    }
+                    screens
+                    data
+                    Text("ViePN Plus · \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") (\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""))\nLịch Việt tính theo UTC+7, giai đoạn 1900–2100. Tiết khí và giờ mặt trời là giá trị gần đúng.")
+                        .font(.footnote).foregroundStyle(.secondary).frame(maxWidth:.infinity).multilineTextAlignment(.center)
+                }.padding(.horizontal,17).padding(.top,4).padding(.bottom,24)
+            }
+        }.paper().navigationTitle("Cá nhân").toolbar(.hidden,for:.navigationBar).fileImporter(isPresented:$importing,allowedContentTypes:[.json]) { result in
             do {
                 let url = try result.get()
                 let ok = url.startAccessingSecurityScopedResource()
