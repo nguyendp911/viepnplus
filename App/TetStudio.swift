@@ -247,8 +247,8 @@ struct TetStudio:View {
                             Color.clear.aspectRatio(1.05,contentMode:.fit)
                                 .overlay(alignment:.trailing){Image("TetBanner\(i)").resizable().scaledToFill()}
                                 .clipShape(RoundedRectangle(cornerRadius:15,style:.continuous))
-                                .overlay(RoundedRectangle(cornerRadius:15,style:.continuous).stroke(scene==i ? vermilion:.clear,lineWidth:3))
-                            Text(TetCard.scenes[i]).font(.subheadline.weight(.semibold)).foregroundStyle(scene==i ? Porcelain.red:Color.primary)
+                                .overlay(RoundedRectangle(cornerRadius:15,style:.continuous).stroke(scene==i ? Porcelain.live:.clear,lineWidth:3))
+                            Text(TetCard.scenes[i]).font(.subheadline.weight(.semibold)).foregroundStyle(scene==i ? jadeText:Color.primary)
                             Text(TetCard.places[i]).font(.caption2).foregroundStyle(Porcelain.quiet).multilineTextAlignment(.center)
                         }.contentShape(Rectangle())
                     }.buttonStyle(PressDepth()).accessibilityAddTraits(scene==i ? .isSelected:[])
@@ -264,7 +264,7 @@ struct TetStudio:View {
                     Button {title=i} label:{
                         Image("TetTitle\(i)").resizable().scaledToFit().padding(.horizontal,14).padding(.vertical,5).frame(maxWidth:.infinity)
                             .background(LinearGradient(colors:[Color(red:0.55,green:0.05,blue:0.08),Color(red:0.30,green:0.02,blue:0.05)],startPoint:.top,endPoint:.bottom),in:RoundedRectangle(cornerRadius:15,style:.continuous))
-                            .overlay(RoundedRectangle(cornerRadius:15,style:.continuous).stroke(title==i ? Color.orange:.clear,lineWidth:3))
+                            .overlay(RoundedRectangle(cornerRadius:15,style:.continuous).stroke(title==i ? Porcelain.live:.clear,lineWidth:3))
                     }.buttonStyle(PressDepth()).accessibilityLabel(TetCard.titles[i]).accessibilityAddTraits(title==i ? .isSelected:[])
                 }
             }
@@ -310,7 +310,7 @@ struct TetStudio:View {
                 Spacer()
                 Menu {
                     ForEach(Self.wishes.indices,id:\.self){i in Button(Self.wishes[i].0){wish=Self.wishes[i].1}}
-                } label:{Label("Gợi ý",systemImage:"text.quote")}.buttonStyle(SoftAction(tone:vermilion))
+                } label:{Label("Gợi ý",systemImage:"text.quote")}.buttonStyle(SoftAction())
             }
             field("Gửi tới (không bắt buộc)",$to)
             TextField("Viết lời chúc",text:$wish,axis:.vertical).lineLimit(3...6).focused($typing)

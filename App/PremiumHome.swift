@@ -42,15 +42,26 @@ struct PremiumHome:View {
         // The library has a door of its own above the keys.
         LifeTool.allCases.filter{min(4,$0.id/5)==index && (query.isEmpty ? $0 != .lockLibrary:$0.title.localizedStandardContains(query))}
     }
+    private func key<Face:View>(_ tool:LifeTool,@ViewBuilder _ face:()->Face)->some View {
+        NavigationLink {Later{tool.page}.navigationBarTitleDisplayMode(.inline)} label:{face()}
+            .buttonStyle(PressDepth()).accessibilityIdentifier("life."+String(tool.id))
+    }
     @ViewBuilder private func part(_ section:Int)->some View {
         let entries=group(section)
         if !entries.isEmpty {
             Text(sections[section]).font(titleFace(21)).padding(.leading,4).accessibilityAddTraits(.isHeader)
             if section==4 && query.isEmpty {LibraryDoor()}
+            let even=entries.count/2*2
             LazyVGrid(columns:[GridItem(.flexible(),spacing:13),GridItem(.flexible())],spacing:15) {
-                ForEach(entries){tool in
-                    NavigationLink {Later{tool.page}.navigationBarTitleDisplayMode(.inline)} label:{ArtKey(tool.title,art:tool.art,size:72)}
-                        .buttonStyle(PressDepth()).accessibilityIdentifier("life."+String(tool.id))
+                ForEach(entries.prefix(even)){tool in key(tool) {ArtKey(tool.title,art:tool.art,size:72)}}
+            }
+            // An odd one takes the whole line, so no hole is left beside it.
+            if let last=entries.dropFirst(even).first {
+                key(last) {
+                    HStack(spacing:8) {
+                        ArtRow(art:last.art,title:last.title)
+                        Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(Porcelain.quiet)
+                    }.tile(12)
                 }
             }
         }

@@ -67,7 +67,7 @@ struct LockWidgets:View {
                     corner("drop.fill","Uống nước","Thêm một ly")
                     corner("house.fill","Ngôi nhà ký ức","Vào thẳng nhà và bàn thờ")
                     Text("Cần iOS 18. Trong Tùy chỉnh, chạm dấu trừ ở nút đèn pin hoặc máy ảnh rồi tìm ViePN Plus.").font(.footnote).foregroundStyle(Porcelain.quiet)
-                }.tile(16)
+                }.frame(maxWidth:.infinity,alignment:.leading).tile(16)
             }.pageEdge()
         }.paper().navigationTitle("Widget khóa").navigationBarTitleDisplayMode(.inline)
     }

@@ -99,9 +99,9 @@ struct AltarPicker:View {
                 .overlay {art()}
                 .clipShape(RoundedRectangle(cornerRadius:12,style:.continuous))
                 .slab(in:RoundedRectangle(cornerRadius:12,style:.continuous),depth:4)
-            .overlay(RoundedRectangle(cornerRadius:12,style:.continuous).stroke(on ? vermilion:.clear,lineWidth:3).padding(.bottom,4))
+            .overlay(RoundedRectangle(cornerRadius:12,style:.continuous).stroke(on ? Porcelain.live:.clear,lineWidth:3).padding(.bottom,4))
                 .overlay(alignment:.topTrailing) {
-                    if on {Image(systemName:"checkmark.circle.fill").font(.title3).foregroundStyle(.white,vermilion).padding(6)}
+                    if on {Image(systemName:"checkmark.circle.fill").font(.title3).foregroundStyle(.white,Porcelain.live).padding(6)}
                 }
             VStack(spacing:1) {
                 Text(name).font(.footnote.weight(.semibold)).foregroundStyle(.primary)

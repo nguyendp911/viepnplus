@@ -361,13 +361,13 @@ struct FolkPanel:View {
             Text(String(x.ld)).font(.system(size:196*u,weight:.bold,design:.serif)).tracking(-8*u)
                 .foregroundStyle(LinearGradient(colors:[.white,gold],startPoint:.top,endPoint:.bottom)).fixedSize()
             VStack(alignment:.leading,spacing:5*u) {
-                serif(x.monthWord,25)
+                serif(x.monthWord,25).lineLimit(1).minimumScaleFactor(0.6)
                 text(weekdays[x.week]+", \(x.d)/\(x.m)",16).opacity(0.94)
                 Rectangle().fill(gold).frame(width:44*u,height:2).padding(.vertical,6*u)
                 text("Ngày "+x.name,15)
                 text("Năm "+x.yearName,15).opacity(0.9)
                 text(x.holiday.isEmpty ? "Tiết "+x.term:x.holiday,15,.bold).foregroundStyle(gold)
-            }.frame(maxWidth:.infinity,alignment:.leading)
+            }.frame(maxWidth:.infinity,alignment:.leading).padding(.trailing,12*u)
         }.frame(width:w,height:h).shadow(color:.black.opacity(0.45),radius:9*u,y:3*u)
             .background {
                 Ellipse().fill(RadialGradient(colors:[Sheen.night.opacity(shade),Sheen.night.opacity(shade*0.7),.clear],center:.center,startRadius:0,endRadius:w*0.66))

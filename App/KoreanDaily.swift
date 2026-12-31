@@ -103,7 +103,6 @@ struct KoreanDaily:View {
         let phrase=KoreanPhrase.forDay(day)
         let marked=saved.contains(phrase.id)
         VStack(alignment:.leading,spacing:0) {
-            if onDark {Rectangle().fill(.white.opacity(0.22)).frame(height:1)}
             HStack(spacing:0) {
                 Button {reader.stop();showing=true} label:{
                     HStack(spacing:6){

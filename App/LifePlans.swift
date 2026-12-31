@@ -126,7 +126,7 @@ struct ShiftPlanner:View {
                     }
                     HStack(spacing:7) {
                         Button("Bỏ ca cuối"){_=pattern.popLast()}.buttonStyle(SoftAction(wide:true)).disabled(pattern.isEmpty)
-                        Button("Làm lại chu kỳ"){pattern=[]}.buttonStyle(SoftAction(tone:vermilion,wide:true)).disabled(pattern.isEmpty)
+                        Button("Làm lại chu kỳ"){pattern=[]}.buttonStyle(SoftAction(wide:true)).disabled(pattern.isEmpty)
                     }
                 }.padding(.vertical,6)
             } header:{StepTitle(1,"Chu kỳ ca")}
@@ -175,8 +175,8 @@ struct CalendarWallet:View {
     @AppStorage("wallet.budget") private var budget=0
     private var value:Int {Int(amount.filter(\.isNumber)) ?? 0}
     private func vnd(_ n:Int)->String {n.formatted(.number.locale(Locale(identifier:"vi_VN")))+" đ"}
-    private static let incomeTone=Color(red:0.10,green:0.56,blue:0.42)
-    private static let spendTone=Color(red:0.84,green:0.30,blue:0.17)
+    private static let incomeTone=Porcelain.live
+    private static let spendTone=Porcelain.red
     private func turn(_ n:Int){date=Day(date).safe.shift(n).date}
     private func chart(_ list:[WalletLine])->some View {
         Chart(list){r in
@@ -309,7 +309,7 @@ struct CalendarWallet:View {
                 TextField("Tên khoản",text:$name)
                 money($amount)
                 if !income {
-                    Picker("Nhóm",selection:$group){ForEach(Wallet.groups.indices,id:\.self){Label(Wallet.groups[$0],systemImage:Wallet.icons[$0]).tag($0)}}
+                    Picker("Nhóm",selection:$group){ForEach(Wallet.groups.indices,id:\.self){Text(Wallet.groups[$0]).tag($0)}}
                 }
                 DatePicker("Ngày",selection:$date,displayedComponents:.date)
                 Toggle("Lặp hằng tháng",isOn:$repeatMonth)

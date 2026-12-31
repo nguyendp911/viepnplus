@@ -58,7 +58,7 @@ struct OfferingCalendar:View {
             }.buttonStyle(RoundAction()).disabled(extra.trimmingCharacters(in:.whitespaces).isEmpty)
         }
         HStack {
-            Button("Nhắc chuẩn bị",systemImage:"bell.badge"){remind(o)}.buttonStyle(SoftAction(tone:vermilion,wide:true))
+            Button("Nhắc chuẩn bị",systemImage:"bell.badge"){remind(o)}.buttonStyle(SoftAction(wide:true))
             if let rite=o.rite {
                 NavigationLink {RiteReader(r:Rite.all[rite],x:Day(o.day))} label:{Text("Văn khấn").font(.subheadline.weight(.semibold))}.fixedSize()
             }

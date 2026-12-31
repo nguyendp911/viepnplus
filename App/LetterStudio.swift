@@ -209,7 +209,7 @@ struct LetterStudio:View {
                     Button {style.ink = i} label: {
                         Circle().fill(Lettering.palette[i]).overlay(Circle().stroke(.gray.opacity(0.35)))
                             .frame(width:32,height:32).padding(4)
-                            .overlay(Circle().stroke(style.ink == i ? vermilion : Color.clear,lineWidth:2))
+                            .overlay(Circle().stroke(style.ink == i ? Porcelain.live : Color.clear,lineWidth:2))
                     }.accessibilityLabel(Lettering.swatches[i].name)
                 }
             }.padding(2)

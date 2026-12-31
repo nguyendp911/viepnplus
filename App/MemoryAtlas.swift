@@ -45,7 +45,7 @@ struct MemoryAtlas:View {
                         HStack{
                             Button("Hủy"){focus=nil;point=nil}.buttonStyle(SoftAction(wide:true))
                             if item.latitude != nil {Button("Bỏ ghim"){pin(nil)}.buttonStyle(SoftAction(tone:.red,wide:true))}
-                            Button("Lưu ghim"){pin(point)}.buttonStyle(SoftAction(tone:vermilion,wide:true)).disabled(point==nil)
+                            Button("Lưu ghim"){pin(point)}.buttonStyle(SoftAction(wide:true)).disabled(point==nil)
                         }
                     }.tile(12)
                 } else {
@@ -68,7 +68,7 @@ struct MemoryAtlas:View {
                     }
                 }.frame(height:125)
             }
-        }.padding(.horizontal,12).paper().pageTitle("Địa cầu ký ức").navigationBarTitleDisplayMode(.inline)
+        }.padding(.horizontal,17).padding(.top,8).paper().pageTitle("Địa cầu ký ức").navigationBarTitleDisplayMode(.inline)
             .task{await reload()}
             .sheet(item:$opened){item in
                 VStack {

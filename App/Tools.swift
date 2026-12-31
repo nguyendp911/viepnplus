@@ -318,7 +318,7 @@ struct Tools:View {
     private var extraDoors:[Door] {
         [
             Door("Premium","WorldIsland","đảo báu vật ca xoay thu chi trợ lý"){PremiumHome()},Door("Thú cưng","VieBuddy1","chó mèo thỏ sân chơi"){PetRoom()},tool(10,"hình nền"),
-            Door("Widget Studio","AtSpring","bốn mùa nhà Việt quà"){AtelierHub()},Door("Kho widget","DeskKarst","màn hình chính khối 3D phong cách lịch bloc"){WidgetGallery(day:x)},Door("Kho màn hình khóa","Crescent","hình nền khóa mẫu có sẵn lịch 3D ảnh động"){LockLibrary()},
+            Door("Widget Studio","AtSpring","bốn mùa nhà Việt quà"){AtelierHub()},Door("Kho widget","DeskKarst","màn hình chính khối 3D phong cách lịch bloc"){WidgetGallery(day:x)},Door("Kho hình nền","Crescent","kho màn hình khóa hình nền khóa mẫu có sẵn lịch 3D ảnh động"){LockLibrary()},
             Door("Phím tắt","Palette","tự đổi hình nền lịch khóa iCloud"){StudioSetup()},Door("Hẹn giờ khóa","Tea","tập trung tuần hương bánh chưng"){LockTimers()},Door("Báo thức","Bell","ngày quan trọng"){AlarmPage()}
         ]
     }
@@ -440,7 +440,7 @@ struct Holidays:View {
 }
 struct Settings:View {
     @EnvironmentObject var b:Book
-    @AppStorage("ink") var ink = 0
+    @AppStorage("ink") var ink = 1
     @AppStorage("style") var style = 0
     @AppStorage("motion") var motion = true
     @AppStorage("wall") var wall = Data()

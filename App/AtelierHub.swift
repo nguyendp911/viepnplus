@@ -149,9 +149,9 @@ struct AtelierDetail:View {
                     Text("Giữ vùng trống trên màn hình chính, chọn thêm tiện ích, tìm Lịch Việt hoặc ViePN Plus và chọn “"+kind.title+" 3D”.")
                     if kind == .studio {Text("Trong Sửa tiện ích, chọn Theo Widget Studio để dùng mẫu vừa lưu. Bạn cũng có thể chọn một mẫu riêng cho từng widget.")}
                     if PetHome.shared==nil {
-                        Text("Bản cài hiện tại chưa kết nối App Group. Cần ký ứng dụng và tiện ích cùng nhóm để đồng bộ cài đặt và dữ liệu.").foregroundStyle(.orange)
+                        Notice("Bản cài hiện tại chưa kết nối App Group. Cần ký ứng dụng và tiện ích cùng nhóm để đồng bộ cài đặt và dữ liệu.",warning:true)
                     }
-                }.font(.subheadline).tile()
+                }.font(.subheadline).frame(maxWidth:.infinity,alignment:.leading).tile()
                 AtelierSample(kind:kind,data:demo,date:date,family:.systemLarge,weather:weather).aspectRatio(0.96,contentMode:.fit)
             }.pageEdge()
         }.paper().navigationTitle(kind.title).navigationBarTitleDisplayMode(.inline)
@@ -261,7 +261,7 @@ struct AtelierPrivacy:View {
             Text("Cho phép hiện tên lịch, thành viên, sinh nhật, ngày giỗ và tối đa 4 ảnh nhỏ của album trên màn hình chính. Tắt để xóa bản sao của widget.").font(.caption).foregroundStyle(Porcelain.quiet)
             if busy {ProgressView()}
             if PetHome.shared==nil {
-                Text("Chưa có App Group chung. Widget trên màn hình chính chưa nhận được dữ liệu cá nhân.").font(.footnote).foregroundStyle(.orange)
+                Notice("Chưa có App Group chung. Widget trên màn hình chính chưa nhận được dữ liệu cá nhân.",warning:true)
             }
         }.tile()
     }

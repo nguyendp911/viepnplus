@@ -117,7 +117,7 @@ struct StickerBar:View {
                                 else { Image(PosterStickers.items[i].asset).resizable().scaledToFit() }
                             }.frame(width:48,height:48).padding(4)
                             .background(choice == i ? pine.opacity(0.2) : Color.clear,in:RoundedRectangle(cornerRadius:13))
-                            .overlay(RoundedRectangle(cornerRadius:13).stroke(choice == i ? vermilion : Color.clear,lineWidth:2))
+                            .overlay(RoundedRectangle(cornerRadius:13).stroke(choice == i ? Porcelain.live : Color.clear,lineWidth:2))
                         }.buttonStyle(.plain).accessibilityLabel(PosterStickers.items[i].title).accessibilityAddTraits(i == choice ? .isSelected : [])
                     }
                 }.padding(2)

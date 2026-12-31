@@ -184,7 +184,7 @@ struct CraftFacts {
         if ld==15 {return "Hôm nay rằm"}
         if ld==1 {return "Hôm nay mùng một"}
         if ld<15 {return "Rằm sau \(15-ld) ngày"}
-        for k in 1...31 where Day(day.id+k).safe.ld==1 {return "Mùng một sau \(k) ngày"}
+        for k in 1...31 where Day(day.id+k).safe.ld==1 {return "Mùng 1 sau \(k) ngày"}
         return ""
     }
     var elapsed:Int {day.id-Day.first(y)+1}

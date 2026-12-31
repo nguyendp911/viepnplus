@@ -180,7 +180,7 @@ struct MotionShelf:View {
             VStack(spacing:6) {
                 LockScene(motion:m.on(day),moves:on && !reduce,size:size,bright:PaperScene.dark.contains(scene) ? 0.3:1) {PaperScene(id:scene).frame(width:size.width,height:size.height).clipped()} front:{EmptyView()}
                     .clipShape(RoundedRectangle(cornerRadius:15,style:.continuous))
-                    .overlay(RoundedRectangle(cornerRadius:15,style:.continuous).stroke(on ? vermilion:Color.clear,lineWidth:3))
+                    .overlay(RoundedRectangle(cornerRadius:15,style:.continuous).stroke(on ? Porcelain.live:Color.clear,lineWidth:3))
                 Text(m.title).font(.caption.weight(on ? .bold:.medium)).lineLimit(1)
             // The scene itself takes no touches, the card does.
             }.frame(width:size.width).contentShape(Rectangle())

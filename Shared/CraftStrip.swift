@@ -42,9 +42,9 @@ extension CraftPen {
         }
     }
     private func side(_ x:CGFloat,_ a:String,_ b:String,_ c:String) {
-        text(a,x,14,12,.bold,s.ink.fade(0.84),0,fit:160-x)
-        text(b,x,33,17,.heavy,s.ink,0,fit:160-x)
-        text(c,x,53,12,.semibold,s.ink.fade(0.84),0,fit:160-x)
+        text(a,x,14,12,.bold,s.ink.fade(0.84),0,fit:158-x)
+        text(b,x,33,17,.heavy,s.ink,0,fit:158-x)
+        text(c,x,53,12,.semibold,s.ink.fade(0.84),0,fit:158-x)
     }
     private func pad(_ b:CGRect,_ f:CraftFacts) {
         let top=b.minY+3,h=b.height-7

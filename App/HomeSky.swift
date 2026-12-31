@@ -52,7 +52,7 @@ struct HomeSky:View {
         let up=moment.height
         guard up > -7 else{return}
         // The house looks south: the sun rises on the right of the picture and sets on the left, behind the roof.
-        let v=moment.sun,x=w*(0.5+0.42*v.x)+stage.heading*w*1.5,y=line-up/62*line*0.86
+        let v=moment.sun,x=w*(0.5+0.42*v.x)+stage.heading*w*1.5,y=line-min(up,90)/90*line*0.55
         let clear=1-0.92*weather.cover,low=max(0,1-abs(up)/16)
         let warm=Tint(1,0.93-0.26*low,0.78-0.42*low)
         let r=w*(0.62+0.5*low)
@@ -64,7 +64,7 @@ struct HomeSky:View {
     }
     private func moon(_ g:inout GraphicsContext,_ w:Double,_ line:Double,_ part:Double,_ l:HomeLight) {
         let x=w*(0.94-0.88*part)+stage.heading*w*1.5
-        let y=line*(1-0.70*sin(Double.pi*part))
+        let y=line*(1-0.47*sin(Double.pi*part))
         let r=w*0.052
         let night=min(1,0.22+l.stars+l.lantern*0.6)*(1-0.86*weather.cover)
         guard night>0.03 else{return}

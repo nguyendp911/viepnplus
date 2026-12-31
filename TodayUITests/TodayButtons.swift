@@ -364,11 +364,14 @@ final class TodayButtons:XCTestCase {
         let home=app.buttons["tab.0"].firstMatch
         let week=app.buttons["home.photos"].firstMatch
         for other in 1...4 {
-            app.buttons["tab.\(other)"].firstMatch.tap()
-            XCTAssertTrue(app.buttons["tab.\(other)"].firstMatch.isSelected)
-            XCTAssertFalse(home.isSelected)
+            let next=app.buttons["tab.\(other)"].firstMatch
+            next.tap()
+            expectation(for:NSPredicate(format:"isSelected == true"),evaluatedWith:next)
+            expectation(for:NSPredicate(format:"isSelected == false"),evaluatedWith:home)
+            waitForExpectations(timeout:10)
+            XCTAssertFalse(week.exists && week.isHittable,"tab \(other) did not open")
             home.tap()
-            XCTAssertTrue(home.isSelected)
+            expectation(for:NSPredicate(format:"isSelected == true"),evaluatedWith:home)
             expectation(for:NSPredicate(format:"isHittable == true"),evaluatedWith:week)
             waitForExpectations(timeout:15)
         }
@@ -454,9 +457,11 @@ final class TodayButtons:XCTestCase {
         year.tap()
         XCTAssertTrue(year.isSelected)
         app.navigationBars.buttons.firstMatch.tap()
+        // The grid builds its rows as they come near, so this key may not exist before the page moves.
+        XCTAssertTrue(widgets.waitForExistence(timeout:25))
         let habits=app.descendants(matching:.any).matching(identifier:"life.22").firstMatch
+        for _ in 0..<5 where !(habits.exists && habits.isHittable) {app.swipeUp(velocity:.slow)}
         XCTAssertTrue(habits.waitForExistence(timeout:25))
-        for _ in 0..<4 where !habits.isHittable {app.swipeUp()}
         habits.tap()
         let cups=app.staticTexts["lock.cups"].firstMatch,drink=app.buttons["lock.drink"].firstMatch
         XCTAssertTrue(drink.waitForExistence(timeout:25))
@@ -516,6 +521,10 @@ final class TodayButtons:XCTestCase {
         let app=XCUIApplication()
         app.launchEnvironment["PREVIEW_TAB"]="176"
         app.launch()
+        // Another test may have left the studio on still pictures.
+        let moving=app.buttons["Ảnh động"].firstMatch
+        XCTAssertTrue(moving.waitForExistence(timeout:90))
+        moving.tap()
         let fire=app.buttons["lock.motion.3"].firstMatch
         XCTAssertTrue(fire.waitForExistence(timeout:90),"state \(app.state.rawValue): "+String(app.debugDescription.replacingOccurrences(of:"\n",with:"|").prefix(3500)))
         fire.tap()

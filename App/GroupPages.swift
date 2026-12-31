@@ -117,7 +117,7 @@ struct GroupPage:View {
                 step(2,"Mời người nhà","Cho quét mã QR, hoặc gửi liên kết qua Zalo. Mã có hạn ba ngày.")
                 step(3,"Chọn mình trong gia phả","Từ đó lời chúc, lời kể ghi rõ là của ai.")
             }.padding(.vertical,6)
-            Button("Tạo nhóm mới",systemImage:"plus"){making=true}.buttonStyle(SoftAction(tone:vermilion,wide:true)).cardRow().accessibilityIdentifier("group.make")
+            Button("Tạo nhóm mới",systemImage:"plus"){making=true}.buttonStyle(SoftAction(wide:true)).cardRow().accessibilityIdentifier("group.make")
         } header:{PartTitle("Bắt đầu một nhóm")} footer:{Text("Mọi thứ được khóa trên máy bạn trước khi gửi đi. Máy chủ và người quản lý hosting không đọc được, chỉ máy trong nhóm mở được.")}
     }
 
@@ -170,7 +170,7 @@ struct GroupPage:View {
         Section {
             ForEach(group.members){row($0)}
             if mine==nil && !tree.people.isEmpty {
-                Button("Chọn mình trong gia phả",systemImage:"person.crop.circle.badge.questionmark"){choosing=true}.buttonStyle(SoftAction(tone:vermilion,wide:true)).cardRow().accessibilityIdentifier("group.me")
+                Button("Chọn mình trong gia phả",systemImage:"person.crop.circle.badge.questionmark"){choosing=true}.buttonStyle(SoftAction(wide:true)).cardRow().accessibilityIdentifier("group.me")
             }
             Button("Mời người nhà",systemImage:"qrcode"){inviting=true}.buttonStyle(SolidAction()).cardRow().accessibilityIdentifier("group.invite")
         } header:{PartTitle("Người trong nhóm")}
@@ -450,7 +450,7 @@ struct GroupPhotoPicker:View {
                             if on {chosen.remove(p.id)} else if heavy(p) {problem="Video này dài quá 100 MB, chưa chia sẻ được."} else {chosen.insert(p.id)}
                         } label:{
                             Color.clear.aspectRatio(1,contentMode:.fit).overlay{MemoryImage(photo:p,files:files)}.clipShape(RoundedRectangle(cornerRadius:12,style:.continuous))
-                                .overlay{if on {RoundedRectangle(cornerRadius:12,style:.continuous).strokeBorder(vermilion,lineWidth:3)}}
+                                .overlay{if on {RoundedRectangle(cornerRadius:12,style:.continuous).strokeBorder(Porcelain.live,lineWidth:3)}}
                                 .overlay(alignment:.topTrailing){
                                     Image(systemName:on ? "checkmark.circle.fill":"circle").font(.title3).symbolRenderingMode(.palette).foregroundStyle(.white,on ? vermilion:.white.opacity(0.7)).shadow(radius:2).padding(6)
                                 }.contentShape(Rectangle())

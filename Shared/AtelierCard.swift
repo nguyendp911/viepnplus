@@ -157,7 +157,7 @@ struct AtelierCard:View {
         VStack(alignment:small ? .center:.leading,spacing:size*(small ? 0.014:0.032)) {
             if !small {caption(info.caption,size)}
             title(info).font(.system(size:size*(small ? 0.14:0.19),weight:.bold,design:.serif))
-                .lineLimit(small ? 1:2).minimumScaleFactor(0.54)
+                .lineLimit(small || info.title.count<15 ? 1:2).minimumScaleFactor(0.54)
             Text(info.line).font(.system(size:size*(small ? 0.083:0.10),weight:.semibold)).lineLimit(small ? 1:2).minimumScaleFactor(0.65)
             if !small {
                 Text(info.note).font(.system(size:size*0.082,weight:.medium)).foregroundStyle(ink.opacity(0.87)).lineLimit(2).minimumScaleFactor(0.75)

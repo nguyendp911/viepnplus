@@ -63,7 +63,7 @@ struct Heritage:View {
                 }
                 NavigationLink{RiteShelf(x:b.day)} label:{ArtRow(art:"Scroll",title:"Tra cứu văn khấn")}
             } header:{PartTitle("Sổ tay phong tục")}
-        }.paper().pageTitle("Dấu Việt")
+        }.paper().pageTitle("Dấu Việt").toolbarBackground(.visible,for:.navigationBar)
     }
     private func milestone(_ h:(Int,Int,String))->some View {
         HStack(spacing:12) {

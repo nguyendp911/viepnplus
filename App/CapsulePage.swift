@@ -221,7 +221,7 @@ struct CapsulePage:View {
                     if packing {ProgressView().tint(.white)} else {Label("Gửi hộp cho cả nhà",systemImage:"paperplane.fill")}
                 }.buttonStyle(SolidAction()).disabled(packing).accessibilityIdentifier("capsule.send")
                 if !mineReady {
-                    Button("Viết lời chúc của bạn",systemImage:"square.and.pencil"){writing=CapsuleDraft(year:year,who:myName,own:true)}.buttonStyle(SoftAction(tone:vermilion,wide:true)).accessibilityIdentifier("capsule.write")
+                    Button("Viết lời chúc của bạn",systemImage:"square.and.pencil"){writing=CapsuleDraft(year:year,who:myName,own:true)}.buttonStyle(SoftAction(wide:true)).accessibilityIdentifier("capsule.write")
                 }
             }
             HStack(spacing:9) {
@@ -362,7 +362,7 @@ private struct CapsuleCard:View {
             }
             CapsuleWords(note:note)
             HStack {
-                ShareLink(item:CapsuleKeepsake(note:note,pictures:pictures),preview:SharePreview("Lời chúc của "+note.who)){Label("Gửi thành ảnh",systemImage:"square.and.arrow.up")}.buttonStyle(SoftAction(tone:vermilion))
+                ShareLink(item:CapsuleKeepsake(note:note,pictures:pictures),preview:SharePreview("Lời chúc của "+note.who)){Label("Gửi thành ảnh",systemImage:"square.and.arrow.up")}.buttonStyle(SoftAction())
                 Spacer()
                 Button("Bỏ phần này",systemImage:"trash",action:remove).buttonStyle(RoundAction(tone:.red))
             }

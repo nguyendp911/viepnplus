@@ -37,11 +37,11 @@ extension CraftPen {
         let n=small ? 3:rows,skip=small ? max(0,min(rows-3,today/7-1)):0
         let degrees:CGFloat=small ? 32:b.width/b.height<1.35 ? 30:23
         let cs=wcos(rad(degrees)),sn=wsin(rad(degrees))
-        let low:CGFloat=small ? 0.62:0.4,tall:CGFloat=low+(small ? 0.42:0.46),base:CGFloat=0.24
+        let low:CGFloat=small ? 0.62:0.4,tall:CGFloat=low+(small ? 0.22:0.28),base:CGFloat=0.24
         let r=CGFloat(n),wide:CGFloat=(7.3+r)*cs,high:CGFloat=(7.2+r)*sn+base+low+0.1
         let k=min(b.width/wide,b.height/high)
         let i=Iso(b.midX-(7-r)/2*cs*k,b.maxY-((7.1+r)*sn+base)*k,k,degrees)
-        block(i,-0.16,-0.16,-base,7.22,r+0.22,base,board,shade:0.3,r:0.14)
+        block(i,-0.16,-0.16,-base,7.22,r+0.22,base,board,shade:0.3,r:0.14,lip:0.06)
         for v in 0..<n {
             for c in 0..<7 {
                 let q=(v+skip)*7+c,d=q-f.blanks+1
@@ -59,8 +59,8 @@ extension CraftPen {
         let degrees:CGFloat=22,cs=wcos(rad(degrees)),sn=wsin(rad(degrees))
         let a:CGFloat=1.5,d:CGFloat=1.2,w:CGFloat=2*a+0.06,foot:CGFloat=0.52
         let k=min(b.width/((w+d+0.5)*cs),b.height/((w+d+0.4)*sn+a+0.98))
-        let i=Iso(b.midX-(w-d)/2*cs*k,b.maxY-(w+d+0.2)*sn*k,k,degrees)
-        block(i,-0.2,-0.16,-0.16,w+0.4,d+0.36,0.16,s.face,shade:0.3,r:0.08)
+        let i=Iso(b.midX-(w-d)/2*cs*k,b.maxY-((w+d+0.4)*sn+0.16)*k,k,degrees)
+        block(i,-0.2,-0.16,-0.16,w+0.4,d+0.36,0.16,s.face,shade:0.3,r:0.08,lip:0.12)
         block(i,0,0,0,w,d,foot,s.tile(2),shade:0.16)
         if k*0.29>5.4 {with(i.left(w/2,d,foot/2)) {$0.text("THÁNG \(f.m)",0,0,k*0.29,.heavy,s.side)}}
         let digits=[f.d/10,f.d%10].map(String.init)
@@ -79,8 +79,8 @@ extension CraftPen {
         let degrees:CGFloat=wide ? 13:17,cs=wcos(rad(degrees)),sn=wsin(rad(degrees))
         let d:CGFloat=1,top:CGFloat=wide ? 2.35:3.1,low:CGFloat=wide ? 1.18:1.35
         let k=min(b.width/((7.25+d)*cs),b.height/((7.2+d)*sn+top*0.8+0.2))
-        let i=Iso(b.midX-(7-d)/2*cs*k,b.maxY-((7.1+d)*sn+0.2)*k,k,degrees)
-        block(i,-0.16,-0.12,-0.2,7.24,d+0.28,0.2,s.face,shade:0.3,r:0.1)
+        let i=Iso(b.midX-(7-d)/2*cs*k,b.maxY-((7.24+d)*sn+0.2)*k,k,degrees)
+        block(i,-0.16,-0.12,-0.2,7.24,d+0.28,0.2,s.face,shade:0.3,r:0.1,lip:0.12)
         let row=f.row
         for c in 0..<7 {
             let on=c==f.week,x=CGFloat(c)
@@ -107,12 +107,16 @@ extension CraftPen {
             fill(oval(x-q,y-q+d*0.55,2*q,2*q-d*0.55),blend([s.face[1].mix(s.face[0],0.55),s.face[0]],pt(x,y-q),pt(x,y+q)))
         }
         let days=f.day.monthDays
+        let gone=[Tone(0x8C7BEA),Tone(0x5B45C9)],ahead=[Tone(0xFFFFFF,0.69),Tone(0xFFFFFF,0.31)]
         for n in 1...days {
             let t=rad(CGFloat(n-1)*360/CGFloat(days)-90),on=n==f.ld
             let z=r*(on ? 0.105:n==1 || n==15 ? 0.066:0.05)
             let p=pt(x+wcos(t)*r*0.82,y+wsin(t)*r*0.82)
             if !mono {fill(disc(p.x,p.y+z*0.34,z),Tone(0,0.25))}
-            let dark:[Tone]=on ? s.accent:n<f.ld ? [s.trim,s.trim.mix(.black,0.25)]:s.glass ? [Tone(0xFFFFFF,0.69),Tone(0xFFFFFF,0.31)]:[s.face[1],s.face[2]]
+            let dark:[Tone]
+            if on {dark=s.accent}
+            else if n<f.ld {dark=s.glass && !mono ? gone:[s.trim,s.trim.mix(.black,0.25)]}
+            else {dark=s.glass ? ahead:[s.face[1],s.face[2]]}
             let lit=s.glass && !on ? dark[0]:dark[0].mix(.white,0.5)
             fill(disc(p.x,p.y,z),ball([lit,dark[1]],pt(p.x-z*0.35,p.y-z*0.4),z*1.5))
         }
@@ -243,9 +247,9 @@ extension CraftPen {
     private func year(_ f:CraftFacts,_ b:CGRect) {
         let wide=b.width/b.height>1.35,cols=wide ? 6:4,rows=12/cols
         let degrees:CGFloat=wide ? 22:28,cs=wcos(rad(degrees)),sn=wsin(rad(degrees)),high:CGFloat=0.88
-        let sum=CGFloat(cols+rows),k=min(b.width/(sum*cs),b.height/(sum*sn+high*0.72))
-        let half=CGFloat(cols-rows)/2,i=Iso(b.midX-half*cs*k,b.maxY-sum*sn*k,k,degrees)
-        block(i,-0.12,-0.12,-0.2,CGFloat(cols)+0.16,CGFloat(rows)+0.16,0.2,board,shade:0.28,r:0.1)
+        let sum=CGFloat(cols+rows),k=min(b.width/(sum*cs),b.height/(sum*sn+high+0.24))
+        let half=CGFloat(cols-rows)/2,i=Iso(b.midX-half*cs*k,b.maxY-(sum*sn+0.24)*k,k,degrees)
+        block(i,-0.12,-0.12,-0.2,CGFloat(cols)+0.16,CGFloat(rows)+0.16,0.2,board,shade:0.28,r:0.1,lip:0.06)
         for v in 0..<rows {
             for c in 0..<cols {
                 let m=v*cols+c+1,on=m==f.m,x=CGFloat(c),y=CGFloat(v)
@@ -292,7 +296,7 @@ extension CraftPen {
         let degrees:CGFloat=11,cs=wcos(rad(degrees)),sn=wsin(rad(degrees))
         let w:CGFloat=1,d:CGFloat=0.3,h:CGFloat=1.12
         let k=min(b.width/((w+d+0.24)*cs),b.height/((w+d+0.24)*sn+h+0.2))
-        let i=Iso(b.midX-(w-d)/2*cs*k,b.maxY-((w+d+0.14)*sn+0.12)*k,k,degrees)
+        let i=Iso(b.midX-(w-d)/2*cs*k,b.maxY-((w+d+0.22)*sn+0.12)*k,k,degrees)
         block(i,-0.1,-0.08,-0.12,w+0.2,d+0.2,0.12,s.glass ? s.face:s.accent,shade:0.34,r:0.05)
         block(i,0,0,0,w,d,h,s.face,shade:0.12,r:0.05)
         if !mono {
@@ -301,15 +305,13 @@ extension CraftPen {
                 line(poly([i.at(w-0.02,y,0.03),i.at(w-0.02,y,h-0.03)],closed:false),s.glass ? Tone(0xFFFFFF,0.25):Tone(0,0.14),0.6)
             }
         }
-        // Through glass the foot shows behind the last line, so everything sits a little higher.
-        let up:CGFloat=s.glass ? 0.05:0
         with(i.left(0,d,h)) {p in
             p.fill(p.rr(0.035*k,0.035*k,(w-0.07)*k,0.2*k,0.03*k),s.accent[1])
             p.text(f.weekday.uppercased(),k*0.5,0.135*k,0.094*k,.heavy,s.accentInk,fit:0.84*k)
-            p.text(String(f.d),k*0.5,(0.56-up)*k,(s.glass ? 0.55:0.6)*k,.heavy,s.letters == .sans ? s.red:s.side)
-            p.fill(p.rr(0.14*k,(0.86-up)*k,(w-0.28)*k,0.008*k,0),s.trim)
-            p.text("Tháng \(f.m) · \(String(f.y))",k*0.5,(0.94-up)*k,0.082*k,.bold,s.side,fit:0.86*k)
-            p.text("Âm \(f.lunarShort) · \(f.day.name)",k*0.5,(1.04-up)*k,0.072*k,.semibold,s.side.fade(0.84),fit:0.9*k)
+            p.text(String(f.d),k*0.5,0.56*k,0.6*k,.heavy,s.letters == .sans ? s.red:s.side)
+            p.fill(p.rr(0.14*k,0.86*k,(w-0.28)*k,0.008*k,0),s.trim)
+            p.text("Tháng \(f.m) · \(String(f.y))",k*0.5,0.94*k,0.082*k,.bold,s.side,fit:0.86*k)
+            p.text("Âm \(f.lunarShort) · \(f.day.name)",k*0.5,1.04*k,0.072*k,.semibold,s.side.fade(0.84),fit:0.9*k)
         }
         for a in [0.27,0.73] as [CGFloat] {
             let o=i.at(a,d*0.5,h),ring=Path(ellipseIn:area(-0.03*k,-0.075*k,0.06*k,0.15*k))
@@ -370,7 +372,7 @@ enum CraftSize {
         case .large,.panel:
             if k == .keys {return area(16,62,box.width-32,box.height-76)}
             let side:CGFloat=k == .flip ? 18:14
-            return area(side,66,box.width-2*side,box.height-122)
+            return area(side,66,box.width-2*side,box.height-130)
         }
     }
 }

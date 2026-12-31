@@ -78,7 +78,7 @@ struct MemoryFilm:View {
                         else {Circle().fill(.black.opacity(0.28)).overlay(Circle().stroke(.white,lineWidth:1.5)).frame(width:25,height:25)}
                     }.padding(6)
                 }
-                .overlay(RoundedRectangle(cornerRadius:14,style:.continuous).stroke(order==nil ? .clear:vermilion,lineWidth:2.5))
+                .overlay(RoundedRectangle(cornerRadius:14,style:.continuous).stroke(order==nil ? .clear:Porcelain.live,lineWidth:2.5))
                 .opacity(order==nil ? 0.62:1)
                 .contentShape(Rectangle())
         }.buttonStyle(.plain).disabled(busy)

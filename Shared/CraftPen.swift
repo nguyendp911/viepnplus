@@ -66,7 +66,7 @@ struct CraftPen {
         q.addFilter(.blur(radius:blur))
         q.fill(p,with:.color(.black.opacity(dark)))
     }
-    /// One-colour widgets are see-through, so what a nearer block hides has to be taken away.
+    /// Glass and one-colour widgets are see-through, so what a nearer block hides has to be taken away.
     func clear(_ p:Path) {
         var q=c
         q.blendMode = .destinationOut
@@ -92,8 +92,9 @@ struct CraftPen {
         let room=CGSize(width:4000,height:4000)
         func make(_ z:CGFloat)->GraphicsContext.ResolvedText {c.resolve(Text(verbatim:words).font(font(z,weight)).foregroundColor(tone.color))}
         var size=size,line=make(size),box=line.measure(in:room)
-        if box.width>fit {
-            size*=fit/box.width
+        // Small letters are set wider, so one step is not always enough.
+        for _ in 0..<3 where box.width>fit {
+            size*=fit/box.width*0.995
             line=make(size)
             box=line.measure(in:room)
         }
@@ -104,20 +105,20 @@ struct CraftPen {
 
     // MARK: solids
     /// A block with softened edges and light along its lip.
-    func block(_ i:Iso,_ x:CGFloat,_ y:CGFloat,_ z:CGFloat,_ a:CGFloat,_ b:CGFloat,_ h:CGFloat,_ t:[Tone],shade:Double=0.2,r:CGFloat=0.09) {
+    func block(_ i:Iso,_ x:CGFloat,_ y:CGFloat,_ z:CGFloat,_ a:CGFloat,_ b:CGFloat,_ h:CGFloat,_ t:[Tone],shade:Double=0.2,r:CGFloat=0.09,lip:Double=0.32) {
         let glass=t[0].a<1
         let round=r*i.k,e=glass ? 0.01:r/2
         let x0=x+e,y0=y+e,x1=x+a-e,y1=y+b-e,z1=z+h
         let top=poly([i.at(x0,y0,z1),i.at(x1,y0,z1),i.at(x1,y1,z1),i.at(x0,y1,z1)])
         let front=poly([i.at(x0,y1,z1),i.at(x1,y1,z1),i.at(x1,y1,z),i.at(x0,y1,z)])
         let flank=poly([i.at(x1,y1,z1),i.at(x1,y0,z1),i.at(x1,y0,z),i.at(x1,y1,z)])
-        if mono {[top,front,flank].forEach(clear)}
+        if mono || glass {[top,front,flank].forEach(clear)}
         if shade>0 {
             soft(poly([i.at(x0,y0,z),i.at(x1,y0,z),i.at(x1+h*0.35,y1,z),i.at(x1,y1,z),i.at(x0,y1,z)]),shade,i.k*0.09,i.k*0.08)
         }
         let low=blend([t[1],glass ? t[1]:t[1].mix(.black,0.16)],i.at(x0,y1,z1),i.at(x0,y1,z))
         let dim=blend([t[2],glass ? t[2]:t[2].mix(.black,0.2)],i.at(x1,y1,z1),i.at(x1,y1,z))
-        let lit=blend([glass ? t[0]:t[0].mix(.white,0.32),t[0]],i.at(x0,y0,z1),i.at(x1,y1,z1))
+        let lit=blend([glass ? t[0]:t[0].mix(.white,lip),t[0]],i.at(x0,y0,z1),i.at(x1,y1,z1))
         for (shape,paint) in [(front,low),(flank,dim),(top,lit)] {
             fill(shape,paint)
             if !glass && !mono {line(shape,paint,round)}

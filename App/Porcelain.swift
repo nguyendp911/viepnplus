@@ -27,7 +27,7 @@ enum Porcelain {
     /// Switches and cursors: jade that reads on ivory and on the dark page.
     static let live=duo(tint(0x1B7A62),tint(0x46B394))
     /// The red of the slabs is too deep for words on a dark page.
-    static func ink(_ tone:Color)->Color {tone==vermilion ? red:tone}
+    static func ink(_ tone:Color)->Color {tone==vermilion || tone == .red ? red:tone}
 }
 /// Raised jade. It follows the theme of the app, like the darker `pine` behind it.
 var jade:Color {
@@ -91,9 +91,15 @@ extension View {
     func tile(_ inset:CGFloat=14)->some View {
         padding(inset).slab(in:RoundedRectangle(cornerRadius:22,style:.continuous))
     }
-    func paper()->some View {
-        textFieldStyle(WellField()).tint(Porcelain.live).scrollContentBackground(.hidden)
+    func paper()->some View {modifier(Paper())}
+}
+/// The ground of a page. Its title bar keeps the colours of the page, whatever dark picture slides under it.
+private struct Paper:ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+    func body(content:Content)->some View {
+        content.textFieldStyle(WellField()).tint(Porcelain.live).scrollContentBackground(.hidden)
             .background(LinearGradient(colors:[Porcelain.sky,Porcelain.ground],startPoint:.top,endPoint:.bottom).ignoresSafeArea())
+            .navigationBarTitleDisplayMode(.inline).toolbarColorScheme(scheme,for:.navigationBar)
     }
 }
 /// Cards and picture keys: the slab inside sinks, the rest gives way a little.

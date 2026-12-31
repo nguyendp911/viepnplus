@@ -27,8 +27,8 @@ struct Lineage:View {
                 Text(graph.people.isEmpty ? "Cội nguồn":(store.active?.name ?? "Gia phả"))
                     .font(titleFace(23)).foregroundStyle(.white).lineLimit(2).minimumScaleFactor(0.7)
                 Text(graph.people.isEmpty ? "Lưu lại những câu chuyện của gia đình.":"\(graph.people.count) thành viên  ·  \(graph.generations) thế hệ")
-                    .font(.subheadline.weight(.medium)).foregroundStyle(wheat)
-            }
+                    .font(.subheadline.weight(.medium)).foregroundStyle(wheat).fixedSize(horizontal:false,vertical:true)
+            }.frame(maxWidth:205,alignment:.leading)
             Spacer(minLength:0)
             if !graph.people.isEmpty {
                 NavigationLink {

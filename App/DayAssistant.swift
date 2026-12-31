@@ -235,7 +235,7 @@ struct FamilyBoard:View {
                         HStack(spacing:7) {
                             ForEach([""]+relatives,id:\.self){name in
                                 Button(name.isEmpty ? "Tất cả":name){member=name}
-                                    .buttonStyle(SoftAction(tone:member==name ? vermilion:Porcelain.quiet)).accessibilityAddTraits(member==name ? .isSelected:[])
+                                    .buttonStyle(SoftAction(tone:member==name ? jadeText:Porcelain.quiet)).accessibilityAddTraits(member==name ? .isSelected:[])
                             }
                         }.padding(.vertical,2)
                     }

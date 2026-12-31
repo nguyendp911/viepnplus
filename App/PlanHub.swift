@@ -100,7 +100,7 @@ struct DayFinder:View {
                     VStack(alignment:.leading,spacing:11){
                         HStack(alignment:.top) {
                             DateLine(day:r.day,title:weekdays[r.day.week]+" · "+planTime(r.time),detail:"Âm "+r.day.lunar)
-                            if best {Label("Hợp nhất",systemImage:"crown.fill").font(.caption.bold()).foregroundStyle(.white).labelStyle(.titleAndIcon).padding(.horizontal,10).padding(.vertical,5).background(vermilion,in:Capsule()).fixedSize()}
+                            if best {HStack(spacing:4) {Image(systemName:"crown.fill").accessibilityHidden(true);Text("Hợp nhất")}.font(.caption.bold()).foregroundStyle(.white).padding(.horizontal,10).padding(.vertical,5).background(vermilion,in:Capsule()).fixedSize()}
                         }
                         FlowRow {
                             ForEach(r.reason.components(separatedBy:" · "),id:\.self){word in Chip(word,tone:word=="Xung tuổi" ? .orange:nil)}
@@ -111,7 +111,7 @@ struct DayFinder:View {
                                 item.duration = length
                                 item.countdown = true
                                 b.edit = item
-                            }.buttonStyle(SoftAction(tone:vermilion,wide:true))
+                            }.buttonStyle(SoftAction(wide:true))
                             NavigationLink("Chi tiết ngày"){ Detail(x:r.day) }.font(.subheadline).fixedSize()
                         }
                     }.padding(.vertical,7)
@@ -230,7 +230,7 @@ struct CompareDates:View {
                                 HStack {Text(planTime(event.clock)).font(.subheadline.bold()).monospacedDigit().foregroundStyle(jadeText);Text(event.title).font(.subheadline).foregroundStyle(.primary).lineLimit(1);Spacer(minLength:0)}.contentShape(Rectangle())
                             }.buttonStyle(.plain)
                         }
-                        Button("Chọn ngày này"){ b.edit = Reminder(start:d.id) }.buttonStyle(SoftAction(tone:vermilion,wide:true))
+                        Button("Chọn ngày này"){ b.edit = Reminder(start:d.id) }.buttonStyle(SoftAction(wide:true))
                     }.tile(16)
                 }
             }.pageEdge()

@@ -272,7 +272,7 @@ struct AuraPanel:View {
                     Button {element=i} label:{
                         VStack(spacing:5) {
                             swatch(i).frame(width:36,height:36).padding(3)
-                                .overlay(Circle().stroke(element==i ? vermilion:Color.clear,lineWidth:2))
+                                .overlay(Circle().stroke(element==i ? Porcelain.live:Color.clear,lineWidth:2))
                             Text(AuraLook.names[i]).font(.caption2.bold()).lineLimit(1).minimumScaleFactor(0.7)
                         }.frame(maxWidth:.infinity,minHeight:62).contentShape(Rectangle())
                     }.buttonStyle(.plain).accessibilityIdentifier("pet.aura.\(i)")

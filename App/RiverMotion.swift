@@ -37,14 +37,9 @@ enum RiverLight:Int, CaseIterable, Identifiable {
 }
 
 struct MotionControls:View {
-    @AppStorage("riverScene") private var scene = 0
     var body:some View {
-        VStack(alignment:.leading,spacing:10) {
-            RiverBanner()
-            Picker("Phong cảnh",selection:$scene) {
-                ForEach(RiverLight.allCases){ s in Text(s.name).tag(s.rawValue) }
-            }
-        }.padding(.vertical,5)
+        // The picture carries its own menu of scenes.
+        RiverBanner().padding(.vertical,5)
     }
 }
 

@@ -1,5 +1,6 @@
 import ActivityKit
 import BackgroundTasks
+import Combine
 import SwiftUI
 import PhotosUI
 import UserNotifications
@@ -10,7 +11,7 @@ let inks:[Color] = [Porcelain.red,Porcelain.sea,.indigo,.pink,.orange,.purple,.b
 let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế","Biển Đông","Gốm","Lúa non","Trời thu"]
 @main struct ViePN:App {
     @StateObject var book = Book()
-    @AppStorage("ink") var ink = 0
+    @AppStorage("ink") var ink = 1
     @AppStorage("style") var style = 0
     init() {SystemLook.install()}
     var body:some Scene {
@@ -178,6 +179,9 @@ struct Home:View {
     @AppStorage("korean.favorites") private var koreanFavorites=""
     @State var last = Day.today
     @ObservedObject private var dock=DockState.shared
+    /// The lit tab of the bar. Beside the TabView the bar kept showing the tab before the change,
+    /// so it is told the new number in an update of its own.
+    @State private var lit=0
     /// A new number builds the tab again from its first page.
     @State private var roots=[0,0,0,0,0]
     private func root<Page:View>(_ i:Int,@ViewBuilder _ page:()->Page)->some View {
@@ -199,8 +203,9 @@ struct Home:View {
                 root(3){Tools()}
                 root(4){Settings()}
             }
-            if !dock.hidden {TabDock(tab:b.tab,tap:choose)}
+            if !dock.hidden {TabDock(tab:lit,tap:choose)}
         }.background(Porcelain.ground.ignoresSafeArea())
+        .onReceive(b.$tab.receive(on:DispatchQueue.main)){lit=$0}
         .onReceive(NotificationCenter.default.publisher(for:UIResponder.keyboardWillShowNotification)){_ in dock.typing=true}
         .onReceive(NotificationCenter.default.publisher(for:UIResponder.keyboardWillHideNotification)){_ in dock.typing=false}
     }
@@ -513,7 +518,7 @@ private struct ReminderSettings:View {
                 }
             } label: { Label(status,systemImage:"bell.badge") }.buttonStyle(SoftAction(wide:true))
             Toggle("Ẩn tên trong thông báo",isOn:$hide).onChange(of:hide) { _,_ in book.refresh() }
-            Text("Chọn Nhắc việc hoặc Lịch hẹn rồi đặt giờ. iOS có thể trì hoãn thông báo khi bật Tập trung. Ứng dụng lên lịch 60 thông báo gần nhất mỗi lần mở.").font(.footnote)
+            Text("Chọn Nhắc việc hoặc Lịch hẹn rồi đặt giờ. iOS có thể trì hoãn thông báo khi bật Tập trung. Ứng dụng lên lịch 60 thông báo gần nhất mỗi lần mở.").foregroundStyle(Porcelain.quiet).font(.footnote)
         }.task(id:phase) { if phase == .active { await check() } }
     }
     private func check() async {

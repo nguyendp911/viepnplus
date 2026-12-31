@@ -86,8 +86,8 @@ struct DongField:View {
                 FlowRow(gap:7) {
                     ForEach(quick,id:\.self){n in
                         Button {value=n} label:{
-                            Text(shortDong(n)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(value==n ? Color.white:Porcelain.red)
-                                .padding(.horizontal,13).frame(minHeight:34).keyFace(value==n,radius:17,tone:vermilion)
+                            Text(shortDong(n)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(value==n ? Color.white:jadeText)
+                                .padding(.horizontal,13).frame(minHeight:34).keyFace(value==n,radius:17)
                         }.buttonStyle(PressDepth())
                     }
                 }
@@ -291,7 +291,7 @@ struct TetBookPage:View {
             HStack(spacing:9) {
                 Button("Từ gia phả",systemImage:"person.3"){family=true}.buttonStyle(SoftAction(wide:true))
                 if !carry.isEmpty {
-                    Button("Như năm trước (\(carry.count))",systemImage:"clock.arrow.circlepath"){store.edit([],calendar){$0.gifts+=carry}}.buttonStyle(SoftAction(tone:vermilion,wide:true))
+                    Button("Như năm trước (\(carry.count))",systemImage:"clock.arrow.circlepath"){store.edit([],calendar){$0.gifts+=carry}}.buttonStyle(SoftAction(wide:true))
                 }
             }.bareRow(9)
         } header:{PartTitle("Mình mừng")} footer:{
@@ -393,7 +393,7 @@ struct TetBookPage:View {
         }.listSectionSpacing(8)
         Section {
             HStack(spacing:9) {
-                Button("Thêm việc",systemImage:"plus"){task=TetTask(year:year,before:min(7,max(1,left)))}.buttonStyle(SoftAction(tone:vermilion,wide:true))
+                Button("Thêm việc",systemImage:"plus"){task=TetTask(year:year,before:min(7,max(1,left)))}.buttonStyle(SoftAction(wide:true))
                 if open.contains(where:{!$0.remind && first.id-$0.before>=now}) {
                     Button("Nhắc tất cả",systemImage:"bell.badge"){remindAll()}.buttonStyle(SoftAction(wide:true))
                 }
@@ -487,7 +487,7 @@ struct GiftSheet:View {
                     TextField(gift.received ? "Ai mừng?":"Mừng ai?",text:$gift.name).font(titleFace(22)).focused($naming).accessibilityIdentifier("tet.name")
                     if gift.received {TextField("Mừng bé nào? (không bắt buộc)",text:Binding(get:{gift.child ?? ""},set:{gift.child=$0.isEmpty ? nil:$0}))}
                     if let old=book.before(gift.name,gift.year,received:gift.received) {
-                        Button("Năm \(String(old.year)) là "+dong(old.amount)+". Dùng lại"){gift.amount=old.amount}.buttonStyle(SoftAction(tone:.orange,wide:true)).cardRow()
+                        Button("Năm \(String(old.year)) là "+dong(old.amount)+". Dùng lại"){gift.amount=old.amount}.buttonStyle(SoftAction(wide:true)).cardRow()
                     }
                 }
                 Section {

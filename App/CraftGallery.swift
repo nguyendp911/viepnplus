@@ -58,6 +58,28 @@ struct CraftShelf:View {
     @Environment(\.dynamicTypeSize) private var type
     private var facts:CraftFacts {CraftFacts(day,hour:vn.component(.hour,from:Date()))}
     private func style(_ form:CraftForm)->CraftStyle {CraftStyle(rawValue:choice) ?? form.natural}
+    /// The twelfth place leads to the same calendars as wallpapers.
+    private var walls:some View {
+        NavigationLink {LockLibrary()} label:{
+            VStack(alignment:.leading,spacing:8) {
+                Color.clear.aspectRatio(1,contentMode:.fit).overlay {
+                    GeometryReader {g in
+                        let w=g.size.width*0.44
+                        ZStack {
+                            LinearGradient(colors:[jade,pine],startPoint:.topLeading,endPoint:.bottomTrailing)
+                            WallShot(preset:LockPreset.all[1],day:day,width:w).rotationEffect(.degrees(-9)).offset(x:-w*0.47,y:w*0.42)
+                            WallShot(preset:LockPreset.all[6],day:day,width:w).rotationEffect(.degrees(9)).offset(x:w*0.47,y:w*0.42)
+                        }.frame(width:g.size.width,height:g.size.height)
+                    }
+                }.clipShape(RoundedRectangle(cornerRadius:23,style:.continuous)).shadow(color:Porcelain.drop,radius:7,y:5)
+                HStack(spacing:4) {
+                    Text("Kho hình nền").font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.76)
+                    Spacer(minLength:0)
+                    Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(Porcelain.quiet)
+                }.padding(.horizontal,3)
+            }.contentShape(Rectangle())
+        }.buttonStyle(PressDepth()).accessibilityLabel("Kho hình nền").accessibilityIdentifier("craft.walls")
+    }
     var body:some View {
         VStack(alignment:.leading,spacing:16) {
             VStack(alignment:.leading,spacing:4) {
@@ -80,6 +102,7 @@ struct CraftShelf:View {
                         }.contentShape(Rectangle())
                     }.buttonStyle(PressDepth()).accessibilityLabel(form.title+" 3D").accessibilityHint("Xem các cỡ và cách thêm widget").accessibilityIdentifier("craft."+form.rawValue)
                 }
+                if size==0 {walls}
             }
             CraftStrips(day:day)
         }.sheet(item:$open) {form in NavigationStack {CraftDetail(form:form,day:day,choice:style(form).rawValue)}}

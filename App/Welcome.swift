@@ -150,7 +150,7 @@ struct Welcome:View {
     @State private var page=0
     @State private var kind=PetHome.selected
     @State private var names=(0..<3).map{PetHome.read($0).name}
-    @AppStorage("ink") private var ink=0
+    @AppStorage("ink") private var ink=1
     @AppStorage("motion") private var motion=true
     @AppStorage(Feel.soundKey) private var sound=true
     @AppStorage(Feel.touchKey) private var touch=true

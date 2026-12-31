@@ -84,7 +84,7 @@ struct LockLibrary:View {
     var body:some View {
         ScrollView {
             VStack(alignment:.leading,spacing:16) {
-                ToolHero("Palette","Kho màn hình khóa","Chọn một mẫu, đổi màu nếu thích rồi lưu thành ảnh tĩnh hoặc ảnh động.")
+                ToolHero("Palette","\(LockPreset.all.count) mẫu có sẵn","Chọn một mẫu, đổi màu nếu thích rồi lưu thành ảnh tĩnh hoặc ảnh động.")
                 ScrollView(.horizontal,showsIndicators:false) {
                     HStack(spacing:9) {
                         ForEach(LockPreset.Shelf.allCases) {s in
@@ -163,7 +163,7 @@ struct WallDetail:View {
                 if solid {
                     VStack(alignment:.leading,spacing:9) {
                         Text("Phong cách").font(titleFace(19)).accessibilityAddTraits(.isHeader)
-                        CraftSwatches(choice:$choice)
+                        CraftSwatches(choice:Binding(get:{choice<0 ? LockPreset.style(preset.art)?.rawValue ?? -1:choice},set:{choice=$0}))
                     }
                 }
                 if live {

@@ -41,7 +41,7 @@ struct EvolutionPanel:View {
 }
 struct WorldThemes:View {
     @AppStorage("world.theme") private var active=0
-    @AppStorage("ink") private var ink=0
+    @AppStorage("ink") private var ink=1
     @AppStorage("landscape") private var landscape=0
     @AppStorage("posterArt") private var poster=0
     @AppStorage("lunarBinding") private var binding=0
@@ -52,7 +52,7 @@ struct WorldThemes:View {
     private let art=["DeskKarst","WorldIsland","WorldDragon","WorldLotus"]
     private func apply(_ i:Int) async {
         working=true;defer{working=false}
-        active=i;ink=[0,1,4,5][i];landscape=[0,1,2,3][i];poster=[3,0,1,2][i];binding=i%3
+        active=i;ink=[1,1,4,5][i];landscape=[0,1,2,3][i];poster=[3,0,1,2][i];binding=i%3
         AtelierStore.edit([.studio]){d in d.style.object=[6,0,2,1][i];d.style.tone=[0,4,3,5][i];d.style.ink=[0,2,1,3][i]}
         info="Đã cập nhật bảng màu, cảnh lịch, nền màn hình khóa và Widget Studio."
         guard icons else{return}
@@ -67,8 +67,10 @@ struct WorldThemes:View {
     var body:some View {
         ScrollView {
             VStack(alignment:.leading,spacing:15) {
-                Toggle("Đổi cả biểu tượng ứng dụng",isOn:$icons)
-                Text("Chọn bộ để áp dụng cho ứng dụng, nền lịch và mẫu Widget Studio. Ảnh cá nhân vẫn được giữ. Hình nền iPhone được xuất riêng.").font(.footnote)
+                VStack(alignment:.leading,spacing:8) {
+                    Toggle("Đổi cả biểu tượng ứng dụng",isOn:$icons)
+                    Text("Chọn bộ để áp dụng cho ứng dụng, nền lịch và mẫu Widget Studio. Ảnh cá nhân vẫn được giữ. Hình nền iPhone được xuất riêng.").font(.footnote).foregroundStyle(Porcelain.quiet)
+                }.tile()
                 ForEach(0..<4,id:\.self){i in
                     Button {Task{await apply(i)}} label:{
                         HStack {
@@ -77,7 +79,7 @@ struct WorldThemes:View {
                             Spacer()
                             if i==active {Image(systemName:"checkmark.seal.fill")}
                         }.padding(13).foregroundStyle(.white)
-                            .slab(in:RoundedRectangle(cornerRadius:22,style:.continuous),tone:AtelierCard.tint[[0,4,3,5][i]],depth:5)
+                            .slab(in:RoundedRectangle(cornerRadius:22,style:.continuous),tone:i==3 ? Color(red:0.42,green:0.31,blue:0.62):AtelierCard.tint[[0,4,3][i]],depth:5)
                     }.buttonStyle(PressDepth()).disabled(working)
                 }
                 if !info.isEmpty {Text(info)}

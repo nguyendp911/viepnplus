@@ -439,7 +439,7 @@ private struct ScenePicker: View {
                         VStack {
                             Color.clear.frame(width:76,height:128).background { PaperScene(id:i) }
                                 .clipShape(RoundedRectangle(cornerRadius:13))
-                                .overlay(RoundedRectangle(cornerRadius:13).stroke(art == i ? vermilion : Color.clear,lineWidth:3))
+                                .overlay(RoundedRectangle(cornerRadius:13).stroke(art == i ? Porcelain.live : Color.clear,lineWidth:3))
                             Text(PaperScene.title(i)).font(.caption2.bold()).lineLimit(1).minimumScaleFactor(0.65)
                         }.frame(width:76)
                     }.buttonStyle(.plain).accessibilityAddTraits(art == i ? .isSelected : [])
