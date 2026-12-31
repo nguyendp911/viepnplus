@@ -294,14 +294,14 @@ struct FamilyBoard:View {
                 }
             } header:{PartTitle("Ngày lễ sắp đến")} footer:{Text("Chạm một ngày để đặt nhắc cho cả nhà.")}
             Section {
-                Button(connected ? "Tải lại lịch" : "Kết nối Lịch Apple"){ Task {await connect()} }.buttonStyle(SoftAction(wide:true))
+                Button(connected ? "Tải lại lịch" : "Kết nối Lịch Apple"){ Task {await connect()} }.buttonStyle(SoftAction(wide:true)).cardRow()
                 if connected {
                     Picker("Lịch gia đình",selection:$calendarID){
                         Text("Chưa chọn").tag("")
                         ForEach(calendars,id:\.calendarIdentifier){ c in Text(c.title+" · "+(c.source?.title ?? "")).tag(c.calendarIdentifier) }
                     }.onChange(of:calendarID){_,_ in reload()}
                     if calendar != nil {
-                        Button("Tạo trên lịch đã chọn"){newEvent(nil)}.buttonStyle(SoftAction(wide:true))
+                        Button("Tạo trên lịch đã chọn"){newEvent(nil)}.buttonStyle(SoftAction(wide:true)).cardRow()
                         if entries.isEmpty {Text("Lịch này chưa có sự kiện trong 12 tháng tới.").font(.subheadline).foregroundStyle(.secondary)}
                         ForEach(Array(entries.enumerated()),id:\.offset){ row in
                             Button {editing = FamilyEdit(event:row.element)} label:{

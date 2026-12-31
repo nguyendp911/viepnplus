@@ -188,7 +188,7 @@ struct AtelierDetail:View {
             if weather==nil {Text("Chưa có dữ liệu thời tiết. Tạm hiển thị tiết khí.").font(.footnote).foregroundStyle(.secondary)}
             Link("Thời tiết từ Open-Meteo",destination:URL(string:"https://open-meteo.com/")!).font(.caption)
             AtelierPrivacy()
-            NavigationLink("Mở Kế hoạch"){Events()}.buttonStyle(SoftAction(wide:true))
+            NavigationLink("Mở Kế hoạch"){Events()}.buttonStyle(SoftAction(wide:true)).cardRow()
         case .sand:
             Toggle("Đặt mốc riêng",isOn:$manual)
             if manual {
@@ -217,7 +217,7 @@ struct AtelierDetail:View {
             }.pickerStyle(.segmented)
             if previewSeason != nil {Button("Trở về mùa hiện tại"){previewSeason=nil}}
             Text("Xem thử ngày "+Day(date).label).font(.caption)
-            NavigationLink("Khám phá 24 tiết khí"){SeasonGuide(x:Day(date))}.buttonStyle(SoftAction(wide:true))
+            NavigationLink("Khám phá 24 tiết khí"){SeasonGuide(x:Day(date))}.buttonStyle(SoftAction(wide:true)).cardRow()
         default:EmptyView()
         }
     }

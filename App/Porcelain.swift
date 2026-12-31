@@ -80,7 +80,7 @@ extension View {
         padding(inset).slab(in:RoundedRectangle(cornerRadius:22,style:.continuous))
     }
     func paper()->some View {
-        textFieldStyle(WellField()).scrollContentBackground(.hidden)
+        textFieldStyle(WellField()).tint(jadeText).scrollContentBackground(.hidden)
             .background(LinearGradient(colors:[Porcelain.sky,Porcelain.ground],startPoint:.top,endPoint:.bottom).ignoresSafeArea())
     }
 }
@@ -203,9 +203,10 @@ struct SlabPicker<Value:Hashable>:View {
     let options:[(Value,String)]
     init(_ title:String,_ choice:Binding<Value>,_ options:[(Value,String)]) {self.title=title;_choice=choice;self.options=options}
     var body:some View {
-        HStack(spacing:0) {
+        let now=choice
+        return HStack(spacing:0) {
             ForEach(options.indices,id:\.self){i in
-                let on=options[i].0==choice
+                let on=options[i].0==now
                 Button {if !on {choice=options[i].0;Feel.tick()}} label:{
                     Text(options[i].1).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
                         .foregroundStyle(on ? Color.white:Color.secondary).padding(.horizontal,4)
@@ -289,7 +290,8 @@ struct SlabList<Content:View>:View {
 /// Text is typed into a dent.
 struct WellField:TextFieldStyle {
     func _body(configuration:TextField<Self._Label>)->some View {
-        configuration.padding(.horizontal,13).padding(.vertical,11).well(14)
+        // Styles stack: without the plain one a page and its form would each press their own dent.
+        configuration.textFieldStyle(.plain).padding(.horizontal,13).padding(.vertical,11).well(14)
     }
 }
 extension View {
@@ -323,7 +325,9 @@ extension View {
     func withoutDock()->some View {modifier(HoldsDock())}
 }
 struct TabDock:View {
-    @Binding var tab:Int
+    /// A plain number: read through a binding inside the loop, a change made elsewhere left the old tab lit.
+    let tab:Int
+    let open:(Int)->Void
     /// A tap on the tab that is already open.
     let again:()->Void
     private let names=["Hôm nay","Lịch","Kế hoạch","Khám phá","Cá nhân"]
@@ -338,7 +342,7 @@ struct TabDock:View {
             ForEach(names.indices,id:\.self){i in
                 let on=tab==i
                 Button {
-                    if on {again()} else {tab=i;Feel.tick()}
+                    if on {again()} else {open(i);Feel.tick()}
                 } label:{
                     VStack(spacing:2) {
                         PrintMark(art[i],on ? 46:31).padding(.top,on ? -17:0)

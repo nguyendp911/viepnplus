@@ -259,7 +259,7 @@ struct Departure:View {
                     }.buttonStyle(.plain)
                 }
                 SlabPicker("Di chuyển",$mode,[(0,"Ô tô"),(1,"Đi bộ")]).onChange(of:mode){_,_ in travel=0}
-                Button("Ước tính thời gian"){Task{await estimate()}}.buttonStyle(SoftAction(wide:true)).disabled(busy || start==nil || end==nil)
+                Button("Ước tính thời gian"){Task{await estimate()}}.buttonStyle(SoftAction(wide:true)).disabled(busy || start==nil || end==nil).cardRow()
                 if busy {ProgressView().frame(maxWidth:.infinity)}
                 if !status.isEmpty {Notice(status,warning:true).bareRow()}
                 Stepper(value:$travel,in:0...1380,step:5){LabeledContent("Đi đường",value:"\(travel) phút")}

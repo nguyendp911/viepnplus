@@ -226,7 +226,7 @@ struct CalendarWallet:View {
             }
             Button(budget>0 ? "Đổi hạn mức":"Đặt hạn mức chi",systemImage:"gauge.with.dots.needle.67percent"){
                 limitText=budget>0 ? budget.formatted(.number.locale(Locale(identifier:"vi_VN"))):"";setting=true
-            }.buttonStyle(SoftAction(wide:true))
+            }.buttonStyle(SoftAction(wide:true)).cardRow()
         } header:{PartTitle("Hạn mức tháng")}
     }
     @ViewBuilder private func groups(_ list:[(group:Int,total:Int)],_ spent:Int)->some View {

@@ -193,7 +193,7 @@ struct Home:View {
                 root(3){Tools()}
                 root(4){Settings()}
             }
-            if !dock.hidden {TabDock(tab:$b.tab){roots[b.tab]+=1}}
+            if !dock.hidden {TabDock(tab:b.tab,open:{b.tab=$0}){roots[b.tab]+=1}}
         }.background(Porcelain.ground.ignoresSafeArea())
         .onReceive(NotificationCenter.default.publisher(for:UIResponder.keyboardWillShowNotification)){_ in dock.typing=true}
         .onReceive(NotificationCenter.default.publisher(for:UIResponder.keyboardWillHideNotification)){_ in dock.typing=false}

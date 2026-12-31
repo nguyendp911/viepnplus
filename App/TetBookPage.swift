@@ -485,7 +485,7 @@ private struct GiftSheet:View {
                     TextField(gift.received ? "Ai mừng?":"Mừng ai?",text:$gift.name).font(titleFace(22)).focused($naming).accessibilityIdentifier("tet.name")
                     if gift.received {TextField("Mừng bé nào? (không bắt buộc)",text:Binding(get:{gift.child ?? ""},set:{gift.child=$0.isEmpty ? nil:$0}))}
                     if let old=book.before(gift.name,gift.year,received:gift.received) {
-                        Button("Năm \(String(old.year)) là "+dong(old.amount)+". Dùng lại"){gift.amount=old.amount}.buttonStyle(SoftAction(tone:.orange,wide:true))
+                        Button("Năm \(String(old.year)) là "+dong(old.amount)+". Dùng lại"){gift.amount=old.amount}.buttonStyle(SoftAction(tone:.orange,wide:true)).cardRow()
                     }
                 }
                 Section {

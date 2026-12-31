@@ -174,7 +174,7 @@ struct Facts:View {
                     Text(rows[i].1).fontWeight(.semibold).multilineTextAlignment(.trailing)
                 }.font(.subheadline).accessibilityElement(children:.combine)
             }
-        }
+        }.padding(.vertical,4)
     }
 }
 /// What to do when there is nothing to show yet.
@@ -257,7 +257,7 @@ struct StepTitle:View {
 struct PartTitle:View {
     let text:String
     init(_ text:String){self.text=text}
-    var body:some View {Text(text).font(titleFace(20)).foregroundStyle(.primary).textCase(nil).padding(.vertical,3)}
+    var body:some View {Text(text).font(titleFace(20)).foregroundStyle(Color.primary).textCase(nil).padding(.vertical,3)}
 }
 /// Large round microphone, breathing while it listens.
 struct MicButton:View {
