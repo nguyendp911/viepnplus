@@ -20,13 +20,14 @@ import SwiftUI
     func check() {
         let info=ProcessInfo.processInfo,phone=UIDevice.current
         let low=phone.batteryState == .unplugged && phone.batteryLevel>=0 && phone.batteryLevel<0.20
-        let hot=info.thermalState == .serious || info.thermalState == .critical
+        let hot=info.thermalState != .nominal
         let value=info.isLowPowerModeEnabled || low || hot
         if value != strained {strained=value}
     }
     /// Nil or true means on: saving is the default.
     var saving:Bool {strained && (UserDefaults.standard.object(forKey:Self.key) as? Bool ?? true)}
-    func rate(_ normal:Int)->Int {saving ? max(10,normal/2):normal}
+    /// Never above 30 pictures a second: twice as many look hardly better and warm the phone.
+    func rate(_ normal:Int)->Int {saving ? max(10,min(30,normal)*2/3):min(30,normal)}
 }
 struct PowerToggle:View {
     @AppStorage(PowerSense.key) private var on=true
@@ -35,7 +36,7 @@ struct PowerToggle:View {
         Toggle(isOn:$on) {
             VStack(alignment:.leading,spacing:3) {
                 Text("Giảm hiệu ứng khi pin yếu")
-                Text(power.strained && on ? "Đang giảm: máy bật Nguồn điện thấp, pin dưới 20% hoặc đang nóng.":"Tự làm khi pin dưới 20%, máy nóng hoặc bật Nguồn điện thấp.").font(.footnote).foregroundStyle(.secondary)
+                Text(power.strained && on ? "Đang giảm: máy bật Nguồn điện thấp, pin dưới 20% hoặc đang ấm lên.":"Tự làm khi pin dưới 20%, máy ấm lên hoặc bật Nguồn điện thấp.").font(.footnote).foregroundStyle(.secondary)
             }
         }
     }

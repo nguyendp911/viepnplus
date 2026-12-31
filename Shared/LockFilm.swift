@@ -19,7 +19,7 @@ enum LockFilm:String,CaseIterable {
         return (3...11).contains(d.m) ? .flies:.stars
     }
     /// The moment a picture counts down to. Whole tens keep the pictures in step when iOS turns to the next entry.
-    static func goal(_ now:Date,_ shift:Double=0)->Date {
-        Date(timeIntervalSinceReferenceDate:(now.timeIntervalSinceReferenceDate/10).rounded(.up)*10+93_600+shift)
+    static func goal(_ now:Date)->Date {
+        Date(timeIntervalSinceReferenceDate:(now.timeIntervalSinceReferenceDate/10).rounded(.up)*10+93_600)
     }
 }

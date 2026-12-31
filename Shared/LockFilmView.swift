@@ -7,13 +7,12 @@ struct LivePicture:View {
     let side:CGFloat
     let clock:Date
     var moves=true
-    var shift=0.0
     @Environment(\.isLuminanceReduced) private var dim
     @Environment(\.accessibilityReduceMotion) private var reduced
     var body:some View {
         if UIFont(name:film.font,size:12) != nil {
             Group {
-                if moves && !dim && !reduced {Text(timerInterval:clock...LockFilm.goal(clock,shift),countsDown:true,showsHours:false)}
+                if moves && !dim && !reduced {Text(timerInterval:clock...LockFilm.goal(clock),countsDown:true,showsHours:false)}
                 else {Text(verbatim:"0")}
             }
             .font(.custom(film.font,fixedSize:side))
@@ -25,18 +24,14 @@ struct LivePicture:View {
         }
     }
 }
-/// Petals, stars, rain or fireflies behind the words. Three layers turn at different moments, so that something moves all the time.
+/// Petals, stars, rain or fireflies behind the words. One layer only: every layer is drawn again each second.
 struct LiveAir:View {
     let film:LockFilm
     let size:CGSize
     let clock:Date
     var body:some View {
         let side=max(size.height,size.width/film.wide)
-        ZStack {
-            LivePicture(film:film,side:side,clock:clock)
-            LivePicture(film:film,side:side,clock:clock,shift:3.34).scaleEffect(x:-1)
-            LivePicture(film:film,side:side*0.8,clock:clock,shift:6.67).opacity(0.7)
-        }.frame(width:size.width,height:size.height).clipped()
+        LivePicture(film:film,side:side,clock:clock).frame(width:size.width,height:size.height).clipped()
             .mask(LinearGradient(stops:[.init(color:.clear,location:0),.init(color:.black,location:0.2),.init(color:.black,location:0.8),.init(color:.clear,location:1)],startPoint:.top,endPoint:.bottom))
     }
 }

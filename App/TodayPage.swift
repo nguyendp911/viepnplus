@@ -120,7 +120,7 @@ struct Today:View {
                 }
             } icon:{symbol("person.2.fill")}
             shortcut("Hỏi ViePN","home.ask"){VietHelper()} icon:{symbol("sparkles")}
-            shortcut("Thú cưng","home.pet"){PetRoom()} icon:{TodayCompanion(animated:moving)}
+            shortcut("Thú cưng","home.pet"){PetRoom()} icon:{TodayCompanion()}
         }.tile(8)
     }
     private func symbol(_ name:String)->some View {

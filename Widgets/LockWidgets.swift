@@ -19,14 +19,15 @@ enum LockCityChoice:String,AppEnum {
     ]
 }
 enum LockMoveChoice:String,AppEnum {
-    case season,petals,stars,rain,flies,icons,off
+    /// Widgets that were added before keep "season", so that name now means the light setting.
+    case season,scene,petals,stars,rain,flies,off
     static var typeDisplayRepresentation:TypeDisplayRepresentation="Chuyển động"
     static var caseDisplayRepresentations:[Self:DisplayRepresentation]=[
-        .season:"Theo mùa",.petals:"Hoa rơi",.stars:"Sao lấp lánh",.rain:"Mưa",.flies:"Đom đóm",.icons:"Chỉ biểu tượng",.off:"Đứng yên"
+        .season:"Nhẹ, chỉ hình nhỏ",.scene:"Cảnh theo mùa",.petals:"Hoa rơi",.stars:"Sao lấp lánh",.rain:"Mưa",.flies:"Đom đóm",.off:"Đứng yên"
     ]
     func film(_ d:Day)->LockFilm? {
         switch self {
-        case .season:return LockFilm.season(d)
+        case .scene:return LockFilm.season(d)
         case .petals:return .petals
         case .stars:return .stars
         case .rain:return .rain

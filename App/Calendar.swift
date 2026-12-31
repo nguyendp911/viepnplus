@@ -16,7 +16,6 @@ func titleFace(_ size:CGFloat)->Font { .system(size:size,weight:.semibold,design
 struct SceneCard:View {
     let x:Day
     @Environment(\.accessibilityReduceMotion) var reduced
-    @Environment(\.scenePhase) var phase
     @AppStorage("motion") var motion = true
     @AppStorage("landscape") var choice = 0
     @AppStorage("wall") var wall = Data()
@@ -33,7 +32,6 @@ struct SceneCard:View {
             }
             LinearGradient(colors:[pine.opacity(0.83),pine.opacity(0.33),.clear],startPoint:.leading,endPoint:.trailing)
             LinearGradient(colors:[.clear,.black.opacity(0.48)],startPoint:.center,endPoint:.bottom)
-            if motion && !reduced && phase == .active { BlossomScene().allowsHitTesting(false).accessibilityHidden(true) }
             VStack(alignment:.leading,spacing:0) {
                 HStack {
                     Text(weekdays[x.week].uppercased()).tracking(2.4).font(.caption.bold())

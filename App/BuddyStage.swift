@@ -102,19 +102,12 @@ struct BuddyStage:View {
 }
 
 struct TodayCompanion:View {
-    let animated:Bool
     @Environment(\.scenePhase) private var phase
     @State private var pet=PetHome.read(PetHome.selected)
     @State private var visible=false
-    private var run:Bool {animated && phase == .active && visible}
     var body:some View {
-        TimelineView(.animation(minimumInterval:0.10,paused:!run || pet.asleep)){tick in
-            let index=Int(tick.date.timeIntervalSinceReferenceDate*10)%24
-            let frame=index<20 ? index%10:0
-            let name=run && !pet.asleep ? "PawStep\(pet.kind)_\(frame)":pet.lockAsset
-            Image(name).renderingMode(.original).resizable().scaledToFit()
-                .frame(width:40,height:40).accessibilityHidden(true)
-        }
+        Image(pet.lockAsset).renderingMode(.original).resizable().scaledToFit()
+            .frame(width:40,height:40).accessibilityHidden(true)
         .onAppear {visible=true;refresh()}
         .onDisappear{visible=false}
         .onChange(of:phase){_,state in if state == .active {refresh()}}

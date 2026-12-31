@@ -4,19 +4,6 @@ import PhotosUI
 import AVFoundation
 import UniformTypeIdentifiers
 
-extension LockMotion {
-    /// The same scene for the widgets beside it.
-    var film:LockFilm? {
-        switch self {
-        case .peach,.apricot:return .petals
-        case .fireworks,.stars:return .stars
-        case .fireflies,.sunshine:return .flies
-        case .rain:return .rain
-        case .season,.drift:return nil
-        }
-    }
-}
-
 /// The lights or petals of one moment. Equal moments are not drawn again: most of the time the scene is at rest.
 private struct LockStrokes:View,Equatable {
     let motion:LockMotion
@@ -41,7 +28,7 @@ private struct LockCalm<Content:View>:View,Equatable {
     nonisolated static func == (a:Self,b:Self)->Bool {a.stamp==b.stamp}
 }
 
-/// The wallpaper as the lock screen shows it: the screen wakes, the scene moves and comes to rest.
+/// The wallpaper as the lock screen shows it: the screen wakes, the scene moves once and comes to rest.
 struct LockScene<Back:View,Front:View>:View {
     let motion:LockMotion?
     let moves:Bool
@@ -51,8 +38,8 @@ struct LockScene<Back:View,Front:View>:View {
     private let back:LockCalm<Back>
     private let front:LockCalm<Front>
     @State private var born=Date()
-    /// Seconds from one waking to the next.
-    private let round=5.2
+    @State private var over=false
+    private var going:Bool {moves && motion != nil && !over}
     init(motion:LockMotion?,moves:Bool,size:CGSize,bright:Double=1,detail:Double=1,@ViewBuilder back:()->Back,@ViewBuilder front:()->Front) {
         self.motion=motion;self.moves=moves;self.size=size;self.bright=bright;self.detail=detail
         let stamp=UUID()
@@ -60,11 +47,11 @@ struct LockScene<Back:View,Front:View>:View {
         self.front=LockCalm(stamp:stamp,content:front())
     }
     var body:some View {
-        TimelineView(.animation(minimumInterval:1.0/30,paused:!moves || motion==nil)) {now in
-            let s=max(0,now.date.timeIntervalSince(born)).truncatingRemainder(dividingBy:round)
-            let t=LockMotion.scene(moves ? LockMotion.film(s-0.3):LockMotion.still)
+        TimelineView(.animation(minimumInterval:1.0/24,paused:!going)) {now in
+            let s=max(0,now.date.timeIntervalSince(born))
+            let t=LockMotion.scene(going ? LockMotion.film(s-0.3):LockMotion.still)
             let pose=(motion ?? .drift).pose(motion==nil ? LockMotion.end:t)
-            let dark=moves && motion != nil ? max(1-s/0.35,1-(round-s)/0.35):0
+            let dark=going ? 1-s/0.35:0
             ZStack {
                 back.equatable().scaleEffect(pose.scale).offset(x:size.width*pose.shift)
                 if let two=motion?.night(bright) {LinearGradient(colors:two.map{Color(red:$0.r,green:$0.g,blue:$0.b)},startPoint:.top,endPoint:.bottom).blendMode(.multiply)}
@@ -74,18 +61,19 @@ struct LockScene<Back:View,Front:View>:View {
                 Color.black.opacity(max(0,dark))
             }.frame(width:size.width,height:size.height).compositingGroup().clipped()
         }.frame(width:size.width,height:size.height).allowsHitTesting(false)
+            .task(id:moves ? motion?.rawValue:nil) {
+                born=Date();over=false
+                do {try await Task.sleep(for:.seconds(4))} catch {return}
+                over=true
+            }
     }
 }
-/// The same lights and petals without a break, behind a card of the app.
+/// The same lights and petals at rest, behind a card of the app.
 struct LockAir:View {
     let motion:LockMotion
-    @Environment(\.accessibilityReduceMotion) private var reduce
-    @State private var born=Date()
     var body:some View {
-        TimelineView(.animation(minimumInterval:1.0/24,paused:reduce)) {now in
-            let t=LockMotion.end+(reduce ? 0:max(0,now.date.timeIntervalSince(born)))
-            Canvas{c,area in c.withCGContext{motion.behind($0,area,t)}}
-        }.allowsHitTesting(false).accessibilityHidden(true)
+        Canvas{c,area in c.withCGContext{motion.behind($0,area,LockMotion.end)}}
+            .allowsHitTesting(false).accessibilityHidden(true)
     }
 }
 

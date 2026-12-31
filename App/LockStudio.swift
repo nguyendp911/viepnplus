@@ -184,11 +184,10 @@ struct LockStudio:View {
         .scaleEffect(scale).frame(width:430*scale,height:h*scale)
         .shadow(color:.black.opacity(0.18),radius:12,y:6)
     }
-    /// Widgets of ViePN beside the scene, moving with it.
+    /// Widgets of ViePN beside the scene.
     private func widget(_ face:LockFace,_ family:WidgetFamily)->some View {
         var facts=LockFacts.sample(selected,face)
-        if live {facts.air=moving.on(selected).film}
-        else {facts.lively=false}
+        facts.lively=live
         return LockPro(face:face,now:selected.date.addingTimeInterval(34_860),family:family,facts:facts).allowsHitTesting(false)
     }
     private func corner(_ icon:String)->some View {

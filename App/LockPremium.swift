@@ -7,10 +7,7 @@ import UserNotifications
 struct LockWidgets:View {
     @State private var face=LockFace.age
     @AppStorage("guideYear") private var year=0
-    @Environment(\.accessibilityReduceMotion) private var reduce
-    /// Until the first touch the card shows one widget after the other.
-    @State private var touring=true
-    @State private var air:LockFilm? = LockFilm.season(.today)
+    @State private var air:LockFilm?
     var now=Date()
     private var facts:LockFacts {
         var f=LockFacts.sample(Day(now),face)
@@ -30,7 +27,7 @@ struct LockWidgets:View {
                 ToolHero("Crescent","Widget khóa Premium","Mười một mẫu biết chuyển động, ngay dưới đồng hồ.")
                 VStack(spacing:12) {
                     Text("09:41").font(.system(size:62,weight:.semibold,design:.rounded)).accessibilityHidden(true)
-                    preview(face).id(face).transition(.opacity)
+                    preview(face)
                     Text(face.guide).font(.subheadline).multilineTextAlignment(.center).opacity(0.86).frame(minHeight:42)
                 }.padding(18).frame(maxWidth:.infinity).foregroundStyle(.white)
                     .background {
@@ -41,7 +38,7 @@ struct LockWidgets:View {
                     }
                 FlowRow(gap:8) {
                     ForEach(LockFace.allCases) {k in
-                        Button {touring=false;face=k} label:{
+                        Button {face=k} label:{
                             Text(k.title).font(.subheadline.weight(.semibold)).padding(.horizontal,13).frame(height:40)
                                 .foregroundStyle(k==face ? Color.white:Color.primary).background(k==face ? pine:Color.secondary.opacity(0.12),in:Capsule())
                         }.buttonStyle(.plain).accessibilityAddTraits(k==face ? .isSelected:[]).accessibilityIdentifier("lock.face."+k.rawValue)
@@ -56,7 +53,7 @@ struct LockWidgets:View {
                         Text("Đom đóm").tag(Optional(LockFilm.flies))
                         Text("Tắt").tag(nil as LockFilm?)
                     }.pickerStyle(.segmented)
-                    Text("Hình trên widget đổi mỗi giây một lần, kể cả khi app đã đóng. Khi màn hình luôn bật mờ đi, hình đứng yên để đỡ pin.").font(.footnote).foregroundStyle(.secondary)
+                    Text("Mặc định chỉ hình nhỏ như ngọn lửa, trái tim đổi mỗi giây. Thêm cảnh sau chữ thì máy phải vẽ nhiều hơn. Muốn đỡ pin nhất, sửa widget và chọn Đứng yên.").font(.footnote).foregroundStyle(.secondary)
                 }.tile(16)
                 VStack(alignment:.leading,spacing:11) {
                     Text("Cách thêm").font(titleFace(19))
@@ -78,14 +75,6 @@ struct LockWidgets:View {
                 }.tile(16)
             }.padding(16)
         }.paper().navigationTitle("Widget khóa").navigationBarTitleDisplayMode(.inline)
-            .task(id:touring) {
-                while touring && !reduce {
-                    do {try await Task.sleep(for:.seconds(3.2))} catch {return}
-                    let all=LockFace.allCases
-                    let next=((all.firstIndex(of:face) ?? 0)+1)%all.count
-                    withAnimation(.easeInOut(duration:0.5)) {face=all[next]}
-                }
-            }
     }
     private func step(_ n:Int,_ text:String)->some View {
         HStack(alignment:.firstTextBaseline,spacing:10) {

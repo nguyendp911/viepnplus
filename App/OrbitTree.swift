@@ -12,7 +12,7 @@ struct OrbitTree:View {
     @State private var leaves=[LeafPortrait]()
     @State private var page=0
     @State private var opened:TreePhoto?
-    @State private var spinning=true
+    @State private var spinning=false
     @State private var reset=UUID()
     @State private var busy=false
     private var pageCount:Int {max(1,(photos.count+11)/12)}

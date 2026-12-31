@@ -470,12 +470,7 @@ struct AlbumTimeline:View {
                 } label:{Image(systemName:"shuffle").frame(width:42,height:44)}
                 .accessibilityLabel("Xem ngẫu nhiên tối đa 12 mục")
                 Menu {
-                    Picker("Hiệu ứng cây",selection:$effect) {
-                        Text("Hoa nở").tag(1)
-                        Text("Cánh hoa bay").tag(3)
-                        Text("Đom đóm").tag(2)
-                        Text("Tắt").tag(0)
-                    }
+                    Toggle("Hoa nở khi cuộn tới",isOn:Binding(get:{effect != 0},set:{effect=$0 ? 1:0}))
                     if reduced {Text("Giảm chuyển động đang bật trên iPhone.")}
                 } label:{Image(systemName:"wand.and.stars").frame(width:42,height:44)}
                 .accessibilityLabel("Hiệu ứng cây")

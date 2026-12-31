@@ -38,21 +38,12 @@ enum RiverLight:Int, CaseIterable, Identifiable {
 
 struct MotionControls:View {
     @AppStorage("riverScene") private var scene = 0
-    @AppStorage("riverDensity") private var density = 1
-    @Environment(\.accessibilityReduceMotion) private var reduce
     var body:some View {
         VStack(alignment:.leading,spacing:10) {
             RiverBanner()
-            TiltToggle()
             Picker("Phong cảnh",selection:$scene) {
                 ForEach(RiverLight.allCases){ s in Text(s.name).tag(s.rawValue) }
             }
-            Picker("Mức chuyển động",selection:$density) {
-                Text("Nhẹ").tag(0)
-                Text("Vừa").tag(1)
-                Text("Rực rỡ").tag(2)
-            }.pickerStyle(.segmented)
-            if reduce {Text("iPhone đang bật Giảm chuyển động. Cảnh sẽ hiển thị tĩnh.").font(.footnote)}
         }.padding(.vertical,5)
     }
 }
@@ -61,11 +52,8 @@ struct RiverBanner:View {
     var day:Day = .today
     var sky:LocalSky? = nil
     @AppStorage("riverScene") private var choice = 0
-    @AppStorage("riverDensity") private var density = 1
     @AppStorage("motion") private var enabled = true
     @Environment(\.accessibilityReduceMotion) private var reduce
-    @Environment(\.scenePhase) private var phase
-    @State private var visible = false
     var body:some View {
         TimelineView(.everyMinute) { tick in
             let option = RiverLight(rawValue:choice) ?? .automatic
@@ -73,11 +61,10 @@ struct RiverBanner:View {
             let dawn = sky?.dawn ?? 360
             let dusk = sky?.dusk ?? 1080
             let style:RiverLight = option != .automatic ? option : (day.lm==8 && day.ld==15 ? .lantern : (now<dawn-30 || now>1320 ? .stars : (now<dawn+130 ? .spring : (now<dusk-75 ? .noon : (now<dusk+30 ? .sunset : .lantern)))))
-            let play = enabled && !reduce && visible && phase == .active
             ZStack(alignment:.bottomLeading) {
-                RiverPainting(style:style,density:min(2,max(0,density)),play:play)
+                RiverPainting(style:style)
                     .id(style).transition(.opacity).allowsHitTesting(false).accessibilityHidden(true)
-                Atmosphere(day:day,weather:now>=dawn && now<dusk || (sky?.current.weather_code ?? 0)>1 ? sky?.current.weather_code : nil,play:play).allowsHitTesting(false)
+                Atmosphere(day:day,weather:now>=dawn && now<dusk || (sky?.current.weather_code ?? 0)>1 ? sky?.current.weather_code : nil).allowsHitTesting(false)
                 Menu {
                     Picker("Chọn cảnh",selection:$choice) {
                         ForEach(RiverLight.allCases){ scene in Text(scene.name).tag(scene.id) }
@@ -92,22 +79,17 @@ struct RiverBanner:View {
                      .frame(minHeight:44).contentShape(Rectangle())
                 }.padding(.leading,10).accessibilityLabel("Đổi cảnh · "+style.name)
             }.frame(height:112).clipShape(RoundedRectangle(cornerRadius:18))
-                .animation(play ? .easeInOut(duration:0.65) : nil,value:style)
-        }.onAppear{visible = true}.onDisappear{visible = false}
+                .animation(enabled && !reduce ? .easeInOut(duration:0.65) : nil,value:style)
+        }
     }
 }
 
+/// A still picture. It used to move without a break, which kept the phone warm.
 private struct RiverPainting:View {
     let style:RiverLight
-    let density:Int
-    let play:Bool
+    private let density = 1
     var body:some View {
-        TimelineView(.animation(minimumInterval:density == 0 ? 1.0/12 : 1.0/24,paused:!play)) { tick in
-            let time = play ? tick.date.timeIntervalSinceReferenceDate : 18.0
-            Canvas { context,size in
-                paint(&context,size,time)
-            }
-        }
+        Canvas { context,size in paint(&context,size,12) }
     }
     private func paint(_ ctx:inout GraphicsContext,_ size:CGSize,_ t:Double) {
         let w = Double(size.width), h = Double(size.height)

@@ -13,32 +13,15 @@ private let ember=Color(red:1,green:0.45,blue:0.12)
 private let blaze=Color(red:1,green:0.78,blue:0.30)
 private let gilt=Color(red:1,green:0.80,blue:0.36)
 private let frost=Color(red:0.42,green:0.72,blue:1)
-private let elfin=Color(red:0.50,green:0.90,blue:0.32)
 
 private func wrap(_ v:Double)->Double {v-floor(v)}
 
+/// One moment of an effect, drawn once. The blur and the fire are too heavy to repeat all day.
 struct EffectLayer:View {
     let draw:(GraphicsContext,CGSize,Double)->Void
-    @AppStorage("motion") private var enabled=true
-    @Environment(\.accessibilityReduceMotion) private var reduce
-    @Environment(\.scenePhase) private var phase
-    @ObservedObject private var power=PowerSense.shared
-    @State private var visible=false
     var body:some View {
-        let moving=enabled && !reduce
-        TimelineView(.animation(minimumInterval:1/Double(power.rate(24)),paused:!(moving && visible && phase == .active))){tick in
-            Canvas {context,size in
-                let clock=tick.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy:3600)
-                draw(context,size,moving ? clock:1.7)
-            }
-        }
-        .background {
-            GeometryReader {g in
-                let on=UIScreen.main.bounds.intersects(g.frame(in:.global))
-                Color.clear.onChange(of:on,initial:true){_,value in visible=value}
-            }
-        }
-        .allowsHitTesting(false).accessibilityHidden(true)
+        Canvas {context,size in draw(context,size,1.7)}
+            .allowsHitTesting(false).accessibilityHidden(true)
     }
 }
 
@@ -178,46 +161,6 @@ struct EdgeLight:View {
                 let place:Double=max(0.01,wrap(Double(i)*0.29+round*0.37))
                 let spot=edge.trimmedPath(from:0,to:place).currentPoint ?? .zero
                 c.star(gilt,Double(spot.x),Double(spot.y)-4*u,5*sin(Double.pi*u),sin(Double.pi*u))
-            }
-        }
-    }
-}
-
-/// Leaves of the elf wings circling the memory tree. The far half of each orbit is smaller and dimmer.
-struct ElfLeaves:View {
-    private static func leaf(_ n:Double)->Path {
-        var p=Path()
-        p.move(to:CGPoint(x:0,y:-n/2))
-        p.addQuadCurve(to:CGPoint(x:0,y:n/2),control:CGPoint(x:n*0.46,y:0))
-        p.addQuadCurve(to:CGPoint(x:0,y:-n/2),control:CGPoint(x:-n*0.46,y:0))
-        p.closeSubpath()
-        return p
-    }
-    var body:some View {
-        EffectLayer {c,size,t in
-            let w=Double(size.width),h=Double(size.height)
-            for i in 0..<10 {
-                let a=t*(0.42+0.03*Double(i%4))+Double(i)*2.39996
-                let near=0.5+0.5*sin(a)
-                let ring=0.38+0.10*wrap(Double(i)*0.618)
-                let x=w*(0.5+ring*cos(a))
-                let level:Double=0.18+0.60*wrap(Double(i)*0.382)+0.09*sin(a)
-                let y:Double=h*level+4*sin(t*1.7+Double(i))
-                let n=12+8*near
-                c.glow(elfin,x,y,n*1.15,n*1.15,0.34+0.40*near)
-                var layer=c
-                layer.opacity=0.62+0.38*near
-                layer.translateBy(x:x,y:y)
-                layer.rotate(by:.radians(a+0.9*sin(t*1.3+Double(i))))
-                layer.scaleBy(x:0.45+0.55*abs(cos(t*1.1+Double(i))),y:1)
-                let shape=Self.leaf(n)
-                layer.stroke(shape,with:.color(Color(red:0.10,green:0.45,blue:0.14).opacity(0.8)),lineWidth:1)
-                layer.fill(shape,with:.linearGradient(Gradient(colors:[Color(red:0.97,green:1,blue:0.62),Color(red:0.36,green:0.86,blue:0.18)]),startPoint:CGPoint(x:0,y:-n/2),endPoint:CGPoint(x:0,y:n/2)))
-            }
-            for i in 0..<7 {
-                let u=wrap(t*0.22+Double(i)*0.382)
-                let x:Double=w*(0.10+0.80*wrap(Double(i)*0.618))
-                c.star(elfin,x,h*(0.92-0.75*u),4.2,sin(Double.pi*u))
             }
         }
     }

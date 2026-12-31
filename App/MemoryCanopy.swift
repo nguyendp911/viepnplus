@@ -9,26 +9,15 @@ struct MemoryCanopy:View {
         let ids:[UUID]
         let days:[Int]
         let day:Int
-        let running:Bool
     }
     private func loadPrints() async {
-        prints=[]
-        guard !photos.isEmpty else{return}
-        var index=0
-        while !Task.isCancelled {
-            var batch=[MemoryLeaf]()
-            for _ in 0..<min(12,photos.count) {
-                guard !Task.isCancelled else{return}
-                let photo=photos[index]
-                index=(index+1)%photos.count
-                if let data=try? await files.display(photo,large:false,pixels:176),
-                   let image=UIImage(data:data){batch.append(MemoryLeaf(photo:image,age:LeafAge.at(photo.day,on:today)))}
-            }
+        var batch=[MemoryLeaf]()
+        for photo in photos.prefix(12) {
+            if let data=try? await files.display(photo,large:false,pixels:176),
+               let image=UIImage(data:data){batch.append(MemoryLeaf(photo:image,age:LeafAge.at(photo.day,on:today)))}
             guard !Task.isCancelled else{return}
-            prints=batch
-            if photos.count<=12 || !running {return}
-            do {try await Task.sleep(for:.seconds(36))}catch{return}
         }
+        prints=batch
     }
     let care:TreeCare
     let today:Int
@@ -47,7 +36,11 @@ struct MemoryCanopy:View {
     @State private var reward=Date.distantPast
     @State private var starts=[Date.distantPast,Date.distantPast,Date.distantPast]
     @State private var onScreen=true
-    private var running:Bool {motion && phase == .active && onScreen && !leafGuide}
+    /// The tree moves for a moment after a touch, a new flower or some care, and rests otherwise.
+    @State private var stirred=false
+    private static let stir=2.6
+    private var last:Date {starts.reduce(max(gust,reward)){max($0,$1)}}
+    private var running:Bool {stirred && motion && phase == .active && onScreen && !leafGuide}
     private var tree:some View {
         Button {
             if motion {gust=Date()} else {rules=true}
@@ -59,12 +52,17 @@ struct MemoryCanopy:View {
                         render(context,tick.date)
                     }
                 }
-                if motion && !leafGuide {ElfLeaves()}
             }.frame(width:164,height:164).contentShape(Rectangle())
         }.buttonStyle(.plain)
         .accessibilityLabel(motion ? (prints.isEmpty ? "Chạm cây để tung cánh hoa":"Chạm cây để tung lá ảnh"):"Thông tin cây")
         .accessibilityIdentifier("tree.canopy")
-        .task(id:PrintKey(ids:photos.map(\.id),days:photos.map(\.day),day:today,running:running)) {await loadPrints()}
+        .task(id:PrintKey(ids:photos.map(\.id),days:photos.map(\.day),day:today)) {await loadPrints()}
+        .task(id:last) {
+            guard Date().timeIntervalSince(last)<Self.stir else{return}
+            stirred=true
+            do {try await Task.sleep(for:.seconds(Self.stir))} catch {return}
+            stirred=false
+        }
         .onAppear{onScreen=true}
         .onDisappear{onScreen=false}
         .onChange(of:care.blooms){a,b in if b>a && motion {reward=Date()}}
@@ -87,11 +85,13 @@ struct MemoryCanopy:View {
         let time=running ? now.timeIntervalSinceReferenceDate:0
         let tap=running ? now.timeIntervalSince(gust):100
         let bloom=running ? now.timeIntervalSince(reward):100
-        let breeze=running ? sin(time*1.9)+0.35*sin(time*3.7):0
+        let since=now.timeIntervalSince(last)
+        let ease=running ? max(0,min(1,since*4)*(1-since/Self.stir)):0
+        let breeze=ease*(sin(time*1.9)+0.35*sin(time*3.7))
         let shake=tap<1.8 ? 24*sin(12*tap)*exp(-2*tap):0
         let tips:[(Double,Double,Double)]=[(22,70,-52),(38,45,-29),(62,31,-20),(87,24,6),(107,38,33),(130,55,46),(145,78,50),(97,64,25),(53,79,-34)]
         for (i,p) in tips.enumerated() {
-            let local=running ? 7*sin(time*2.6+Double(i)):0
+            let local=ease*7*sin(time*2.6+Double(i))
             sprite("TreeTip"+String(i%3+1),p.0,p.1,31,p.2+local+9*breeze+shake,1,0.92)
         }
         let n=min(care.blooms,Self.positions.count)
@@ -105,23 +105,11 @@ struct MemoryCanopy:View {
             let growth=fresh ? max(0,1-exp(-3*bloom)*cos(7*bloom)):1
             sprite(TreeCare.flowers[i%care.species],x,y,size*growth,Double(i*47)+breeze*6+shake)
         }
-        if !running && !prints.isEmpty {
+        if !prints.isEmpty {
             snapshot(0,32,91,50,-10,1)
             if prints.count>1 {snapshot(1,129,80,47,11,1)}
         }
         if running {
-            let lanes=min(3,prints.count)
-            for i in 0..<lanes {
-                let t=time/8.4-Double(i)/Double(lanes)
-                let u=t-floor(t)
-                let column=[36.0,128.0,82.0][i]
-                let wave=2*Double.pi*u+Double(i)*1.8
-                let dx=11*sin(wave)+3*sin(2*wave)
-                let index=Int(floor(t))*lanes+i
-                let fall=33+108*u-3*sin(2*wave)
-                let tilt=0.94+0.06*cos(3*wave)
-                snapshot(index,column+dx,fall,46+5*sin(.pi*u),dx*1.6+7*cos(wave),min(u,1-u)*7,tilt)
-            }
             let burst=min(tap,bloom)
             if burst<1.9 {
                 let count=prints.isEmpty ? 12:min(6,prints.count)

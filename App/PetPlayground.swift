@@ -33,14 +33,14 @@ import SceneKit
         link=timer
         pace()
     }
-    /// As smooth as the screen allows, and half of that when the phone is hot or low on power.
+    /// Thirty pictures a second, and twenty when the phone is hot or low on power.
     private func pace() {
         saving=PowerSense.shared.saving
         #if targetEnvironment(simulator)
         // The simulator draws on the processor. A phone has the graphics chip to go much faster.
         link?.preferredFramesPerSecond=15
         #else
-        let rate=Float(PowerSense.shared.rate(island ? 30:60))
+        let rate=Float(PowerSense.shared.rate(30))
         link?.preferredFrameRateRange=CAFrameRateRange(minimum:rate/2,maximum:rate,preferred:rate)
         #endif
     }
@@ -221,7 +221,7 @@ struct PetPlayground:UIViewRepresentable {
         v.preferredFramesPerSecond=15
         #else
         v.antialiasingMode = .multisampling4X
-        v.preferredFramesPerSecond=60
+        v.preferredFramesPerSecond=30
         #endif
         d.listen(v)
         d.attach(v)

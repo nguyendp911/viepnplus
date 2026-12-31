@@ -231,7 +231,7 @@ struct HomeAir:View {
                 LinearGradient(stops:[.init(color:.white.opacity(0),location:0.20),.init(color:Color(red:0.86,green:0.89,blue:0.91).opacity(0.40*weather.fog+0.12*weather.rain),location:0.46),.init(color:.white.opacity(0.06*weather.fog),location:1)],startPoint:.top,endPoint:.bottom)
             }
             if (weather.rain>0 || weather.snow>0 || petals) && !still {
-                TimelineView(.animation(minimumInterval:1/30,paused:!active)){now in
+                TimelineView(.animation(minimumInterval:1/20,paused:!active)){now in
                     Canvas{g,size in
                         let t=now.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy:86_400)
                         if weather.rain>0 {rain(&g,size,t)}

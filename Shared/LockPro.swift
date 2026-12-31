@@ -23,7 +23,7 @@ struct LockFacts {
         let words=face == .habit ? "Đi bộ":face == .love ? "An và Hà":face == .note ? "Chiều nhớ gọi điện cho mẹ nhé":""
         return LockFacts(birth:1992,text:words,since:Day(day.id-1284),counts:counts,
                          moments:[LockMoment(day:day.id+9,title:"Giỗ ông nội",kind:0),LockMoment(day:day.id+17,title:"Sinh nhật mẹ",kind:1),LockMoment(day:day.id+40,title:"Kỷ niệm ngày cưới",kind:2)],
-                         air:LockFilm.season(day),clock:Date())
+                         clock:Date())
     }
 }
 /// The eleven Premium widgets under the lock screen clock, drawn in one colour so that iOS can tint them.

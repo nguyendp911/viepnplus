@@ -13,7 +13,9 @@ struct VineTrail:View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var visible=false
     @State private var entered=Date.distantPast
-    private var live:Bool {visible && scene == .active && effect != 0 && !reduceMotion}
+    @State private var resting=false
+    private static let bloom=2.2
+    private var live:Bool {visible && !resting && scene == .active && effect != 0 && !reduceMotion}
     private var variant:Int {rank%4}
     private static let nodes:[[(Double,Double)]]=[
         [(0.54,0.49),(0.31,0.19),(0.66,0.68),(0.37,0.85),(0.62,0.32)],
@@ -38,6 +40,12 @@ struct VineTrail:View {
         .allowsHitTesting(false).accessibilityHidden(true)
         .onAppear {entered=Date();visible=true}
         .onDisappear {visible=false}
+        // The flowers open once, then nothing is drawn until the next visit.
+        .task(id:entered) {
+            resting=false
+            do {try await Task.sleep(for:.seconds(Self.bloom))} catch {return}
+            resting=true
+        }
         .onChange(of:effect){_,_ in entered=Date()}
         .onChange(of:flowers){old,new in if new>old {entered=Date()}}
     }
@@ -50,7 +58,7 @@ struct VineTrail:View {
         let t=animated ? now.timeIntervalSinceReferenceDate:0
         let k=abs(seed)%97
         let phase=Double(k)*0.723
-        let breeze=animated ? sin(t*1.95+phase)+0.32*sin(t*3.8+phase):0
+        let breeze=animated ? (sin(t*1.95+phase)+0.32*sin(t*3.8+phase))*max(0,1-age/Self.bloom):0
         let direction=left ? -1.0:1.0
         let joints=Self.nodes[variant]
         let scale=min(1,w/58)
@@ -92,29 +100,6 @@ struct VineTrail:View {
             if reveal<1 {art("PeachBud",px,py,16,8*breeze,1-smooth,0.83)}
             let diameter=n==0 ? 30.0:(n<3 ? 22.0:17.0)
             art(TreeCare.flowers[kind],px,py,diameter*opening,turn)
-        }
-        guard animated else{return}
-        if effect==2 {
-            for i in 0..<4 {
-                let f=Double(i)
-                let u=(t/(5.6+f)+phase+f*0.25).truncatingRemainder(dividingBy:1)
-                let cx=w*(0.5+0.35*cos(7*u+phase+f))
-                let cy=h*(1-u)+sin(f+t*2)*6
-                let light=sin(.pi*u)*(0.62+0.38*cos(t*3.7+phase+f*4))
-                let rect=CGRect(x:cx-7,y:cy-7,width:14,height:14)
-                canvas.fill(Path(ellipseIn:rect),with:.radialGradient(Gradient(colors:[.yellow.opacity(light),.orange.opacity(0)]),center:CGPoint(x:cx,y:cy),startRadius:0,endRadius:7))
-                canvas.fill(Path(ellipseIn:CGRect(x:cx-1.5,y:cy-1.5,width:3,height:3)),with:.color(.white.opacity(light)))
-            }
-        } else {
-            let petals=effect==3 ? 4:1
-            for i in 0..<petals {
-                let f=Double(i)
-                let u=(t/(6.7+0.4*f)+phase+0.25*f).truncatingRemainder(dividingBy:1)
-                let drift=sin(8*u+phase+f)*w*0.29+cos(16*u+f)*2.8
-                let cy=h*(0.08+0.86*u)+2*sin(11*u+f)
-                let opacity=min(1,min(u,1-u)*5)
-                art((i+k)%2==0 ? "PinkPetal":"SunPetal",w/2+drift,cy,9+2*cos(8*u),u*365+breeze*13,opacity)
-            }
         }
     }
 }

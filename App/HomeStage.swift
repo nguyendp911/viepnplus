@@ -54,6 +54,7 @@ struct HomeThings {
     private var flames=[SCNNode](),embers=[SCNNode]()
     private var smoke=SCNNode(),steam=SCNNode()
     private var link:CADisplayLink?
+    private var saving=false
     private var last=0.0,clock=0.0
     private var still=false
     private var eye=HomePlace.yard.view.eye,at=HomePlace.yard.view.at
@@ -401,14 +402,18 @@ struct HomeThings {
         guard link==nil else{return}
         last=0
         let timer=CADisplayLink(target:self,selector:#selector(frame(_:)))
-        #if targetEnvironment(simulator)
-        timer.preferredFramesPerSecond=12
-        #else
-        let rate=Float(PowerSense.shared.rate(60))
-        timer.preferredFrameRateRange=CAFrameRateRange(minimum:rate/2,maximum:rate,preferred:rate)
-        #endif
         timer.add(to:.main,forMode:.common)
         link=timer
+        pace()
+    }
+    private func pace() {
+        saving=PowerSense.shared.saving
+        #if targetEnvironment(simulator)
+        link?.preferredFramesPerSecond=12
+        #else
+        let rate=Float(PowerSense.shared.rate(30))
+        link?.preferredFrameRateRange=CAFrameRateRange(minimum:rate/2,maximum:rate,preferred:rate)
+        #endif
     }
     func close() {
         run(false,still:true)
@@ -422,6 +427,7 @@ struct HomeThings {
     }
     @objc private func frame(_ timer:CADisplayLink) {
         guard view.window != nil,view.bounds.height>0 else{last=0;return}
+        if saving != PowerSense.shared.saving {pace()}
         let dt=last==0 ? 1/60.0:min(0.085,timer.timestamp-last)
         let first=last==0
         last=timer.timestamp
