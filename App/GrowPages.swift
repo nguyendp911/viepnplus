@@ -209,7 +209,13 @@ private struct ChildEditor:View {
     @StateObject private var kin=KinStore()
     @State private var choosing=false
     @Environment(\.dismiss) private var dismiss
-    private var young:[Kin] {kin.graph.people.filter{k in k.memorial==nil && !k.name.isEmpty && (k.birthday.map{Day.today.y-Day($0).y<=18} ?? false)}}
+    private var young:[Kin] {
+        let now=Day.today.y
+        return kin.graph.people.filter{k in
+            guard k.memorial==nil,!k.name.isEmpty,let day=k.birthday else{return false}
+            return now-Day(day).y<=18
+        }
+    }
     var body:some View {
         NavigationStack {
             ScrollView {
@@ -271,15 +277,24 @@ struct ChildPage:View {
         let month:Double
         let value:Double
     }
+    private static func size(_ m:ChildMeasure)->String {
+        var parts=[String]()
+        if let h=m.height {parts.append(number(h)+" cm")}
+        if let w=m.weight {parts.append(number(w)+" kg")}
+        return parts.joined(separator:" · ")
+    }
     private func dots(_ c:HomeChild)->[Dot] {
-        c.measures.sorted{$0.day<$1.day}.compactMap{m in
-            guard m.day>=c.birthday,let v=tall ? m.height:m.weight else{return nil}
-            return Dot(id:m.id,month:Double(m.day-c.birthday)/30.4375,value:v)
+        var list=[Dot]()
+        for m in c.measures.sorted(by:{$0.day<$1.day}) where m.day>=c.birthday {
+            guard let v=tall ? m.height:m.weight else{continue}
+            list.append(Dot(id:m.id,month:Double(m.day-c.birthday)/30.4375,value:v))
         }
+        return list
     }
     @ViewBuilder private func chart(_ c:HomeChild)->some View {
         let list=dots(c),last=list.last?.month ?? 0
-        let end=min(60,max(12,(Int(last)/12+1)*12)),band=GrowthChart.line(girl:c.girl,height:tall).filter{$0.month<=end}
+        let years=Int(last)/12+1,end=min(60,max(12,years*12))
+        let band=GrowthChart.line(girl:c.girl,height:tall).filter{$0.month<=end}
         let shown=last>60 ? list:list.filter{$0.month<=60}
         VStack(alignment:.leading,spacing:12) {
             SlabPicker("Số đo",$tall,[(true,"Chiều cao"),(false,"Cân nặng")])
@@ -410,7 +425,7 @@ struct ChildPage:View {
                                 HStack {
                                     Text(Day(m.day).label).foregroundStyle(Porcelain.quiet)
                                     Spacer()
-                                    Text([m.height.map{Self.number($0)+" cm"},m.weight.map{Self.number($0)+" kg"}].compactMap{$0}.joined(separator:" · ")).fontWeight(.semibold).monospacedDigit()
+                                    Text(Self.size(m)).fontWeight(.semibold).monospacedDigit()
                                 }.font(.subheadline).frame(minHeight:30).contentShape(Rectangle())
                                     .contextMenu{Button("Xóa lần đo này",systemImage:"trash",role:.destructive){change{$0.measures.removeAll{$0.id==m.id}}}}
                             }

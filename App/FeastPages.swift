@@ -25,12 +25,17 @@ struct FirstGuestPage:View {
     private var first:Day {TetBook.first(year) ?? .today}
     /// People of the tree who can be asked, the best first.
     private var guests:[Guest] {
-        people.filter{$0.name != host}.compactMap{p->Guest? in
-            guard let day=p.birthday else{return nil}
+        var list=[Guest]()
+        for p in people where p.name != host {
+            guard let day=p.birthday else{continue}
             let y=Day(day).ly
-            guard year-y>=10 else{return nil}
-            return Guest(person:p,match:FirstGuest(born:y,host:born,year:year))
-        }.sorted{a,b in a.match.level==b.match.level ? a.match.score>b.match.score:a.match.level<b.match.level}
+            if year-y>=10 {list.append(Guest(person:p,match:FirstGuest(born:y,host:born,year:year)))}
+        }
+        list.sort{a,b in
+            if a.match.level==b.match.level {return a.match.score>b.match.score}
+            return a.match.level<b.match.level
+        }
+        return list
     }
     static func tone(_ level:Int)->Color? {[Porcelain.live,Porcelain.sea,Color.gray,vermilion][level]}
     static func clock(_ hour:Int)->String {hour==0 ? "Sau giao thừa":"\(hour*2-1)–\(hour*2+1) giờ"}
@@ -441,7 +446,9 @@ struct LuckTree:View {
     private static let places:[(x:CGFloat,y:CGFloat,line:CGFloat)]=[(0.13,0.34,0.11),(0.31,0.44,0.17),(0.50,0.28,0.17),(0.67,0.33,0.24),(0.85,0.17,0.17),(0.20,0.50,0.25),(0.50,0.47,0.30),(0.83,0.41,0.27)]
     private var names:[String] {
         let known=Set(store.value.of(year).map{$0.name.lowercased()})
-        return Array((sample ? ["Ông nội","Mẹ Hà","Bé Tôm"]:kin.graph.people.filter{$0.memorial==nil && !$0.name.isEmpty}.map(\.name)).filter{!known.contains($0.lowercased())}.prefix(12))
+        let family=kin.graph.people.filter{$0.memorial==nil && !$0.name.isEmpty}.map(\.name)
+        let all=sample ? ["Ông nội","Mẹ Hà","Bé Tôm"]:family
+        return Array(all.filter{!known.contains($0.lowercased())}.prefix(12))
     }
     private func pull(_ i:Int) {
         guard pulled==nil else{return}

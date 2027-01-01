@@ -79,14 +79,26 @@ struct FirstGuest {
         // The host counts more than the year.
         score=a.score*2+b.score
         var seen=Set<YearMatch.Note>()
-        notes=(a.notes+b.notes).filter{seen.insert($0).inserted}.sorted{$0.side>$1.side}
+        var all=[YearMatch.Note]()
+        for note in a.notes+b.notes where seen.insert(note).inserted {all.append(note)}
+        notes=all.filter{$0.side>0}+all.filter{$0.side<0}
         let clash=YearMatch.branches(born,host) == .clash || YearMatch.branches(born,year) == .clash
-        level=clash || score < -4 ? 3:score>=9 ? 0:score>=3 ? 1:2
+        if clash || score < -4 {level=3}
+        else if score>=9 {level=0}
+        else {level=score>=3 ? 1:2}
     }
     /// The best birth years among grown-ups, the youngest first when they are equal.
     static func best(host:Int,year:Int,count:Int=8)->[FirstGuest] {
-        ((year-76)...(year-17)).map{FirstGuest(born:$0,host:host,year:year)}.filter{$0.level<2}
-            .sorted{a,b in a.score==b.score ? a.born>b.born:a.score>b.score}.prefix(count).map{$0}
+        var list=[FirstGuest]()
+        for born in (year-76)...(year-17) {
+            let guest=FirstGuest(born:born,host:host,year:year)
+            if guest.level<2 {list.append(guest)}
+        }
+        list.sort{a,b in
+            if a.score==b.score {return a.born>b.born}
+            return a.score>b.score
+        }
+        return Array(list.prefix(count))
     }
     /// Lucky hours of the morning a guest can really come, and the one right after midnight.
     static func hours(_ day:Day)->[Int] {day.hours.filter{$0==0 || (3...8).contains($0)}}
@@ -212,9 +224,13 @@ struct TrayPlan:Codable,Equatable {
                 else {sums[key]=(more,need);order.append(key)}
             }
         }
-        let bought=order.compactMap{key in sums[key].map{Line(name:$0.1.name,amount:Self.written($0.0,$0.1.unit),aisle:$0.1.aisle)}}
-        return (bought+extra.map{Line(name:$0,amount:"",aisle:4)}).enumerated()
-            .sorted{($0.element.aisle,$0.offset)<($1.element.aisle,$1.offset)}.map(\.element)
+        var lines=[Line]()
+        for key in order {
+            guard let (amount,need)=sums[key] else{continue}
+            lines.append(Line(name:need.name,amount:Self.written(amount,need.unit),aisle:need.aisle))
+        }
+        for name in extra {lines.append(Line(name:name,amount:"",aisle:4))}
+        return Need.aisles.indices.flatMap{aisle in lines.filter{$0.aisle==aisle}}
     }
     /// Amounts people can ask for at a market: whole pieces, and grams in fifties.
     static func written(_ raw:Double,_ unit:String)->String {
@@ -291,7 +307,14 @@ struct LuckyWish:Identifiable {
         ("Thương","Thương nhau từ chén nước đầy","Nhường nhau tấm áo những ngày gió đông"),
         ("Đủ","Cầu chi cho lắm bạc vàng","Cầu nhà đủ mặt, họ hàng đủ vui")
     ]
-    static let all:[LuckyWish]=raw.enumerated().map{LuckyWish(id:$0.offset,word:$0.element.0,lines:[$0.element.1,$0.element.2],young:["Học","Bền","Sáng"].contains($0.element.0))}
+    static let all:[LuckyWish]={
+        let learning:Set<String>=["Học","Bền","Sáng"]
+        var list=[LuckyWish]()
+        for (i,w) in raw.enumerated() {
+            list.append(LuckyWish(id:i,word:w.0,lines:[w.1,w.2],young:learning.contains(w.0)))
+        }
+        return list
+    }()
 }
 struct LuckyPick:Codable,Identifiable,Equatable {
     var id=UUID()
@@ -314,7 +337,12 @@ struct LuckBook:HomeShelf {
         return free.isEmpty ? LuckyWish.all:free
     }
     var valid:Bool {
-        Set(picks.map(\.id)).count==picks.count && picks.allSatisfy{LuckyWish.all.indices.contains($0.wish) && !$0.name.isEmpty && $0.name.count<=60 && Day.range.contains($0.day) && (1901...2100).contains($0.year)}
+        guard Set(picks.map(\.id)).count==picks.count else{return false}
+        for p in picks {
+            guard LuckyWish.all.indices.contains(p.wish),!p.name.isEmpty,p.name.count<=60 else{return false}
+            guard Day.range.contains(p.day),(1901...2100).contains(p.year) else{return false}
+        }
+        return true
     }
     func adding(_ other:LuckBook)->LuckBook {
         var b=self

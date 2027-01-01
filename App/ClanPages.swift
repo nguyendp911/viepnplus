@@ -21,6 +21,13 @@ struct ClanFunds:View {
     @StateObject private var store:ShelfStore<ClanBook>
     @State private var making=false
     init(sample:ClanBook?=nil) {_store=StateObject(wrappedValue:ShelfStore(sample))}
+    /// The nearest end first, then the newest.
+    private static func ordered(_ funds:[ClanFund])->[ClanFund] {
+        funds.sorted{a,b in
+            let x=a.due ?? Int.max,y=b.due ?? Int.max
+            return x==y ? a.made>b.made:x<y
+        }
+    }
     private func card(_ f:ClanFund)->some View {
         NavigationLink {FundPage(store:store,id:f.id)} label:{
             VStack(alignment:.leading,spacing:11) {
@@ -43,7 +50,7 @@ struct ClanFunds:View {
         }.buttonStyle(PressDepth())
     }
     var body:some View {
-        let funds=store.value.funds.sorted{($0.due ?? Int.max,$1.made)<($1.due ?? Int.max,$0.made)}
+        let funds=Self.ordered(store.value.funds)
         ScrollView {
             VStack(alignment:.leading,spacing:18) {
                 ToolHero("Pouch","Quỹ họ","Ai đã góp, ai còn thiếu, đã chi gì. Gửi cả họ xem bằng một bảng.") {
@@ -262,7 +269,12 @@ struct FundPeople:View {
     @State private var extra=[String]()
     private var people:[Kin] {
         let ids=Set(known.compactMap(\.kin)),now=Day.today.y
-        return kin.graph.people.filter{$0.memorial==nil && !$0.name.isEmpty && !ids.contains($0.id) && ($0.birthday.map{now-Day($0).y>=16} ?? true)}
+        var list=[Kin]()
+        for p in kin.graph.people where p.memorial==nil && !p.name.isEmpty && !ids.contains(p.id) {
+            if let day=p.birthday,now-Day(day).y<16 {continue}
+            list.append(p)
+        }
+        return list
     }
     private func keep() {
         let text=String(typed.trimmingCharacters(in:.whitespacesAndNewlines).prefix(80))
@@ -304,7 +316,10 @@ struct FundPeople:View {
                         }
                     }
                     Button("Thêm \(chosen.count+extra.count) người") {
-                        add(people.filter{chosen.contains($0.id)}.map{FundMember(name:String($0.name.prefix(80)),kin:$0.id)}+extra.map{FundMember(name:$0)})
+                        var list=[FundMember]()
+                        for p in people where chosen.contains(p.id) {list.append(FundMember(name:String(p.name.prefix(80)),kin:p.id))}
+                        for name in extra {list.append(FundMember(name:name))}
+                        add(list)
                         dismiss()
                     }.buttonStyle(SolidAction()).disabled(chosen.isEmpty && extra.isEmpty).accessibilityIdentifier("fund.people.save")
                 }.pageEdge()

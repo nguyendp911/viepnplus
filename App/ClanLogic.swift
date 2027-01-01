@@ -97,10 +97,17 @@ struct ClanFund:Codable,Identifiable,Equatable {
         return f
     }
     var valid:Bool {
-        Self.kinds.indices.contains(kind) && (0...Self.most).contains(share) && name.count<=80 && Day.range.contains(due ?? 0) && Day.range.contains(made)
-            && members.count<=400 && Set(members.map(\.id)).count==members.count && Set(costs.map(\.id)).count==costs.count
-            && members.allSatisfy{(1...50).contains($0.shares) && (0...Self.most).contains($0.paid) && $0.name.count<=80}
-            && costs.count<=400 && costs.allSatisfy{(0...Self.most).contains($0.amount) && Day.range.contains($0.day)}
+        guard Self.kinds.indices.contains(kind) else{return false}
+        guard (0...Self.most).contains(share) else{return false}
+        guard name.count<=80 else{return false}
+        guard Day.range.contains(due ?? 0) else{return false}
+        guard Day.range.contains(made) else{return false}
+        guard members.count<=400 else{return false}
+        guard Set(members.map(\.id)).count==members.count else{return false}
+        guard Set(costs.map(\.id)).count==costs.count else{return false}
+        guard members.allSatisfy{(1...50).contains($0.shares) && (0...Self.most).contains($0.paid) && $0.name.count<=80} else{return false}
+        guard costs.count<=400 else{return false}
+        return costs.allSatisfy{(0...Self.most).contains($0.amount) && Day.range.contains($0.day)}
     }
 }
 struct ClanBook:HomeShelf {
@@ -137,8 +144,15 @@ struct Grave:Codable,Identifiable,Equatable {
     var pinned:Bool {latitude != nil && longitude != nil}
     var spot:String {[place,plot].filter{!$0.isEmpty}.joined(separator:" · ")}
     var valid:Bool {
-        name.count<=80 && place.count<=160 && plot.count<=120 && hint.count<=600 && photos.count<=Self.photoLimit && Day.range.contains(visited ?? 0)
-            && (latitude==nil)==(longitude==nil) && abs(latitude ?? 0)<=90 && abs(longitude ?? 0)<=180
+        guard name.count<=80 else{return false}
+        guard place.count<=160 else{return false}
+        guard plot.count<=120 else{return false}
+        guard hint.count<=600 else{return false}
+        guard photos.count<=Self.photoLimit else{return false}
+        guard Day.range.contains(visited ?? 0) else{return false}
+        guard (latitude==nil)==(longitude==nil) else{return false}
+        guard abs(latitude ?? 0)<=90 else{return false}
+        return abs(longitude ?? 0)<=180
     }
     /// For a relative who has to find the way.
     var message:String {

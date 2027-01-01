@@ -25,8 +25,10 @@ struct FamilyYear:View {
     private var span:ClosedRange<Int> {YearStory.bounds(year)}
     private var told:[StoryClip] {stories.filter{span.contains(Day($0.date).id)}}
     private var years:[Int] {
-        let all=Set(items.map{Day($0.day).y}+[Day.today.y,Day.today.y-1,year]).filter{$0<=Day.today.y}
-        return all.sorted(by:>)
+        let now=Day.today.y
+        var all:Set<Int>=[now,now-1,year]
+        for item in items {all.insert(Day(item.day).y)}
+        return all.filter{$0<=now}.sorted(by:>)
     }
     private var chosen:[TreePhoto] {
         let byID=Dictionary(items.map{($0.id,$0)},uniquingKeysWith:{a,_ in a})

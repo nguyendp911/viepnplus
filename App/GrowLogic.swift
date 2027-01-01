@@ -64,7 +64,12 @@ struct HomePaper:Codable,Identifiable,Equatable {
         return r
     }
     var valid:Bool {
-        Self.kinds.indices.contains(kind) && owner.count<=80 && note.count<=2000 && Day.range.contains(expires ?? 0) && (0...400).contains(lead) && photos.count<=Self.photoLimit
+        guard Self.kinds.indices.contains(kind) else{return false}
+        guard owner.count<=80 else{return false}
+        guard note.count<=2000 else{return false}
+        guard Day.range.contains(expires ?? 0) else{return false}
+        guard (0...400).contains(lead) else{return false}
+        return photos.count<=Self.photoLimit
     }
 }
 struct PaperBook:HomeShelf {
@@ -78,7 +83,13 @@ struct PaperBook:HomeShelf {
         return b
     }
     /// What runs out first stands first, without an end last.
-    var sorted:[HomePaper] {papers.sorted{($0.expires ?? Int.max,$0.kind,$0.owner)<($1.expires ?? Int.max,$1.kind,$1.owner)}}
+    var sorted:[HomePaper] {
+        papers.sorted{a,b in
+            let x=a.expires ?? Int.max,y=b.expires ?? Int.max
+            if x != y {return x<y}
+            return a.kind==b.kind ? a.owner<b.owner:a.kind<b.kind
+        }
+    }
     /// The calendar after this paper changed or went away. Everything else stays as it is.
     func written(_ id:UUID,into events:[Reminder],today:Int)->[Reminder] {
         var list=events
@@ -138,7 +149,13 @@ struct HomeChild:Codable,Identifiable,Equatable {
         return n%12==0 ? "\(n/12) tuổi":"\(n/12) tuổi \(n%12) tháng"
     }
     func latest(_ key:KeyPath<ChildMeasure,Double?>)->(value:Double,day:Int)? {
-        measures.filter{$0[keyPath:key] != nil}.max{$0.day<$1.day}.flatMap{m in m[keyPath:key].map{($0,m.day)}}
+        var found:(value:Double,day:Int)?
+        for m in measures {
+            guard let v=m[keyPath:key] else{continue}
+            if let f=found,f.day>m.day {continue}
+            found=(v,m.day)
+        }
+        return found
     }
     /// Since the measure before the last one.
     func gain(_ key:KeyPath<ChildMeasure,Double?>)->Double? {
@@ -146,9 +163,15 @@ struct HomeChild:Codable,Identifiable,Equatable {
         return list.count<2 ? nil:list[list.count-1]-list[list.count-2]
     }
     var valid:Bool {
-        name.count<=60 && Day.range.contains(birthday) && measures.count<=2000 && marks.count<=1000 && photos.count<=1000
-            && measures.allSatisfy{Day.range.contains($0.day) && (20...230).contains($0.height ?? 50) && (0.5...250).contains($0.weight ?? 5)}
-            && marks.allSatisfy{Day.range.contains($0.day) && $0.title.count<=120 && $0.note.count<=2000} && photos.allSatisfy{Day.range.contains($0.day)}
+        guard name.count<=60,Day.range.contains(birthday),measures.count<=2000,marks.count<=1000,photos.count<=1000 else{return false}
+        for m in measures {
+            let tall:Double=m.height ?? 50,heavy:Double=m.weight ?? 5
+            guard Day.range.contains(m.day),tall>=20,tall<=230,heavy>=0.5,heavy<=250 else{return false}
+        }
+        for m in marks {
+            guard Day.range.contains(m.day),m.title.count<=120,m.note.count<=2000 else{return false}
+        }
+        return photos.allSatisfy{Day.range.contains($0.day)}
     }
     /// Every picture this child points to.
     var files:[UUID] {photos.map(\.id)+marks.compactMap(\.photo)}
@@ -254,7 +277,9 @@ struct YearStory {
             if let day=e.next(span.lowerBound),span.contains(day) {list.append((day,e.title))}
         }
         days=list.sorted{($0.day,$0.title)<($1.day,$1.title)}
-        done=events.reduce(0){sum,e in sum+(e.completed ?? []).filter(span.contains).count}
+        var ticked=0
+        for e in events {for day in e.completed ?? [] where span.contains(day) {ticked+=1}}
+        done=ticked
     }
     /// Every month gets its turn: first the one liked best of each, then the next of each, until the film is full.
     static func spread(_ months:[Int:[Shot]],limit:Int)->[Shot] {
