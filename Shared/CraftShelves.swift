@@ -3,6 +3,14 @@ import SwiftUI
 private func area(_ x:CGFloat,_ y:CGFloat,_ w:CGFloat,_ h:CGFloat)->CGRect {CGRect(x:x,y:y,width:w,height:h)}
 private func pt(_ x:CGFloat,_ y:CGFloat)->CGPoint {CGPoint(x:x,y:y)}
 
+extension CraftFacts {
+    /// A picture for the shelf: the feast of the day, or a flower of the season.
+    var bloom:String {
+        if let art=day.festival {return art}
+        return ["Rose","WorldLotus","Tea","DeskBonsai"][day.quarter]
+    }
+}
+
 /// The moon on a stand, the winding road, the open book, the ring of solar terms and the shelf.
 extension CraftPen {
     /// Light around a shape, in a colour of its own.

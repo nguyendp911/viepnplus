@@ -207,11 +207,6 @@ struct CraftFacts {
         if k==7 {return (back ? 0:6,band*2+1)}
         return (back ? 6-k:k,band*2)
     }
-    /// A picture for the shelf: the feast of the day, or a flower of the season.
-    var bloom:String {
-        if let art=day.festival {return art}
-        return ["Rose","WorldLotus","Tea","DeskBonsai"][day.quarter]
-    }
     func spoken(_ form:CraftForm)->String {
         let date="\(weekday), \(d) tháng \(m) năm \(y). Âm lịch \(day.lunar)"
         switch form {
