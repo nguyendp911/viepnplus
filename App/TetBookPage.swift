@@ -427,7 +427,7 @@ struct TetBookPage:View {
             }
             options
         }
-        .paper().navigationTitle("Sổ Tết").navigationBarTitleDisplayMode(.inline)
+        .paper().pageTitle("Sổ Tết").navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented:$studio){TetStudio()}
         .onAppear {store.follow(calendar)}
         .onChange(of:phase){_,p in if p == .active {store.follow(calendar)}}
@@ -504,7 +504,7 @@ struct GiftSheet:View {
                     gift.name=name
                     if save(gift) {dismiss()}
                 }.buttonStyle(SolidAction()).disabled(name.isEmpty || (gift.received && gift.amount==0)).bareRow(4).accessibilityIdentifier("tet.save")
-            }.paper().navigationTitle(isNew ? (gift.received ? "Tiền được mừng":"Thêm bao lì xì"):"Sửa").navigationBarTitleDisplayMode(.inline)
+            }.paper().pageTitle(isNew ? (gift.received ? "Tiền được mừng":"Thêm bao lì xì"):"Sửa").navigationBarTitleDisplayMode(.inline)
             .toolbar{ToolbarItem(placement:.cancellationAction){Button("Hủy"){dismiss()}}}
             .onAppear{if isNew {naming=true}}
         }.presentationDetents([.large])
@@ -533,7 +533,7 @@ struct TaskSheet:View {
                     DongField(hint:task.done ? "Đã chi":"Dự tính",value:$task.cost)
                 } header:{PartTitle(task.done ? "Đã chi":"Dự tính")} footer:{Text("Khi việc được đánh dấu xong, số tiền này vào Thu chi, nhóm "+Wallet.groups[task.spend]+".")}
                 Button("Lưu"){task.title=name;if save(task) {dismiss()}}.buttonStyle(SolidAction()).disabled(name.isEmpty).bareRow(4)
-            }.paper().navigationTitle(isNew ? "Thêm việc":"Sửa việc").navigationBarTitleDisplayMode(.inline)
+            }.paper().pageTitle(isNew ? "Thêm việc":"Sửa việc").navigationBarTitleDisplayMode(.inline)
             .toolbar{ToolbarItem(placement:.cancellationAction){Button("Hủy"){dismiss()}}}
         }
     }
@@ -550,7 +550,7 @@ struct AmountSheet:View {
             SlabForm {
                 Section {DongField(hint:"Số tiền",value:$value,quick:quick)} footer:{Text(note)}
                 Button("Lưu"){if save(value) {dismiss()}}.buttonStyle(SolidAction()).bareRow(4)
-            }.paper().navigationTitle(title).navigationBarTitleDisplayMode(.inline)
+            }.paper().pageTitle(title).navigationBarTitleDisplayMode(.inline)
             .toolbar{ToolbarItem(placement:.cancellationAction){Button("Bỏ qua"){dismiss()}}}
         }.presentationDetents([.medium,.large])
     }
@@ -582,7 +582,7 @@ private struct KinPicker:View {
                         }.contentShape(Rectangle())
                     }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected:[])
                 }
-            }.paper().navigationTitle("Chọn từ gia phả").navigationBarTitleDisplayMode(.inline)
+            }.paper().pageTitle("Chọn từ gia phả").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement:.cancellationAction){Button("Hủy"){dismiss()}}
                 ToolbarItem(placement:.confirmationAction){Button("Thêm \(chosen.count)"){if add(people.filter{chosen.contains($0.id)}.map{($0.name,group($0))}) {dismiss()}}.disabled(chosen.isEmpty)}
@@ -618,7 +618,7 @@ struct TetProof:View {
         switch page {
         case 82:TetBookPage(part:0,sample:Self.sample,notes:true)
         case 83:TetBookPage(part:1,sample:Self.sample)
-        case 84:ScrollView {VStack(spacing:16){TetDoor()}.padding()}.paper().navigationTitle("Tết")
+        case 84:ScrollView {VStack(spacing:16){TetDoor()}.padding()}.paper().pageTitle("Tết")
         case 85:TetStudio(recipient:"nhà bác Hai")
         default:TetFilmProof()
         }

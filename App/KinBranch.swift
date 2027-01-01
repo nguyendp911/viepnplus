@@ -166,7 +166,7 @@ struct KinRoute:View {
                     }
                     if path.isEmpty {Text("Mở hồ sơ trong sơ đồ, chọn Thêm người thân rồi chọn Đã có để liên kết hai nhánh.").font(.subheadline)}
                 }.pageEdge()
-            }.paper().navigationTitle("Quan hệ họ hàng").navigationBarTitleDisplayMode(.inline)
+            }.paper().pageTitle("Quan hệ họ hàng").navigationBarTitleDisplayMode(.inline)
                 .toolbar{Button("Đóng"){dismiss()}}
         }
     }

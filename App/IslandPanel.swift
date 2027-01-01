@@ -66,7 +66,7 @@ struct IslandPanel:View {
                 if !status.isEmpty {Notice(status).cardRow()}
             } header:{PartTitle("Lịch trong 8 giờ tới")} footer:{Text("Cần giữ widget khi ký ứng dụng.")}
             WidgetPictures()
-        }.paper().navigationTitle("Widget & trực tiếp").onAppear{running=Activity<CountdownAttributes>.activities}
+        }.paper().pageTitle("Widget & trực tiếp").onAppear{running=Activity<CountdownAttributes>.activities}
     }
 }
 private struct WidgetPictures:View {

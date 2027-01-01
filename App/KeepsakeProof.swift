@@ -116,7 +116,7 @@ private struct GlassProof:View {
                 }
                 ForEach(0..<8,id:\.self){i in Image(landscapes[i%3]).resizable().scaledToFill().frame(height:120).clipShape(RoundedRectangle(cornerRadius:20))}
             }.padding()
-        }.paper().navigationTitle("Liquid Glass").toolbar {Button("Thêm",systemImage:"plus"){};Button("Tìm",systemImage:"magnifyingglass"){}}
+        }.paper().pageTitle("Liquid Glass").toolbar {Button("Thêm",systemImage:"plus"){};Button("Tìm",systemImage:"magnifyingglass"){}}
     }
 }
 #endif

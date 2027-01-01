@@ -244,7 +244,7 @@ struct MemoryBook:View {
                     Text("Số trang luôn chia hết cho 4 để đóng gáy. Trang thừa được để dòng kẻ cho bạn viết tay. Ảnh in ở độ phân giải đã lưu trong album.").font(.footnote).foregroundStyle(Porcelain.quiet)
                 } else {ProgressView().frame(maxWidth:.infinity,minHeight:240)}
             }.pageEdge()
-        }.paper().navigationTitle("Sách kỷ niệm").navigationBarTitleDisplayMode(.inline).scrollDismissesKeyboard(.interactively)
+        }.paper().pageTitle("Sách kỷ niệm").navigationBarTitleDisplayMode(.inline).scrollDismissesKeyboard(.interactively)
         .task {
             guard shelf==nil else{return}
             let found=await BookShelf.load(files,events:book.events)
@@ -295,7 +295,7 @@ private struct BookPhotoPicker:View {
                     }.buttonStyle(.plain).accessibilityLabel("Ảnh "+Day(p.day).label).accessibilityAddTraits(off ? []:.isSelected)
                 }
             }.pageEdge()
-        }.paper().navigationTitle("Chọn ảnh").navigationBarTitleDisplayMode(.inline)
+        }.paper().pageTitle("Chọn ảnh").navigationBarTitleDisplayMode(.inline)
         .toolbar {
             Menu {
                 Button("Chọn hết"){skipped.subtract(photos.map{MemoryBook.name($0.key)})}

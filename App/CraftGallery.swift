@@ -165,7 +165,7 @@ struct CraftDetail:View {
                 Text("Cỡ lớn").font(titleFace(19))
                 CraftTile(form:form,style:style,facts:facts,size:.large).shadow(color:Porcelain.drop,radius:8,y:6)
             }.pageEdge()
-        }.paper().navigationTitle(form.title+" 3D").navigationBarTitleDisplayMode(.inline)
+        }.paper().pageTitle(form.title+" 3D").navigationBarTitleDisplayMode(.inline)
             .toolbar {ToolbarItem(placement:.confirmationAction) {Button("Đóng") {close()}}}
     }
 }

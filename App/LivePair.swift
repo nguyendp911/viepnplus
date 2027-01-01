@@ -128,6 +128,8 @@ final class LiveMovie {
     private let paint:AVAssetWriterInputPixelBufferAdaptor
     private let infoForm:CMFormatDescription
     private let space=CGColorSpace(name:CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+    /// Two seconds of film take a few seconds to write. After this long something is wrong, and it is better to say so.
+    private let limit=Date().addingTimeInterval(150)
 
     /// The still is frame number `key`, at least half a second in.
     init(_ url:URL,id:String,wide:Int,tall:Int,rate:Int,key:Int) throws {
@@ -174,12 +176,14 @@ final class LiveMovie {
         mark.markAsFinished()
     }
     private func time(_ n:Int)->CMTime {CMTime(value:Int64(n)*Int64(LivePair.clock)/Int64(rate),timescale:LivePair.clock)}
+    private var slow:LivePair.Problem {LivePair.Problem("Máy ghi phim quá chậm. Giữ ViePN mở rồi thử lại.")}
     private func wait(_ input:AVAssetWriterInput,_ n:Int) throws {
-        let stop=Date().addingTimeInterval(20)
+        let stop=min(limit,Date().addingTimeInterval(20))
+        if Date()>limit {throw slow}
         while !input.isReadyForMoreMediaData {
             guard writer.status == .writing,Date()<stop else{
                 print("Live film stopped at frame \(n), \(input===picture ? "picture":"metadata"), status \(writer.status.rawValue)")
-                throw writer.error ?? LivePair.Problem("Máy ghi phim quá chậm. Giữ ViePN mở rồi thử lại.")
+                throw writer.error ?? slow
             }
             Thread.sleep(forTimeInterval:0.004)
         }

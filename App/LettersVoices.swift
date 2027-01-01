@@ -155,7 +155,7 @@ struct FuturePost:View {
                 if !status.isEmpty {Notice(status).cardRow()}
             } header:{PartTitle("Viết thư mới")} footer:{Text("Thư nằm trên máy này và mở theo đồng hồ thiết bị. Đến hẹn, bạn mở và tự chia sẻ cho người nhận.")}
                 .disabled(working)
-        }.paper().navigationTitle("Thư tương lai").onAppear{refresh()}
+        }.paper().pageTitle("Thư tương lai").onAppear{refresh()}
             .confirmationDialog("Xóa thư và tệp kèm?",isPresented:Binding(get:{remove != nil},set:{if !$0 {remove=nil}}),presenting:remove){item in
                 Button("Xóa",role:.destructive){
                     do {
@@ -378,7 +378,7 @@ struct FamilyVoices:View {
                     }
                 }
             }
-        }.paper().navigationTitle("Gia phả biết kể chuyện")
+        }.paper().pageTitle("Gia phả biết kể chuyện")
             .task{await store.load();selected=member ?? store.active?.id;refresh()}
             .onChange(of:selected){_,_ in refresh()}
             .onChange(of:phase){_,p in if p == .background {audio.stop();refresh()}}

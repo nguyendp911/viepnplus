@@ -131,7 +131,7 @@ struct AtelierGifts:View {
                 }
                 medals
             }.pageEdge()
-        }.paper().navigationTitle("Quà và huy chương").navigationBarTitleDisplayMode(.inline)
+        }.paper().pageTitle("Quà và huy chương").navigationBarTitleDisplayMode(.inline)
             .onAppear{refresh()}
             .onReceive(Timer.publish(every:15,on:.main,in:.common).autoconnect()){_ in if Day.today != today {refresh()}}
             .sheet(item:$share){item in ArtworkShare(image:item.image)}

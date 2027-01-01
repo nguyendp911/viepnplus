@@ -245,7 +245,7 @@ struct StoryHome:View {
                 }
                 Text("Bản ghi chỉ nằm trên máy này. Nhớ tạo bản sao trong Cá nhân → Sao lưu toàn bộ.").font(.footnote).foregroundStyle(Porcelain.quiet).padding(.horizontal,4)
             }.pageEdge()
-        }.paper().navigationTitle("Chuyện ông bà kể").navigationBarTitleDisplayMode(.inline)
+        }.paper().pageTitle("Chuyện ông bà kể").navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge:.bottom) {if player.current != nil {StoryMiniBar()}}
         .task {await kin.load();await store.load();remind()}
         .fullScreenCover(item:$studio,onDismiss:remind) {StoryStudio(ticket:$0)}
@@ -299,7 +299,7 @@ struct StoryTellers:View {
                         }
                     }
                 } footer:{Text("Câu hỏi sẽ dùng cách gọi này, ví dụ “Hồi nhỏ ngoại hay chơi trò gì nhất?”. Người đã khuất không có trong danh sách, bản ghi cũ của họ vẫn nằm trong Tủ sách nói.")}
-            }.paper().navigationTitle("Người kể chuyện").navigationBarTitleDisplayMode(.inline)
+            }.paper().pageTitle("Người kể chuyện").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement:.cancellationAction){Button("Hủy"){dismiss()}}
                 ToolbarItem(placement:.confirmationAction){
@@ -494,7 +494,7 @@ struct StoryEditor:View {
                 Button("Lưu"){save()}.buttonStyle(SolidAction()).cardRow().accessibilityIdentifier("story.save")
                 if let again=again {Button("Ghi lại từ đầu"){player.halt();again()}.buttonStyle(SoftAction(tone:.red,wide:true)).cardRow()}
             }
-        }.paper().navigationTitle(fresh ? "Kể xong":"Sửa bản ghi").navigationBarTitleDisplayMode(.inline)
+        }.paper().pageTitle(fresh ? "Kể xong":"Sửa bản ghi").navigationBarTitleDisplayMode(.inline)
         .toolbar {if !fresh {ToolbarItem(placement:.cancellationAction){Button("Hủy"){close()}}}}
     }
 }
@@ -637,7 +637,7 @@ struct StoryListen:View {
                     EmptyHint(art:"MemoryTree",title:"Không còn trong Gia phả",note:"Người này đã được gỡ khỏi Gia phả. Bản ghi vẫn nằm trên máy.").tile()
                 } else {ProgressView().frame(maxWidth:.infinity).padding(40)}
             }.pageEdge()
-        }.paper().navigationTitle("Sách nói").navigationBarTitleDisplayMode(.inline)
+        }.paper().pageTitle("Sách nói").navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge:.bottom) {if player.current != nil {StoryMiniBar()}}
         .task {
             if !kin.loaded {await kin.load()}

@@ -312,7 +312,7 @@ struct AuraShowcase:View {
                     Text(AuraLook.names[look.element]+" · mức \(look.level)").font(.caption.bold()).foregroundStyle(.white).padding(10)
                 }.frame(height:216).background(pine).clipShape(RoundedRectangle(cornerRadius:18))
             }
-        }.padding(10).navigationTitle("Hào quang").navigationBarTitleDisplayMode(.inline)
+        }.padding(10).pageTitle("Hào quang").navigationBarTitleDisplayMode(.inline)
     }
 }
 #endif

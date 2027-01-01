@@ -132,7 +132,7 @@ final class TodayButtons:XCTestCase {
         save.tap()
         expectLabel(save,"Bỏ lưu câu")
         app.buttons["korean.library"].tap()
-        XCTAssertTrue(app.navigationBars["Tiếng Hàn mỗi ngày"].waitForExistence(timeout:20))
+        XCTAssertTrue(titled(app,"Tiếng Hàn mỗi ngày",20))
         app.buttons["Đã lưu"].firstMatch.tap()
         XCTAssertTrue(app.buttons["korean.play"].firstMatch.waitForExistence(timeout:15))
         app.buttons["Đóng"].firstMatch.tap()
@@ -186,7 +186,7 @@ final class TodayButtons:XCTestCase {
         XCTAssertTrue(app.buttons["album.dayPlay"].exists)
         if !photos.firstMatch.isHittable {app.swipeUp()}
         photos.firstMatch.tap()
-        XCTAssertTrue(app.navigationBars["Kỷ niệm"].waitForExistence(timeout:25))
+        XCTAssertTrue(titled(app,"Kỷ niệm",25))
         app.buttons["Xem toàn màn hình"].firstMatch.tap()
         XCTAssertTrue(app.buttons["album.closeLarge"].firstMatch.waitForExistence(timeout:20))
     }
@@ -288,7 +288,7 @@ final class TodayButtons:XCTestCase {
     }
     @MainActor func testSentence() {
         let app = open("home.sentence")
-        XCTAssertTrue(app.navigationBars["Nhập lịch nhanh"].waitForExistence(timeout:15))
+        XCTAssertTrue(titled(app,"Nhập lịch nhanh",15))
     }
     @MainActor func testLineage() {
         let app=XCUIApplication()
@@ -303,13 +303,13 @@ final class TodayButtons:XCTestCase {
         let changed=XCTNSPredicateExpectation(predicate:NSPredicate(format:"label CONTAINS %@", "Trần Văn Sơn"),object:center)
         XCTAssertEqual(XCTWaiter.wait(for:[changed],timeout:20),.completed)
         app.buttons["kin.addRelative"].tap()
-        XCTAssertTrue(app.navigationBars["Thêm người thân"].waitForExistence(timeout:20))
+        XCTAssertTrue(titled(app,"Thêm người thân",20))
         app.buttons["Hủy"].tap()
         XCTAssertTrue(center.waitForExistence(timeout:20))
     }
     @MainActor func testFamily() {
         let app = open("home.family")
-        XCTAssertTrue(app.navigationBars["Lịch gia đình"].waitForExistence(timeout:15))
+        XCTAssertTrue(titled(app,"Lịch gia đình",15))
     }
     @MainActor func testHouse() {
         let app=XCUIApplication()
@@ -331,7 +331,7 @@ final class TodayButtons:XCTestCase {
         let door=app.buttons["house.open"].firstMatch
         XCTAssertTrue(door.waitForExistence(timeout:40))
         door.tap()
-        XCTAssertTrue(app.navigationBars["Thư tương lai"].waitForExistence(timeout:40))
+        XCTAssertTrue(titled(app,"Thư tương lai",40))
     }
     @MainActor func testAltar() {
         let app=XCUIApplication()
@@ -352,6 +352,15 @@ final class TodayButtons:XCTestCase {
         XCTAssertFalse(buddha.isSelected)
         app.buttons["altar.done"].firstMatch.tap()
         XCTAssertTrue(picture.waitForExistence(timeout:20))
+    }
+    /// The title is drawn by the app, so either the bar or its words may carry it.
+    @MainActor private func titled(_ app:XCUIApplication,_ text:String,_ timeout:Double)->Bool {
+        let stop=Date().addingTimeInterval(timeout)
+        repeat {
+            if app.navigationBars[text].exists || app.navigationBars.staticTexts[text].exists {return true}
+            Thread.sleep(forTimeInterval:0.4)
+        } while Date()<stop
+        return false
     }
     /// The five tabs of the raised bar, then the search of the tools.
     @MainActor func testDock() {
@@ -513,7 +522,7 @@ final class TodayButtons:XCTestCase {
         XCTAssertTrue(tile.waitForExistence(timeout:30))
         for _ in 0..<4 where !tile.isHittable {app.swipeUp(velocity:.slow)}
         tile.tap()
-        XCTAssertTrue(app.navigationBars["Tháng khối nổi 3D"].waitForExistence(timeout:30))
+        XCTAssertTrue(titled(app,"Tháng khối nổi 3D",30))
         app.buttons["Đóng"].firstMatch.tap()
         XCTAssertTrue(tile.waitForExistence(timeout:30))
     }
@@ -530,15 +539,24 @@ final class TodayButtons:XCTestCase {
         fire.tap()
         expectation(for:NSPredicate(format:"isSelected == true"),evaluatedWith:fire)
         waitForExpectations(timeout:20)
-        app.buttons["lock.save"].firstMatch.tap()
+        let save=app.buttons["lock.save"].firstMatch,done=app.alerts["Hình nền"].firstMatch
         let ask=XCUIApplication(bundleIdentifier:"com.apple.springboard").alerts.firstMatch
-        if ask.waitForExistence(timeout:12) {
-            let choices=ask.buttons
-            choices.element(boundBy:choices.count-1).tap()
+        save.tap()
+        // iOS may take its time to ask for the photo library, and a busy simulator can miss a tap.
+        var calm=0,taps=1,asked=false
+        let stop=Date().addingTimeInterval(240)
+        while !done.waitForExistence(timeout:3),Date()<stop {
+            if ask.exists {
+                let choices=ask.buttons
+                choices.element(boundBy:choices.count-1).tap()
+                asked=true;calm=0
+            } else if save.exists,save.label.hasPrefix("Lưu") {
+                calm+=1
+                if calm>=4,taps<3,!done.exists {save.tap();taps+=1;calm=0}
+            } else {calm=0}
         }
-        let done=app.alerts["Hình nền"].firstMatch
-        XCTAssertTrue(done.waitForExistence(timeout:240))
-        XCTAssertTrue(done.staticTexts.containing(NSPredicate(format:"label BEGINSWITH %@","Đã lưu ảnh động")).firstMatch.exists)
+        let told=done.exists ? done.staticTexts.allElementsBoundByIndex.map{$0.label}.joined(separator:" | "):"no answer, button: "+(save.exists ? save.label:"gone")
+        XCTAssertTrue(told.contains("Đã lưu ảnh động"),"\(told), taps \(taps), asked \(asked)")
     }
     @MainActor func testTetBook() {
         let app=XCUIApplication()

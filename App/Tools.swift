@@ -81,7 +81,7 @@ struct Detail:View {
                 }.bareRow(4)
                 Text("Ô ngọc là giờ hoàng đạo.").font(.footnote).foregroundStyle(Porcelain.quiet).bareRow(6)
             }
-        }.navigationTitle("Chi tiết ngày")
+        }.pageTitle("Chi tiết ngày")
     }
 }
 struct Tools:View {
@@ -138,7 +138,7 @@ struct Tools:View {
                     }
                 }
             } footer:{Text("Lọc theo hoàng đạo, trực phù hợp và tránh chi xung năm sinh. Chạm sao để lưu.")}
-        }.navigationTitle(jobs[job])
+        }.pageTitle(jobs[job])
     }
     /// Only some years repeat a month.
     private var twice:Bool {Almanac.shared.months.contains{$0[1]==year && $0[2]==month && $0[3]==1}}
@@ -172,7 +172,7 @@ struct Tools:View {
                 }
             } header:{PartTitle(toLunar ? "Ngày dương lịch":"Ngày âm lịch")}
             Button("Mở ngày này trong Lịch"){if let a=found {b.open(a)}}.buttonStyle(SolidAction()).disabled(found==nil).bareRow(12)
-        }.navigationTitle("Đổi âm dương")
+        }.pageTitle("Đổi âm dương")
     }
     var saved:[Int] { favorites.split(separator:",").compactMap{Int($0)} }
     @ViewBuilder var period:some View {
@@ -243,14 +243,14 @@ struct Tools:View {
                     }
                 }
             }
-        }.navigationTitle("Xem ngày tốt").navigationDestination(isPresented:$listing){matches}
+        }.pageTitle("Xem ngày tốt").navigationDestination(isPresented:$listing){matches}
     }
     let icons = ["Swap","Span","Bronze","Compass","Swallow","Scroll","Weather","Destiny","Frame","SolarDay","Tiles","Watch"]
     let titles = ["Đổi âm dương","Đếm ngày","Vạn niên","Xem ngày tốt","Ngày lễ","Văn khấn","Thời tiết","Tuổi & mệnh","Bộ sưu tập","Tiết khí","Màn hình khóa","Phím tắt"]
     @ViewBuilder func destination(_ i:Int)->some View {
         switch i {
         case 0:converter
-        case 1:SlabList {period}.paper().navigationTitle("Đếm ngày")
+        case 1:SlabList {period}.paper().pageTitle("Đếm ngày")
         case 2:Detail(x:x)
         case 3:fortune
         case 4:Holidays(year:x.y)
@@ -267,7 +267,7 @@ struct Tools:View {
                 Picker("Năm sinh âm lịch",selection:$born){ForEach(1900...2100,id:\.self){Text(String($0)).tag($0)}}
                 NavigationLink("Xem ngày theo tuổi"){fortune}
             }
-        }.paper().navigationTitle("Tuổi & mệnh")
+        }.paper().pageTitle("Tuổi & mệnh")
         case 9:SeasonGuide(x:x)
         case 10:LockStudio(selected:x,events:b.events)
         case 11:StudioSetup()
@@ -429,7 +429,7 @@ struct Holidays:View {
             try? await Task.sleep(for:.milliseconds(80))
             scroll.scrollTo(next,anchor:.center)
         }
-        }.searchBar("Tìm ngày lễ",$search).navigationTitle("Ngày lễ "+String(year)).navigationBarTitleDisplayMode(.inline)
+        }.searchBar("Tìm ngày lễ",$search).pageTitle("Ngày lễ "+String(year)).navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement:.topBarTrailing) {
                 Button("Năm trước",systemImage:"chevron.left"){turn(-1)}.disabled(year<=1900)

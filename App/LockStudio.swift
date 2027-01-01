@@ -314,10 +314,10 @@ struct LockStudio:View {
                 }.padding(.horizontal).padding(.bottom)
             }.id(section).onChange(of:section) { _,_ in typing = false }
             Button {Task {await save()}} label:{
-                Label(saving ? (live ? "Đang tạo ảnh động \(Int(share*100))%" : "Đang lưu…") : live ? "Lưu ảnh động vào Ảnh" : "Lưu hình nền vào Ảnh",systemImage:live ? "livephoto" : "square.and.arrow.down")
+                Label(saving ? (live && share < 1 ? "Đang tạo ảnh động \(Int(share*100))%" : "Đang lưu vào Ảnh…") : live ? "Lưu ảnh động vào Ảnh" : "Lưu hình nền vào Ảnh",systemImage:live ? "livephoto" : "square.and.arrow.down")
                     .frame(maxWidth:.infinity).padding(.vertical,6)
             }.buttonStyle(SolidAction()).disabled(saving).padding(.horizontal).accessibilityIdentifier("lock.save")
-        }.scrollDismissesKeyboard(.interactively).padding(.vertical,6).paper().navigationTitle("Màn hình khóa").navigationBarTitleDisplayMode(.inline)
+        }.scrollDismissesKeyboard(.interactively).padding(.vertical,6).paper().pageTitle("Màn hình khóa").navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement:.topBarTrailing) {
                 NavigationLink { StudioSetup() } label: { Label("Tự cập nhật",systemImage:"arrow.triangle.2.circlepath").labelStyle(.titleOnly) }

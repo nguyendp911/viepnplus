@@ -63,7 +63,7 @@ struct SentenceEntry:View {
                     }.buttonStyle(.plain)
                 }
             } header:{PartTitle("Chạm để thử")}
-        }.paper().navigationTitle("Nhập lịch nhanh").navigationBarTitleDisplayMode(.inline)
+        }.paper().pageTitle("Nhập lịch nhanh").navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -313,7 +313,7 @@ struct FamilyBoard:View {
                 }
                 if !status.isEmpty {Notice(status).cardRow()}
             } header:{PartTitle("Lịch Apple dùng chung")} footer:{Text("Chọn lịch đã chia sẻ với gia đình trong Lịch Apple. Các thành viên có quyền sửa sẽ thấy thay đổi sau khi đồng bộ. ViePN chỉ chép kỳ bạn chọn, không tự gửi ghi chú hay ảnh.")}
-        }.paper().navigationTitle("Lịch gia đình")
+        }.paper().pageTitle("Lịch gia đình")
         .sheet(item:$editing,onDismiss:{reload()}){ edit in CalendarEditor(store:store,event:edit.event) }
     }
     @MainActor private func connect() async {

@@ -226,7 +226,7 @@ extension CraftPen {
     private func count(_ f:CraftFacts,_ b:CGRect) {
         let wide=b.width/b.height>1.35,n=f.tiles
         let h:CGFloat=wide ? b.height*0.6:b.height*0.5,d:CGFloat=h*0.07
-        let room:CGFloat=wide ? b.width*0.52:b.width*0.96,many=CGFloat(n.count)
+        let room:CGFloat=wide ? b.width*0.5:b.width*0.96,many=CGFloat(n.count)
         // Three digits still have to leave room for the picture.
         let one=n.count==1 && n[0].count>1
         let share:CGFloat=room/(many+(many-1)*0.09)
@@ -328,9 +328,9 @@ extension CraftPen {
             let floor=b.maxY-r*0.3-2-b.height*0.252
             return (f.day.sign,area(b.midX-side/2,floor-side*0.93,side,side),false)
         case .count:
-            let wide=b.width/b.height>1.35,side:CGFloat=wide ? b.height*0.92:b.height*0.56
+            let wide=b.width/b.height>1.35,side:CGFloat=wide ? min(b.height*0.92,b.width*0.46):b.height*0.56
             let x:CGFloat=wide ? b.maxX-side*1.03:b.midX-side/2
-            let y:CGFloat=wide ? b.minY+b.height*0.04:b.minY-b.height*0.03
+            let y:CGFloat=wide ? b.minY+max(b.height*0.04,b.height*0.42-side/2):b.minY-b.height*0.03
             return (f.event=="Tết" ? "DeskTet":Reminder(start:0,title:f.event).art,area(x,y,side,side),true)
         default:return nil
         }

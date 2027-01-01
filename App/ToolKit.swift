@@ -252,7 +252,7 @@ struct StepTitle:View {
     init(_ number:Int,_ text:String){self.number=number;self.text=text}
     var body:some View {
         HStack(spacing:9) {
-            Text(String(number)).font(.footnote.bold()).foregroundStyle(.white).frame(width:25,height:25).slab(in:Circle(),tone:vermilion,depth:2.5,soft:false)
+            Text(String(number)).font(.footnote.bold()).foregroundStyle(.white).frame(width:25,height:25).slab(in:Circle(),tone:jade,depth:2.5,soft:false)
             Text(text).font(titleFace(18)).foregroundStyle(Color.primary)
         }.textCase(nil).accessibilityElement(children:.combine).accessibilityAddTraits(.isHeader).listRowInsets(EdgeInsets(top:6,leading:6,bottom:7,trailing:6))
     }

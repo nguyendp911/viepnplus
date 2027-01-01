@@ -286,7 +286,7 @@ struct AlarmPage:View {
                     }.buttonStyle(SoftAction(wide:true)).bareRow()
                 } footer:{Text("App giữ \(AlarmPlan.limit) lần kêu gần nhất và tự đặt tiếp mỗi khi bạn mở app. Giờ tính theo giờ Việt Nam.")}
             }
-        }.paper().navigationTitle("Báo thức").navigationBarTitleDisplayMode(.inline)
+        }.paper().pageTitle("Báo thức").navigationBarTitleDisplayMode(.inline)
         .task {
             if let family=family {people=family} else {people=(try? await Task.detached{try KinStorage.load()}.value)?.people ?? []}
         }

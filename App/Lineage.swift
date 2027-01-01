@@ -221,7 +221,7 @@ struct Lineage:View {
             }.scrollDismissesKeyboard(.interactively)
             .onChange(of:store.focus){_,_ in proxy.scrollTo("kin.top",anchor:.top)}
             .onChange(of:mode){_,_ in proxy.scrollTo("kin.top",anchor:.top)}
-        }.paper().navigationTitle("Gia phả").navigationBarTitleDisplayMode(.inline)
+        }.paper().pageTitle("Gia phả").navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement:.topBarTrailing) {
                 actions.disabled(!store.loaded || store.busy)

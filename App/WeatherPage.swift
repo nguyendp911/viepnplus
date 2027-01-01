@@ -218,7 +218,7 @@ struct WeatherPage:View {
                 }.foregroundStyle(jadeText)
                 if !finder.problem.isEmpty {Notice(finder.problem,warning:true)}
             } header:{PartTitle("Nơi xem")} footer:{Text("Vị trí được làm tròn khoảng 1 km rồi gửi tới Open-Meteo để lấy dự báo. ViePN không lưu lịch sử di chuyển.")}
-        }.paper().navigationTitle("Thời tiết")
+        }.paper().pageTitle("Thời tiết")
         .task(id:here.name+"\(here.latitude),\(here.longitude),\(turn)"){await load(here,force:turn>0)}
         .refreshable {await load(here,force:true)}
         .onChange(of:finder.found){_,p in if let p=p {pick(p)}}
@@ -240,7 +240,7 @@ struct PlacePicker:View {
                         if p.name==current {Image(systemName:"checkmark").foregroundStyle(jadeText)}
                     }.contentShape(Rectangle())
                 }.buttonStyle(.plain)
-            }}.searchBar("Tìm thành phố",$search).navigationTitle("Chọn thành phố").navigationBarTitleDisplayMode(.inline)
+            }}.searchBar("Tìm thành phố",$search).pageTitle("Chọn thành phố").navigationBarTitleDisplayMode(.inline)
             .toolbar{ToolbarItem(placement:.cancellationAction){Button("Đóng"){dismiss()}}}
         }
     }

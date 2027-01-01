@@ -1,6 +1,5 @@
 import ActivityKit
 import BackgroundTasks
-import Combine
 import SwiftUI
 import PhotosUI
 import UserNotifications
@@ -26,7 +25,7 @@ let themes = ["Sơn son","Ngọc bích","Chàm","Sen hồng","Mai vàng","Huế"
 }
 @MainActor final class Book:ObservableObject {
     @Published var day = Day.today
-    @Published var tab = 0
+    @Published var tab = 0 {didSet {DockState.shared.lit = tab}}
     @Published var events:[Reminder] = []
     @Published var edit:Reminder?
     @Published var error = ""
@@ -187,7 +186,7 @@ struct Home:View {
         ZStack {NavigationStack(root:page).id(roots[i])}.toolbar(.hidden,for:.tabBar).tag(i)
     }
     private func choose(_ i:Int) {
-        if b.tab==i {roots[i]+=1} else {b.tab=i;dock.lit=i;Feel.tick()}
+        if b.tab==i {roots[i]+=1} else {b.tab=i;Feel.tick()}
     }
     /// The bar stands below the pages, not over them, so nothing ends up behind it.
     private var tabs:some View {
@@ -202,7 +201,6 @@ struct Home:View {
             }
             if !dock.hidden {TabDock(tap:choose)}
         }.background(Porcelain.ground.ignoresSafeArea())
-        .onReceive(b.$tab.receive(on:DispatchQueue.main)){if dock.lit != $0 {dock.lit=$0}}
         .onReceive(NotificationCenter.default.publisher(for:UIResponder.keyboardWillShowNotification)){_ in dock.typing=true}
         .onReceive(NotificationCenter.default.publisher(for:UIResponder.keyboardWillHideNotification)){_ in dock.typing=false}
     }
@@ -470,7 +468,7 @@ struct Editor:View {
                         }}
                 } header:{PartTitle("Ghi chú và ảnh")}
                 Button { Task { await export() } } label:{Label("Chép lần đầu sang Lịch Apple",systemImage:"calendar.badge.plus")}.disabled(item.title.isEmpty)
-            }.paper().navigationTitle("Chi tiết")
+            }.paper().pageTitle("Chi tiết")
             .alert("Chưa lưu được sự kiện",isPresented:Binding(get:{!saveIssue.isEmpty},set:{_ in saveIssue=""})){Button("Đóng") {}} message:{Text(saveIssue)}
             .toolbar {
                 ToolbarItem(placement:.cancellationAction){ Button("Hủy"){ dismiss() } }

@@ -146,7 +146,7 @@ struct RiteShelf: View {
                 }
             } header:{PartTitle("Lễ gia đình · Âm lịch "+x.lunar)}
             footer: { Text("Lời khấn tham khảo biên soạn theo phong tục gia đình Việt. Cách xưng hô và thứ tự hành lễ tùy từng nhà, từng vùng.") }
-        }.paper().navigationTitle("Văn khấn")
+        }.paper().pageTitle("Văn khấn")
     }
 }
 
@@ -202,7 +202,7 @@ struct RiteReader: View {
             }.clipShape(RoundedRectangle(cornerRadius:18)).slab(in:RoundedRectangle(cornerRadius:18),depth:6)
             }.pageEdge()
         }.paper().scrollDismissesKeyboard(.interactively)
-        .navigationTitle("Văn khấn").navigationBarTitleDisplayMode(.inline)
+        .pageTitle("Văn khấn").navigationBarTitleDisplayMode(.inline)
         .toolbar { ShareLink(item:r.title+"\n\n"+words) }
     }
 }

@@ -63,7 +63,7 @@ struct DeskGallery:View {
                         Text("Cỡ lớn").font(titleFace(19))
                         DeskSample(kind:kind,day:day,family:.systemLarge).aspectRatio(0.96,contentMode:.fit)
                     }.pageEdge()
-                }.paper().navigationTitle(kind.title+" 3D").navigationBarTitleDisplayMode(.inline)
+                }.paper().pageTitle(kind.title+" 3D").navigationBarTitleDisplayMode(.inline)
                     .toolbar {ToolbarItem(placement:.confirmationAction){Button("Đóng"){selection=nil}}}
             }
         }

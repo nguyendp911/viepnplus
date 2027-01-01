@@ -232,7 +232,7 @@ struct CapsulePage:View {
     }
     private func step(_ n:Int,_ title:String,_ text:String)->some View {
         HStack(alignment:.top,spacing:11) {
-            Text(String(n)).font(.footnote.bold()).foregroundStyle(.white).frame(width:24,height:24).background(vermilion,in:Circle())
+            Text(String(n)).font(.footnote.bold()).foregroundStyle(.white).frame(width:24,height:24).background(jade,in:Circle())
             VStack(alignment:.leading,spacing:3) {
                 Text(title).font(.headline)
                 Text(text).font(.subheadline).foregroundStyle(Porcelain.quiet).fixedSize(horizontal:false,vertical:true)
@@ -303,7 +303,7 @@ struct CapsulePage:View {
                 Text(shown ? "Lời chúc đến muộn vẫn bỏ thêm vào hộp được.":"Hộp mở theo giờ Việt Nam trên đồng hồ của máy. Trước đó app chỉ cho xem ai đã góp. Tệp gửi đi không có mật khẩu, chỉ nên gửi cho người nhà.").font(.footnote).foregroundStyle(Porcelain.quiet).frame(maxWidth:.infinity,alignment:.leading)
             }.padding(16)
         }
-        .paper().navigationTitle("Hộp thời gian").navigationBarTitleDisplayMode(.inline)
+        .paper().pageTitle("Hộp thời gian").navigationBarTitleDisplayMode(.inline)
         .task(id:phase){
             guard phase == .active else{return}
             await store.sweep()
@@ -518,7 +518,7 @@ struct CapsuleWriter:View {
                     }.buttonStyle(SolidAction()).disabled(!ready).bareRow().accessibilityIdentifier("capsule.save")
                 }
             }
-            .paper().navigationTitle(draft.old ? "Sửa lời chúc":"Viết vào hộp").navigationBarTitleDisplayMode(.inline)
+            .paper().pageTitle(draft.old ? "Sửa lời chúc":"Viết vào hộp").navigationBarTitleDisplayMode(.inline)
             .scrollDismissesKeyboard(.interactively)
             .toolbar {
                 ToolbarItem(placement:.cancellationAction){Button("Hủy"){if changed {leaving=true} else {dismiss()}}}
@@ -603,7 +603,7 @@ struct CapsuleProof:View {
                 case 132:CapsulePage(year:CapsuleBox.season(Date()),store:store,shift:shift)
                 case 133:CapsulePage(year:CapsuleBox.season(Date()),store:store,shift:shift,still:3.4)
                 case 134:CapsuleWriter(draft:CapsuleDraft(note:store.notes[0],own:true),store:store)
-                case 135:ScrollView {VStack(spacing:16){TetDoor()}.padding()}.paper().navigationTitle("Tết")
+                case 135:ScrollView {VStack(spacing:16){TetDoor()}.padding()}.paper().pageTitle("Tết")
                 case 137:CapsulePage(year:nil,store:store).defaultScrollAnchor(.bottom)
                 case 138:CapsulePage(year:CapsuleBox.season(Date()),store:store,shift:shift).defaultScrollAnchor(.bottom)
                 default:Text(note).font(titleFace(22)).multilineTextAlignment(.center).padding()

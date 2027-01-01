@@ -224,7 +224,7 @@ struct PetRoom:View {
                 }
                 }
             }.pageEdge()
-        }.paper().navigationTitle("Thú cưng").navigationBarTitleDisplayMode(.inline)
+        }.paper().pageTitle("Thú cưng").navigationBarTitleDisplayMode(.inline)
         .fullScreenCover(isPresented:$outdoors){PetOutdoors()}
         .onAppear {
             refresh()

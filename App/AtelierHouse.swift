@@ -51,7 +51,7 @@ struct AtelierHouse:View {
                 }
                 AtelierPrivacy()
             }.pageEdge()
-        }.paper().navigationTitle("Nhà gia đình").navigationBarTitleDisplayMode(.inline)
+        }.paper().pageTitle("Nhà gia đình").navigationBarTitleDisplayMode(.inline)
             .task {
                 await store.load()
                 if store.loaded {

@@ -99,7 +99,7 @@ private struct Paper:ViewModifier {
     func body(content:Content)->some View {
         content.textFieldStyle(WellField()).tint(Porcelain.live).scrollContentBackground(.hidden)
             .background(LinearGradient(colors:[Porcelain.sky,Porcelain.ground],startPoint:.top,endPoint:.bottom).ignoresSafeArea())
-            .navigationBarTitleDisplayMode(.inline).toolbarColorScheme(scheme,for:.navigationBar)
+            .navigationBarTitleDisplayMode(.inline).toolbarBackground(Porcelain.sky,for:.navigationBar).toolbarColorScheme(scheme,for:.navigationBar)
     }
 }
 /// Cards and picture keys: the slab inside sinks, the rest gives way a little.
@@ -268,10 +268,10 @@ extension View {
     }
     /// A page that scrolls under its own header fades out there instead of being cut.
     func underHeader()->some View {contentMargins(.top,SoftEdge.height,for:.scrollContent).overlay(alignment:.top) {SoftEdge()}}
-    /// For pages with a map, which puts the plain title of the system back.
+    /// The title of a page. Fixed bar colours put the plain letters of the system back, so it is drawn here.
     func pageTitle(_ text:String)->some View {
         navigationTitle(text).toolbar {ToolbarItem(placement:.principal) {
-            Text(text).font(titleFace(18)).foregroundStyle(jadeText).lineLimit(1).accessibilityAddTraits(.isHeader)
+            Text(text).font(titleFace(18)).foregroundStyle(jadeText).lineLimit(1).minimumScaleFactor(0.8).accessibilityAddTraits(.isHeader)
         }}
     }
 }
@@ -356,7 +356,7 @@ extension View {
     static let shared=DockState()
     @Published private var pages=Set<UUID>()
     @Published var typing=false
-    /// The lit tab. The bar listens to it by itself, without waiting for the page around it to be drawn again.
+    /// The open tab, for the keys of the bar. Only Book writes it.
     @Published var lit=0
     var hidden:Bool {typing || !pages.isEmpty}
     func hold(_ id:UUID,_ on:Bool) {if on {pages.insert(id)} else {pages.remove(id)}}
@@ -371,13 +371,9 @@ extension View {
     func withoutDock()->some View {modifier(HoldsDock())}
 }
 struct TabDock:View {
-    /// It only colours the bar: a tap reports its own number, and the page decides
-    /// from the live value whether to change tab or to go back to the first page.
-    @ObservedObject private var state=DockState.shared
+    /// A tap reports its own number, and the page decides from the live value
+    /// whether to change tab or to go back to the first page.
     let tap:(Int)->Void
-    init(tap:@escaping (Int)->Void) {self.tap=tap}
-    private let names=["Hôm nay","Lịch","Kế hoạch","Khám phá","Cá nhân"]
-    private let art=["SolarDay","Booking","Bell","Compass","Palette"]
     /// The home indicator leaves room below; the bar takes half of it.
     private var low:CGFloat {
         let window=UIApplication.shared.connectedScenes.compactMap{($0 as? UIWindowScene)?.windows.first}.first
@@ -385,18 +381,7 @@ struct TabDock:View {
     }
     var body:some View {
         HStack(spacing:0) {
-            ForEach(names.indices,id:\.self){i in
-                let on=state.lit==i
-                Button {
-                    tap(i)
-                } label:{
-                    VStack(spacing:2) {
-                        PrintMark(art[i],on ? 46:31).padding(.top,on ? -17:0)
-                        Text(names[i]).font(.system(size:11,weight:.semibold)).foregroundStyle(on ? Porcelain.red:Porcelain.quiet).lineLimit(1).minimumScaleFactor(0.8)
-                    }.frame(maxWidth:.infinity).frame(height:58,alignment:.bottom).padding(.bottom,7).contentShape(Rectangle())
-                }.buttonStyle(.plain).accessibilityLabel(names[i])
-                    .accessibilityAddTraits(on ? .isSelected:[]).accessibilityIdentifier("tab.\(i)")
-            }
+            ForEach(0..<5){DockKey(place:$0,tap:tap)}
         }
         .padding(.horizontal,7).slab(in:RoundedRectangle(cornerRadius:27,style:.continuous),depth:5)
         .padding(.horizontal,13).padding(.top,6).padding(.bottom,low)
@@ -404,6 +389,27 @@ struct TabDock:View {
             // Cards slide out of sight softly instead of being cut at the bar.
             LinearGradient(colors:[Porcelain.ground.opacity(0),Porcelain.ground],startPoint:.top,endPoint:.bottom).frame(height:16).offset(y:-16).allowsHitTesting(false)
         }
+    }
+}
+
+/// One of the five keys. Handed down by the bar, the open tab reached the page but not the keys:
+/// the first one stayed lit. So each key watches it.
+private struct DockKey:View {
+    let place:Int
+    let tap:(Int)->Void
+    @ObservedObject private var state=DockState.shared
+    private static let names=["Hôm nay","Lịch","Kế hoạch","Khám phá","Cá nhân"]
+    private static let art=["SolarDay","Booking","Bell","Compass","Palette"]
+    init(place:Int,tap:@escaping (Int)->Void) {self.place=place;self.tap=tap}
+    var body:some View {
+        let on=state.lit==place,name=Self.names[place]
+        Button {tap(place)} label:{
+            VStack(spacing:2) {
+                PrintMark(Self.art[place],on ? 46:31).padding(.top,on ? -17:0)
+                Text(name).font(.system(size:11,weight:.semibold)).foregroundStyle(on ? Porcelain.red:Porcelain.quiet).lineLimit(1).minimumScaleFactor(0.8)
+            }.frame(maxWidth:.infinity).frame(height:58,alignment:.bottom).padding(.bottom,7).contentShape(Rectangle())
+        }.buttonStyle(.plain).accessibilityLabel(name)
+            .accessibilityAddTraits(on ? .isSelected:[]).accessibilityIdentifier("tab.\(place)")
     }
 }
 

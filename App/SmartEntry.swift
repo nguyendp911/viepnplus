@@ -145,7 +145,7 @@ struct SmartEntry:View {
                     }
                 } header:{PartTitle("Chọn lịch để sửa")}
             }
-        }.paper().navigationTitle(scan ? "Quét ảnh tạo lịch":"Trợ lý giọng nói")
+        }.paper().pageTitle(scan ? "Quét ảnh tạo lịch":"Trợ lý giọng nói")
             .sheet(item:$edit){Editor(item:$0)}
             .onChange(of:selected){_,item in
                 guard let item=item else{return}
@@ -266,6 +266,6 @@ struct Departure:View {
                 Stepper(value:$buffer,in:0...60,step:5){LabeledContent("Dự phòng",value:"\(buffer) phút")}
             } header:{StepTitle(2,"Đường đi")} footer:{Text("Tìm bằng Bản đồ Apple, hoặc nhập số phút bằng tay.")}
             Section {result} header:{StepTitle(3,"Giờ khởi hành")} footer:{Text("Lời nhắc giữ nguyên khi tình hình giao thông thay đổi.")}
-        }.paper().navigationTitle("Giờ xuất phát").sheet(item:$edit){Editor(item:$0)}
+        }.paper().pageTitle("Giờ xuất phát").sheet(item:$edit){Editor(item:$0)}
     }
 }

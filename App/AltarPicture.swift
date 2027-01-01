@@ -77,7 +77,7 @@ struct AltarPicker:View {
                 }.buttonStyle(PressDepth())
                 Text("Tranh treo giữa bàn thờ, di ảnh người thân ở hai bên. Lựa chọn chỉ lưu trên máy này và trong bản sao lưu của bạn.").font(.footnote).foregroundStyle(Porcelain.quiet)
             }.pageEdge()
-        }.paper().navigationTitle("Tranh thờ").navigationBarTitleDisplayMode(.inline)
+        }.paper().pageTitle("Tranh thờ").navigationBarTitleDisplayMode(.inline)
         .toolbar {ToolbarItem(placement:.confirmationAction){Button("Xong"){dismiss()}.accessibilityIdentifier("altar.done")}}
         .onChange(of:picked){_,item in
             guard let item=item else{return}

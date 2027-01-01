@@ -188,7 +188,7 @@ struct KoreanReview:View {
                         }.padding(.bottom,6)
                     }
                 }
-            }.padding(.top,8).paper().navigationTitle("Tiếng Hàn mỗi ngày").navigationBarTitleDisplayMode(.inline)
+            }.padding(.top,8).paper().pageTitle("Tiếng Hàn mỗi ngày").navigationBarTitleDisplayMode(.inline)
             .toolbar{Button("Đóng"){dismiss()}}
             .onChange(of:slow){_,_ in reader.stop()}
             .onChange(of:filter){_,_ in reader.stop()}

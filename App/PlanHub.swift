@@ -117,7 +117,7 @@ struct DayFinder:View {
                     }.padding(.vertical,7)
                 }
             } header:{PartTitle("Gợi ý")}
-        }.paper().navigationTitle("Tìm ngày theo việc")
+        }.paper().pageTitle("Tìm ngày theo việc")
     }
 }
 
@@ -138,7 +138,7 @@ struct LeaveFinder:View {
                     holidayCard(p)
                 }
             } header:{PartTitle("Kỳ nghỉ dài nhất")}
-        }.paper().navigationTitle("Tìm kỳ nghỉ")
+        }.paper().pageTitle("Tìm kỳ nghỉ")
     }
     /// One square per day: vermilion is a day to ask for, green is already free.
     private func strip(_ p:LeavePlan)->some View {
@@ -234,6 +234,6 @@ struct CompareDates:View {
                     }.tile(16)
                 }
             }.pageEdge()
-        }.paper().navigationTitle("So sánh ba ngày")
+        }.paper().pageTitle("So sánh ba ngày")
     }
 }

@@ -85,7 +85,7 @@ struct WorldThemes:View {
                 if !info.isEmpty {Text(info)}
                 NavigationLink("Xuất nền màn hình khóa"){LockStudio(selected:.today)}.buttonStyle(SoftAction(wide:true))
             }.pageEdge()
-        }.paper().navigationTitle("Chủ đề đồng bộ")
+        }.paper().pageTitle("Chủ đề đồng bộ")
     }
 }
 
@@ -150,6 +150,6 @@ struct LifeWeeks:View {
                     }
                 }
             }.pageEdge()
-        }.paper().navigationTitle("Dòng đời")
+        }.paper().pageTitle("Dòng đời")
     }
 }

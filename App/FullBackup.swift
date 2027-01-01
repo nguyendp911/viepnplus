@@ -316,7 +316,7 @@ struct FullBackup:View {
                 Button("Tạo bản sao",systemImage:"square.and.arrow.down.on.square"){create()}.buttonStyle(SolidAction()).disabled(!busy.isEmpty).cardRow()
                 Button("Khôi phục từ tệp",systemImage:"folder"){importing=true}.buttonStyle(SoftAction(wide:true)).disabled(!busy.isEmpty).cardRow()
             } header:{PartTitle("Trên máy này")} footer:{Text("Nên lưu vào iCloud Drive hoặc máy tính trước khi gỡ app hay đổi máy. Tệp không có mật khẩu và chứa ảnh, thư, giọng nói của gia đình, hãy giữ ở nơi riêng tư.")}
-        }.paper().navigationTitle("Sao lưu toàn bộ").navigationBarTitleDisplayMode(.inline)
+        }.paper().pageTitle("Sao lưu toàn bộ").navigationBarTitleDisplayMode(.inline)
         .task{now=BackupStore.current(events:book.events.count)}
         .onDisappear{job?.cancel()}
         .fileMover(isPresented:$moving,file:file){r in

@@ -67,7 +67,7 @@ struct ShortcutExchange: View {
                 ShareLink(item:recipe) { Label("Gửi liên kết kèm lịch chạy",systemImage:"paperplane") }
                     .disabled((!link.isEmpty && url==nil) || (!daily && !closed) || (closed && apps.trimmingCharacters(in:.whitespaces).isEmpty))
             }
-        }.paper().navigationTitle("Chia sẻ phím tắt").navigationBarTitleDisplayMode(.inline)
+        }.paper().pageTitle("Chia sẻ phím tắt").navigationBarTitleDisplayMode(.inline)
         .fileImporter(isPresented:$picker,allowedContentTypes:[UTType(filenameExtension:"shortcut") ?? .data]) { result in
             do {
                 let source = try result.get()

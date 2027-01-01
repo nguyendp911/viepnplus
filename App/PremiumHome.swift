@@ -89,7 +89,7 @@ struct PremiumHome:View {
                 ForEach(0..<4,id:\.self){part($0)}
                 if !query.isEmpty && sections.indices.allSatisfy({group($0).isEmpty}) {EmptyHint(art:"Compass",title:"Không thấy tính năng nào",note:"Thử một từ khác, ví dụ: khóa, phim, ca.").tile()}
             }.pageEdge()
-        }.paper().navigationTitle("ViePN Premium").navigationBarTitleDisplayMode(.inline)
+        }.paper().pageTitle("ViePN Premium").navigationBarTitleDisplayMode(.inline)
             .searchBar("Tìm trong \(LifeTool.allCases.count) tính năng",$query)
     }
 }

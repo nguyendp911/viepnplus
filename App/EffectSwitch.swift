@@ -98,7 +98,7 @@ struct EffectSettings:View {
                 Button("Tắt hết"){setAll{_ in false}}.accessibilityIdentifier("fx.none")
                 Button("Về mặc định"){setAll{_ in nil}}.accessibilityIdentifier("fx.reset")
             } footer:{Text("Chuyển động của widget khóa nằm trong phần sửa widget. Hào quang của thú cưng chọn ở trang Thú cưng.")}
-        }.paper().navigationTitle("Hiệu ứng")
+        }.paper().pageTitle("Hiệu ứng")
     }
 }
 

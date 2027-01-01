@@ -63,7 +63,7 @@ struct KinChooser:View {
         SlabList {ForEach(matches){p in
             Button {dismiss();choose(p)} label:{KinRow(person:p,subtitle:p.origin ?? "")}
                 .buttonStyle(.plain)
-        }}.navigationTitle(title).navigationBarTitleDisplayMode(.inline)
+        }}.pageTitle(title).navigationBarTitleDisplayMode(.inline)
         .searchBar("Tên, tên gọi hoặc quê quán",$query)
         .overlay {if matches.isEmpty {EmptyHint(art:"MemoryTree",title:"Không thấy ai",note:"Thử tên khác hoặc quê quán.").padding(30)}}
     }
@@ -187,7 +187,7 @@ struct KinEditor:View {
                     }
                     if editing {Button("Xóa thành viên",role:.destructive){deleting=true}}
                 }
-            }.navigationTitle(editing ? "Sửa hồ sơ":(draft.anchor==nil ? "Thêm thành viên":"Thêm người thân")).navigationBarTitleDisplayMode(.inline)
+            }.pageTitle(editing ? "Sửa hồ sơ":(draft.anchor==nil ? "Thêm thành viên":"Thêm người thân")).navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement:.cancellationAction){Button("Hủy"){dismiss()}.disabled(store.busy)}
                 ToolbarItem(placement:.confirmationAction){

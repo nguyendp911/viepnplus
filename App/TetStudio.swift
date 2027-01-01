@@ -377,7 +377,7 @@ struct TetStudio:View {
             }.padding(16)
         }
         .scrollDismissesKeyboard(.interactively)
-        .paper().navigationTitle("Thiệp Tết").navigationBarTitleDisplayMode(.inline)
+        .paper().pageTitle("Thiệp Tết").navigationBarTitleDisplayMode(.inline)
         .task {
             guard player==nil else{return}
             to=recipient

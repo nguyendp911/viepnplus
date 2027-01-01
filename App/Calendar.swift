@@ -111,6 +111,6 @@ struct Gallery:View {
                     }
                 }
             }.pageEdge()
-        }.paper().navigationTitle("Tranh quê hương")
+        }.paper().pageTitle("Tranh quê hương")
     }
 }

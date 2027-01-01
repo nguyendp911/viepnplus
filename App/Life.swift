@@ -50,7 +50,7 @@ struct VietHelper:View {
                     }.buttonStyle(.plain)
                 }
             } header:{PartTitle("Thử hỏi")} footer:{Text("Xử lý theo mẫu câu ngay trên máy.")}
-        }.paper().navigationTitle("Trợ lý ViePN")
+        }.paper().pageTitle("Trợ lý ViePN")
     }
     private func reply(_ art:String,_ big:String,_ small:String)->some View {
         HStack(spacing:14) {

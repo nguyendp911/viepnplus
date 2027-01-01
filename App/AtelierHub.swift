@@ -59,7 +59,7 @@ struct AtelierHub:View {
                     }
                 }
             }.pageEdge()
-        }.paper().navigationTitle("Widget Studio").navigationBarTitleDisplayMode(.inline)
+        }.paper().pageTitle("Widget Studio").navigationBarTitleDisplayMode(.inline)
             .task{
                 data=AtelierStore.read()
                 weather=await Forecast.reading(data.style.city)
@@ -154,7 +154,7 @@ struct AtelierDetail:View {
                 }.font(.subheadline).frame(maxWidth:.infinity,alignment:.leading).tile()
                 AtelierSample(kind:kind,data:demo,date:date,family:.systemLarge,weather:weather).aspectRatio(0.96,contentMode:.fit)
             }.pageEdge()
-        }.paper().navigationTitle(kind.title).navigationBarTitleDisplayMode(.inline)
+        }.paper().pageTitle(kind.title).navigationBarTitleDisplayMode(.inline)
         .onAppear {
             manual=data.style.destination != nil
             if let end=data.style.destination {chosen=end}

@@ -81,7 +81,7 @@ struct StudioSetup: View {
                 Text("Chưa tạo ảnh? Kiểm tra đúng tên, lịch chạy và tác vụ ViePN Plus. Nếu đã xóa phím tắt, tạo lại rồi chọn lại trong Tự động hóa.")
                 Text("Có ảnh mà lịch vẫn cũ? Chọn lại hình nền đích trong bước 2. Nếu cần, tạo một màn hình khóa dùng ảnh trước. Kiểm tra chế độ Tập trung có đổi màn hình khóa không.")
             }
-        }.navigationTitle("Tự cập nhật").navigationBarTitleDisplayMode(.inline)
+        }.pageTitle("Tự cập nhật").navigationBarTitleDisplayMode(.inline)
         .onChange(of:phase) { _, value in if value == .active { now = Date() } }
         .alert("Không mở được Phím tắt",isPresented:$error) { Button("Đóng") {} } message: { Text("Kiểm tra ứng dụng Phím tắt đã được cài trên iPhone.") }
     }

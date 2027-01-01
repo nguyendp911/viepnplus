@@ -52,7 +52,7 @@ struct CalendarExchange:View {
                     }.buttonStyle(SolidAction()).disabled(take.isEmpty).bareRow(10)
                 } header:{PartTitle("Đã chọn \(take.count)/\(differences.count) mục")}
             }
-        }.paper().navigationTitle("Đối chiếu lịch")
+        }.paper().pageTitle("Đối chiếu lịch")
         .fileImporter(isPresented:$importing,allowedContentTypes:[.json]){result in
             do {
                 let url=try result.get()

@@ -92,6 +92,6 @@ struct OfferingCalendar:View {
                 }
             }
             Section {} footer:{Text("Danh sách gợi ý theo nếp chung. Mỗi nhà, mỗi vùng có cách sắm lễ riêng, bạn thêm món của nhà mình ở từng ngày.")}
-        }.paper().navigationTitle("Lịch cúng").navigationBarTitleDisplayMode(.inline)
+        }.paper().pageTitle("Lịch cúng").navigationBarTitleDisplayMode(.inline)
     }
 }

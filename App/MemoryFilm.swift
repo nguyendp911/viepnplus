@@ -74,7 +74,7 @@ struct MemoryFilm:View {
                 }
                 .overlay(alignment:.topTrailing) {
                     Group {
-                        if let order=order {Text(String(order)).font(.caption.bold()).foregroundStyle(.white).frame(width:25,height:25).background(vermilion,in:Circle())}
+                        if let order=order {Text(String(order)).font(.caption.bold()).foregroundStyle(.white).frame(width:25,height:25).background(jade,in:Circle())}
                         else {Circle().fill(.black.opacity(0.28)).overlay(Circle().stroke(.white,lineWidth:1.5)).frame(width:25,height:25)}
                     }.padding(6)
                 }
@@ -145,7 +145,7 @@ struct MemoryFilm:View {
                     }
                 }
             }.pageEdge()
-        }.paper().navigationTitle("Phim kỷ niệm").navigationBarTitleDisplayMode(.inline)
+        }.paper().pageTitle("Phim kỷ niệm").navigationBarTitleDisplayMode(.inline)
         .task{voices=await FilmVoice.all()}
         .task{do{items=try await files.list().0.sorted{$0.stamp<$1.stamp}}catch{message=error.localizedDescription}}
         .onDisappear{task?.cancel()}

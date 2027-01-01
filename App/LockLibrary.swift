@@ -110,7 +110,7 @@ struct LockLibrary:View {
                     }
                 }
             }.pageEdge()
-        }.paper().navigationTitle("Kho màn hình khóa").navigationBarTitleDisplayMode(.inline)
+        }.paper().pageTitle("Kho màn hình khóa").navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -188,7 +188,7 @@ struct WallDetail:View {
                     }.tile(16)
                 }
                 Button {Task {await save()}} label:{
-                    Label(saving ? (live ? "Đang tạo ảnh động \(Int(share*100))%":"Đang lưu…"):live ? "Lưu ảnh động vào Ảnh":"Lưu hình nền vào Ảnh",systemImage:live ? "livephoto":"square.and.arrow.down")
+                    Label(saving ? (live && share<1 ? "Đang tạo ảnh động \(Int(share*100))%":"Đang lưu vào Ảnh…"):live ? "Lưu ảnh động vào Ảnh":"Lưu hình nền vào Ảnh",systemImage:live ? "livephoto":"square.and.arrow.down")
                         .frame(maxWidth:.infinity).padding(.vertical,6)
                 }.buttonStyle(SolidAction()).disabled(saving).accessibilityIdentifier("wall.save")
                 VStack(alignment:.leading,spacing:13) {
@@ -200,7 +200,7 @@ struct WallDetail:View {
                     Text("Hai mục này thay thiết kế đang có trong studio bằng mẫu đang xem.").font(.footnote).foregroundStyle(Porcelain.quiet)
                 }.tile(16).disabled(saving)
             }.pageEdge()
-        }.paper().navigationTitle(preset.name).navigationBarTitleDisplayMode(.inline)
+        }.paper().pageTitle(preset.name).navigationBarTitleDisplayMode(.inline)
             .navigationDestination(item:$next) {step in
                 switch step {
                 case .studio:LockStudio(selected:.today,events:book.events)

@@ -97,7 +97,7 @@ struct GroupPage:View {
     // MARK: Before
     private func step(_ n:Int,_ title:String,_ text:String)->some View {
         HStack(alignment:.top,spacing:11) {
-            Text(String(n)).font(.footnote.bold()).foregroundStyle(.white).frame(width:24,height:24).background(vermilion,in:Circle())
+            Text(String(n)).font(.footnote.bold()).foregroundStyle(.white).frame(width:24,height:24).background(jade,in:Circle())
             VStack(alignment:.leading,spacing:3) {
                 Text(title).font(.headline)
                 Text(text).font(.subheadline).foregroundStyle(Porcelain.quiet).fixedSize(horizontal:false,vertical:true)
@@ -203,7 +203,7 @@ struct GroupPage:View {
             if !problem.isEmpty {Notice(problem,warning:true).bareRow()}
             if group.linked {inside} else {before}
         }
-        .paper().navigationTitle("Nhóm gia đình").navigationBarTitleDisplayMode(.inline).disabled(working)
+        .paper().pageTitle("Nhóm gia đình").navigationBarTitleDisplayMode(.inline).disabled(working)
         .refreshable {await group.sync()}
         .task {await load()}
         .onReceive(NotificationCenter.default.publisher(for:.familyArrived)){n in if n.object as? String=="gp" {Task {await load()}}}
@@ -458,7 +458,7 @@ struct GroupPhotoPicker:View {
                     }
                 }
             }.pageEdge()
-        }.paper().navigationTitle(chosen.isEmpty ? "Chọn ảnh chia sẻ":"Đã chọn \(chosen.count)").navigationBarTitleDisplayMode(.inline)
+        }.paper().pageTitle(chosen.isEmpty ? "Chọn ảnh chia sẻ":"Đã chọn \(chosen.count)").navigationBarTitleDisplayMode(.inline)
         .toolbar{ToolbarItem(placement:.confirmationAction){Button("Lưu"){save()}.disabled(saving || chosen==before)}}
         .task {if !loaded {await load()}}
     }

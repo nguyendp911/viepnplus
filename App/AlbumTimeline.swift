@@ -309,7 +309,7 @@ private struct MemoryDetail:View {
                     }
                     Text(errorText).foregroundStyle(.red)
                 }.pageEdge().disabled(busy)
-            }.paper().navigationTitle("Kỷ niệm").navigationBarTitleDisplayMode(.inline)
+            }.paper().pageTitle("Kỷ niệm").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement:.cancellationAction){Button("Đóng"){dismiss()}.disabled(busy)}
                 ToolbarItemGroup(placement:.confirmationAction) {
@@ -592,7 +592,7 @@ struct AlbumTimeline:View {
             if let id=id {proxy.scrollTo(id,anchor:.top)}
         }
         }.paper()
-        .navigationTitle("Album Timeline").navigationBarTitleDisplayMode(.inline)
+        .pageTitle("Album Timeline").navigationBarTitleDisplayMode(.inline)
         .fullScreenCover(item:$reel){show in MemoryShow(reel:show,files:files,motion:bloom)}
         .sheet(item:$selected){p in MemoryDetail(item:p,files:files){Task{await refresh()}}}
         .onReceive(NotificationCenter.default.publisher(for:.familyArrived)){n in if !showcase,!busy,n.object as? String=="anh" {Task{await refresh()}}}

@@ -74,7 +74,7 @@ struct WidgetGallery:View {
                 default:classic
                 }
             }.pageEdge()
-        }.paper().navigationTitle("Kho widget").navigationBarTitleDisplayMode(.inline)
+        }.paper().pageTitle("Kho widget").navigationBarTitleDisplayMode(.inline)
     }
     private var classic:some View {
         VStack(alignment:.leading,spacing:16) {

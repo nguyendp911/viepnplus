@@ -258,7 +258,7 @@ struct PrintViewer:View {
     var body:some View {
         NavigationStack {
             PDFPages(url:file.url,sideways:false).ignoresSafeArea(edges:.bottom)
-                .navigationTitle("Xem bản in").navigationBarTitleDisplayMode(.inline)
+                .pageTitle("Xem bản in").navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement:.cancellationAction){Button("Đóng"){dismiss()}}
                     ToolbarItem(placement:.topBarTrailing){ShareLink(item:file.url){Label("Chia sẻ",systemImage:"square.and.arrow.up")}}

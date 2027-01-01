@@ -54,7 +54,7 @@ struct SmartPack:View {
                 } header:{StepTitle(2,"Đề xuất từ 8 đến 20 giờ")}
             }
             if !result.isEmpty {Notice(result).bareRow()}
-        }.paper().navigationTitle("Xếp lịch tự động")
+        }.paper().pageTitle("Xếp lịch tự động")
     }
 }
 
@@ -152,7 +152,7 @@ struct ShiftPlanner:View {
                 if !status.isEmpty {Notice(status).cardRow()}
                 if let id=undo {Button("Hoàn tác lần thêm vừa rồi"){if book.save(book.events.filter{$0.shiftBatch != id}) {undo=nil;status="Đã hoàn tác."}}}
             } header:{StepTitle(3,"Xem lại rồi lưu")}
-        }.paper().navigationTitle("Lịch ca xoay")
+        }.paper().pageTitle("Lịch ca xoay")
             .confirmationDialog("Thêm \(list.count) ca, gồm \(clashes.count) ca trùng lịch?",isPresented:$confirm,titleVisibility:.visible){
                 Button("Thêm vào Kế hoạch"){
                     if book.save(book.events+list){status="Đã thêm \(list.count) ca.";undo=list.first?.shiftBatch}
@@ -259,7 +259,7 @@ struct CalendarWallet:View {
             SlabForm {
                 Section {money($limitText)} footer:{Text("Dùng chung cho mọi tháng. Để trống nếu không muốn đặt hạn mức.")}
                 Button("Lưu hạn mức"){budget=Int(limitText.filter(\.isNumber)) ?? 0;setting=false}.buttonStyle(SolidAction()).bareRow(10)
-            }.paper().navigationTitle("Hạn mức chi mỗi tháng").navigationBarTitleDisplayMode(.inline)
+            }.paper().pageTitle("Hạn mức chi mỗi tháng").navigationBarTitleDisplayMode(.inline)
             .toolbar{ToolbarItem(placement:.cancellationAction){Button("Hủy"){setting=false}}}
         }.presentationDetents([.medium])
     }
@@ -320,7 +320,7 @@ struct CalendarWallet:View {
                     if book.save(book.events+[r]) {name="";amount=""}
                 }.buttonStyle(SolidAction()).disabled(name.isEmpty || !(1...1_000_000_000_000).contains(value)).cardRow()
             } header:{PartTitle("Thêm khoản thu chi")}
-        }.paper().navigationTitle("Thu chi theo lịch").sheet(item:$edit){Editor(item:$0)}.sheet(isPresented:$setting){limitSheet}
+        }.paper().pageTitle("Thu chi theo lịch").sheet(item:$edit){Editor(item:$0)}.sheet(isPresented:$setting){limitSheet}
     }
 }
 
@@ -384,7 +384,7 @@ struct WeekReview:View {
                 }
                 Text("Tính từ thời lượng đã lên lịch. Các cuộc hẹn trùng nhau được tính riêng. Mở chi tiết lịch để chọn nhóm.").font(.footnote).foregroundStyle(Porcelain.quiet).padding(.horizontal,4)
             }.pageEdge()
-        }.paper().navigationTitle("Một tuần của bạn")
+        }.paper().pageTitle("Một tuần của bạn")
     }
 }
 
@@ -424,6 +424,6 @@ struct SeoulCalendar:View {
                 }
                 Text("Lịch Hàn có các lễ dương lịch chính và ba lễ âm năm 2026–2027. Không bao gồm ngày nghỉ bù.").font(.footnote).foregroundStyle(Porcelain.quiet)
             }.pageEdge()
-        }.paper().navigationTitle("Việt Nam · Hàn Quốc")
+        }.paper().pageTitle("Việt Nam · Hàn Quốc")
     }
 }

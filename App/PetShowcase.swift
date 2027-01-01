@@ -32,7 +32,7 @@ struct PetShowcase:View {
                 }.background(LinearGradient(colors:[pine,.indigo.opacity(0.72)],startPoint:.topLeading,endPoint:.bottomTrailing))
                     .clipShape(RoundedRectangle(cornerRadius:22))
             }
-        }.padding().navigationTitle("Sân chơi 3D").navigationBarTitleDisplayMode(.inline)
+        }.padding().pageTitle("Sân chơi 3D").navigationBarTitleDisplayMode(.inline)
     }
 }
 #endif

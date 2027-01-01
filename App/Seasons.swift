@@ -70,7 +70,7 @@ struct SeasonGuide:View {
                     }.font(.footnote).foregroundStyle(Porcelain.quiet).padding(.horizontal,6)
                 }.padding(.horizontal,17).padding(.top,8).padding(.bottom,28)
             }
-        }.paper().navigationTitle("Tiết khí").navigationBarTitleDisplayMode(.inline)
+        }.paper().pageTitle("Tiết khí").navigationBarTitleDisplayMode(.inline)
         .toolbar { Button("Ngày đã chọn") { shift = 0; chosen = nil } }
     }
     private var card:some View {
