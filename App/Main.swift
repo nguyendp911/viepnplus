@@ -247,6 +247,7 @@ struct Home:View {
                 case let tab? where ToolProof.pages.contains(Int(tab) ?? 0):ToolProof(page:Int(tab) ?? 0)
                 case let tab? where SheetProof.pages.contains(Int(tab) ?? 0):SheetProof(page:Int(tab) ?? 0)
                 case let tab? where CraftProof.pages.contains(Int(tab) ?? 0):CraftProof(page:Int(tab) ?? 0)
+                case let tab? where LiveWidgetProof.pages.contains(Int(tab) ?? 0):LiveWidgetProof(page:Int(tab) ?? 0)
                 case let tab? where NewProof.pages.contains(Int(tab) ?? 0):NewProof(page:Int(tab) ?? 0)
                 default: LockStudio(selected:.today)
                 }

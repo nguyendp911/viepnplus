@@ -5,6 +5,9 @@ import WidgetKit
 /// Counts and family days shown on the lock screen. Without a common App Group the widget keeps its own copy.
 enum LockStore {
     static let widget="VieLockPro"
+    private static func refresh() {
+        for kind in [widget,"ViePNLife.water","ViePNLife.habit","ViePNLife.family"] {WidgetCenter.shared.reloadTimelines(ofKind:kind)}
+    }
     static let countsKey="lock.counts.v1"
     static let goalKey="lock.water.goal"
     private static let momentsKey="lock.moments.v1"
@@ -16,7 +19,7 @@ enum LockStore {
         var value=counts
         change(&value)
         if let raw=try? JSONEncoder().encode(value) {PetHome.store.set(raw,forKey:countsKey)}
-        WidgetCenter.shared.reloadTimelines(ofKind:widget)
+        refresh()
     }
     static var goal:Int {
         let n=PetHome.store.integer(forKey:goalKey)
@@ -24,7 +27,7 @@ enum LockStore {
     }
     static func setGoal(_ n:Int) {
         PetHome.store.set(n,forKey:goalKey)
-        WidgetCenter.shared.reloadTimelines(ofKind:widget)
+        refresh()
     }
     /// Nil until the app has written once into a group both sides can read.
     static var moments:[LockMoment]? {
@@ -35,7 +38,7 @@ enum LockStore {
         let list=LockMoment.make(events,from:.today,names:names){[4,6].contains($0.mode) ? $0.badge:9}
         guard list != moments,let raw=try? JSONEncoder().encode(list) else{return}
         PetHome.shared?.set(raw,forKey:momentsKey)
-        WidgetCenter.shared.reloadTimelines(ofKind:widget)
+        refresh()
     }
 }
 struct DrinkWater:AppIntent {

@@ -48,7 +48,7 @@ enum LockSpot {
 
 /// What the Premium lock screen widget can show.
 enum LockFace:String,CaseIterable,Identifiable {
-    case age,path,family,water,habit,sun,year,world,love,korean,note
+    case age,path,family,water,habit,sun,year,world,love,korean,note,tasks,focus,term
     var id:String {rawValue}
     var title:String {
         switch self {
@@ -63,6 +63,9 @@ enum LockFace:String,CaseIterable,Identifiable {
         case .love:return "Bên nhau"
         case .korean:return "Tiếng Hàn"
         case .note:return "Lời nhắn"
+        case .tasks:return "Việc kế tiếp"
+        case .focus:return "Tập trung"
+        case .term:return "Tiết khí"
         }
     }
     var guide:String {
@@ -78,9 +81,12 @@ enum LockFace:String,CaseIterable,Identifiable {
         case .love:return "Đếm số ngày đã bên nhau. Chọn Ngày bắt đầu khi sửa tiện ích."
         case .korean:return "Câu tiếng Hàn của ngày. Chạm để mở phần luyện."
         case .note:return "Một câu bạn tự viết ở ô Chữ hiển thị."
+        case .tasks:return "Lịch và việc sắp tới trong Kế hoạch. Chạm để đánh dấu xong."
+        case .focus:return "Chạm để bắt đầu đếm ngược 25 phút ngay trên màn hình khóa."
+        case .term:return "Tiết khí hiện tại và số ngày tới tiết sau."
         }
     }
-    var tappable:Bool {self == .water || self == .habit}
+    var tappable:Bool {[.water,.habit,.tasks,.focus].contains(self)}
 }
 /// Places where many Vietnamese families live.
 enum LockCity:String,CaseIterable {

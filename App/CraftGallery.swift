@@ -14,7 +14,7 @@ struct CraftSwatch:View {
         }.accessibilityHidden(true)
     }
 }
-/// The twelve styles in a row, after the choices that are not a style.
+/// The styles in a row, after the choices that are not a style.
 struct CraftSwatches:View {
     @Binding var choice:Int
     var first:[(Int,String,String)]=[]
@@ -49,7 +49,7 @@ struct CraftSwatches:View {
     }
 }
 
-/// The eleven 3D calendars for the home screen, in any style.
+/// The 3D widgets for the home screen, in any style.
 struct CraftShelf:View {
     let day:Day
     @State private var size=0
@@ -58,38 +58,18 @@ struct CraftShelf:View {
     @Environment(\.dynamicTypeSize) private var type
     private var facts:CraftFacts {CraftFacts(day,hour:vn.component(.hour,from:Date()))}
     private func style(_ form:CraftForm)->CraftStyle {CraftStyle(rawValue:choice) ?? form.natural}
-    /// The twelfth place leads to the same calendars as wallpapers.
-    private var walls:some View {
-        NavigationLink {LockLibrary()} label:{
-            VStack(alignment:.leading,spacing:8) {
-                Color.clear.aspectRatio(1,contentMode:.fit).overlay {
-                    GeometryReader {g in
-                        let w=g.size.width*0.44
-                        ZStack {
-                            LinearGradient(colors:[jade,pine],startPoint:.topLeading,endPoint:.bottomTrailing)
-                            WallShot(preset:LockPreset.all[1],day:day,width:w).rotationEffect(.degrees(-9)).offset(x:-w*0.47,y:w*0.42)
-                            WallShot(preset:LockPreset.all[6],day:day,width:w).rotationEffect(.degrees(9)).offset(x:w*0.47,y:w*0.42)
-                        }.frame(width:g.size.width,height:g.size.height)
-                    }
-                }.clipShape(RoundedRectangle(cornerRadius:23,style:.continuous)).shadow(color:Porcelain.drop,radius:7,y:5)
-                HStack(spacing:4) {
-                    Text("Kho hình nền").font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.76)
-                    Spacer(minLength:0)
-                    Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(Porcelain.quiet)
-                }.padding(.horizontal,3)
-            }.contentShape(Rectangle())
-        }.buttonStyle(PressDepth()).accessibilityLabel("Kho hình nền").accessibilityIdentifier("craft.walls")
-    }
     var body:some View {
         VStack(alignment:.leading,spacing:16) {
             VStack(alignment:.leading,spacing:4) {
-                Text("Lịch khối 3D").font(titleFace(26)).accessibilityAddTraits(.isHeader)
-                Text("11 kiểu lịch, mỗi kiểu mặc được 12 phong cách.").font(.subheadline).foregroundStyle(Porcelain.quiet)
+                Text("Widget khối 3D").font(titleFace(26)).accessibilityAddTraits(.isHeader)
+                Text("\(LifeForm.allCases.count) widget sống và \(CraftForm.allCases.count) kiểu lịch, mỗi mẫu mặc được \(CraftStyle.allCases.count) phong cách.").font(.subheadline).foregroundStyle(Porcelain.quiet)
             }
             CraftSwatches(choice:$choice,first:[(-1,"Theo mẫu","square.grid.2x2.fill")])
             SlabPicker("Kích thước",$size,[(0,"Nhỏ"),(1,"Vừa"),(2,"Lớn")])
+            LifeShelf(choice:choice,size:size)
+            Text("Lịch 3D").font(titleFace(21)).padding(.top,4).accessibilityAddTraits(.isHeader)
             LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:14),count:size==0 && !type.isAccessibilitySize ? 2:1),spacing:20) {
-                ForEach(CraftForm.allCases) {form in
+                ForEach(CraftForm.newest) {form in
                     Button {open=form} label:{
                         VStack(alignment:.leading,spacing:8) {
                             CraftTile(form:form,style:style(form),facts:facts,size:size==0 ? .small:size==1 ? .medium:.large)
@@ -102,13 +82,13 @@ struct CraftShelf:View {
                         }.contentShape(Rectangle())
                     }.buttonStyle(PressDepth()).accessibilityLabel(form.title+" 3D").accessibilityHint("Xem các cỡ và cách thêm widget").accessibilityIdentifier("craft."+form.rawValue)
                 }
-                if size==0 {walls}
             }
+            LibraryDoor()
             CraftStrips(day:day)
         }.sheet(item:$open) {form in NavigationStack {CraftDetail(form:form,day:day,choice:style(form).rawValue)}}
     }
 }
-/// The six small faces under the clock.
+/// The small faces under the clock.
 struct CraftStrips:View {
     let day:Day
     var body:some View {
@@ -123,7 +103,7 @@ struct CraftStrips:View {
                         }
                     }
                 }
-                Text("Trên màn hình khóa: Tùy chỉnh → chạm vùng dưới đồng hồ → ViePN Plus → Lịch khóa 3D. Chạm lại vào tiện ích để chọn một trong sáu mẫu.").font(.footnote).opacity(0.86)
+                Text("Trên màn hình khóa: Tùy chỉnh → chạm vùng dưới đồng hồ → ViePN Plus → Lịch khóa 3D. Chạm lại vào tiện ích để chọn một trong mười hai mẫu.").font(.footnote).opacity(0.86)
             }.padding(18).frame(maxWidth:.infinity,alignment:.leading).foregroundStyle(.white)
                 .background(LinearGradient(colors:[pine,Color(red:0.03,green:0.12,blue:0.20)],startPoint:.topLeading,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:24,style:.continuous))
         }

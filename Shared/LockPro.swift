@@ -11,6 +11,7 @@ struct LockFacts {
     var goal=8
     var counts=LockCounts()
     var moments:[LockMoment]?
+    var board:PlanBoard?
     /// Whether the small pictures move, and what drifts behind the words.
     var lively=true
     var air:LockFilm?
@@ -23,10 +24,10 @@ struct LockFacts {
         let words=face == .habit ? "Đi bộ":face == .love ? "An và Hà":face == .note ? "Chiều nhớ gọi điện cho mẹ nhé":""
         return LockFacts(birth:1992,text:words,since:Day(day.id-1284),counts:counts,
                          moments:[LockMoment(day:day.id+9,title:"Giỗ ông nội",kind:0),LockMoment(day:day.id+17,title:"Sinh nhật mẹ",kind:1),LockMoment(day:day.id+40,title:"Kỷ niệm ngày cưới",kind:2)],
-                         clock:Date())
+                         board:.sample(Date()),clock:Date())
     }
 }
-/// The eleven Premium widgets under the lock screen clock, drawn in one colour so that iOS can tint them.
+/// The fourteen Premium widgets under the lock screen clock, drawn in one colour so that iOS can tint them.
 struct LockPro:View {
     let face:LockFace
     let now:Date
@@ -60,6 +61,12 @@ struct LockPro:View {
     private var phrase:KoreanPhrase {KoreanPhrase.forDay(x)}
     private var days:Int? {facts.since.map{x.id-$0.id}}
     private var coming:[LockMoment] {(facts.moments ?? []).filter{$0.day>=x.id}}
+    private var next:PlanRow? {facts.board?.upcoming(now).first}
+    private var left:Int {(facts.board?.on(x) ?? []).filter{!$0.done}.count}
+    private func when(_ r:PlanRow)->String {
+        let gap=r.day-x.id
+        return (gap==0 ? "":gap==1 ? "Mai ":CraftFacts.short[Day(r.day).week]+" ")+r.clock
+    }
     private func wait(_ day:Int)->String {day==x.id ? "hôm nay":"\(day-x.id) ngày"}
 
     var body:some View {
@@ -92,6 +99,9 @@ struct LockPro:View {
         switch face {
         case .water:Button(intent:DrinkWater()) {drawn.contentShape(Rectangle())}.buttonStyle(.plain).accessibilityHint("Thêm một ly")
         case .habit:Button(intent:TickHabit(habit)) {drawn.contentShape(Rectangle())}.buttonStyle(.plain).accessibilityHint("Đánh dấu hôm nay")
+        case .focus:Button(intent:StartLockTimer(0)) {drawn.contentShape(Rectangle())}.buttonStyle(.plain).accessibilityHint("Bắt đầu đếm ngược")
+        case .tasks:
+            if let r=next {Button(intent:TickPlan(r.id)) {drawn.contentShape(Rectangle())}.buttonStyle(.plain).accessibilityHint("Đánh dấu xong")} else {drawn}
         default:drawn
         }
     }
@@ -117,6 +127,11 @@ struct LockPro:View {
             return n<0 ? "Còn \(-n) ngày nữa":"Bên nhau \(n) ngày"
         case .korean:return phrase.hangul
         case .note:return facts.text.isEmpty ? "Giữ tiện ích để viết lời nhắn":facts.text
+        case .tasks:
+            guard let r=next else{return facts.board==nil ? "Mở ViePN Plus một lần":"Không còn việc sắp tới"}
+            return when(r)+" "+r.title
+        case .focus:return "Tập trung 25 phút"
+        case .term:return "\(x.term) · còn \(x.nextTerm.days) ngày"
         }
     }
     private func word(_ s:String,_ size:CGFloat,_ weight:Font.Weight = .bold)->some View {
@@ -272,6 +287,32 @@ struct LockPro:View {
                         .lineLimit(3).minimumScaleFactor(0.6).frame(width:46*u,height:42*u)
                 }
             }
+        case .tasks:
+            ZStack {
+                plate()
+                VStack(spacing:0) {
+                    icon(next==nil ? "checkmark":"checklist",16*u).frame(height:20*u)
+                    word(next.map(when) ?? "Trống",14*u,.heavy)
+                    word(left>0 ? "\(left) việc":"hôm nay",9*u).opacity(0.85)
+                }.frame(width:48*u)
+            }
+        case .focus:
+            ZStack {
+                ring(25.0/60,u)
+                VStack(spacing:0) {
+                    icon("play.fill",15*u).frame(height:19*u)
+                    word("25 phút",11*u,.heavy)
+                }.frame(width:45*u)
+            }
+        case .term:
+            let n=x.nextTerm.days,gone=x.termDay
+            ZStack {
+                ring(Double(gone)/Double(max(1,gone+n)),u)
+                VStack(spacing:0) {
+                    Text(x.term).font(.system(size:12.5*u,weight:.heavy,design:.serif)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
+                    word("còn \(n)n",9*u).opacity(0.85)
+                }.frame(width:44*u)
+            }
         }
     }
 
@@ -422,6 +463,49 @@ struct LockPro:View {
                     .font(.system(size:14.5*u,weight:.semibold,design:.serif)).lineLimit(3)
                     .frame(maxWidth:.infinity,alignment:.leading)
             }.privacySensitive(!facts.text.isEmpty)
+        case .tasks:
+            if let r=next {
+                HStack(spacing:9*u) {
+                    Image(systemName:"circle").font(.system(size:34*u,weight:.semibold)).widgetAccentable()
+                    VStack(alignment:.leading,spacing:2*u) {
+                        small(when(r)+(left>1 ? " · còn \(left) việc":""),u)
+                        Text(r.title).font(.system(size:15*u,weight:.bold)).lineLimit(2).minimumScaleFactor(0.8)
+                    }.frame(maxWidth:.infinity,alignment:.leading)
+                }.privacySensitive()
+            } else {
+                VStack(alignment:.leading,spacing:3*u) {
+                    serif(facts.board==nil ? "Việc kế tiếp":"Ngày thảnh thơi",17*u)
+                    small(facts.board==nil ? "Mở ViePN Plus một lần":"Không còn việc sắp tới",u)
+                }
+            }
+        case .focus:
+            HStack(spacing:10*u) {
+                ZStack {
+                    Circle().fill(.primary).opacity(0.2)
+                    Image(systemName:"play.fill").font(.system(size:22*u,weight:.bold)).widgetAccentable()
+                }.frame(width:50*u,height:50*u)
+                VStack(alignment:.leading,spacing:1*u) {
+                    small("Tập trung",u)
+                    word("25 phút",21*u,.heavy)
+                    small("Chạm để bắt đầu",u)
+                }.frame(maxWidth:.infinity,alignment:.leading)
+            }
+        case .term:
+            let next=x.nextTerm
+            VStack(alignment:.leading,spacing:4*u) {
+                HStack(alignment:.firstTextBaseline) {
+                    serif(x.term,18*u)
+                    Spacer(minLength:0)
+                    small("Mùa "+x.seasonName.lowercased(),u)
+                }
+                HStack(spacing:2*u) {
+                    ForEach(0..<24,id:\.self) {i in
+                        let on=i==(x.termID+3)%24
+                        Capsule().fill(.primary).opacity(on ? 1:i<(x.termID+3)%24 ? 0.55:0.24).frame(height:(on ? 17:10)*u)
+                    }
+                }.frame(height:17*u)
+                small("Còn \(next.days) ngày tới \(next.name)",u)
+            }
         }
     }
     private func place(_ name:String,_ clock:String,_ day:String,_ u:CGFloat)->some View {

@@ -955,7 +955,7 @@ do {
     print("Lock screen extras: hours by age, sun, cities, water, habits, family days and timers passed")
 }
 do {
-    // Lettering can be read in all twelve styles.
+    // Lettering can be read in every style.
     for style in CraftStyle.allCases {
         let s=style.skin,far=s.ground[0],near=s.ground[1],mid=far.mix(near,0.5)
         for ground in [far,mid,near] {
@@ -983,7 +983,18 @@ do {
         for form in CraftForm.allCases {precondition(!f.spoken(form).isEmpty)}
         precondition(CraftStyle.allCases.contains(.daily(day)) && CraftStyle.allCases.contains(.season(day)))
     }
-    precondition(CraftStyle.daily(Day(5))==CraftStyle.daily(Day(17)) && CraftStyle.daily(Day(-1)) == .ink)
+    precondition(CraftStyle.daily(Day(5))==CraftStyle.daily(Day(23)) && CraftStyle.daily(Day(-1)) == .graphite)
+    precondition(CraftStyle.sakura.rawValue==12 && CraftForm.moon.index==11 && CraftForm.newest.count==16 && Set(CraftForm.newest).count==16)
+    // The winding road: 31 squares, each next to the one before.
+    for d in 2...31 {
+        let p=CraftFacts.step(d-1),q=CraftFacts.step(d)
+        precondition(abs(p.across-q.across)+abs(p.down-q.down)==1 && (0..<7).contains(q.across) && (0..<7).contains(q.down),"step \(d)")
+    }
+    // Solar terms follow each other after fourteen to sixteen days.
+    for id in stride(from:a.day.id,to:a.day.id+730,by:1) {
+        let day=Day(id).safe,next=day.nextTerm,whole=day.termDay-1+next.days
+        precondition(next.days>=1 && (14...16).contains(whole) && next.name != day.term && Day(id+next.days).term==next.name,"term \(id) \(whole)")
+    }
     // A day of one's own: still ahead, today, and long ago.
     let own=CraftFacts(a.day,event:" Sinh nhật mẹ ",target:Day(a.day.id+12))
     precondition(own.left==12 && own.event=="Sinh nhật mẹ" && own.tiles==["1","2"] && own.caption=="ngày nữa tới Sinh nhật mẹ")
@@ -992,13 +1003,14 @@ do {
     precondition(past.left==3,"anniversary \(past.left)")
     // Every shelf has something, and all numbers fit what the studio understands.
     let all=LockPreset.all
-    precondition(all.count==54 && Set(all.map(\.id)).count==54 && Set(all.map(\.name)).count==54)
+    precondition(all.count==90 && Set(all.map(\.id)).count==90 && Set(all.map(\.name)).count==90)
+    precondition(Set(LockPreset.Shelf.order)==Set(LockPreset.Shelf.allCases) && LockPreset.Shelf.order.count==LockPreset.Shelf.allCases.count)
     for shelf in LockPreset.Shelf.allCases {precondition(all.filter{$0.on(shelf)}.count>=6,shelf.title)}
     precondition(Set(all.compactMap{LockPreset.form($0.mode)}).count==CraftForm.allCases.count)
     precondition(Set(all.filter{$0.mode>=LockPreset.layout}.compactMap{LockPreset.style($0.art)}).count==CraftStyle.allCases.count)
     precondition(all.allSatisfy{LockPreset.form($0.mode) != nil || (0..<LockPreset.layout).contains($0.mode)})
-    precondition(LockPreset.form(14)==nil && LockPreset.form(15) == .plain && LockPreset.form(25) == .bloc && LockPreset.form(26)==nil && LockPreset.style(3)==nil && LockPreset.style(112)==nil)
-    print("3D calendars: 12 styles read well, day facts, countdowns and 54 lock screens passed")
+    precondition(LockPreset.form(14)==nil && LockPreset.form(15) == .plain && LockPreset.form(25) == .bloc && LockPreset.form(30) == .shelf && LockPreset.form(31)==nil && LockPreset.style(3)==nil && LockPreset.style(117) == .graphite && LockPreset.style(118)==nil)
+    print("3D calendars: 18 styles read well, day facts, solar terms, countdowns and 90 lock screens passed")
 }
 do {
     func sun(_ y:Int,_ m:Int,_ d:Int)->Int {Day(vn.date(from:DateComponents(year:y,month:m,day:d))!).id}

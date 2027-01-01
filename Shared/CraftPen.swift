@@ -103,6 +103,18 @@ struct CraftPen {
         q.draw(line,at:CGPoint(x:x-box.width*an,y:y-line.firstBaseline(in:box)+size*0.352),anchor:.topLeading)
     }
 
+    /// One line that keeps its size and ends in dots when there is no room.
+    func line(_ words:String,_ x:CGFloat,_ y:CGFloat,_ size:CGFloat,_ weight:Font.Weight,_ tone:Tone,_ an:CGFloat=0,fit:CGFloat) {
+        var shown=words
+        for _ in 0..<5 {
+            let box=c.resolve(Text(verbatim:shown).font(font(size,weight))).measure(in:CGSize(width:4000,height:4000))
+            if box.width<=fit*1.06 {break}
+            let keep=Int(Double(shown.count)*Double(fit/box.width))-1
+            shown=String(shown.prefix(max(1,keep))).trimmingCharacters(in:.whitespaces)+"…"
+        }
+        text(shown,x,y,size,weight,tone,an,fit:fit)
+    }
+
     // MARK: solids
     /// A block with softened edges and light along its lip.
     func block(_ i:Iso,_ x:CGFloat,_ y:CGFloat,_ z:CGFloat,_ a:CGFloat,_ b:CGFloat,_ h:CGFloat,_ t:[Tone],shade:Double=0.2,r:CGFloat=0.09,lip:Double=0.32) {

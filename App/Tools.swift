@@ -482,11 +482,11 @@ struct Settings:View {
         SlabSection("Màn hình và widget",note:"Nhấn giữ màn hình chính, chọn thêm tiện ích rồi tìm ViePN Plus. Nhấn giữ widget để chọn kiểu lịch. Bản có widget cần giữ tiện ích khi ký IPA.") {
             DoorRow("Tiles","Màn hình khóa","Hình nền toàn màn hình và widget"){LockStudio(selected:b.day,events:b.events)}
             Divider()
-            DoorRow("Crescent","Widget khóa Premium","Mười một mẫu dưới đồng hồ và nút góc màn hình"){LockWidgets()}
+            DoorRow("Crescent","Widget khóa Premium","Mười bốn mẫu dưới đồng hồ và nút góc màn hình"){LockWidgets()}
             Divider()
             DoorRow("Tea","Hẹn giờ trên màn hình khóa","Tập trung, tuần hương, nồi bánh chưng"){LockTimers()}
             Divider()
-            DoorRow("DeskKarst","Kho widget","Khối 3D 12 phong cách, tiểu cảnh, lịch và việc"){WidgetGallery(day:b.day)}
+            DoorRow("DeskKarst","Kho widget","Khối 3D 18 phong cách, thời tiết, việc, nước uống"){WidgetGallery(day:b.day)}
             Divider()
             DoorRow("Frame","Kho hình nền","\(LockPreset.all.count) mẫu màn hình khóa, ảnh tĩnh và ảnh động"){LockLibrary()}
             Divider()

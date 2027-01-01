@@ -4,6 +4,9 @@ import WidgetKit
 
 enum PlanStore {
     static let widget="ViePlan"
+    static func refresh() {
+        for kind in [widget,"ViePNLife.tasks",LockStore.widget] {WidgetCenter.shared.reloadTimelines(ofKind:kind)}
+    }
     private static let boardKey="plan.board.v1"
     private static let tapKey="plan.taps.v1"
     /// Nil when the app and the widget were signed without a common group, or the app has not been opened yet.
@@ -26,7 +29,7 @@ enum PlanStore {
         let board=PlanBoard.make(events,from:.today,names:names)
         guard board != read() else{return}
         write(board)
-        WidgetCenter.shared.reloadTimelines(ofKind:widget)
+        refresh()
     }
 }
 struct TickPlan:AppIntent {
@@ -42,7 +45,7 @@ struct TickPlan:AppIntent {
             PlanStore.taps=taps
             PlanStore.write(board)
         }
-        WidgetCenter.shared.reloadTimelines(ofKind:PlanStore.widget)
+        PlanStore.refresh()
         return .result()
     }
 }

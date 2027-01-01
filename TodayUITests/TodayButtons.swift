@@ -651,6 +651,30 @@ final class TodayButtons:XCTestCase {
         studio.tap()
         XCTAssertTrue(part("lock.save").waitForExistence(timeout:40))
     }
+    /// The live widgets: open one, change its style, close; then the new faces under the clock.
+    @MainActor func testLiveWidgets() {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]="196"
+        app.launch()
+        func part(_ id:String)->XCUIElement {app.descendants(matching:.any).matching(identifier:id).firstMatch}
+        let tile=part("live.tasks")
+        XCTAssertTrue(tile.waitForExistence(timeout:60))
+        for _ in 0..<5 where !tile.isHittable {app.swipeUp(velocity:.slow)}
+        tile.tap()
+        XCTAssertTrue(titled(app,"Việc hôm nay 3D",30))
+        app.buttons["Đóng"].firstMatch.tap()
+        XCTAssertTrue(tile.waitForExistence(timeout:30))
+        app.terminate()
+        app.launchEnvironment["PREVIEW_TAB"]="170"
+        app.launch()
+        for name in ["tasks","focus","term"] {
+            let face=app.buttons["lock.face."+name].firstMatch
+            XCTAssertTrue(face.waitForExistence(timeout:45))
+            for _ in 0..<4 where !face.isHittable {app.swipeUp(velocity:.slow)}
+            face.tap()
+            XCTAssertTrue(face.isSelected)
+        }
+    }
     /// The widget shelf: one style for all, one calendar up close, and back.
     @MainActor func testCraft() {
         let app=XCUIApplication()
@@ -663,8 +687,7 @@ final class TodayButtons:XCTestCase {
         expectation(for:NSPredicate(format:"isSelected == true"),evaluatedWith:style)
         waitForExpectations(timeout:20)
         let tile=part("craft.plain")
-        XCTAssertTrue(tile.waitForExistence(timeout:30))
-        for _ in 0..<4 where !tile.isHittable {app.swipeUp(velocity:.slow)}
+        for _ in 0..<14 where !(tile.exists && tile.isHittable) {app.swipeUp(velocity:.slow)}
         tile.tap()
         XCTAssertTrue(titled(app,"Tháng khối nổi 3D",30))
         app.buttons["Đóng"].firstMatch.tap()

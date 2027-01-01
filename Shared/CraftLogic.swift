@@ -37,7 +37,7 @@ struct Tone:Equatable {
     }
 }
 
-enum CraftPattern {case wave,fret,ring,sun,grain,orb,grid,dot,hill,star,plain}
+enum CraftPattern {case wave,fret,ring,sun,grain,orb,grid,dot,hill,star,plain,bloom,stripe,bubble,dune,cross,weave}
 enum CraftLetters {case serif,round,sans}
 
 /// Everything a style is made of. A face has three tones: lit, front and shaded.
@@ -74,11 +74,13 @@ struct CraftSkin {
 }
 
 enum CraftStyle:Int,CaseIterable,Identifiable {
-    case porcelain,lacquer,jade,cobalt,wood,bronze,crystal,neon,clay,paper,indigo,ink
+    /// Wallpapers keep these numbers, so new styles go to the end.
+    case porcelain,lacquer,jade,cobalt,wood,bronze,crystal,neon,clay,paper,indigo,ink,sakura,cafe,ocean,sunset,mint,graphite
     var id:Int {rawValue}
-    var title:String {["Sứ ngà","Sơn son","Ngọc bích","Men lam","Gỗ khảm trai","Đồng Đông Sơn","Pha lê","Đèn neon","Đất nặn","Giấy xếp","Trăng chàm","Mực tàu"][rawValue]}
+    var title:String {["Sứ ngà","Sơn son","Ngọc bích","Men lam","Gỗ khảm trai","Đồng Đông Sơn","Pha lê","Đèn neon","Đất nặn","Giấy xếp","Trăng chàm","Mực tàu",
+                       "Anh đào","Cà phê","Biển xanh","Hoàng hôn","Bạc hà","Than chì"][rawValue]}
     /// Dark lettering on a bright ground.
-    var bright:Bool {[.porcelain,.cobalt,.clay,.paper,.ink].contains(self)}
+    var bright:Bool {[.porcelain,.cobalt,.clay,.paper,.ink,.sakura,.cafe,.mint].contains(self)}
     private static func tones(_ x:[Int])->[Tone] {x.map{Tone($0)}}
     private static func make(_ ground:[Int],_ glow:Int,_ pattern:CraftPattern,_ face:[Int],_ ink:Int,_ on:Int,_ accent:[Int],_ accentInk:Int,_ trim:Int,_ red:Int,_ label:Int,_ letters:CraftLetters = .serif)->CraftSkin {
         CraftSkin(ground:tones(ground),glow:Tone(glow),pattern:pattern,face:tones(face),ink:Tone(ink),side:Tone(ink),on:Tone(on),accent:tones(accent),accentInk:Tone(accentInk),
@@ -103,7 +105,13 @@ enum CraftStyle:Int,CaseIterable,Identifiable {
             crystal,neon,clay,
             make([0xFFE9C2,0xF2A766],0xFFF8E3,.hill,[0xFFF9EC,0xF2DDB9,0xDEBF90],0x7A2F1C,0x6E2715,[0xC5432A,0xAE3721,0x932B19],0xFFFFFF,0xD98A3D,0xB23320,0x8A3D12),
             make([0x2A3C82,0x070B24],0x8FA9FF,.star,[0x4A63BC,0x2C3F86,0x1D2B61],0xF2F5FF,0xF0F3FF,[0xFFEDB4,0xE2B553,0xB08430],0x1D2B61,0xFFE29A,0xFFD6C6,0xFFE29A),
-            make([0xFAFAF7,0xDEDDD6],0xFFFFFF,.plain,[0xFFFFFF,0xE4E3DD,0xC6C5BD],0x1A1A1A,0x161616,[0x3A3A3A,0x1C1C1C,0x0C0C0C],0xFFFFFF,0xC8261B,0xB51F15,0xB51F15,.sans)
+            make([0xFAFAF7,0xDEDDD6],0xFFFFFF,.plain,[0xFFFFFF,0xE4E3DD,0xC6C5BD],0x1A1A1A,0x161616,[0x3A3A3A,0x1C1C1C,0x0C0C0C],0xFFFFFF,0xC8261B,0xB51F15,0xB51F15,.sans),
+            make([0xFFF4F6,0xF6C6D3],0xFFFFFF,.bloom,[0xFFFFFF,0xFBE2E8,0xEBBBC9],0x6B2340,0x6B2340,[0xCF5480,0xB93C68,0x962A51],0xFFFFFF,0xD98AA5,0xC0263C,0xA33560),
+            make([0xF2E6D6,0xCBAA86],0xFFFFFF,.stripe,[0xFFF9F0,0xEBDAC3,0xD0B592],0x4A2B18,0x4A2B18,[0x7A4A2C,0x5F3820,0x452614],0xFFF4E4,0xB98A55,0xB03A1E,0x80501F,.round),
+            make([0x0E6A86,0x03203A],0x7FE8FF,.bubble,[0x1F7C98,0x16657E,0x0E4C61],0xFFFFFF,0xEFFBFF,[0xFFC0A6,0xF29475,0xC96B4D],0x5A1D0C,0x9BE9F5,0xFFD3C2,0xA9EEF8,.round),
+            make([0x7C2F66,0x26103F],0xFF9A5A,.dune,[0xA8456F,0x8B355F,0x67244A],0xFFF3E6,0xFFF1E4,[0xFFD892,0xF5AB52,0xC97E2E],0x4A1638,0xFFC27A,0xFFD0BF,0xFFCB88),
+            make([0xEFFBF5,0xBDE6D4],0xFFFFFF,.cross,[0xFFFFFF,0xDDF3E9,0xB4DDCB],0x0F4A3B,0x0F4A3B,[0xDE5B3F,0xC4452B,0xA1331D],0xFFFFFF,0x58B894,0xB5351F,0x1F6E58,.round),
+            make([0x2F3339,0x0B0C0E],0x8F9AA8,.weave,[0x4B515A,0x353A41,0x22262B],0xF5F7F9,0xF2F4F6,[0xFFB366,0xF08A2C,0xC2660F],0x2A1400,0x9AA4B0,0xFFB59C,0xFFB366,.sans)
         ]
     }()
     var skin:CraftSkin {Self.skins[rawValue]}
@@ -116,17 +124,22 @@ enum CraftStyle:Int,CaseIterable,Identifiable {
 }
 
 enum CraftForm:String,CaseIterable,Identifiable {
-    case plain,cubes,stairs,dial,flip,keys,sign,count,year,hours,bloc
+    /// Wallpapers keep the place of a form, so new ones go to the end.
+    case plain,cubes,stairs,dial,flip,keys,sign,count,year,hours,bloc,moon,road,book,terms,shelf
+    /// Order in the galleries.
+    static let newest:[CraftForm]=[.moon,.road,.book,.terms,.shelf]+allCases.prefix(11)
     var id:String {rawValue}
     var index:Int {Self.allCases.firstIndex(of:self) ?? 0}
-    var title:String {["Tháng khối nổi","Khối xếp","Tuần bậc thang","Vòng âm lịch","Lịch lật","Phím tháng","Con giáp","Đếm ngày","Năm mười hai khối","Vành giờ","Lịch bloc"][index]}
+    var title:String {["Tháng khối nổi","Khối xếp","Tuần bậc thang","Vòng âm lịch","Lịch lật","Phím tháng","Con giáp","Đếm ngày","Năm mười hai khối","Vành giờ","Lịch bloc",
+                       "Trăng khối","Đường tháng","Sổ mở","Vòng tiết khí","Kệ ngày"][index]}
     var note:String {
         ["Cả tháng là một sân gạch, hôm nay nhô cao.","Hai khối số trên bệ tháng, mặt trên có thứ và ngày âm.","Bảy ngày trong tuần, bậc cao nhất là hôm nay.","Ba mươi hạt quanh trăng, hạt lớn là ngày âm hôm nay.",
          "Bảng số lật kiểu nhà ga: ngày, tháng và ngày âm.","Lịch tháng bằng phím nổi, cỡ lớn có cả ngày âm.","Con giáp của ngày đứng trên bệ.","Đếm ngược tới Tết hoặc một ngày bạn chọn.",
-         "Mười hai tháng, tháng đã qua thì đầy, tháng này cao nhất.","Mười hai giờ trong ngày, giờ hoàng đạo nổi màu.","Quyển lịch bloc đứng trên bàn."][index]
+         "Mười hai tháng, tháng đã qua thì đầy, tháng này cao nhất.","Mười hai giờ trong ngày, giờ hoàng đạo nổi màu.","Quyển lịch bloc đứng trên bàn.",
+         "Mặt trăng đêm nay đặt trên bệ, sáng đúng tuổi trăng.","Ba mươi mốt ô đường đi, con giáp của ngày đứng ở ô hôm nay.","Trang trái ngày dương, trang phải ngày âm, can chi và tiết khí.","Hai mươi bốn tiết khí xếp vòng, kèm số ngày tới tiết sau.","Khối số, sách và hoa theo mùa trên hai tầng kệ."][index]
     }
     /// The style a new widget wears, so that the iPhone gallery shows them all differently.
-    var natural:CraftStyle {[.porcelain,.cobalt,.paper,.indigo,.neon,.bronze,.clay,.lacquer,.crystal,.jade,.wood][index]}
+    var natural:CraftStyle {[.porcelain,.cobalt,.paper,.indigo,.neon,.bronze,.clay,.lacquer,.crystal,.jade,.wood,.graphite,.mint,.cafe,.sakura,.sunset][index]}
     var hourly:Bool {self == .hours}
 }
 
@@ -188,17 +201,47 @@ struct CraftFacts {
         return ""
     }
     var elapsed:Int {day.id-Day.first(y)+1}
+    /// Square of the winding road: seven along, one step down, seven back.
+    static func step(_ d:Int)->(across:Int,down:Int) {
+        let n=d-1,band=n/8,k=n%8,back=band%2==1
+        if k==7 {return (back ? 0:6,band*2+1)}
+        return (back ? 6-k:k,band*2)
+    }
+    /// A picture for the shelf: the feast of the day, or a flower of the season.
+    var bloom:String {
+        if let art=day.festival {return art}
+        return ["Rose","WorldLotus","Tea","DeskBonsai"][day.quarter]
+    }
     func spoken(_ form:CraftForm)->String {
         let date="\(weekday), \(d) tháng \(m) năm \(y). Âm lịch \(day.lunar)"
         switch form {
         case .count:return left==0 ? "Hôm nay "+(event=="Tết" ? "là Tết":caption):"Còn \(left) "+caption
         case .hours:return (hour==nil ? "Ngày \(d) tháng \(m). ":"Giờ \(animals[period]), \(Self.span(period)). ")+"Giờ hoàng đạo: "+day.hours.map{animals[$0]}.joined(separator:", ")
         case .sign:return "Ngày \(day.name). "+date
+        case .moon:return day.moonName+". "+moonNote+". "+date
+        case .terms:return "Tiết \(day.term), còn \(day.nextTerm.days) ngày tới \(day.nextTerm.name). "+date
         default:return date
         }
     }
 }
 extension Day {
+    /// 0 spring to 3 winter, by the sun.
+    var quarter:Int {((termID+3)%24)/6}
+    /// The solar term after this one.
+    var nextTerm:(name:String,days:Int) {
+        let now=termID
+        for k in 1...18 {
+            let d=Day(id+k).safe
+            if d.termID != now {return (d.term,k)}
+        }
+        return (term,0)
+    }
+    /// Which day of its solar term this is, from 1.
+    var termDay:Int {
+        let now=termID
+        for k in 1...18 where Day(id-k).safe.termID != now {return k}
+        return 1
+    }
     /// The first of January.
     static func first(_ year:Int)->Int {
         var c=DateComponents()
@@ -211,18 +254,21 @@ extension Day {
 
 /// The faces that sit under the clock, in one colour.
 enum CraftStrip:String,CaseIterable,Identifiable {
-    case week,bloc,cubes,ring,flip,count
+    case week,bloc,cubes,ring,flip,count,month,stairs,hours,year,day,moon
     var id:String {rawValue}
     var index:Int {Self.allCases.firstIndex(of:self) ?? 0}
-    var title:String {["Tuần phím nổi","Lịch bloc","Khối xếp","Vòng trăng","Lịch lật","Đếm ngày"][index]}
+    var title:String {["Tuần phím nổi","Lịch bloc","Khối xếp","Vòng trăng","Lịch lật","Đếm ngày","Tháng thu nhỏ","Tuần bậc thang","Giờ hoàng đạo","Mười hai tháng","Ngày còn lại","Trăng đêm nay"][index]}
+    /// Changes with the clock, not only at midnight.
+    var hourly:Bool {self == .hours || self == .day}
 }
 
 /// A lock screen that is ready to use: a ground, a layout and the shelves it belongs to.
 struct LockPreset:Identifiable,Equatable {
     enum Shelf:Int,CaseIterable,Identifiable {
-        case all,craft,tet,night,bright,quiet
+        case all,craft,tet,night,bright,quiet,fresh
         var id:Int {rawValue}
-        var title:String {["Tất cả","Lịch 3D","Đón Tết","Tông tối","Tông sáng","Không lịch"][rawValue]}
+        var title:String {["Tất cả","Lịch 3D","Đón Tết","Tông tối","Tông sáng","Không lịch","Mới"][rawValue]}
+        static let order:[Shelf]=[.all,.fresh,.craft,.night,.bright,.quiet,.tet]
     }
     let id:Int
     let name:String
@@ -248,6 +294,17 @@ struct LockPreset:Identifiable,Equatable {
         ("Bậc ngọc",.stairs,.jade),("Vòng trăng sứ",.dial,.porcelain),("Năm kẹo màu",.year,.clay),("Đếm Tết giấy xếp",.count,.paper),
         ("Vành giờ chàm",.hours,.indigo),("Khối mực tàu",.cubes,.ink),("Phím sơn son",.keys,.lacquer),("Lịch bloc chàm",.bloc,.indigo)
     ]
+    /// The second set: everyday looks for every season.
+    private static let later:[(String,CraftForm,CraftStyle)]=[
+        ("Trăng trên biển",.moon,.ocean),("Đường tháng bạc hà",.road,.mint),("Sổ tay cà phê",.book,.cafe),("Vòng mùa anh đào",.terms,.sakura),
+        ("Kệ hoàng hôn",.shelf,.sunset),("Trăng than chì",.moon,.graphite),("Đường tháng đêm chàm",.road,.indigo),("Sổ son vàng",.book,.lacquer),
+        ("Vòng mùa ngọc",.terms,.jade),("Kệ gỗ trai",.shelf,.wood),("Trăng hoàng hôn",.moon,.sunset),("Đường tháng than chì",.road,.graphite),
+        ("Sổ men lam",.book,.cobalt),("Vòng mùa kẹo",.terms,.clay),("Kệ sứ ngà",.shelf,.porcelain),("Khối anh đào",.cubes,.sakura),
+        ("Phím cà phê",.keys,.cafe),("Sân biển xanh",.plain,.ocean),("Lịch lật than chì",.flip,.graphite),("Bậc hoàng hôn",.stairs,.sunset),
+        ("Lịch bloc bạc hà",.bloc,.mint),("Linh vật anh đào",.sign,.sakura),("Năm biển xanh",.year,.ocean),("Vành giờ cà phê",.hours,.cafe),
+        ("Vòng trăng bạc hà",.dial,.mint),("Trăng pha lê",.moon,.crystal),("Đường tháng cà phê",.road,.cafe),("Sổ neon",.book,.neon),
+        ("Vòng mùa đồng cổ",.terms,.bronze),("Kệ giấy xếp",.shelf,.paper)
+    ]
     /// Paintings of the app with the older layouts.
     private static let classic:[(String,Int,Int,Set<Shelf>)]=[
         ("Trăng vàng",10,10,[.night]),("Phố đêm",18,13,[.night]),("Xuân đỏ",4,5,[.tet]),("Én về",5,1,[.bright]),("Sen ngọc",7,8,[.night]),("Diều bay",16,12,[.bright])
@@ -260,6 +317,11 @@ struct LockPreset:Identifiable,Equatable {
             list.append(LockPreset(id:list.count,name:name,art:ground+style.rawValue,mode:layout+form.index,shelves:on))
         }
         for (name,art,mode,on) in classic {list.append(LockPreset(id:list.count,name:name,art:art,mode:mode,shelves:on))}
+        for (name,form,style) in later {
+            var on:Set<Shelf>=[.craft,.fresh,style.bright ? .bright:.night]
+            if style == .lacquer {on.insert(.tet)}
+            list.append(LockPreset(id:list.count,name:name,art:ground+style.rawValue,mode:layout+form.index,shelves:on))
+        }
         for style in CraftStyle.allCases {
             list.append(LockPreset(id:list.count,name:"Nền "+style.title.lowercased(),art:ground+style.rawValue,mode:0,shelves:[.quiet,style.bright ? .bright:.night]))
         }

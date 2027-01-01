@@ -3,7 +3,7 @@ import WidgetKit
 import ActivityKit
 import UserNotifications
 
-/// The eleven Premium widgets, each shown the way it sits under the clock.
+/// The fourteen Premium widgets, each shown the way it sits under the clock.
 struct LockWidgets:View {
     @State private var face=LockFace.age
     @AppStorage("guideYear") private var year=0
@@ -24,7 +24,7 @@ struct LockWidgets:View {
     var body:some View {
         ScrollView {
             VStack(alignment:.leading,spacing:16) {
-                ToolHero("Crescent","Widget khóa Premium","Mười một mẫu biết chuyển động, ngay dưới đồng hồ.")
+                ToolHero("Crescent","Widget khóa Premium","Mười bốn mẫu biết chuyển động, ngay dưới đồng hồ.")
                 VStack(spacing:12) {
                     Text("09:41").font(.system(size:62,weight:.semibold,design:.rounded)).accessibilityHidden(true)
                     preview(face)
@@ -54,7 +54,7 @@ struct LockWidgets:View {
                     step(1,"Nhấn giữ màn hình khóa, chọn Tùy chỉnh.")
                     step(2,"Chạm vùng tiện ích dưới đồng hồ, tìm ViePN Plus rồi thêm Khóa Premium.")
                     step(3,"Chạm lại vào tiện ích để chọn Nội dung và Chuyển động.")
-                    Text("Bản xem thử dùng dữ liệu mẫu. Uống nước và Thói quen có thể cần Face ID nhận ra bạn trước khi đếm.").font(.footnote).foregroundStyle(Porcelain.quiet)
+                    Text("Bản xem thử dùng dữ liệu mẫu. Uống nước, Thói quen, Việc kế tiếp và Tập trung có thể cần Face ID nhận ra bạn trước khi chạy.").font(.footnote).foregroundStyle(Porcelain.quiet)
                 }.tile(16)
                 CraftStrips(day:Day(now).safe)
                 if PetHome.shared==nil {
@@ -262,11 +262,11 @@ struct LockProof:View {
         }
     }
     private var faces:some View {
-        VStack(spacing:9) {
+        VStack(spacing:5) {
             ForEach(LockFace.allCases) {k in
                 HStack(spacing:22) {
-                    LockPro(face:k,now:morning,family:.accessoryRectangular,facts:.sample(.today,k)).frame(width:172,height:58)
-                    LockPro(face:k,now:morning,family:.accessoryCircular,facts:.sample(.today,k)).frame(width:58,height:58)
+                    LockPro(face:k,now:morning,family:.accessoryRectangular,facts:.sample(.today,k)).frame(width:172,height:51)
+                    LockPro(face:k,now:morning,family:.accessoryCircular,facts:.sample(.today,k)).frame(width:51,height:51)
                 }
             }
         }.foregroundStyle(.white).frame(maxWidth:.infinity,maxHeight:.infinity).background(pine)

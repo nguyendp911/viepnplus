@@ -58,7 +58,7 @@ struct LibraryDoor:View {
                 VStack(alignment:.leading,spacing:6) {
                     Text("MỚI").font(.caption.bold()).tracking(1.2).foregroundStyle(wheat)
                     Text("Kho hình nền").font(titleFace(23)).fixedSize(horizontal:false,vertical:true)
-                    Text("\(LockPreset.all.count) mẫu màn hình khóa, 12 phong cách 3D").font(.subheadline).foregroundStyle(.white.opacity(0.92))
+                    Text("\(LockPreset.all.count) mẫu màn hình khóa, \(CraftStyle.allCases.count) phong cách 3D").font(.subheadline).foregroundStyle(.white.opacity(0.92))
                 }
                 Spacer(minLength:0)
                 Color.clear.frame(width:150,height:1)
@@ -87,7 +87,7 @@ struct LockLibrary:View {
                 ToolHero("Palette","\(LockPreset.all.count) mẫu có sẵn","Chọn một mẫu, đổi màu nếu thích rồi lưu thành ảnh tĩnh hoặc ảnh động.")
                 ScrollView(.horizontal,showsIndicators:false) {
                     HStack(spacing:9) {
-                        ForEach(LockPreset.Shelf.allCases) {s in
+                        ForEach(LockPreset.Shelf.order) {s in
                             Button {shelf=s} label:{
                                 Text(s.title).font(.subheadline.weight(.semibold)).padding(.horizontal,15).frame(height:40)
                                     .foregroundStyle(s==shelf ? Color.white:Color.primary).keyFace(s==shelf,radius:20)
@@ -132,7 +132,7 @@ struct WallDetail:View {
     @State private var next:Next?
     @Environment(\.accessibilityReduceMotion) private var reduce
     private var day:Day {.today}
-    /// The twelve grounds can change places. Paintings stay what they are.
+    /// The plain grounds can change places. Paintings stay what they are.
     private var solid:Bool {LockPreset.style(preset.art) != nil}
     private var spec:PosterSpec {
         var s=preset.spec

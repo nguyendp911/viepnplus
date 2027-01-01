@@ -4,11 +4,12 @@ import ActivityKit
 import AppIntents
 
 enum LockChoice:String,AppEnum {
-    case age,path,family,water,habit,sun,year,world,love,korean,note
+    case age,path,family,water,habit,sun,year,world,love,korean,note,tasks,focus,term
     static var typeDisplayRepresentation:TypeDisplayRepresentation="Nội dung"
     static var caseDisplayRepresentations:[Self:DisplayRepresentation]=[
         .age:"Giờ hợp tuổi",.path:"Hướng xuất hành",.family:"Ngày nhớ kế tiếp",.water:"Uống nước",.habit:"Thói quen",.sun:"Mặt trời",
-        .year:"Tiến độ năm",.world:"Giờ hai nơi",.love:"Bên nhau",.korean:"Tiếng Hàn",.note:"Lời nhắn"
+        .year:"Tiến độ năm",.world:"Giờ hai nơi",.love:"Bên nhau",.korean:"Tiếng Hàn",.note:"Lời nhắn",
+        .tasks:"Việc kế tiếp",.focus:"Tập trung 25 phút",.term:"Tiết khí"
     ]
 }
 enum LockCityChoice:String,AppEnum {
@@ -54,7 +55,7 @@ private struct LockEntry:TimelineEntry {
 private struct LockProvider:AppIntentTimelineProvider {
     private func facts(_ o:LockOptions)->LockFacts {
         LockFacts(birth:o.birth ?? 0,text:o.words ?? "",since:o.since.map{Day($0)},city:LockCity(rawValue:o.place.rawValue) ?? .seoul,
-                  spot:o.spot.index,goal:LockStore.goal,counts:LockStore.counts,moments:LockStore.moments,lively:o.move != .off)
+                  spot:o.spot.index,goal:LockStore.goal,counts:LockStore.counts,moments:LockStore.moments,board:PlanStore.read(),lively:o.move != .off)
     }
     private func face(_ o:LockOptions)->LockFace {LockFace(rawValue:o.choice.rawValue) ?? .age}
     func placeholder(in context:Context)->LockEntry {LockEntry(date:Date(),face:.age,facts:.sample(.today,.age))}
@@ -73,6 +74,7 @@ private struct LockProvider:AppIntentTimelineProvider {
             dates=(0..<180).map{first.addingTimeInterval(Double($0)*60)}
         case .sun:dates=(0..<48).map{now.addingTimeInterval(Double($0)*1800)}
         case .age:dates=hourTicks(now)
+        case .tasks:dates=known.board?.ticks(now) ?? [now,Day(Day(now).id+1).date]
         default:dates=(0..<14).map{$0==0 ? now:Day(Day(now).id+$0).date}
         }
         return Timeline(entries:dates.map{date in
@@ -92,6 +94,7 @@ private struct LockTile:View {
         case .family:
             let next=(entry.facts.moments ?? []).first(where:{$0.day>=today})?.day ?? today
             return URL(string:"viepn://date/\(next)")
+        case .focus:return URL(string:"viepn://khoa/gio")
         case .water,.habit,.love,.note,.world,.year:return URL(string:"viepn://khoa")
         default:return URL(string:"viepn://date/\(today)")
         }
@@ -104,7 +107,7 @@ struct LockProWidget:Widget {
     var body:some WidgetConfiguration {
         AppIntentConfiguration(kind:LockStore.widget,intent:LockOptions.self,provider:LockProvider()) {LockTile(entry:$0)}
             .configurationDisplayName("Khóa Premium")
-            .description("Mười một mẫu có hình chuyển động. Giữ tiện ích để chọn nội dung và cảnh.")
+            .description("Mười bốn mẫu có hình chuyển động. Giữ tiện ích để chọn nội dung và cảnh.")
             .supportedFamilies([.accessoryRectangular,.accessoryCircular,.accessoryInline])
     }
 }

@@ -6,7 +6,7 @@ enum LockDesign {
     private static let older = ["Chỉ tranh","Lịch tháng","Lịch ngày","Lịch bloc","Con giáp","Đón Tết","Vạn niên","Phong thủy","Âm lịch chi tiết","Lịch hẹn & việc","Vòng trăng","Chữ lớn","Năm trong chấm","Lời hay","Ngày nhớ"]
     static let icons = ["Frame","Tiles","SolarDay","Scroll","Dragon","Tet","Bronze","Compass","FullMoon","Bell","Crescent","Fan","Tiles","Journal","Ancestor"]
     /// Order in the studio, newest first.
-    static let order = CraftForm.allCases.map {LockPreset.layout+$0.index} + [12,14,13,10,11,1,8,9,5,4,6,7,3,2,0]
+    static let order = CraftForm.newest.map {LockPreset.layout+$0.index} + [12,14,13,10,11,1,8,9,5,4,6,7,3,2,0]
     /// Round and square panels need more height than the flat ones.
     static func tall(_ mode:Int) -> Bool { mode == 10 || LockPreset.form(mode) != nil }
 }
@@ -111,7 +111,7 @@ struct PaperScene: View {
     static let ids = [0,1,2] + Array(4..<(4+designs.count+originals.count))
     /// Pictures of the evening and the night.
     static let dark: Set<Int> = Set([2,6,10,11,12,18,20]).union(grounds.filter {LockPreset.style($0)?.bright == false})
-    /// Grounds of the twelve 3D styles.
+    /// Grounds of the 3D styles.
     static let grounds = CraftStyle.allCases.map {LockPreset.ground+$0.rawValue}
     static func title(_ i:Int) -> String { LockPreset.style(i)?.title ?? plainTitle(i) }
     private static func plainTitle(_ i:Int) -> String { i >= 4+designs.count ? originals[i-4-designs.count].0 : (i < 3 ? places[i] : designs[i-4].name) }

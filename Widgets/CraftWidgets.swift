@@ -2,13 +2,14 @@ import WidgetKit
 import AppIntents
 import SwiftUI
 
-/// The first three follow the shape, the day or the season. The rest are the twelve styles, in their own order.
+/// The first three follow the shape, the day or the season. The rest are the eighteen styles, in their own order.
 enum CraftChoice:String,AppEnum {
-    case natural,daily,season,porcelain,lacquer,jade,cobalt,wood,bronze,crystal,neon,clay,paper,indigo,ink
+    case natural,daily,season,porcelain,lacquer,jade,cobalt,wood,bronze,crystal,neon,clay,paper,indigo,ink,sakura,cafe,ocean,sunset,mint,graphite
     static var typeDisplayRepresentation:TypeDisplayRepresentation="Phong cách"
     static var caseDisplayRepresentations:[Self:DisplayRepresentation]=[
         .natural:"Theo mẫu",.daily:"Mỗi ngày một kiểu",.season:"Đổi theo mùa",.porcelain:"Sứ ngà",.lacquer:"Sơn son",.jade:"Ngọc bích",.cobalt:"Men lam",
-        .wood:"Gỗ khảm trai",.bronze:"Đồng Đông Sơn",.crystal:"Pha lê",.neon:"Đèn neon",.clay:"Đất nặn",.paper:"Giấy xếp",.indigo:"Trăng chàm",.ink:"Mực tàu"
+        .wood:"Gỗ khảm trai",.bronze:"Đồng Đông Sơn",.crystal:"Pha lê",.neon:"Đèn neon",.clay:"Đất nặn",.paper:"Giấy xếp",.indigo:"Trăng chàm",.ink:"Mực tàu",
+        .sakura:"Anh đào",.cafe:"Cà phê",.ocean:"Biển xanh",.sunset:"Hoàng hôn",.mint:"Bạc hà",.graphite:"Than chì"
     ]
     func style(_ form:CraftForm,_ d:Day)->CraftStyle {
         switch self {
@@ -20,10 +21,11 @@ enum CraftChoice:String,AppEnum {
     }
 }
 enum CraftStripChoice:String,AppEnum {
-    case week,bloc,cubes,ring,flip,count
+    case week,bloc,cubes,ring,flip,count,month,stairs,hours,year,day,moon
     static var typeDisplayRepresentation:TypeDisplayRepresentation="Mẫu"
     static var caseDisplayRepresentations:[Self:DisplayRepresentation]=[
-        .week:"Tuần phím nổi",.bloc:"Lịch bloc",.cubes:"Khối xếp",.ring:"Vòng trăng",.flip:"Lịch lật",.count:"Đếm ngày"
+        .week:"Tuần phím nổi",.bloc:"Lịch bloc",.cubes:"Khối xếp",.ring:"Vòng trăng",.flip:"Lịch lật",.count:"Đếm ngày",
+        .month:"Tháng thu nhỏ",.stairs:"Tuần bậc thang",.hours:"Giờ hoàng đạo",.year:"Mười hai tháng",.day:"Ngày còn lại",.moon:"Trăng đêm nay"
     ]
 }
 struct CraftOptions:WidgetConfigurationIntent {
@@ -59,6 +61,10 @@ private func craftDates(_ hourly:Bool)->[Date] {
     let now=Date()
     return hourly ? hourTicks(now):(0..<14).map{$0==0 ? now:Day(Day(now).id+$0).date}
 }
+private func everyHour()->[Date] {
+    let now=Date(),start=(now.timeIntervalSince1970/3600).rounded(.down)*3600
+    return (0..<48).map{$0==0 ? now:Date(timeIntervalSince1970:start+Double($0)*3600)}
+}
 private struct CraftProvider:AppIntentTimelineProvider {
     let form:CraftForm
     private func entry(_ date:Date,_ o:CraftOptions)->CraftEntry {CraftEntry(date,style:o.style.style(form,Day(date).safe),hourly:form.hourly)}
@@ -77,11 +83,14 @@ private struct CraftCountProvider:AppIntentTimelineProvider {
     }
 }
 private struct CraftStripProvider:AppIntentTimelineProvider {
-    private func entry(_ date:Date,_ o:CraftStripOptions)->CraftEntry {CraftEntry(date,face:CraftStrip(rawValue:o.face.rawValue) ?? .week,name:o.name,target:o.date)}
+    private func entry(_ date:Date,_ o:CraftStripOptions)->CraftEntry {let face=CraftStrip(rawValue:o.face.rawValue) ?? .week
+        return CraftEntry(date,face:face,hourly:face.hourly,name:o.name,target:o.date)
+    }
     func placeholder(in context:Context)->CraftEntry {CraftEntry(Date())}
     func snapshot(for configuration:CraftStripOptions,in context:Context) async->CraftEntry {entry(Date(),configuration)}
     func timeline(for configuration:CraftStripOptions,in context:Context) async->Timeline<CraftEntry> {
-        Timeline(entries:craftDates(false).map{entry($0,configuration)},policy:.atEnd)
+        let hourly=CraftStrip(rawValue:configuration.face.rawValue)?.hourly ?? false
+        return Timeline(entries:(hourly ? everyHour():craftDates(false)).map{entry($0,configuration)},policy:.atEnd)
     }
 }
 private struct CraftFace:View {
@@ -112,7 +121,7 @@ private struct CraftStripFace:View {
         CraftFace(form:form,entry:entry)
     }
     .configurationDisplayName(Text(form.title+" 3D"))
-    .description(Text(form.note+" Giữ tiện ích để chọn 12 phong cách."))
+    .description(Text(form.note+" Giữ tiện ích để chọn 18 phong cách."))
     .supportedFamilies([.systemSmall,.systemMedium,.systemLarge])
     .contentMarginsDisabled()
 }
@@ -126,6 +135,11 @@ private struct CraftSignWidget:Widget {var body:some WidgetConfiguration {craft(
 private struct CraftYearWidget:Widget {var body:some WidgetConfiguration {craft(.year)}}
 private struct CraftHoursWidget:Widget {var body:some WidgetConfiguration {craft(.hours)}}
 private struct CraftBlocWidget:Widget {var body:some WidgetConfiguration {craft(.bloc)}}
+private struct CraftMoonWidget:Widget {var body:some WidgetConfiguration {craft(.moon)}}
+private struct CraftRoadWidget:Widget {var body:some WidgetConfiguration {craft(.road)}}
+private struct CraftBookWidget:Widget {var body:some WidgetConfiguration {craft(.book)}}
+private struct CraftTermsWidget:Widget {var body:some WidgetConfiguration {craft(.terms)}}
+private struct CraftShelfWidget:Widget {var body:some WidgetConfiguration {craft(.shelf)}}
 private struct CraftCountWidget:Widget {
     var body:some WidgetConfiguration {
         AppIntentConfiguration(kind:"ViePNCraft.count",intent:CraftCountOptions.self,provider:CraftCountProvider()) {entry in
@@ -143,12 +157,13 @@ private struct CraftStripWidget:Widget {
             CraftStripFace(entry:entry)
         }
         .configurationDisplayName("Lịch khóa 3D")
-        .description("Sáu mẫu khối nổi dưới đồng hồ. Giữ tiện ích để chọn mẫu.")
+        .description("Mười hai mẫu khối nổi dưới đồng hồ. Giữ tiện ích để chọn mẫu.")
         .supportedFamilies([.accessoryRectangular,.accessoryCircular,.accessoryInline])
     }
 }
 struct CraftCollection:WidgetBundle {
     var body:some Widget {
+        LifeCollection().body
         CraftPlainWidget()
         CraftCubesWidget()
         CraftBlocWidget()
@@ -166,5 +181,15 @@ struct CraftMore:WidgetBundle {
         CraftYearWidget()
         CraftHoursWidget()
         CraftStripWidget()
+        CraftNew().body
+    }
+}
+struct CraftNew:WidgetBundle {
+    var body:some Widget {
+        CraftMoonWidget()
+        CraftRoadWidget()
+        CraftBookWidget()
+        CraftTermsWidget()
+        CraftShelfWidget()
     }
 }

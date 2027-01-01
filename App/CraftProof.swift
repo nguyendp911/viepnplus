@@ -34,9 +34,11 @@ struct CraftProof:View {
             }.padding(.vertical,10)
         }.task {
             guard size != .large else{return}
+            Self.busy(true)
+            defer {Self.busy(false)}
             let styles=CraftStyle.allCases,w:CGFloat=size == .small ? 158:338,forms=CraftForm.allCases
-            // Two halves: one sheet with everything would be too wide to read.
-            for part in 0..<2 {
+            // In parts: one sheet with everything would be too wide to read.
+            for part in 0..<styles.count/6 {
                 let sheet=VStack(spacing:8) {
                     ForEach(forms) {form in
                         HStack(spacing:8) {
@@ -44,7 +46,7 @@ struct CraftProof:View {
                         }
                     }
                 }.padding(10).background(Color(red:0.94,green:0.92,blue:0.87))
-                Self.keep(sheet,"Craft-\(size == .small ? "S":"M")\(part)",size == .small ? 1.6:0.9)
+                Self.keep(sheet,"Craft-\(size == .small ? "S":"M")\(part)",size == .small ? 1.25:0.8)
                 await Task.yield()
             }
         }
@@ -63,8 +65,10 @@ struct CraftProof:View {
                 ForEach(LockPreset.all.prefix(9)) {WallShot(preset:$0,day:.today,width:116)}
             }.padding(.vertical,10)
         }.task {
+            Self.busy(true)
+            defer {Self.busy(false)}
             let all=LockPreset.all
-            for part in 0..<3 {
+            for part in 0..<(all.count+17)/18 {
                 let some=Array(all[(part*18)..<min(all.count,part*18+18)])
                 for p in some {_=await LockShots.shared.image(p,.today)}
                 let sheet=VStack(spacing:10) {
@@ -81,10 +85,15 @@ struct CraftProof:View {
             let sheet=HStack(spacing:10) {
                 ForEach(mixed.indices,id:\.self) {i in Poster(x:.today,spec:mixed[i],size:CGSize(width:215,height:466)).clipShape(RoundedRectangle(cornerRadius:28))}
             }.padding(12).background(Color.gray.opacity(0.35))
-            Self.keep(sheet,"Walls3",1.1)
+            Self.keep(sheet,"WallsMixed",1.1)
         }
     }
-    @MainActor private static func keep<Sheet:View>(_ sheet:Sheet,_ name:String,_ scale:CGFloat) {
+    /// The photo script waits while this file is there.
+    static func busy(_ on:Bool) {
+        let file=URL.documentsDirectory.appendingPathComponent("ProofBusy")
+        if on {try? Data([1]).write(to:file)} else {try? FileManager.default.removeItem(at:file)}
+    }
+    @MainActor static func keep<Sheet:View>(_ sheet:Sheet,_ name:String,_ scale:CGFloat) {
         let pen=ImageRenderer(content:sheet.environment(\.locale,Locale(identifier:"vi_VN")))
         pen.scale=scale
         pen.isOpaque=true

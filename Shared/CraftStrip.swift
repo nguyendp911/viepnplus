@@ -27,6 +27,46 @@ extension CraftPen {
         case .count:
             let end=tiles(f,CGRect(x:0,y:4,width:104,height:57),34)
             side(end+6,f.left==0 ? "":"ngày nữa",f.left==0 ? (f.event=="Tết" ? "là Tết":f.event):"tới "+f.event,f.day.name)
+        case .month:
+            month(f,CGRect(x:0,y:1,width:92,height:66),2.4)
+            side(101,"Tháng \(f.m)",CraftFacts.short[f.week]+" \(f.d)","Âm "+f.lunarShort)
+        case .stairs:
+            let row=f.row,w:CGFloat=(160-2.5*6)/7
+            for c in 0..<7 {
+                let on=c==f.week,far=CGFloat(abs(c-f.week)),x=CGFloat(c)*(w+2.5)
+                let h:CGFloat=on ? 64:max(30,50-far*6),ink=on ? s.accentInk:s.ink
+                slab(x,67-h,w,h-3,5,on ? s.accent:s.face,3)
+                text(String(row[c].day),x+w/2,67-h+(on ? 14:11.5),on ? 15:13,.heavy,ink,fit:w-3)
+                if on {text(f.lunarShort,x+w/2,67-h+32,9,.bold,ink,fit:w-3)}
+                text(CraftFacts.short[c],x+w/2,55.5,8.5,.bold,on ? ink:Tone(0xFFFFFF,0.78))
+            }
+        case .hours:
+            let now=Day.chi(f.hour),good=f.day.hours,w:CGFloat=(160-2.4*11)/12
+            text("Giờ "+animals[now],0,9,16,.heavy,s.ink,0,fit:92)
+            text(Day.span(now),158,9,12,.bold,s.ink.fade(0.82),1)
+            for i in 0..<12 {
+                let fine=good.contains(i),x=CGFloat(i)*(w+2.4),h:CGFloat=fine ? 29:17
+                slab(x,67-h,w,h-2.5,3.5,fine ? s.accent:s.face,2.5)
+                if i==now {fill(poly([CGPoint(x:x+w/2-4,y:67-h-8),CGPoint(x:x+w/2+4,y:67-h-8),CGPoint(x:x+w/2,y:67-h-2.5)]),.white)}
+            }
+        case .year:
+            let w:CGFloat=(160-3*5)/6
+            for m in 1...12 {
+                let c=CGFloat((m-1)%6),y:CGFloat=m>6 ? 34.5:0,x=c*(w+3),on=m==f.m
+                slab(x,y,w,29,6,on ? s.accent:m<f.m ? [Tone(0xFFFFFF,0.62),Tone(0xFFFFFF,0.45),Tone(0xFFFFFF,0.28)]:s.face,3.5)
+                text(String(m),x+w/2,y+14.5,15,.heavy,on ? s.accentInk:s.ink)
+            }
+        case .day:
+            let w:CGFloat=(160-1.9*23)/24
+            text("Còn \(24-f.hour) giờ",0,12,18,.heavy,s.ink,0)
+            text("hôm nay",158,13,12,.bold,s.ink.fade(0.82),1)
+            for i in 0..<24 {
+                let h:CGFloat=i==f.hour ? 34:i%6==0 ? 24:19
+                fill(rr(CGFloat(i)*(w+1.9),67-h,w,h,2.2),Tone(0xFFFFFF,i==f.hour ? 1:i<f.hour ? 0.24:0.58))
+            }
+        case .moon:
+            globe(33,34,32,f.day.phase)
+            side(74,f.day.moonName,"Âm "+f.lunarShort,f.moonNote)
         }
     }
     func badge(_ k:CraftStrip,_ f:CraftFacts) {
@@ -39,12 +79,49 @@ extension CraftPen {
             let n=CGFloat(f.tiles.count),w:CGFloat=f.left==0 ? 58:min(26,(60-(n-1)*2)/n),all:CGFloat=n*w+(n-1)*2
             _=tiles(f,CGRect(x:31-all/2,y:4,width:all,height:36),w,2)
             text("tới "+f.event,31,53,11.5,.bold,s.ink,fit:58)
+        case .month:month(f,CGRect(x:5,y:8,width:52,height:45),1.6)
+        case .stairs:
+            for j in -1...1 {
+                let d=Day(f.day.id+j).safe,on=j==0,h:CGFloat=on ? 54:38,x:CGFloat=31+CGFloat(j)*19-8.5,ink=on ? s.accentInk:s.ink
+                slab(x,58-h,17,h-3,5,on ? s.accent:s.face,3)
+                text(String(d.d),x+8.5,58-h+13,on ? 13.5:12,.heavy,ink,fit:15)
+                text(CraftFacts.short[d.week],x+8.5,47,7.5,.bold,ink)
+            }
+        case .hours:
+            let now=Day.chi(f.hour),good=f.day.hours
+            for i in 0..<12 {
+                let a=(Double(i)*30-90)*Double.pi/180,z:CGFloat=i==now ? 5:good.contains(i) ? 3.6:2
+                fill(disc(31+CGFloat(cos(a))*25.5,31+CGFloat(sin(a))*25.5,z),Tone(0xFFFFFF,good.contains(i) || i==now ? 1:0.45))
+            }
+            text(animals[now],31,26,14,.heavy,s.ink,fit:36)
+            text(good.contains(now) ? "giờ tốt":"giờ",31,41,9.5,.bold,s.ink.fade(0.84),fit:34)
+        case .year:
+            for m in 1...12 {
+                let x=8+CGFloat((m-1)%4)*12,y=4+CGFloat((m-1)/4)*12
+                fill(rr(x,y,10,10,2.6),Tone(0xFFFFFF,m==f.m ? 1:m<f.m ? 0.5:0.24))
+            }
+            text("Tháng \(f.m)",31,50,12,.heavy,s.ink,fit:54)
+        case .day:
+            for i in 0..<24 {
+                let a=(Double(i)*15-90)*Double.pi/180,x=CGFloat(cos(a)),y=CGFloat(sin(a)),near:CGFloat=i==f.hour ? 20:24
+                line(poly([CGPoint(x:31+x*near,y:31+y*near),CGPoint(x:31+x*29,y:31+y*29)],closed:false),Tone(0xFFFFFF,i==f.hour ? 1:i<f.hour ? 0.28:0.7),i==f.hour ? 4:2.6)
+            }
+            text(String(24-f.hour),31,27,19,.heavy,s.ink)
+            text("giờ nữa",31,41,8,.bold,s.ink.fade(0.84),fit:34)
+        case .moon:globe(31,31,29,f.day.phase)
         }
     }
     private func side(_ x:CGFloat,_ a:String,_ b:String,_ c:String) {
         text(a,x,14,12,.bold,s.ink.fade(0.84),0,fit:158-x)
         text(b,x,33,17,.heavy,s.ink,0,fit:158-x)
         text(c,x,53,12,.semibold,s.ink.fade(0.84),0,fit:158-x)
+    }
+    private func month(_ f:CraftFacts,_ b:CGRect,_ g:CGFloat) {
+        let rows=CGFloat((f.blanks+f.count+6)/7),w=(b.width-g*6)/7,h=(b.height-g*(rows-1))/rows
+        for d in 1...f.count {
+            let q=f.blanks+d-1,x=b.minX+CGFloat(q%7)*(w+g),y=b.minY+CGFloat(q/7)*(h+g)
+            fill(rr(x,y,w,h,min(3,h*0.3)),Tone(0xFFFFFF,d==f.d ? 1:d<f.d ? 0.5:0.24))
+        }
     }
     private func pad(_ b:CGRect,_ f:CraftFacts) {
         let top=b.minY+3,h=b.height-7

@@ -3,12 +3,12 @@ import SwiftUI
 private func area(_ x:CGFloat,_ y:CGFloat,_ w:CGFloat,_ h:CGFloat)->CGRect {CGRect(x:x,y:y,width:w,height:h)}
 private func pt(_ x:CGFloat,_ y:CGFloat)->CGPoint {CGPoint(x:x,y:y)}
 
-/// The eleven 3D calendars. Each one fills the rectangle it is given, whatever the size.
+/// The first eleven 3D calendars. CraftShelves.swift has the others. Each one fills the rectangle it is given, whatever the size.
 extension CraftPen {
     // One type each: the compiler gets lost among the many forms of these.
-    private func wsin(_ x:CGFloat)->CGFloat {CGFloat(sin(Double(x)))}
-    private func wcos(_ x:CGFloat)->CGFloat {CGFloat(cos(Double(x)))}
-    private func rad(_ x:CGFloat)->CGFloat {x*CGFloat.pi/180}
+    func wsin(_ x:CGFloat)->CGFloat {CGFloat(sin(Double(x)))}
+    func wcos(_ x:CGFloat)->CGFloat {CGFloat(cos(Double(x)))}
+    func rad(_ x:CGFloat)->CGFloat {x*CGFloat.pi/180}
     func form(_ k:CraftForm,_ f:CraftFacts,_ b:CGRect) {
         switch k {
         case .plain:plain(f,b)
@@ -22,10 +22,15 @@ extension CraftPen {
         case .year:year(f,b)
         case .hours:hours(f,b)
         case .bloc:bloc(f,b)
+        case .moon:globeStand(f,b)
+        case .road:road(f,b)
+        case .book:book(f,b)
+        case .terms:terms(f,b)
+        case .shelf:shelf(f,b)
         }
     }
     /// The board that blocks stand on.
-    private var board:[Tone] {
+    var board:[Tone] {
         if s.glass || !s.mix.isEmpty || mono {return s.face}
         return [s.face[1].mix(s.face[2],0.45),s.face[2],s.face[2].mix(.black,0.2)]
     }
@@ -124,7 +129,7 @@ extension CraftPen {
         text(String(f.ld),x,y+r*0.1,r*0.52,.heavy,s.ink)
         text("THÁNG "+f.lunarMonth,x,y+r*0.43,r*0.115,.bold,s.ink.fade(0.82),fit:r*0.95)
     }
-    private func moon(_ f:CraftFacts,_ x:CGFloat,_ y:CGFloat,_ r:CGFloat) {
+    func moon(_ f:CraftFacts,_ x:CGFloat,_ y:CGFloat,_ r:CGFloat) {
         let box=area(x-r,y-r,2*r,2*r)
         let night=s.glass ? Tone(0x3B2F86,0.7):s.face[2].mix(.black,0.25)
         fill(Path(ellipseIn:box),mono ? Tone(0xFFFFFF,0.25):night)
@@ -198,7 +203,7 @@ extension CraftPen {
         let r=min(b.width*0.42,b.height*0.4)
         return (r,b.maxY-r*0.3-2,b.height*0.2)
     }
-    private func drum(_ x:CGFloat,_ r:CGFloat,_ y:CGFloat,_ h:CGFloat,_ t:[Tone]) {
+    func drum(_ x:CGFloat,_ r:CGFloat,_ y:CGFloat,_ h:CGFloat,_ t:[Tone]) {
         let e=r*0.3,glass=t[0].a<1
         var p=[pt(x-r,y-h)]
         for j in 0...24 {
@@ -332,6 +337,12 @@ extension CraftPen {
             let x:CGFloat=wide ? b.maxX-side*1.03:b.midX-side/2
             let y:CGFloat=wide ? b.minY+max(b.height*0.04,b.height*0.42-side/2):b.minY-b.height*0.03
             return (f.event=="Tết" ? "DeskTet":Reminder(start:0,title:f.event).art,area(x,y,side,side),true)
+        case .road:
+            let plan=roadPlan(b),at=CraftFacts.step(f.d)
+            let p=plan.i.at(CGFloat(at.across)+0.46,CGFloat(at.down)+0.46,plan.high),side=plan.i.k*(b.width<200 ? 2.9:2.5)
+            return (f.day.sign,area(p.x-side/2,p.y-side*0.9,side,side),false)
+        case .shelf:
+            return (f.bloom,shelfPicture(b),false)
         default:return nil
         }
     }
@@ -359,6 +370,9 @@ enum CraftSize {
             case .flip:return area(17,14,124,112)
             case .cubes,.bloc:return area(12,10,134,138)
             case .count:return area(10,12,138,132)
+            case .road:return area(5,20,148,126)
+            case .book:return area(9,14,140,130)
+            case .shelf:return area(13,14,132,130)
             default:return area(9,9,140,140)
             }
         case .medium:
@@ -367,6 +381,7 @@ enum CraftSize {
             case .keys:return area(112,11,214,136)
             case .flip:return area(16,16,306,102)
             case .count:return area(14,12,310,134)
+            case .road,.book,.shelf:return area(118,12,206,134)
             default:return area(172,9,158,140)
             }
         case .large,.panel:
@@ -394,6 +409,9 @@ extension CraftPen {
                 text(String(f.y),13,18,17,.heavy,s.on,0)
                 text("Ngày \(f.elapsed)",146,145,10.5,.bold,quiet,1)
             case .flip:text("Âm \(f.lunarShort) · \(f.day.name)",79,143,11.5,.bold,s.on,fit:136)
+            case .road:
+                text("\(f.d) tháng \(f.m)",13,18,13.5,.heavy,s.on,0)
+                text("Âm "+f.lunarShort,146,146,10.5,.bold,quiet,1)
             default:break
             }
         case .medium:
@@ -407,19 +425,23 @@ extension CraftPen {
             case .flip:text("\(f.weekday) · \(f.day.name) · \(tet(f))",169,139,12.5,.bold,s.on,fit:300)
             case .count:break
             default:
-                let wide=[.plain,.stairs,.year].contains(k)
+                let wide=[.plain,.stairs,.year,.road,.book,.shelf].contains(k)
                 text(f.weekday,17,30,14,.heavy,s.label,0)
                 text("\(f.d) tháng \(f.m)",17,55,wide ? 17:21,.heavy,s.on,0,fit:wide ? 104:148)
                 text("Âm "+f.lunarShort,17,wide ? 110:92,14,.bold,s.on,0)
                 text(f.day.name,17,wide ? 128:112,12.5,.semibold,quiet,0)
-                if !wide {text(f.day.term+" · "+tet(f),17,132,11,.semibold,quiet,0,fit:150)}
+                let more=k == .moon ? f.moonNote:k == .terms ? "Mùa "+f.day.seasonName.lowercased():f.day.term+" · "+tet(f)
+                if !wide {text(more,17,132,11,.semibold,quiet,0,fit:150)}
             }
         case .large,.panel:
             let w=size.box.width,h=size.box.height
             text("\(f.weekday), \(f.d) tháng \(f.m)",w/2,26,19,.heavy,s.on)
             text("Âm \(f.lunarShort) · \(f.day.name) · năm \(f.day.yearName)",w/2,48,12.5,.semibold,quiet,fit:w-32)
             if k == .keys {return}
-            let c=(w-48)/3,last=k == .count ? ("Trăng",f.day.moonName):("Tới Tết",f.day.tet==0 ? "Hôm nay":"\(f.day.tet) ngày")
+            let c=(w-48)/3
+            var last=("Tới Tết",f.day.tet==0 ? "Hôm nay":"\(f.day.tet) ngày")
+            if [.count,.road,.book,.terms,.shelf].contains(k) {last=("Trăng",f.day.moonName)}
+            if k == .moon {last=("Kỳ trăng",f.moonNote)}
             for (j,a) in [("Tiết khí",f.day.term),("Giờ tốt",f.soon),last].enumerated() {
                 let x=16+CGFloat(j)*(c+8),y=h-50
                 slab(x,y,c,35,10,s.tile(j),3,shade:0.14)
@@ -534,6 +556,7 @@ extension CraftPen {
             fill(far,Tone(0xFFFFFF,0.4))
             fill(near,Tone(0xFFFFFF,0.7))
         case .plain:break
+        case .bloom,.stripe,.bubble,.dune,.cross,.weave:cloth(z,u)
         }
     }
 }
