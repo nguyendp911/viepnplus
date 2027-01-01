@@ -25,6 +25,7 @@ enum Porcelain {
     static let sea=duo(tint(0x0A7061),tint(0x7FD6B4))
     static let rain=duo(tint(0x2A6FA8),tint(0x8CC4EE))
     /// Switches and cursors: jade that reads on ivory and on the dark page.
+    static let amber=duo(tint(0x8F5A06),tint(0xF2B45C))
     static let live=duo(tint(0x1B7A62),tint(0x46B394))
     /// The red of the slabs is too deep for words on a dark page.
     static func ink(_ tone:Color)->Color {tone==vermilion || tone == .red ? red:tone}

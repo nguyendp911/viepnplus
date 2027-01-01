@@ -315,7 +315,7 @@ struct FundPeople:View {
                             }
                         }
                     }
-                    Button("Thêm \(chosen.count+extra.count) người") {
+                    Button(chosen.isEmpty && extra.isEmpty ? "Thêm người góp":"Thêm \(chosen.count+extra.count) người") {
                         var list=[FundMember]()
                         for p in people where chosen.contains(p.id) {list.append(FundMember(name:String(p.name.prefix(80)),kin:p.id))}
                         for name in extra {list.append(FundMember(name:name))}
@@ -474,7 +474,7 @@ private extension Grave {
 private struct GravePin:View {
     var body:some View {
         VStack(spacing:-3) {
-            PrintMark("Censer",32).padding(5).background(Circle().fill(Porcelain.faceTop)).overlay(Circle().strokeBorder(Porcelain.live,lineWidth:2.5))
+            PrintMark("Censer",32).padding(5).background(Circle().fill(Color(red:0.99,green:0.97,blue:0.92))).overlay(Circle().strokeBorder(Porcelain.live,lineWidth:2.5))
             Image(systemName:"arrowtriangle.down.fill").font(.system(size:13)).foregroundStyle(Porcelain.live)
         }.shadow(color:.black.opacity(0.3),radius:3,y:2)
     }
@@ -489,6 +489,19 @@ struct GraveMap:View {
     private let sample:[Kin]?
     init(sample:GraveBook?=nil,people:[Kin]?=nil) {_store=StateObject(wrappedValue:ShelfStore(sample));self.sample=people}
     private var people:[Kin] {(sample ?? kin.graph.people).filter{$0.memorial != nil && !$0.name.isEmpty}}
+    /// All the pins with room around them for their names.
+    private static func around(_ graves:[Grave])->MapCameraPosition {
+        let spots=graves.compactMap(\.coordinate)
+        guard let first=spots.first else{return .automatic}
+        var south=first.latitude,north=first.latitude,west=first.longitude,east=first.longitude
+        for c in spots {
+            south=min(south,c.latitude);north=max(north,c.latitude)
+            west=min(west,c.longitude);east=max(east,c.longitude)
+        }
+        let center=CLLocationCoordinate2D(latitude:(south+north)/2,longitude:(west+east)/2)
+        let tall=min(170,max(0.0022,(north-south)*2.3)),wide=min(350,max(0.0022,(east-west)*1.9))
+        return .region(MKCoordinateRegion(center:center,span:MKCoordinateSpan(latitudeDelta:tall,longitudeDelta:wide)))
+    }
     private func go(_ g:Grave) {
         guard let c=g.coordinate else{return}
         let item=MKMapItem(placemark:MKPlacemark(coordinate:c))
@@ -504,7 +517,7 @@ struct GraveMap:View {
                     else {PrintMark("Ancestor",60)}
                     VStack(alignment:.leading,spacing:3) {
                         Text(g.name).font(.headline).foregroundStyle(.primary)
-                        Text(g.spot.isEmpty ? "Chưa ghi nơi an nghỉ":g.spot).font(.subheadline).foregroundStyle(Porcelain.quiet).lineLimit(2)
+                        Text(g.spot.isEmpty ? "Chưa ghi nơi an nghỉ":[g.place,g.plot].filter{!$0.isEmpty}.joined(separator:"\n")).font(.subheadline).foregroundStyle(Porcelain.quiet).lineLimit(2)
                         if let v=g.visited {Text("Thăm lần cuối "+Day(v).label).font(.footnote).foregroundStyle(Porcelain.quiet)}
                     }.multilineTextAlignment(.leading)
                     Spacer(minLength:0)
@@ -530,7 +543,8 @@ struct GraveMap:View {
                 } else {
                     Map(position:$camera) {
                         ForEach(pinned){g in if let c=g.coordinate {Annotation(g.name,coordinate:c,anchor:.bottom){GravePin().onTapGesture{editing=g}}}}
-                    }.mapControls{MapCompass()}.frame(height:300)
+                    }.mapStyle(.hybrid).mapControls{MapCompass()}.frame(height:300)
+                        .onChange(of:pinned.flatMap{[$0.latitude ?? 0,$0.longitude ?? 0]},initial:true){_,_ in camera=Self.around(pinned)}
                         .clipShape(RoundedRectangle(cornerRadius:22,style:.continuous)).slab(in:RoundedRectangle(cornerRadius:22,style:.continuous))
                         .accessibilityLabel("Bản đồ \(pinned.count) mộ phần")
                 }

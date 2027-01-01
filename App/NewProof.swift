@@ -100,7 +100,7 @@ struct NewProof:View {
         case 233:ChildrenPage(sample:kit.childStore.value)
         case 234:ChildPage(store:kit.childStore,id:kit.childStore.value.children[0].id)
         case 235:FamilyYear(files:files ?? AlbumFiles())
-        case 236:GuestInvite(guest:FirstGuestPage.Guest(person:people[0],match:FirstGuest(born:1992,host:1962,year:TetBook.season(.today))),host:"ông Sơn",first:TetBook.first(TetBook.season(.today)) ?? .today,hours:[0,3,4,7])
+        case 236:GuestInvite(guest:FirstGuestPage.Guest(person:people[0],match:FirstGuest(born:1992,host:1962,year:TetBook.season(.today))),host:"ông Sơn",first:TetBook.first(TetBook.season(.today)) ?? .today,hours:FirstGuest.hours(TetBook.first(TetBook.season(.today)) ?? .today))
         case 237:TrayPage(sample:TrayBook(),feast:.plain)
         case 238:GraveMap(sample:GraveBook(),people:old)
         // The real book on the phone, to see that it is still there after a restart.

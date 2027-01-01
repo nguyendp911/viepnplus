@@ -193,7 +193,7 @@ struct YearCard:View {
             Text(bottom).font(.system(size:17,weight:.medium,design:.serif)).foregroundStyle(.white.opacity(0.92))
         }.multilineTextAlignment(.center).padding(30).frame(width:360,height:640)
             .background(alignment:.topTrailing) {Image("TetApricot").resizable().scaledToFit().frame(width:300).offset(x:6,y:-4)}
-            .background(LinearGradient(colors:[Color(red:0.05,green:0.33,blue:0.30),Color(red:0.02,green:0.14,blue:0.15)],startPoint:.top,endPoint:.bottom))
+            .background(LinearGradient(colors:[Color(red:0.05,green:0.33,blue:0.30),Color(red:0.02,green:0.14,blue:0.15)],startPoint:.top,endPoint:.bottom)).clipped()
     }
     @MainActor var picture:UIImage? {
         let r=ImageRenderer(content:self)

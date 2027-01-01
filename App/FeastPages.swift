@@ -399,7 +399,10 @@ private struct WishCard:View {
     private let gold=Color(red:1,green:0.86,blue:0.55)
     var body:some View {
         VStack(spacing:13) {
-            Text("LỘC ĐẦU NĂM "+lunarYearName(year).uppercased()).font(.system(size:12,weight:.bold)).tracking(1.6).foregroundStyle(gold).padding(.top,64)
+            // Beside the blossoms, never under them.
+            VStack(alignment:.leading,spacing:4) {Text("LỘC ĐẦU NĂM");Text(lunarYearName(year).uppercased())}
+                .font(.system(size:13,weight:.bold)).tracking(1.6).foregroundStyle(gold)
+                .padding(.top,30).padding(.leading,10).frame(maxWidth:.infinity,minHeight:104,alignment:.topLeading)
             Text(wish.word).font(.system(size:66,weight:.bold,design:.serif)).foregroundStyle(gold).lineLimit(1).minimumScaleFactor(0.6).shadow(color:.black.opacity(0.35),radius:2,y:2)
             VStack(spacing:5) {ForEach(wish.lines,id:\.self){Text($0)}}
                 .font(.system(size:17,weight:.medium,design:.serif)).multilineTextAlignment(.center).foregroundStyle(.white)
@@ -407,7 +410,7 @@ private struct WishCard:View {
             Text("Tặng "+name).font(.system(size:18,weight:.semibold,design:.serif)).foregroundStyle(.white)
         }
         .padding(.horizontal,18).padding(.bottom,26).frame(maxWidth:.infinity)
-        .background(alignment:.topTrailing) {Image("TetApricot").resizable().scaledToFit().frame(width:215).offset(x:6,y:-6)}
+        .background(alignment:.topTrailing) {Image("TetApricot").resizable().scaledToFit().frame(width:178).offset(x:5,y:-5)}
         .background(LinearGradient(colors:[Color(red:0.76,green:0.11,blue:0.11),Color(red:0.50,green:0.03,blue:0.06)],startPoint:.top,endPoint:.bottom))
         .overlay(RoundedRectangle(cornerRadius:16,style:.continuous).strokeBorder(gold.opacity(0.65),lineWidth:1.2).padding(9))
         .clipShape(RoundedRectangle(cornerRadius:24,style:.continuous))
@@ -453,8 +456,8 @@ struct LuckTree:View {
     }
     private var year:Int {TetBook.season(.today)}
     private var who:String {String(name.trimmingCharacters(in:.whitespacesAndNewlines).prefix(60))}
-    /// Where the bags hang, in parts of the picture, and how long the thread is.
-    private static let places:[(x:CGFloat,y:CGFloat,line:CGFloat)]=[(0.13,0.34,0.11),(0.31,0.44,0.17),(0.50,0.28,0.17),(0.67,0.33,0.24),(0.85,0.17,0.17),(0.20,0.50,0.25),(0.50,0.47,0.30),(0.83,0.41,0.27)]
+    /// Where each thread leaves the blossoms, in widths of the picture, and where its bag hangs, in heights.
+    private static let places:[(x:CGFloat,from:CGFloat,bag:CGFloat)]=[(0.13,0.32,0.47),(0.39,0.36,0.51),(0.66,0.32,0.46),(0.90,0.07,0.29),(0.26,0.28,0.71),(0.525,0.25,0.74),(0.78,0.13,0.65)]
     private var names:[String] {
         let known=Set(store.value.of(year).map{$0.name.lowercased()})
         let family=kin.graph.people.filter{$0.memorial==nil && !$0.name.isEmpty}.map(\.name)
@@ -483,23 +486,21 @@ struct LuckTree:View {
         GeometryReader {g in
             let w=g.size.width,h=g.size.height
             ZStack {
-                Image("TetApricot").resizable().scaledToFit().frame(width:w*1.06).position(x:w*0.50,y:w*0.38)
                 ForEach(Self.places.indices,id:\.self){i in
                     if !taken.contains(i) {
                         let p=Self.places[i],down=pulled==i
-                        let size=w*0.185,thread=h*p.line
-                        let low:CGFloat=down ? h*0.12:0,middle=h*p.y+(thread+size*0.9)/2+low
-                        Button {pull(i)} label:{
-                            VStack(spacing:-size*0.10) {
-                                Rectangle().fill(Color(red:1,green:0.86,blue:0.55).opacity(down ? 0:0.9)).frame(width:1.4,height:thread)
-                                PrintMark(i%3==1 ? "Decal9":"Pouch",size)
-                            }.contentShape(Rectangle())
-                        }.buttonStyle(.plain)
-                            .scaleEffect(down ? 1.5:1,anchor:.bottom).opacity(down ? 0:1)
-                            .position(x:w*p.x,y:middle)
+                        let size=w*0.185,top=w*p.from,low=h*p.bag
+                        let thread=max(20,low-top+size*0.10)
+                        Rectangle().fill(Color(red:1,green:0.86,blue:0.55).opacity(down ? 0:0.9)).frame(width:1.4,height:thread)
+                            .position(x:w*p.x,y:top+thread/2).allowsHitTesting(false)
+                        Button {pull(i)} label:{PrintMark(i%3==1 ? "Decal9":"Pouch",size).contentShape(Rectangle())}.buttonStyle(.plain)
+                            .scaleEffect(down ? 1.5:1).opacity(down ? 0:1)
+                            .position(x:w*p.x,y:low+size/2+(down ? h*0.12:0))
                             .accessibilityLabel("Túi lộc \(i+1)").accessibilityIdentifier("luck.bag.\(i)")
                     }
                 }
+                // Over the threads, so that each one comes out of the blossoms.
+                Image("TetApricot").resizable().scaledToFit().frame(width:w*1.06).position(x:w*0.50,y:w*0.38).allowsHitTesting(false)
             }
         }
         .frame(height:430).frame(maxWidth:.infinity)

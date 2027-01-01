@@ -26,19 +26,21 @@ struct PaperCabinet:View {
         do {open=try await OwnerCheck.identify();if open {store.load()}}
         catch {note="Chưa mở được tủ. Máy cần đặt mật mã hoặc Face ID."}
     }
-    private static func tone(_ state:Int)->Color {[Porcelain.red,Color.orange,Porcelain.live,Porcelain.quiet][state]}
+    private static func tone(_ state:Int)->Color {[Porcelain.red,Porcelain.amber,Porcelain.live,Porcelain.quiet][state]}
     private func card(_ p:HomePaper)->some View {
         let today=Day.today.id,state=p.state(today),kind=HomePaper.kinds[p.kind]
         return Button {editing=p} label:{
             HStack(spacing:13) {
                 Image(systemName:kind.icon).font(.title3.weight(.semibold)).foregroundStyle(.white).frame(width:48,height:48).keyFace(true,radius:15,tone:jade)
                 VStack(alignment:.leading,spacing:3) {
-                    Text(kind.name).font(.headline).foregroundStyle(.primary)
+                    HStack(alignment:.firstTextBaseline,spacing:8) {
+                        Text(kind.name).font(.headline).foregroundStyle(.primary)
+                        Spacer(minLength:0)
+                        Chip(p.left(today),tone:Self.tone(state)).fixedSize()
+                    }
                     if !p.owner.isEmpty {Text(p.owner).font(.subheadline).foregroundStyle(Porcelain.quiet)}
                     Text(p.expires.map{"Hết hạn "+Day($0).label} ?? "Không ghi hạn").font(.subheadline).foregroundStyle(Porcelain.quiet)
                 }.multilineTextAlignment(.leading)
-                Spacer(minLength:4)
-                Chip(p.left(today),tone:Self.tone(state))
             }.tile(15)
         }.buttonStyle(PressDepth()).accessibilityIdentifier("paper.row")
     }
@@ -272,6 +274,12 @@ struct ChildPage:View {
         let step=years ? max(12,(end/72).rounded(.up)*12):end<=12 ? 2:end<=24 ? 4:end<=36 ? 6:12
         return Array(stride(from:0,through:end,by:step))
     }
+    /// Only the heights or weights that are on the chart: from zero the line would lie flat.
+    private static func range(_ values:[Double],step:Double)->ClosedRange<Double> {
+        let low=((values.min() ?? 0)/step).rounded(.down)*step
+        let high=((values.max() ?? step)/step).rounded(.up)*step
+        return max(0,low)...max(low+step,high)
+    }
     private struct Dot:Identifiable {
         let id:UUID
         let month:Double
@@ -309,7 +317,7 @@ struct ChildPage:View {
                     ForEach(shown){d in LineMark(x:.value("Tháng",d.month),y:.value("Bé",d.value),series:.value("Đường","Bé")).foregroundStyle(Porcelain.red).lineStyle(StrokeStyle(lineWidth:2.5,lineCap:.round,lineJoin:.round))}
                     ForEach(shown){d in PointMark(x:.value("Tháng",d.month),y:.value("Bé",d.value)).foregroundStyle(Porcelain.red).symbolSize(44)}
                 }
-                .chartYScale(domain:.automatic(includesZero:false))
+                .chartYScale(domain:Self.range((last<=60 ? band.flatMap{[$0.low,$0.high]}:[])+shown.map(\.value),step:tall ? 10:2))
                 .chartXScale(domain:0...Double(last>60 ? Int(last)+6:end))
                 .chartXAxis {
                     AxisMarks(values:Self.ticks(last>60 ? last+6:Double(end),last>60)){v in

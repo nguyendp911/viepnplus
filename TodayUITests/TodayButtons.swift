@@ -93,12 +93,14 @@ final class TodayButtons:XCTestCase {
         let who=app.descendants(matching:.any).matching(identifier:"grave.name").firstMatch
         XCTAssertTrue(who.waitForExistence(timeout:20))
         who.tap()
-        who.typeText("Ong Loc")
+        // Return puts the keyboard away, which would otherwise cover the next button.
+        who.typeText("Ong Loc\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout:10))
         let pin=app.buttons["grave.pin"].firstMatch
         reach(app,pin)
         pin.tap()
         let spot=app.buttons["grave.spot"].firstMatch
-        XCTAssertTrue(spot.waitForExistence(timeout:30))
+        XCTAssertTrue(spot.waitForExistence(timeout:30),"on screen: "+app.buttons.allElementsBoundByIndex.map(\.label).joined(separator:" | "))
         spot.tap()
         let keep=app.buttons["grave.save"].firstMatch
         XCTAssertTrue(pin.waitForExistence(timeout:20))
