@@ -182,7 +182,7 @@ struct BackupStore {
             let works=try JSONDecoder().decode([StudioWork].self,from:Data(contentsOf:pack.file("studio/BoSuuTap-2.json")))
             _=try PrivateArchive(studio:works).addMissing()
         }
-        func join<Value:HomeShelf>(_ type:Value.Type)throws {
+        func join<Value:ShelfValue>(_ type:Value.Type)throws {
             let path="nep/"+Value.file
             if pack.entries.contains(where:{$0.path==path}) {try HomeFiles.join(type,pack.file(path))}
         }

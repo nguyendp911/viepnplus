@@ -12,19 +12,19 @@ enum HomeFiles {
     private static func ready()throws {
         try FileManager.default.createDirectory(at:home,withIntermediateDirectories:true,attributes:[.protectionKey:FileProtectionType.complete])
     }
-    static func read<Value:HomeShelf>(_ type:Value.Type,from url:URL?=nil)throws->Value {
+    static func read<Value:ShelfValue>(_ type:Value.Type,from url:URL?=nil)throws->Value {
         let file=url ?? home.appendingPathComponent(Value.file)
         guard FileManager.default.fileExists(atPath:file.path) else{return Value()}
         let value=try JSONDecoder().decode(Value.self,from:Data(contentsOf:file))
         guard value.valid else{throw CocoaError(.fileReadCorruptFile)}
         return value
     }
-    static func write<Value:HomeShelf>(_ value:Value)throws {
+    static func write<Value:ShelfValue>(_ value:Value)throws {
         try ready()
         try JSONEncoder().encode(value).write(to:home.appendingPathComponent(Value.file),options:[.atomic,.completeFileProtection])
     }
     /// Joins what a backup holds to what the phone has.
-    static func join<Value:HomeShelf>(_ type:Value.Type,_ url:URL)throws {
+    static func join<Value:ShelfValue>(_ type:Value.Type,_ url:URL)throws {
         try write(read(type).adding(read(type,from:url)))
     }
     static func small(_ source:CGImageSource,_ most:Int)->UIImage? {
@@ -45,7 +45,7 @@ enum HomeFiles {
 }
 
 /// Reads and writes one of the books. A file that could not be read is never written over.
-@MainActor final class ShelfStore<Value:HomeShelf>:ObservableObject {
+@MainActor final class ShelfStore<Value:ShelfValue>:ObservableObject {
     @Published private(set) var value=Value()
     @Published var problem=""
     private(set) var readable=false

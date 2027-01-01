@@ -112,7 +112,7 @@ struct ClanFund:Codable,Identifiable,Equatable {
         return costs.allSatisfy{(0...Self.most).contains($0.amount) && Day.range.contains($0.day)}
     }
 }
-struct ClanBook:HomeShelf {
+struct ClanBook:ShelfValue {
     static let file="QuyHo.json"
     var funds=[ClanFund]()
     var valid:Bool {Set(funds.map(\.id)).count==funds.count && funds.allSatisfy(\.valid)}
@@ -165,7 +165,7 @@ struct Grave:Codable,Identifiable,Equatable {
         return rows.joined(separator:"\n")
     }
 }
-struct GraveBook:HomeShelf {
+struct GraveBook:ShelfValue {
     static let file="MoPhan.json"
     var graves=[Grave]()
     var valid:Bool {Set(graves.map(\.id)).count==graves.count && graves.allSatisfy(\.valid)}

@@ -72,7 +72,7 @@ struct HomePaper:Codable,Identifiable,Equatable {
         return photos.count<=Self.photoLimit
     }
 }
-struct PaperBook:HomeShelf {
+struct PaperBook:ShelfValue {
     static let file="GiayTo.json"
     var papers=[HomePaper]()
     var valid:Bool {Set(papers.map(\.id)).count==papers.count && papers.allSatisfy(\.valid)}
@@ -176,7 +176,7 @@ struct HomeChild:Codable,Identifiable,Equatable {
     /// Every picture this child points to.
     var files:[UUID] {photos.map(\.id)+marks.compactMap(\.photo)}
 }
-struct ChildBook:HomeShelf {
+struct ChildBook:ShelfValue {
     static let file="ConLon.json"
     var children=[HomeChild]()
     var valid:Bool {Set(children.map(\.id)).count==children.count && children.allSatisfy(\.valid)}

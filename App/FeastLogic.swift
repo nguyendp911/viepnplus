@@ -1,7 +1,7 @@
 import Foundation
 
 /// A small book of its own for one page: one file, checked before it is written, merged by a restore.
-protocol HomeShelf:Codable,Equatable {
+protocol ShelfValue:Codable,Equatable {
     init()
     static var file:String {get}
     var valid:Bool {get}
@@ -260,7 +260,7 @@ struct TrayPlan:Codable,Equatable {
     }
     var valid:Bool {(1...Self.most).contains(people) && dishes.count<=Dish.all.count && extra.count<=40 && extra.allSatisfy{$0.count<=60}}
 }
-struct TrayBook:HomeShelf {
+struct TrayBook:ShelfValue {
     static let file="MamCung.json"
     /// By feast.
     var plans=[Int:TrayPlan]()
@@ -324,7 +324,7 @@ struct LuckyPick:Codable,Identifiable,Equatable {
     var wish:Int
     var day:Int
 }
-struct LuckBook:HomeShelf {
+struct LuckBook:ShelfValue {
     static let file="HaiLoc.json"
     var picks=[LuckyPick]()
     private static func plain(_ s:String)->String {s.trimmingCharacters(in:.whitespacesAndNewlines).lowercased()}
