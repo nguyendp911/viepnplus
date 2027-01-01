@@ -485,7 +485,7 @@ struct Settings:View {
             Divider()
             DoorRow("DeskKarst","Kho widget","Khối 3D 12 phong cách, tiểu cảnh, lịch và việc"){WidgetGallery(day:b.day)}
             Divider()
-            DoorRow("Frame","Kho màn hình khóa","\(LockPreset.all.count) mẫu dùng ngay, ảnh tĩnh và ảnh động"){LockLibrary()}
+            DoorRow("Frame","Kho hình nền","\(LockPreset.all.count) mẫu màn hình khóa, ảnh tĩnh và ảnh động"){LockLibrary()}
             Divider()
             DoorRow("Watch","Widget & trực tiếp","Đếm ngược và Dynamic Island"){IslandPanel()}
         }

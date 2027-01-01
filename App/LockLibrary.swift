@@ -57,8 +57,8 @@ struct LibraryDoor:View {
             HStack(spacing:0) {
                 VStack(alignment:.leading,spacing:6) {
                     Text("MỚI").font(.caption.bold()).tracking(1.2).foregroundStyle(wheat)
-                    Text("Kho màn hình khóa").font(titleFace(23)).fixedSize(horizontal:false,vertical:true)
-                    Text("\(LockPreset.all.count) mẫu, 12 phong cách 3D").font(.subheadline).foregroundStyle(.white.opacity(0.92))
+                    Text("Kho hình nền").font(titleFace(23)).fixedSize(horizontal:false,vertical:true)
+                    Text("\(LockPreset.all.count) mẫu màn hình khóa, 12 phong cách 3D").font(.subheadline).foregroundStyle(.white.opacity(0.92))
                 }
                 Spacer(minLength:0)
                 Color.clear.frame(width:150,height:1)
@@ -110,7 +110,7 @@ struct LockLibrary:View {
                     }
                 }
             }.pageEdge()
-        }.paper().pageTitle("Kho màn hình khóa").navigationBarTitleDisplayMode(.inline)
+        }.paper().pageTitle("Kho hình nền").navigationBarTitleDisplayMode(.inline)
     }
 }
 

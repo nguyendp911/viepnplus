@@ -320,7 +320,7 @@ struct LockStudio:View {
         }.scrollDismissesKeyboard(.interactively).padding(.vertical,6).paper().pageTitle("Màn hình khóa").navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement:.topBarTrailing) {
-                NavigationLink { StudioSetup() } label: { Label("Tự cập nhật",systemImage:"arrow.triangle.2.circlepath").labelStyle(.titleOnly) }
+                NavigationLink { StudioSetup() } label: { Label("Tự cập nhật",systemImage:"arrow.triangle.2.circlepath").labelStyle(.iconOnly) }
             }
         }
         .onAppear { if !live && section == 4 { section = 0 } }

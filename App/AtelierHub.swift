@@ -42,7 +42,7 @@ struct AtelierHub:View {
                     Label("Tạo widget của bạn",systemImage:"paintpalette.fill")
                 }.buttonStyle(SolidAction()).accessibilityIdentifier("atelier.create")
                 AtelierPrivacy()
-                SlabPicker("Kích thước",$size,[(0,"Vừa"),(1,"Nhỏ"),(2,"Lớn")])
+                SlabPicker("Kích thước",$size,[(1,"Nhỏ"),(0,"Vừa"),(2,"Lớn")])
                 LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:14),count:size==1 ? 2:1),spacing:18){
                     ForEach(AtelierKind.allCases){k in
                         NavigationLink {AtelierDetail(kind:k)} label:{

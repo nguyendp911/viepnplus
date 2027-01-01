@@ -138,7 +138,7 @@ struct CraftDetail:View {
     private var facts:CraftFacts {CraftFacts(day,hour:vn.component(.hour,from:Date()))}
     private func step(_ n:Int,_ text:String)->some View {
         HStack(alignment:.firstTextBaseline,spacing:10) {
-            Text(String(n)).font(.footnote.bold()).foregroundStyle(jadeText).frame(width:24,height:24).background(jadeText.opacity(0.12),in:Circle())
+            Text(String(n)).font(.footnote.bold()).foregroundStyle(.white).frame(width:24,height:24).background(jade,in:Circle())
             Text(text).font(.subheadline).fixedSize(horizontal:false,vertical:true)
         }
     }

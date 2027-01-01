@@ -219,10 +219,15 @@ struct CalendarWallet:View {
             }
             if before>0 {
                 let change=Int((Double(spent-before)/Double(before)*100).rounded())
-                Label(change==0 ? "Chi bằng tháng trước":change>0 ? "Chi nhiều hơn tháng trước \(change)%":"Chi ít hơn tháng trước \(-change)%",
-                      systemImage:change>0 ? "arrow.up.right":change<0 ? "arrow.down.right":"equal")
-                    .foregroundStyle(change>0 ? Self.spendTone:Self.incomeTone)
-                Text("Tháng trước chi "+vnd(before)).font(.footnote).foregroundStyle(Porcelain.quiet)
+                HStack(spacing:12) {
+                    Image(systemName:change>0 ? "arrow.up.right":change<0 ? "arrow.down.right":"equal").font(.headline)
+                        .foregroundStyle(change>0 ? Self.spendTone:Self.incomeTone).accessibilityHidden(true)
+                    VStack(alignment:.leading,spacing:2) {
+                        Text(change==0 ? "Chi bằng tháng trước":change>0 ? "Chi nhiều hơn tháng trước \(change)%":"Chi ít hơn tháng trước \(-change)%")
+                            .foregroundStyle(change>0 ? Self.spendTone:Self.incomeTone)
+                        Text("Tháng trước chi "+vnd(before)).font(.footnote).foregroundStyle(Porcelain.quiet)
+                    }
+                }.accessibilityElement(children:.combine)
             }
             Button(budget>0 ? "Đổi hạn mức":"Đặt hạn mức chi",systemImage:"gauge.with.dots.needle.67percent"){
                 limitText=budget>0 ? budget.formatted(.number.locale(Locale(identifier:"vi_VN"))):"";setting=true
@@ -413,7 +418,7 @@ struct SeoulCalendar:View {
                     }
                 }
                 VStack(spacing:10) {
-                    DatePicker("Chọn giờ Việt Nam",selection:$date)
+                    DatePicker("Giờ Việt Nam",selection:$date)
                     Button("Về bây giờ"){date=Date()}.buttonStyle(SoftAction(wide:true))
                 }.tile()
                 KoreanDaily(day:day).padding().jadeCard(20)

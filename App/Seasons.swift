@@ -71,7 +71,7 @@ struct SeasonGuide:View {
                 }.padding(.horizontal,17).padding(.top,8).padding(.bottom,28)
             }
         }.paper().pageTitle("Tiết khí").navigationBarTitleDisplayMode(.inline)
-        .toolbar { Button("Ngày đã chọn") { shift = 0; chosen = nil } }
+        .toolbar { if shift != 0 || chosen != nil { Button("Về ngày đã chọn",systemImage:"calendar") { shift = 0; chosen = nil } } }
     }
     private var card:some View {
         let d = focus

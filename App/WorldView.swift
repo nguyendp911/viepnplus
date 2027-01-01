@@ -41,7 +41,7 @@ struct Treasury:View {
         ScrollView {
             VStack(alignment:.leading,spacing:12) {
                 Text("Đã sở hữu \(bits.nonzeroBitCount)/8").font(titleFace(24))
-                Text("Chạm vật phẩm đã mở để trưng bày trên đảo.").font(.subheadline)
+                Text("Chạm vật phẩm đã mở để trưng bày trên đảo.").font(.subheadline).foregroundStyle(Porcelain.quiet)
                 LazyVGrid(columns:[GridItem(.flexible()),GridItem(.flexible())]){
                     ForEach(list){r in
                         let available=(bits & (1<<r.id)) != 0
@@ -51,11 +51,14 @@ struct Treasury:View {
                                 Text(r.name).font(.subheadline.bold())
                                 Text(r.rule).font(.footnote).foregroundStyle(Porcelain.quiet).multilineTextAlignment(.center)
                                     .frame(maxWidth:.infinity,minHeight:38,alignment:.top)
-                                Label(available ? (displayed==r.id ? "Đang trưng bày":"Trưng bày"):"Chưa mở",
-                                      systemImage:available ? (displayed==r.id ? "checkmark.seal.fill":"plus.circle"):"lock.fill")
-                                    .font(.caption.bold()).padding(.horizontal,10).frame(minHeight:28)
-                                    .foregroundStyle(displayed==r.id && available ? Color.white:jadeText)
-                                    .keyFace(displayed==r.id && available,radius:14)
+                                if available {
+                                    Label(displayed==r.id ? "Đang trưng bày":"Trưng bày",systemImage:displayed==r.id ? "checkmark.seal.fill":"plus.circle")
+                                        .font(.caption.bold()).padding(.horizontal,10).frame(minHeight:28)
+                                        .foregroundStyle(displayed==r.id ? Color.white:jadeText).keyFace(displayed==r.id,radius:14)
+                                } else {
+                                    Label("Chưa mở",systemImage:"lock.fill").font(.caption.weight(.semibold)).foregroundStyle(Porcelain.quiet)
+                                        .padding(.horizontal,10).frame(minHeight:28).background(Porcelain.quiet.opacity(0.12),in:Capsule())
+                                }
                             }.frame(maxWidth:.infinity,minHeight:212).tile(10)
                             
                         }.disabled(!available).buttonStyle(PressDepth())

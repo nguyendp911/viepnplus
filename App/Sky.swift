@@ -70,12 +70,19 @@ struct Atmosphere:View {
         }
         if day.lm==1 && day.ld<=3 || day.d==1 && day.m==1 {
             for k in 0..<3 {
-                let u = (t*0.55+Double(k)*0.33).truncatingRemainder(dividingBy:1)
-                for j in 0..<22 {
-                    let angle = Double(j)*Double.pi/11
-                    let x = w*(0.2+0.3*Double(k))+cos(angle)*u*45
-                    let y = h*0.32+sin(angle)*u*40+u*u*22
-                    ctx.fill(Path(ellipseIn:CGRect(x:x,y:y,width:3,height:3)),with:.color((k==1 ? Color.pink : wheat).opacity(1-u)))
+                // Left of the sun and the birds. A still picture shows three bursts at their best, a moving one lets them open and fade.
+                let u = play ? (t*0.55+Double(k)*0.33).truncatingRemainder(dividingBy:1) : [0.5,0.72,0.42][k]
+                let tone = k==1 ? Color(red:1,green:0.72,blue:0.78) : wheat
+                let middle = CGPoint(x:w*(0.14+0.2*Double(k)),y:h*(k==1 ? 0.3 : 0.24))
+                for j in 0..<20 {
+                    let angle = Double(j)*Double.pi/10, reach = u*(j%2==0 ? 40 : 25), drop = u*u*10
+                    let tip = CGPoint(x:Double(middle.x)+cos(angle)*reach,y:Double(middle.y)+sin(angle)*reach+drop)
+                    let root = CGPoint(x:Double(middle.x)+cos(angle)*reach*0.3,y:Double(middle.y)+sin(angle)*reach*0.3+drop*0.2)
+                    let bright = play ? 1-u : 0.9
+                    var ray = Path()
+                    ray.move(to:root);ray.addLine(to:tip)
+                    ctx.stroke(ray,with:.linearGradient(Gradient(colors:[tone.opacity(0),tone.opacity(bright)]),startPoint:root,endPoint:tip),style:StrokeStyle(lineWidth:1.3,lineCap:.round))
+                    ctx.fill(Path(ellipseIn:CGRect(x:tip.x-0.8,y:tip.y-0.8,width:1.6,height:1.6)),with:.color(.white.opacity(bright)))
                 }
             }
         }
