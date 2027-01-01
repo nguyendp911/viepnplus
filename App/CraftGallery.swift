@@ -98,7 +98,7 @@ struct CraftStrips:View {
                 LazyVGrid(columns:[GridItem(.flexible(),spacing:18),GridItem(.flexible())],alignment:.leading,spacing:18) {
                     ForEach(CraftStrip.allCases) {face in
                         VStack(alignment:.leading,spacing:7) {
-                            CraftStripView(face:face,facts:CraftFacts(day)).aspectRatio(160.0/68,contentMode:.fit)
+                            CraftStripView(face:face,facts:CraftFacts(day,hour:vn.component(.hour,from:Date()))).aspectRatio(160.0/68,contentMode:.fit)
                             Text(face.title).font(.caption.weight(.semibold)).opacity(0.86)
                         }
                     }

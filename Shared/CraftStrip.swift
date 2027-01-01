@@ -3,6 +3,7 @@ import SwiftUI
 /// Solid shapes in one colour for the row under the clock. Drawn on 160 x 68 or 62 x 62 points.
 extension CraftPen {
     func strip(_ k:CraftStrip,_ f:CraftFacts) {
+        let hour=f.hour ?? 12
         switch k {
         case .week:
             let row=f.row,g:CGFloat=2.5,w=(160-g*6)/7
@@ -41,7 +42,7 @@ extension CraftPen {
                 text(CraftFacts.short[c],x+w/2,55.5,8.5,.bold,on ? ink:Tone(0xFFFFFF,0.78))
             }
         case .hours:
-            let now=Day.chi(f.hour),good=f.day.hours,w:CGFloat=(160-2.4*11)/12
+            let now=Day.chi(hour),good=f.day.hours,w:CGFloat=(160-2.4*11)/12
             text("Giờ "+animals[now],0,9,16,.heavy,s.ink,0,fit:92)
             text(Day.span(now),158,9,12,.bold,s.ink.fade(0.82),1)
             for i in 0..<12 {
@@ -58,11 +59,11 @@ extension CraftPen {
             }
         case .day:
             let w:CGFloat=(160-1.9*23)/24
-            text("Còn \(24-f.hour) giờ",0,12,18,.heavy,s.ink,0)
+            text("Còn \(24-hour) giờ",0,12,18,.heavy,s.ink,0)
             text("hôm nay",158,13,12,.bold,s.ink.fade(0.82),1)
             for i in 0..<24 {
-                let h:CGFloat=i==f.hour ? 34:i%6==0 ? 24:19
-                fill(rr(CGFloat(i)*(w+1.9),67-h,w,h,2.2),Tone(0xFFFFFF,i==f.hour ? 1:i<f.hour ? 0.24:0.58))
+                let h:CGFloat=i==hour ? 34:i%6==0 ? 24:19
+                fill(rr(CGFloat(i)*(w+1.9),67-h,w,h,2.2),Tone(0xFFFFFF,i==hour ? 1:i<hour ? 0.24:0.58))
             }
         case .moon:
             globe(33,34,32,f.day.phase)
@@ -70,6 +71,7 @@ extension CraftPen {
         }
     }
     func badge(_ k:CraftStrip,_ f:CraftFacts) {
+        let hour=f.hour ?? 12
         switch k {
         case .week,.bloc:pad(CGRect(x:5,y:1,width:52,height:60),f)
         case .cubes:form(.cubes,f,CGRect(x:1,y:3,width:60,height:57))
@@ -88,7 +90,7 @@ extension CraftPen {
                 text(CraftFacts.short[d.week],x+8.5,47,7.5,.bold,ink)
             }
         case .hours:
-            let now=Day.chi(f.hour),good=f.day.hours
+            let now=Day.chi(hour),good=f.day.hours
             for i in 0..<12 {
                 let a=(Double(i)*30-90)*Double.pi/180,z:CGFloat=i==now ? 5:good.contains(i) ? 3.6:2
                 fill(disc(31+CGFloat(cos(a))*25.5,31+CGFloat(sin(a))*25.5,z),Tone(0xFFFFFF,good.contains(i) || i==now ? 1:0.45))
@@ -103,10 +105,10 @@ extension CraftPen {
             text("Tháng \(f.m)",31,50,12,.heavy,s.ink,fit:54)
         case .day:
             for i in 0..<24 {
-                let a=(Double(i)*15-90)*Double.pi/180,x=CGFloat(cos(a)),y=CGFloat(sin(a)),near:CGFloat=i==f.hour ? 20:24
-                line(poly([CGPoint(x:31+x*near,y:31+y*near),CGPoint(x:31+x*29,y:31+y*29)],closed:false),Tone(0xFFFFFF,i==f.hour ? 1:i<f.hour ? 0.28:0.7),i==f.hour ? 4:2.6)
+                let a=(Double(i)*15-90)*Double.pi/180,x=CGFloat(cos(a)),y=CGFloat(sin(a)),near:CGFloat=i==hour ? 20:24
+                line(poly([CGPoint(x:31+x*near,y:31+y*near),CGPoint(x:31+x*29,y:31+y*29)],closed:false),Tone(0xFFFFFF,i==hour ? 1:i<hour ? 0.28:0.7),i==hour ? 4:2.6)
             }
-            text(String(24-f.hour),31,27,19,.heavy,s.ink)
+            text(String(24-hour),31,27,19,.heavy,s.ink)
             text("giờ nữa",31,41,8,.bold,s.ink.fade(0.84),fit:34)
         case .moon:globe(31,31,29,f.day.phase)
         }
