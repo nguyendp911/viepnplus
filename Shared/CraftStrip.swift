@@ -30,12 +30,12 @@ extension CraftPen {
             side(end+6,f.left==0 ? "":"ngày nữa",f.left==0 ? (f.event=="Tết" ? "là Tết":f.event):"tới "+f.event,f.day.name)
         case .month:
             month(f,CGRect(x:0,y:1,width:92,height:66),2.4)
-            side(101,"Tháng \(f.m)",CraftFacts.short[f.week]+" \(f.d)","Âm "+f.lunarShort)
+            side(101,CraftFacts.short[f.week]+", tháng \(f.m)","Ngày \(f.d)","Âm "+f.lunarShort)
         case .stairs:
             let row=f.row,w:CGFloat=(160-2.5*6)/7
             for c in 0..<7 {
                 let on=c==f.week,far=CGFloat(abs(c-f.week)),x=CGFloat(c)*(w+2.5)
-                let h:CGFloat=on ? 64:max(30,50-far*6),ink=on ? s.accentInk:s.ink
+                let h:CGFloat=on ? 64:max(38,52-far*5),ink=on ? s.accentInk:s.ink
                 slab(x,67-h,w,h-3,5,on ? s.accent:s.face,3)
                 text(String(row[c].day),x+w/2,67-h+(on ? 14:11.5),on ? 15:13,.heavy,ink,fit:w-3)
                 if on {text(f.lunarShort,x+w/2,67-h+32,9,.bold,ink,fit:w-3)}
@@ -96,7 +96,7 @@ extension CraftPen {
                 fill(disc(31+CGFloat(cos(a))*25.5,31+CGFloat(sin(a))*25.5,z),Tone(0xFFFFFF,good.contains(i) || i==now ? 1:0.45))
             }
             text(animals[now],31,26,14,.heavy,s.ink,fit:36)
-            text(good.contains(now) ? "giờ tốt":"giờ",31,41,9.5,.bold,s.ink.fade(0.84),fit:34)
+            text(good.contains(now) ? "giờ tốt":"giờ",31,40.5,8.5,.bold,s.ink.fade(0.84),fit:28)
         case .year:
             for m in 1...12 {
                 let x=8+CGFloat((m-1)%4)*12,y=4+CGFloat((m-1)/4)*12
@@ -105,11 +105,11 @@ extension CraftPen {
             text("Tháng \(f.m)",31,50,12,.heavy,s.ink,fit:54)
         case .day:
             for i in 0..<24 {
-                let a=(Double(i)*15-90)*Double.pi/180,x=CGFloat(cos(a)),y=CGFloat(sin(a)),near:CGFloat=i==hour ? 20:24
+                let a=(Double(i)*15-90)*Double.pi/180,x=CGFloat(cos(a)),y=CGFloat(sin(a)),near:CGFloat=i==hour ? 22:24.5
                 line(poly([CGPoint(x:31+x*near,y:31+y*near),CGPoint(x:31+x*29,y:31+y*29)],closed:false),Tone(0xFFFFFF,i==hour ? 1:i<hour ? 0.28:0.7),i==hour ? 4:2.6)
             }
             text(String(24-hour),31,27,19,.heavy,s.ink)
-            text("giờ nữa",31,41,8,.bold,s.ink.fade(0.84),fit:34)
+            text("giờ nữa",31,40.5,8,.bold,s.ink.fade(0.84),fit:29)
         case .moon:globe(31,31,29,f.day.phase)
         }
     }

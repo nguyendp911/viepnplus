@@ -71,11 +71,11 @@ extension CraftPen {
         case .part,.moonPart:cloud(x-w*0.06,y+w*0.1,w*0.86,false)
         case .cloud:cloud(x,y,w*0.94,false)
         case .fog:
-            cloud(x,y-w*0.12,w*0.9,false)
+            cloud(x,y-w*0.19,w*0.9,false)
             for j in 0..<3 {
                 let n=CGFloat(j)
-                let bar=rr(x-w*(0.42-n*0.05),y+w*(0.2+n*0.11),w*(0.84-n*0.1),w*0.06,w*0.03)
-                if mono {fill(bar,.white)} else {fill(bar,blend([Tone(0xFFFFFF),Tone(0xC9D5E1)],pt(x,y+w*(0.2+n*0.11)),pt(x,y+w*(0.26+n*0.11))))}
+                let bar=rr(x-w*(0.42-n*0.05),y+w*(0.1+n*0.1),w*(0.84-n*0.1),w*0.06,w*0.03)
+                if mono {fill(bar,.white)} else {fill(bar,blend([Tone(0xFFFFFF),Tone(0xC9D5E1)],pt(x,y+w*(0.1+n*0.1)),pt(x,y+w*(0.16+n*0.1))))}
             }
         case .rain,.storm,.snow:
             cloud(x,y-w*0.1,w*0.94,true)

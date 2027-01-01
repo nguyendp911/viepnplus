@@ -339,7 +339,7 @@ extension CraftPen {
             return (f.event=="Tết" ? "DeskTet":Reminder(start:0,title:f.event).art,area(x,y,side,side),true)
         case .road:
             let plan=roadPlan(b),at=CraftFacts.step(f.d)
-            let p=plan.i.at(CGFloat(at.across)+0.46,CGFloat(at.down)+0.46,plan.high),side=plan.i.k*(b.width<200 ? 2.9:2.5)
+            let p=plan.i.at(CGFloat(at.across)+0.46,CGFloat(at.down)+0.46,plan.high),side=plan.i.k*roadPiece(b)
             return (f.day.sign,area(p.x-side/2,p.y-side*0.9,side,side),false)
         case .shelf:
             return (f.bloom,shelfPicture(b),false)
@@ -410,7 +410,7 @@ extension CraftPen {
                 text("Ngày \(f.elapsed)",146,145,10.5,.bold,quiet,1)
             case .flip:text("Âm \(f.lunarShort) · \(f.day.name)",79,143,11.5,.bold,s.on,fit:136)
             case .road:
-                text("\(f.d) tháng \(f.m)",13,18,13.5,.heavy,s.on,0)
+                text("\(f.d)/\(f.m)",13,20,16.5,.heavy,s.on,0)
                 text("Âm "+f.lunarShort,146,146,10.5,.bold,quiet,1)
             default:break
             }

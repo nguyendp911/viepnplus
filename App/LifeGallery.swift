@@ -56,6 +56,16 @@ struct LifeDetail:View {
         case .family:return "Giỗ, sinh nhật và kỷ niệm lấy từ Kế hoạch."
         }
     }
+    private var small:String {
+        switch form {
+        case .weather:return "Nhiệt độ bây giờ, cao nhất và thấp nhất trong ngày."
+        case .tasks:return "Ba việc gần nhất, chạm vòng tròn để đánh dấu xong."
+        case .water:return "Chạm dấu cộng mỗi khi uống xong một ly."
+        case .habit:return "Chạm vòng tròn khi đã làm xong hôm nay."
+        case .family:return "Ngày nhớ gần nhất và số ngày còn lại."
+        case .sun:return "Mặt trời đang ở đâu, còn bao lâu thì lặn."
+        }
+    }
     var body:some View {
         ScrollView {
             VStack(alignment:.leading,spacing:18) {
@@ -74,7 +84,10 @@ struct LifeDetail:View {
                 }
                 HStack(alignment:.top,spacing:14) {
                     LifeTile(form:form,style:style,facts:facts).frame(width:158)
-                    Text("Cỡ nhỏ").font(titleFace(19)).padding(.top,4)
+                    VStack(alignment:.leading,spacing:6) {
+                        Text("Cỡ nhỏ").font(titleFace(19))
+                        Text(small).font(.subheadline).foregroundStyle(Porcelain.quiet).fixedSize(horizontal:false,vertical:true)
+                    }.padding(.top,4)
                 }
                 if form.sizes.contains(.large) {
                     Text("Cỡ lớn").font(titleFace(19))

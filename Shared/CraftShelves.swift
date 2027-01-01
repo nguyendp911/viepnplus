@@ -60,11 +60,15 @@ extension CraftPen {
 
     // MARK: winding road
     /// Where the board lies. The picture of the day needs the same numbers.
+    /// Size of the animal on the road, in squares.
+    static func roadPiece(_ b:CGRect)->CGFloat {b.width<200 ? 2.9:2.5}
     static func roadPlan(_ b:CGRect)->(i:Iso,low:CGFloat,high:CGFloat,base:CGFloat) {
-        let degrees:CGFloat=b.width/b.height<1.5 ? 36:24
+        let shape=b.width/b.height,degrees:CGFloat=shape<1.25 ? 36:shape<1.5 ? 30:24
         let a=Double(degrees)*Double.pi/180,cs=CGFloat(cos(a)),sn=CGFloat(sin(a))
         let low:CGFloat=0.5,high:CGFloat=0.9,base:CGFloat=0.26
-        let tall:CGFloat=14.2*sn+base+low+1.1
+        // Room for the animal on the first square, the highest one.
+        let animal:CGFloat=high+0.9*roadPiece(b)-0.92*sn
+        let tall:CGFloat=14.2*sn+base+animal
         let k=min(b.width/(14.3*cs),b.height/tall)
         let spare=max(0,b.height-tall*k)*0.4
         let y=b.maxY-(14.1*sn+base)*k-spare
@@ -125,7 +129,8 @@ extension CraftPen {
             line(sheet,s.line ?? Tone(0xFFFFFF,0.44),0.8)
         }
         let l=x-w*0.245,r=x+w*0.245,head=min(h*0.085,w*0.06),small=min(h*0.085,w*0.062)
-        let strong=mono ? Tone.white:s.on.light<0.3 || s.glass ? s.accent[1]:s.label
+        // The label colour is made for the ground; on a page as bright as itself the ink reads better.
+        let strong=mono ? Tone.white:s.on.light<0.3 || s.glass ? s.accent[1]:Tone.contrast(s.label,s.face[0])<3 ? s.ink:s.label
         let title=s.glass && !mono ? s.accentInk:strong
         text(f.weekday.uppercased(),l,y+h*0.17,head,.heavy,title,fit:w*0.4)
         text(String(f.d),l,y+h*0.47,min(h*0.44,w*0.3),.heavy,s.ink)
@@ -159,7 +164,7 @@ extension CraftPen {
         return s.face.map{$0.mix(s.trim,share)}
     }
     func terms(_ f:CraftFacts,_ b:CGRect) {
-        let r=min(b.width,b.height)/2-3,x=b.midX,y=b.midY-2,d=r*0.075,now=f.day.termID
+        let r=min(b.width,b.height)*0.465-2,x=b.midX,y=b.midY+r*0.03,d=r*0.075,now=f.day.termID
         soft(disc(x,y,r*0.95),0.3,r*0.08,r*0.1)
         for i in 1...24 {
             let on=i==24,t=on ? s.accent:season(((now+i+3)%24)/6)
@@ -174,10 +179,10 @@ extension CraftPen {
         }
         plate(x,y,r*0.55,s.face,d*0.5)
         let next=f.day.nextTerm,quiet=s.ink.fade(0.84)
-        text("TIẾT KHÍ",x,y-r*0.27,r*0.085,.bold,quiet)
+        text("TIẾT KHÍ",x,y-r*0.28,r*0.1,.bold,quiet)
         text(f.day.term,x,y-r*0.04,r*0.21,.heavy,s.ink,fit:r*0.98)
-        text("còn \(next.days) ngày",x,y+r*0.17,r*0.105,.bold,quiet,fit:r*0.9)
-        text("tới "+next.name,x,y+r*0.3,r*0.095,.semibold,quiet,fit:r*0.84)
+        text("còn \(next.days) ngày",x,y+r*0.17,r*0.12,.bold,quiet,fit:r*0.9)
+        text("tới "+next.name,x,y+r*0.315,r*0.11,.semibold,quiet,fit:r*0.84)
     }
 
     // MARK: shelf
