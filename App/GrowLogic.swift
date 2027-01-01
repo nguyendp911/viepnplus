@@ -22,7 +22,7 @@ struct HomePaper:Codable,Identifiable,Equatable {
         let lead:Int
         let advice:String
     }
-    static let kinds=[
+    static let kinds:[Kind]=[
         Kind(name:"Hộ chiếu",icon:"airplane",lead:210,advice:"Nhiều nước đòi hộ chiếu còn hạn ít nhất 6 tháng."),
         Kind(name:"Căn cước",icon:"person.text.rectangle.fill",lead:60,advice:"Xem ngày hết hạn in trên thẻ."),
         Kind(name:"Đăng kiểm xe",icon:"car.fill",lead:21,advice:"Đặt lịch trước để khỏi chờ lâu."),
@@ -35,7 +35,7 @@ struct HomePaper:Codable,Identifiable,Equatable {
         Kind(name:"Hợp đồng",icon:"signature",lead:45,advice:"Xem điều khoản báo trước."),
         Kind(name:"Giấy tờ khác",icon:"doc.text.fill",lead:30,advice:"")
     ]
-    var title:String {Self.kinds[kind].name+(owner.isEmpty ? "":" · "+owner)}
+    var title:String {owner.isEmpty ? Self.kinds[kind].name:"\(Self.kinds[kind].name) · \(owner)"}
     /// 0 over, 1 inside the lead, 2 fine, 3 no end.
     func state(_ today:Int)->Int {
         guard let end=expires else{return 3}
@@ -56,7 +56,8 @@ struct HomePaper:Codable,Identifiable,Equatable {
         let begin=max(today,end-lead)
         // A line that already rang stays where it is.
         if old==nil || r.start>today || end-lead>today {r.start=begin}
-        r.title="Gia hạn "+Self.kinds[kind].name.lowercased()+(owner.isEmpty ? "":" · "+owner)
+        r.title="Gia hạn "+Self.kinds[kind].name.lowercased()
+        if !owner.isEmpty {r.title+=" · "+owner}
         r.note="Hết hạn ngày "+Day(end).label
         r.family=false
         if r.alerts.isEmpty {r.alerts=[0]}

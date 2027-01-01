@@ -228,7 +228,7 @@ private struct RoundTray:View {
         GeometryReader {g in
             let side=min(g.size.width,g.size.height),list=plates
             let inner=list.count<=1 ? list.count:list.count<=8 ? 1:list.count<=10 ? 2:3
-            let outer=list.count-inner,size=side*(list.count<=8 ? 0.235:0.205)
+            let outer=list.count-inner,part:CGFloat=list.count<=8 ? 0.235:0.205,size=side*part
             let middle=CGPoint(x:g.size.width/2,y:side/2)
             ZStack {
                 Circle().fill(LinearGradient(colors:[Color(red:0.93,green:0.71,blue:0.36),Color(red:0.66,green:0.40,blue:0.14)],startPoint:.topLeading,endPoint:.bottomTrailing))
@@ -240,9 +240,10 @@ private struct RoundTray:View {
                     .frame(width:side,height:side).position(middle)
                 ForEach(list.indices,id:\.self){i in
                     let mid=i<inner,count=mid ? inner:outer,place=mid ? i:i-inner
-                    let angle=Double(place)/Double(max(1,count))*2*Double.pi-Double.pi/2
-                    let reach=mid ? (inner==1 ? 0:side*(inner==2 ? 0.115:0.125)):side*0.355
-                    plate(list[i],size).position(x:middle.x+reach*CGFloat(cos(angle)),y:middle.y+reach*CGFloat(sin(angle)))
+                    let turn=Double(place)/Double(max(1,count)),angle:Double=(turn*2-0.5)*Double.pi
+                    let ring:CGFloat=mid ? (inner==1 ? 0:inner==2 ? 0.115:0.125):0.355
+                    let across=side*ring*CGFloat(cos(angle)),down=side*ring*CGFloat(sin(angle))
+                    plate(list[i],size).position(x:middle.x+across,y:middle.y+down)
                 }
             }
         }.aspectRatio(1,contentMode:.fit).padding(.bottom,16)
@@ -468,15 +469,16 @@ struct LuckTree:View {
                 ForEach(Self.places.indices,id:\.self){i in
                     if !taken.contains(i) {
                         let p=Self.places[i],down=pulled==i
-                        let size=w*0.185
+                        let size=w*0.185,thread=h*p.line
+                        let low:CGFloat=down ? h*0.12:0,middle=h*p.y+(thread+size*0.9)/2+low
                         Button {pull(i)} label:{
                             VStack(spacing:-size*0.10) {
-                                Rectangle().fill(Color(red:1,green:0.86,blue:0.55).opacity(down ? 0:0.9)).frame(width:1.4,height:h*p.line)
+                                Rectangle().fill(Color(red:1,green:0.86,blue:0.55).opacity(down ? 0:0.9)).frame(width:1.4,height:thread)
                                 PrintMark(i%3==1 ? "Decal9":"Pouch",size)
                             }.contentShape(Rectangle())
                         }.buttonStyle(.plain)
                             .scaleEffect(down ? 1.5:1,anchor:.bottom).opacity(down ? 0:1)
-                            .position(x:w*p.x,y:h*p.y+(h*p.line+size*0.9)/2+(down ? h*0.12:0))
+                            .position(x:w*p.x,y:middle)
                             .accessibilityLabel("Túi lộc \(i+1)").accessibilityIdentifier("luck.bag.\(i)")
                     }
                 }

@@ -27,15 +27,18 @@ struct NewProof:View {
     private var fund:ClanFund {
         let t=Day.today.id
         var f=ClanFund(name:"Giỗ tổ họ Trần",kind:0,share:500_000,due:t+24,how:"Gửi bác Sơn trưởng họ, hoặc đưa trực tiếp hôm giỗ.",made:t-10)
-        f.members=[FundMember(name:"Nhà bác Sơn",shares:2,paid:1_000_000,paidOn:t-8),FundMember(name:"Nhà cô Hà",paid:500_000,paidOn:t-5),FundMember(name:"Nhà chú An",paid:200_000,paidOn:t-2),
-            FundMember(name:"Minh Anh"),FundMember(name:"Nhà bác Tư",shares:2)]
+        func person(_ name:String,_ shares:Int,_ paid:Int,_ ago:Int)->FundMember {FundMember(name:name,shares:shares,paid:paid,paidOn:paid>0 ? t-ago:nil)}
+        f.members=[person("Nhà bác Sơn",2,1_000_000,8),person("Nhà cô Hà",1,500_000,5),person("Nhà chú An",1,200_000,2),person("Minh Anh",1,0,0),person("Nhà bác Tư",2,0,0)]
         f.costs=[FundCost(title:"Đặt cọc mâm cỗ",amount:800_000,day:t-3),FundCost(title:"Hoa, trái cây",amount:250_000,day:t-1)]
         return f
     }
     private var clan:ClanBook {
         let t=Day.today.id
         var second=ClanFund(name:"Sửa nhà thờ họ",kind:2,share:2_000_000,due:t+120,made:t-40)
-        second.members=(1...6).map{FundMember(name:"Nhà số \($0)",paid:$0<6 ? 2_000_000:0,paidOn:$0<6 ? t-20:nil)}
+        for i in 1...6 {
+            let done=i<6
+            second.members.append(FundMember(name:"Nhà số \(i)",paid:done ? 2_000_000:0,paidOn:done ? t-20:nil))
+        }
         return ClanBook(funds:[fund,second])
     }
     /// The same people, two of them gone.
@@ -54,11 +57,10 @@ struct NewProof:View {
     }
     private var papers:PaperBook {
         let t=Day.today.id
-        return PaperBook(papers:[
-            HomePaper(kind:2,owner:"43A 123.45",expires:t+12,lead:21),HomePaper(kind:0,owner:"Trần Minh An",expires:t+160,lead:210),
-            HomePaper(kind:5,owner:"Mẹ Hà",expires:t+95),HomePaper(kind:3,owner:"43A 123.45",expires:t+240,lead:14),
-            HomePaper(kind:7,owner:"Tủ lạnh",expires:t-9,lead:21),HomePaper(kind:9,owner:"Thuê nhà",expires:t+900,lead:45)
-        ])
+        func paper(_ kind:Int,_ owner:String,_ left:Int,_ lead:Int)->HomePaper {HomePaper(kind:kind,owner:owner,expires:t+left,lead:lead)}
+        var b=PaperBook()
+        b.papers=[paper(2,"43A 123.45",12,21),paper(0,"Trần Minh An",160,210),paper(5,"Mẹ Hà",95,30),paper(3,"43A 123.45",240,14),paper(7,"Tủ lạnh",-9,21),paper(9,"Thuê nhà",900,45)]
+        return b
     }
     private var children:ChildBook {
         let born=Day.today.id-792
@@ -66,7 +68,8 @@ struct NewProof:View {
         let days=[0,61,122,183,275,366,458,550,670,780],tall=[49.5,57.4,62.5,66.0,70.4,74.6,78.0,81.2,84.6,87.6],heavy=[3.3,5.3,6.6,7.5,8.5,9.1,9.9,10.5,11.3,12.0]
         c.measures=days.indices.map{ChildMeasure(day:born+days[$0],height:tall[$0],weight:heavy[$0])}
         c.marks=[ChildMark(day:born+44,title:"Nụ cười đầu tiên"),ChildMark(day:born+380,title:"Bước đi đầu tiên",note:"Đi từ tay mẹ sang tay ba, ba bước rồi ngồi bệt xuống cười.",photo:pictures.dropFirst(2).first)]
-        c.photos=pictures.enumerated().map{ChildPhoto(id:$0.element,day:born+[30,183,366,550,700,780][min(5,$0.offset)])}
+        let ages=[30,183,366,550]
+        for (i,id) in pictures.prefix(4).enumerated() {c.photos.append(ChildPhoto(id:id,day:born+ages[i]))}
         return ChildBook(children:[c,HomeChild(name:"Gia Bảo",birthday:Self.day(2018,5,18))])
     }
     private var tray:TrayBook {

@@ -140,6 +140,14 @@ struct FundPage:View {
     private func change(_ edit:(inout ClanFund)->Void) {
         store.edit{b in if let i=b.funds.firstIndex(where:{$0.id==id}) {edit(&b.funds[i])}}
     }
+    private func words(_ m:FundMember,_ f:ClanFund)->String {
+        if f.done(m) {
+            guard let day=m.paidOn else{return "Đã góp"}
+            return "Đã góp "+Day(day).label
+        }
+        if m.paid>0 {return "Còn "+dong(f.missing(m))}
+        return m.shares>1 ? "\(m.shares) suất, chưa góp":"Chưa góp"
+    }
     private func member(_ m:FundMember,_ f:ClanFund)->some View {
         let done=f.done(m)
         return Button {panel = .member(m)} label:{
@@ -147,7 +155,7 @@ struct FundPage:View {
                 Image(systemName:done ? "checkmark.circle.fill":m.paid>0 ? "circle.lefthalf.filled":"circle").font(.title2).foregroundStyle(done ? Porcelain.live:Porcelain.quiet)
                 VStack(alignment:.leading,spacing:2) {
                     Text(m.name).font(.headline).foregroundStyle(.primary)
-                    Text(done ? "Đã góp"+(m.paidOn.map{" "+Day($0).label} ?? ""):m.paid>0 ? "Còn \(dong(f.missing(m)))":m.shares>1 ? "\(m.shares) suất, chưa góp":"Chưa góp").font(.subheadline).foregroundStyle(Porcelain.quiet)
+                    Text(words(m,f)).font(.subheadline).foregroundStyle(Porcelain.quiet)
                 }
                 Spacer(minLength:6)
                 Text(shortDong(done ? m.paid:f.owed(m))).font(.headline).monospacedDigit().foregroundStyle(done ? Porcelain.live:jadeText)
@@ -320,7 +328,7 @@ struct MemberEditor:View {
                         Stepper(value:$member.shares,in:1...50) {LabeledContent("Số suất",value:"\(member.shares) · \(shortDong(owed))")}
                     }
                     SlabSection("Đã góp") {
-                        DongField(hint:"Số tiền",value:$member.paid,quick:owed>0 ? [owed]+(owed>1 ? [owed/2]:[]):[])
+                        DongField(hint:"Số tiền",value:$member.paid,quick:owed>1 ? [owed,owed/2]:[])
                         if member.paid>0 {
                             DatePicker("Ngày góp",selection:Binding(get:{Day(member.paidOn ?? Day.today.id).date},set:{member.paidOn=Day($0).id}),in:...Date(),displayedComponents:.date)
                         }
@@ -363,6 +371,10 @@ private struct CostEditor:View {
 struct FundSheet:View {
     let fund:ClanFund
     private let line=Color(red:0.80,green:0.72,blue:0.58)
+    private func state(_ m:FundMember)->String {
+        if fund.done(m) {return dong(m.paid)}
+        return m.paid>0 ? "còn "+dong(fund.missing(m)):"chưa góp"
+    }
     private func row(_ a:String,_ b:String,_ tone:Color = .black)->some View {
         HStack(alignment:.firstTextBaseline) {Text(a);Spacer(minLength:12);Text(b).fontWeight(.semibold).monospacedDigit().foregroundStyle(tone)}.font(.system(size:15)).padding(.vertical,7)
     }
@@ -376,7 +388,7 @@ struct FundSheet:View {
             }.foregroundStyle(.white).frame(maxWidth:.infinity).padding(.vertical,20).padding(.horizontal,16).background(green)
             VStack(alignment:.leading,spacing:0) {
                 ForEach(fund.sorted.reversed()){m in
-                    row(m.name+(m.shares>1 ? " (\(m.shares) suất)":""),fund.done(m) ? dong(m.paid):m.paid>0 ? "còn "+dong(fund.missing(m)):"chưa góp",fund.done(m) ? green:red)
+                    row(m.shares>1 ? "\(m.name) (\(m.shares) suất)":m.name,state(m),fund.done(m) ? green:red)
                     line.opacity(0.5).frame(height:0.7)
                 }
                 if !fund.costs.isEmpty {

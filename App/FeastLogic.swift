@@ -114,35 +114,38 @@ struct Dish:Identifiable {
     /// Without meat or fish.
     var plain=false
 
-    static let all:[Dish]=[
-        Dish(id:"ga",name:"Gà luộc",picture:"DishGa",needs:[Need(name:"Gà ta",amount:1,unit:"con",aisle:0),Need(name:"Chanh, lá chanh",amount:1,unit:"phần",aisle:1,grows:false)]),
-        Dish(id:"xoi",name:"Xôi gấc",picture:"DishXoi",needs:[Need(name:"Gạo nếp",amount:600,unit:"g",aisle:2),Need(name:"Gấc",amount:1,unit:"quả",aisle:1,grows:false),Need(name:"Đường",amount:100,unit:"g",aisle:2)],plain:true),
-        Dish(id:"chung",name:"Bánh chưng",picture:"DishChung",older:"Tet",needs:[Need(name:"Bánh chưng",amount:1,unit:"cái",aisle:2)]),
-        Dish(id:"tet",name:"Bánh tét",picture:"DishTet",older:"TetRoll",needs:[Need(name:"Bánh tét",amount:1,unit:"đòn",aisle:2)]),
-        Dish(id:"gio",name:"Giò lụa",picture:"DishGio",needs:[Need(name:"Giò lụa",amount:500,unit:"g",aisle:0)]),
-        Dish(id:"nem",name:"Nem rán",picture:"DishNem",needs:[Need(name:"Thịt nạc vai xay",amount:400,unit:"g",aisle:0),Need(name:"Trứng",amount:2,unit:"quả",aisle:0),Need(name:"Bánh đa nem",amount:30,unit:"cái",aisle:2),
-            Need(name:"Miến",amount:50,unit:"g",aisle:2),Need(name:"Mộc nhĩ, nấm hương",amount:50,unit:"g",aisle:2),Need(name:"Cà rốt",amount:1,unit:"củ",aisle:1),Need(name:"Giá đỗ",amount:100,unit:"g",aisle:1)]),
-        Dish(id:"mang",name:"Canh măng",picture:"DishMang",needs:[Need(name:"Măng khô",amount:200,unit:"g",aisle:2),Need(name:"Chân giò",amount:1000,unit:"g",aisle:0),Need(name:"Hành lá, mùi",amount:100,unit:"g",aisle:1)]),
-        Dish(id:"qua",name:"Khổ qua nhồi",picture:"DishQua",needs:[Need(name:"Khổ qua",amount:6,unit:"quả",aisle:1),Need(name:"Thịt nạc vai xay",amount:300,unit:"g",aisle:0),Need(name:"Mộc nhĩ, nấm hương",amount:50,unit:"g",aisle:2)]),
-        Dish(id:"mien",name:"Miến gà",picture:"DishMien",needs:[Need(name:"Miến",amount:200,unit:"g",aisle:2),Need(name:"Lòng gà",amount:300,unit:"g",aisle:0),Need(name:"Hành lá, mùi",amount:50,unit:"g",aisle:1)]),
-        Dish(id:"kho",name:"Thịt kho trứng",picture:"DishKho",needs:[Need(name:"Thịt ba chỉ",amount:1000,unit:"g",aisle:0),Need(name:"Trứng vịt",amount:6,unit:"quả",aisle:0),Need(name:"Dừa xiêm",amount:2,unit:"quả",aisle:1)]),
-        Dish(id:"dua",name:"Dưa hành",picture:"DishDua",needs:[Need(name:"Dưa hành hoặc củ kiệu",amount:300,unit:"g",aisle:1)],plain:true),
-        Dish(id:"rau",name:"Rau củ xào",picture:"DishRau",needs:[Need(name:"Súp lơ",amount:1,unit:"cây",aisle:1),Need(name:"Cà rốt",amount:2,unit:"củ",aisle:1),Need(name:"Mộc nhĩ, nấm hương",amount:50,unit:"g",aisle:2)],plain:true),
-        Dish(id:"nemchay",name:"Nem chay",picture:"DishNem",needs:[Need(name:"Bánh đa nem",amount:30,unit:"cái",aisle:2),Need(name:"Đậu phụ",amount:2,unit:"bìa",aisle:1),Need(name:"Khoai môn",amount:300,unit:"g",aisle:1),
-            Need(name:"Cà rốt",amount:1,unit:"củ",aisle:1),Need(name:"Miến",amount:50,unit:"g",aisle:2),Need(name:"Mộc nhĩ, nấm hương",amount:50,unit:"g",aisle:2)],plain:true),
-        Dish(id:"dau",name:"Đậu sốt cà",picture:"DishDau",needs:[Need(name:"Đậu phụ",amount:5,unit:"bìa",aisle:1),Need(name:"Cà chua",amount:3,unit:"quả",aisle:1)],plain:true),
-        Dish(id:"nam",name:"Canh nấm",picture:"DishNam",needs:[Need(name:"Nấm tươi",amount:300,unit:"g",aisle:1),Need(name:"Cà rốt",amount:1,unit:"củ",aisle:1),Need(name:"Khoai tây",amount:2,unit:"củ",aisle:1)],plain:true),
-        Dish(id:"che",name:"Chè đỗ xanh",picture:"DishChe",needs:[Need(name:"Đỗ xanh",amount:400,unit:"g",aisle:2),Need(name:"Đường",amount:250,unit:"g",aisle:2)],plain:true),
-        Dish(id:"nguqua",name:"Mâm ngũ quả",picture:"DishNguQua",needs:[Need(name:"Trái cây năm loại",amount:1,unit:"mâm",aisle:1,grows:false)],plain:true),
-        Dish(id:"keo",name:"Bánh kẹo, mứt",picture:"DishKeo",older:"Gift",needs:[Need(name:"Bánh kẹo, mứt",amount:1,unit:"hộp",aisle:2,grows:false)],plain:true),
-        Dish(id:"hoa",name:"Hoa tươi",picture:"DishHoa",older:"Vesak",needs:[Need(name:"Hoa tươi",amount:1,unit:"bó",aisle:3,grows:false)],plain:true),
-        Dish(id:"huong",name:"Hương, nến",picture:"DishHuong",older:"Ancestor",needs:[Need(name:"Hương",amount:1,unit:"bó",aisle:3,grows:false),Need(name:"Nến hoặc dầu đèn",amount:1,unit:"cặp",aisle:3,grows:false)],plain:true),
-        Dish(id:"trau",name:"Trầu cau",picture:"DishTrau",needs:[Need(name:"Trầu cau",amount:1,unit:"phần",aisle:3,grows:false)],plain:true),
-        Dish(id:"tra",name:"Trà, rượu",picture:"DishTra",older:"Tea",needs:[Need(name:"Trà",amount:1,unit:"gói",aisle:2,grows:false),Need(name:"Rượu cúng",amount:1,unit:"chai",aisle:3,grows:false)],plain:true),
-        Dish(id:"ca",name:"Cá chép",picture:"DishCa",older:"Carp",needs:[Need(name:"Cá chép sống",amount:3,unit:"con",aisle:0,grows:false)]),
-        Dish(id:"mu",name:"Mũ áo ông Táo",picture:"DishMu",needs:[Need(name:"Mũ áo ông Táo",amount:1,unit:"bộ",aisle:3,grows:false)],plain:true),
-        Dish(id:"gaomuoi",name:"Gạo, muối",picture:"DishGao",needs:[Need(name:"Gạo, muối rắc lễ",amount:1,unit:"đĩa",aisle:3,grows:false),Need(name:"Vàng mã",amount:1,unit:"bộ",aisle:3,grows:false)],plain:true)
-    ]
+    /// One statement each: as a single literal the compiler gives up on it.
+    static let all:[Dish]={
+        var list=[Dish]()
+        list.append(Dish(id:"ga",name:"Gà luộc",picture:"DishGa",needs:[Need(name:"Gà ta",amount:1,unit:"con",aisle:0),Need(name:"Chanh, lá chanh",amount:1,unit:"phần",aisle:1,grows:false)]))
+        list.append(Dish(id:"xoi",name:"Xôi gấc",picture:"DishXoi",needs:[Need(name:"Gạo nếp",amount:600,unit:"g",aisle:2),Need(name:"Gấc",amount:1,unit:"quả",aisle:1,grows:false),Need(name:"Đường",amount:100,unit:"g",aisle:2)],plain:true))
+        list.append(Dish(id:"chung",name:"Bánh chưng",picture:"DishChung",older:"Tet",needs:[Need(name:"Bánh chưng",amount:1,unit:"cái",aisle:2)]))
+        list.append(Dish(id:"tet",name:"Bánh tét",picture:"DishTet",older:"TetRoll",needs:[Need(name:"Bánh tét",amount:1,unit:"đòn",aisle:2)]))
+        list.append(Dish(id:"gio",name:"Giò lụa",picture:"DishGio",needs:[Need(name:"Giò lụa",amount:500,unit:"g",aisle:0)]))
+        list.append(Dish(id:"nem",name:"Nem rán",picture:"DishNem",needs:[Need(name:"Thịt nạc vai xay",amount:400,unit:"g",aisle:0),Need(name:"Trứng",amount:2,unit:"quả",aisle:0),Need(name:"Bánh đa nem",amount:30,unit:"cái",aisle:2),
+                Need(name:"Miến",amount:50,unit:"g",aisle:2),Need(name:"Mộc nhĩ, nấm hương",amount:50,unit:"g",aisle:2),Need(name:"Cà rốt",amount:1,unit:"củ",aisle:1),Need(name:"Giá đỗ",amount:100,unit:"g",aisle:1)]))
+        list.append(Dish(id:"mang",name:"Canh măng",picture:"DishMang",needs:[Need(name:"Măng khô",amount:200,unit:"g",aisle:2),Need(name:"Chân giò",amount:1000,unit:"g",aisle:0),Need(name:"Hành lá, mùi",amount:100,unit:"g",aisle:1)]))
+        list.append(Dish(id:"qua",name:"Khổ qua nhồi",picture:"DishQua",needs:[Need(name:"Khổ qua",amount:6,unit:"quả",aisle:1),Need(name:"Thịt nạc vai xay",amount:300,unit:"g",aisle:0),Need(name:"Mộc nhĩ, nấm hương",amount:50,unit:"g",aisle:2)]))
+        list.append(Dish(id:"mien",name:"Miến gà",picture:"DishMien",needs:[Need(name:"Miến",amount:200,unit:"g",aisle:2),Need(name:"Lòng gà",amount:300,unit:"g",aisle:0),Need(name:"Hành lá, mùi",amount:50,unit:"g",aisle:1)]))
+        list.append(Dish(id:"kho",name:"Thịt kho trứng",picture:"DishKho",needs:[Need(name:"Thịt ba chỉ",amount:1000,unit:"g",aisle:0),Need(name:"Trứng vịt",amount:6,unit:"quả",aisle:0),Need(name:"Dừa xiêm",amount:2,unit:"quả",aisle:1)]))
+        list.append(Dish(id:"dua",name:"Dưa hành",picture:"DishDua",needs:[Need(name:"Dưa hành hoặc củ kiệu",amount:300,unit:"g",aisle:1)],plain:true))
+        list.append(Dish(id:"rau",name:"Rau củ xào",picture:"DishRau",needs:[Need(name:"Súp lơ",amount:1,unit:"cây",aisle:1),Need(name:"Cà rốt",amount:2,unit:"củ",aisle:1),Need(name:"Mộc nhĩ, nấm hương",amount:50,unit:"g",aisle:2)],plain:true))
+        list.append(Dish(id:"nemchay",name:"Nem chay",picture:"DishNem",needs:[Need(name:"Bánh đa nem",amount:30,unit:"cái",aisle:2),Need(name:"Đậu phụ",amount:2,unit:"bìa",aisle:1),Need(name:"Khoai môn",amount:300,unit:"g",aisle:1),
+                Need(name:"Cà rốt",amount:1,unit:"củ",aisle:1),Need(name:"Miến",amount:50,unit:"g",aisle:2),Need(name:"Mộc nhĩ, nấm hương",amount:50,unit:"g",aisle:2)],plain:true))
+        list.append(Dish(id:"dau",name:"Đậu sốt cà",picture:"DishDau",needs:[Need(name:"Đậu phụ",amount:5,unit:"bìa",aisle:1),Need(name:"Cà chua",amount:3,unit:"quả",aisle:1)],plain:true))
+        list.append(Dish(id:"nam",name:"Canh nấm",picture:"DishNam",needs:[Need(name:"Nấm tươi",amount:300,unit:"g",aisle:1),Need(name:"Cà rốt",amount:1,unit:"củ",aisle:1),Need(name:"Khoai tây",amount:2,unit:"củ",aisle:1)],plain:true))
+        list.append(Dish(id:"che",name:"Chè đỗ xanh",picture:"DishChe",needs:[Need(name:"Đỗ xanh",amount:400,unit:"g",aisle:2),Need(name:"Đường",amount:250,unit:"g",aisle:2)],plain:true))
+        list.append(Dish(id:"nguqua",name:"Mâm ngũ quả",picture:"DishNguQua",needs:[Need(name:"Trái cây năm loại",amount:1,unit:"mâm",aisle:1,grows:false)],plain:true))
+        list.append(Dish(id:"keo",name:"Bánh kẹo, mứt",picture:"DishKeo",older:"Gift",needs:[Need(name:"Bánh kẹo, mứt",amount:1,unit:"hộp",aisle:2,grows:false)],plain:true))
+        list.append(Dish(id:"hoa",name:"Hoa tươi",picture:"DishHoa",older:"Vesak",needs:[Need(name:"Hoa tươi",amount:1,unit:"bó",aisle:3,grows:false)],plain:true))
+        list.append(Dish(id:"huong",name:"Hương, nến",picture:"DishHuong",older:"Ancestor",needs:[Need(name:"Hương",amount:1,unit:"bó",aisle:3,grows:false),Need(name:"Nến hoặc dầu đèn",amount:1,unit:"cặp",aisle:3,grows:false)],plain:true))
+        list.append(Dish(id:"trau",name:"Trầu cau",picture:"DishTrau",needs:[Need(name:"Trầu cau",amount:1,unit:"phần",aisle:3,grows:false)],plain:true))
+        list.append(Dish(id:"tra",name:"Trà, rượu",picture:"DishTra",older:"Tea",needs:[Need(name:"Trà",amount:1,unit:"gói",aisle:2,grows:false),Need(name:"Rượu cúng",amount:1,unit:"chai",aisle:3,grows:false)],plain:true))
+        list.append(Dish(id:"ca",name:"Cá chép",picture:"DishCa",older:"Carp",needs:[Need(name:"Cá chép sống",amount:3,unit:"con",aisle:0,grows:false)]))
+        list.append(Dish(id:"mu",name:"Mũ áo ông Táo",picture:"DishMu",needs:[Need(name:"Mũ áo ông Táo",amount:1,unit:"bộ",aisle:3,grows:false)],plain:true))
+        list.append(Dish(id:"gaomuoi",name:"Gạo, muối",picture:"DishGao",needs:[Need(name:"Gạo, muối rắc lễ",amount:1,unit:"đĩa",aisle:3,grows:false),Need(name:"Vàng mã",amount:1,unit:"bộ",aisle:3,grows:false)],plain:true))
+        return list
+    }()
     static let byID=Dictionary(uniqueKeysWithValues:all.map{($0.id,$0)})
 }
 enum Feast:Int,CaseIterable,Identifiable {
@@ -230,7 +233,12 @@ struct TrayPlan:Codable,Equatable {
             if list.isEmpty {continue}
             rows.append("")
             rows.append(Need.aisles[aisle])
-            rows+=list.map{"• "+$0.name+($0.amount.isEmpty ? "":": "+$0.amount)+(bought.contains($0.name) ? " (đã mua)":"")}
+            for line in list {
+                var text="• "+line.name
+                if !line.amount.isEmpty {text+=": "+line.amount}
+                if bought.contains(line.name) {text+=" (đã mua)"}
+                rows.append(text)
+            }
         }
         return rows.joined(separator:"\n")
     }
