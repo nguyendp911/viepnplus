@@ -209,12 +209,22 @@ private struct RoundTray:View {
     private struct Plate {
         let name:String
         let art:String?
+        /// The picture brings its own plate.
+        var served=false
     }
     private var plates:[Plate] {
-        let own=dishes.map{d in Plate(name:d.name,art:UIImage(named:d.picture) != nil ? d.picture:d.older)}
+        let own=dishes.map{d->Plate in
+            let served=UIImage(named:d.picture) != nil
+            return Plate(name:d.name,art:served ? d.picture:d.older,served:served)
+        }
         return Array((own+extra.map{Plate(name:$0,art:nil)}).prefix(Self.most))
     }
-    private func plate(_ p:Plate,_ size:CGFloat)->some View {
+    @ViewBuilder private func plate(_ p:Plate,_ size:CGFloat)->some View {
+        if p.served,let art=p.art {
+            AtelierPrint(name:art).frame(width:size*1.1,height:size*1.1).shadow(color:.black.opacity(0.34),radius:3,y:4)
+        } else {drawn(p,size)}
+    }
+    private func drawn(_ p:Plate,_ size:CGFloat)->some View {
         ZStack {
             Circle().strokeBorder(Color(red:0.18,green:0.36,blue:0.62).opacity(0.55),lineWidth:1.6).padding(size*0.07)
             if let art=p.art {PrintMark(art,size*0.86)}
@@ -290,6 +300,7 @@ struct TrayPage:View {
         Button {toggle(dish)} label:{
             HStack(spacing:6) {
                 Image(systemName:on ? "checkmark":"plus").font(.caption.bold())
+                if let art=UIImage(named:dish.picture) != nil ? dish.picture:dish.older {AtelierPrint(name:art).frame(width:26,height:26).accessibilityHidden(true)}
                 Text(dish.name).font(.subheadline.weight(.semibold))
             }.foregroundStyle(on ? Color.white:Color.primary).padding(.horizontal,12).frame(minHeight:38).keyFace(on,radius:19)
         }.buttonStyle(PressDepth()).accessibilityAddTraits(on ? .isSelected:[]).accessibilityIdentifier("dish."+dish.id)

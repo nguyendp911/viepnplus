@@ -119,7 +119,7 @@ struct Need {
 struct Dish:Identifiable {
     let id:String
     let name:String
-    /// Picture of its own; until it is in the app an older one or the name stands on the plate.
+    /// Picture of its own, plate included. Dishes without one show an older picture or their name on a drawn plate.
     let picture:String
     var older:String?
     let needs:[Need]

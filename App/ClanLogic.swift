@@ -105,7 +105,9 @@ struct ClanFund:Codable,Identifiable,Equatable {
         guard members.count<=400 else{return false}
         guard Set(members.map(\.id)).count==members.count else{return false}
         guard Set(costs.map(\.id)).count==costs.count else{return false}
-        guard members.allSatisfy{(1...50).contains($0.shares) && (0...Self.most).contains($0.paid) && $0.name.count<=80} else{return false}
+        for m in members {
+            guard (1...50).contains(m.shares),(0...Self.most).contains(m.paid),m.name.count<=80 else{return false}
+        }
         guard costs.count<=400 else{return false}
         return costs.allSatisfy{(0...Self.most).contains($0.amount) && Day.range.contains($0.day)}
     }
