@@ -182,7 +182,7 @@ struct PetRoom:View {
             }
             if !message.isEmpty {Text(message).font(.footnote).foregroundStyle(Porcelain.red)}
             Divider()
-            DisclosureGroup("Live Photo của "+pet.name) {PawWallpaperPanel(kind:pet.kind).id(pet.kind).padding(.vertical,8)}
+            DisclosureGroup {PawWallpaperPanel(kind:pet.kind).id(pet.kind).padding(.vertical,8)} label:{Text("Live Photo của "+pet.name).font(.subheadline.weight(.semibold))}
             DisclosureGroup("Cách đưa bé ra màn hình khóa",isExpanded:$showHelp){
                 VStack(alignment:.leading,spacing:10){
                     Text("1. Chọn thời lượng rồi bấm Bắt đầu đồng hành. Khóa iPhone để gặp bé.")
@@ -192,7 +192,7 @@ struct PetRoom:View {
                         Text("Widget chưa đồng bộ. Khi ký lại, giữ tiện ích LichViet và cấp cùng App Group cho cả app và tiện ích.").fontWeight(.semibold).foregroundStyle(Porcelain.red)
                     }
                 }.font(.footnote).padding(.top,8)
-            }.font(.subheadline.bold())
+            }.font(.subheadline.weight(.semibold))
         }.disabled(busy).tile()
     }
     var body:some View {

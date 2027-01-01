@@ -148,7 +148,7 @@ struct AtelierWardrobe:View {
     @AppStorage("atelier.costume") private var outfit=0
     var body:some View {
         let count=AtelierStore.read().rewards.boxes
-        DisclosureGroup("Tủ đồ · "+["Mặc định","Khăn đỏ","Khăn xanh","Khăn tím"][min(3,max(0,outfit))]){
+        DisclosureGroup {
             HStack(spacing:16){
                 ForEach(0..<4,id:\.self){i in
                     let unlocked=count >= [0,1,4,7][i]
@@ -159,6 +159,6 @@ struct AtelierWardrobe:View {
                 }
             }.padding(.vertical,8)
             NavigationLink("Mở quà và xem huy chương"){AtelierGifts()}.buttonStyle(SoftAction(wide:true))
-        }.tile()
+        } label:{Text("Tủ đồ · "+["Mặc định","Khăn đỏ","Khăn xanh","Khăn tím"][min(3,max(0,outfit))]).font(.subheadline.weight(.semibold))}.tile()
     }
 }

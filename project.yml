@@ -38,7 +38,7 @@ targets:
         NSCameraUsageDescription: Đưa thú cưng ra bàn thật để chụp ảnh, quay phim cùng bé, và quét mã mời vào nhóm gia đình. Hình chỉ lưu khi bạn chọn.
         NSMicrophoneUsageDescription: Thu lời kể gia đình, đọc lệnh tạo lịch khi bạn nhấn ghi âm, hoặc thu tiếng khi quay phim cùng thú cưng.
         NSSpeechRecognitionUsageDescription: Chuyển lời nói tiếng Việt thành văn bản để xem và sửa lịch.
-        NSLocationWhenInUseUsageDescription: Xem dự báo thời tiết tại nơi bạn đang ở khi bạn chọn vị trí của tôi.
+        NSLocationWhenInUseUsageDescription: Xem dự báo thời tiết tại nơi bạn đang ở, hoặc ghim vị trí mộ phần khi bạn đứng ở đó và chọn Chỗ tôi đang đứng.
         NSAlarmKitUsageDescription: Đặt báo thức cho ngày giỗ và việc quan trọng bạn chọn, kêu cả khi máy im lặng.
         UIBackgroundModes: [fetch, audio]
         BGTaskSchedulerPermittedIdentifiers: [vn.nguyendp911.viepnplus.nhac]

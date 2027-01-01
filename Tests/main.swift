@@ -1000,3 +1000,111 @@ do {
     precondition(LockPreset.form(14)==nil && LockPreset.form(15) == .plain && LockPreset.form(25) == .bloc && LockPreset.form(26)==nil && LockPreset.style(3)==nil && LockPreset.style(112)==nil)
     print("3D calendars: 12 styles read well, day facts, countdowns and 54 lock screens passed")
 }
+do {
+    func sun(_ y:Int,_ m:Int,_ d:Int)->Int {Day(vn.date(from:DateComponents(year:y,month:m,day:d))!).id}
+    // First guest: 2027 is Đinh Mùi with water.
+    precondition(YearMatch.elementNames[YearMatch.element(2027)]=="Thủy" && YearMatch.elementNames[YearMatch.element(1990)]=="Thổ" && YearMatch.element(1984)==3 && YearMatch.element(2044)==3)
+    precondition(YearMatch.branches(1990,2027) == .six && YearMatch.branches(1997,2027) == .clash && YearMatch.branches(1996,2027) == .harm && YearMatch.branches(1999,2027) == .three && YearMatch.branches(2015,2027) == .same)
+    for a in 1930...2029 {for b in 1930...2029 {precondition(YearMatch.branches(a,b)==YearMatch.branches(b,a) && YearMatch.compare(a,b,"x").score==YearMatch.compare(b,a,"x").score)}}
+    let guest=FirstGuest(born:1997,host:1962,year:2027)
+    precondition(guest.level==3 && guest.notes.contains{$0.side<0},"a clash is never recommended")
+    for host in 1940...2005 {
+        let best=FirstGuest.best(host:host,year:2027,count:9)
+        precondition(best.count>=5,"host \(host) \(best.count)")
+        precondition(best.allSatisfy{$0.level<2 && YearMatch.branches($0.born,host) != .clash} && zip(best,best.dropFirst()).allSatisfy{$0.score>=$1.score})
+    }
+    let tet=Day(sun(2027,2,6))
+    precondition(tet.tet==0 && FirstGuest.hours(tet).allSatisfy{tet.hours.contains($0)} && FirstGuest.hours(tet).count>=2)
+    print("First guest: 100 years in pairs passed")
+
+    // Tray and market list.
+    precondition(Set(Dish.all.map(\.id)).count==Dish.all.count)
+    for f in Feast.allCases {
+        for south in [false,true] {
+            let list=f.start(south:south)
+            precondition(Set(list).count==list.count && list.count<=12 && list.allSatisfy{Dish.byID[$0] != nil},f.title)
+            if f == .plain {precondition(list.allSatisfy{Dish.byID[$0]!.plain})}
+            let plan=TrayPlan(people:12,south:south,dishes:list)
+            precondition(plan.valid && Set(plan.shopping.map(\.name)).count==plan.shopping.count && plan.left==plan.shopping.count,"\(f.title) \(plan.shopping.map(\.name))")
+        }
+        precondition(f == .memorial || f.next(Day(sun(2027,1,1)),events:[]) != nil,f.title)
+    }
+    precondition(Feast.kitchen.next(Day(sun(2027,1,1)),events:[])!.day.id==sun(2027,1,30) && Feast.midnight.next(Day(sun(2027,1,1)),events:[])!.day.id==sun(2027,2,5))
+    let both=TrayPlan(people:12,dishes:["nem","mien"])
+    precondition(both.shopping.first{$0.name=="Miến"}!.amount=="500 g" && both.shopping.first{$0.name=="Trứng"}!.amount=="4 quả","\(both.shopping)")
+    precondition(TrayPlan.written(1000,"g")=="1 kg" && TrayPlan.written(1210,"g")=="1,2 kg" && TrayPlan.written(0.33,"con")=="1 con" && TrayPlan.written(10,"g")=="50 g" && TrayPlan.written(2.5,"con")=="3 con" && TrayPlan.written(960,"g")=="950 g")
+    var tray=TrayBook();tray.plans[1]=both
+    precondition(tray.adding(TrayBook(plans:[1:TrayPlan(),2:both])).plans[1]==both && tray.adding(TrayBook(plans:[2:both])).plans.count==2)
+    precondition(try! JSONDecoder().decode(TrayBook.self,from:JSONEncoder().encode(tray))==tray)
+    precondition(LuckyWish.all.count==24 && Set(LuckyWish.all.map(\.word)).count==24)
+    var luck=LuckBook()
+    for i in 0..<24 {luck.picks.append(LuckyPick(year:2027,name:"Người \(i)",wish:luck.open(2027).first!.id,day:tet.id))}
+    precondition(Set(luck.picks.map(\.wish)).count==24 && luck.open(2027).count==24 && luck.pick(" người 3 ",2027) != nil && luck.pick("Người 3",2028)==nil && luck.valid)
+    precondition(luck.adding(LuckBook(picks:[LuckyPick(year:2027,name:"người 3",wish:0,day:tet.id)])).picks.count==24)
+    print("Trays, market lists and wishes passed")
+
+    // The purse of the clan.
+    precondition(plainDong(1234567)=="1.234.567 đ" && plainDong(0)=="0 đ" && plainDong(-50000)=="-50.000 đ" && plainDong(999)=="999 đ")
+    var fund=ClanFund(name:"Giỗ tổ",share:500_000,due:tet.id,made:tet.id-30)
+    fund.members=[FundMember(name:"A",shares:2,paid:1_000_000),FundMember(name:"B",paid:200_000),FundMember(name:"C"),FundMember(name:"D",paid:700_000)]
+    fund.costs=[FundCost(title:"Cỗ",amount:900_000,day:tet.id)]
+    precondition(fund.goal==2_500_000 && fund.collected==1_900_000 && fund.waiting==800_000 && fund.left==1_000_000 && fund.sorted.map(\.name)==["B","C","A","D"] && abs(fund.part-0.68)<0.001)
+    precondition(fund.message().contains("• B: còn 300.000 đ") && !fund.message(names:false).contains("• B") && fund.nudge(fund.members[2]).contains("500.000 đ"))
+    let next=fund.again(tet.id+300)
+    precondition(next.collected==0 && next.members.map(\.shares)==[2,1,1,1] && next.due==nil && next.id != fund.id && next.valid && fund.valid)
+    fund.members[0].paid = -1
+    precondition(!fund.valid)
+    let seasons=GraveBook.seasons(Day(sun(2027,1,1)))
+    precondition(seasons.contains{$0.title=="Tiết Thanh minh" && abs($0.day.id-sun(2027,4,5))<=1} && seasons.contains{$0.day.lm==12 && $0.day.ld==20},"\(seasons)")
+    let person=UUID(),grave=Grave(name:"Ông",kin:person,latitude:15.88,longitude:108.31)
+    precondition(grave.valid && grave.message.contains("ll=15.880000,108.310000") && !Grave(name:"x",latitude:1).valid)
+    precondition(GraveBook(graves:[grave]).adding(GraveBook(graves:[Grave(name:"Ông",kin:person),Grave(name:"Bà")])).graves.count==2)
+    print("Clan funds and graves passed")
+
+    // Papers stand in the plan once, and leave it again.
+    let today=sun(2027,1,1)
+    var paper=HomePaper(kind:0,owner:"An",expires:today+300,lead:210)
+    precondition(paper.state(today)==2 && paper.state(today+90)==1 && paper.state(today+301)==0 && HomePaper().state(today)==3)
+    precondition(paper.left(today+300)=="Hết hạn hôm nay" && paper.left(today+301)=="Hết hạn hôm qua" && paper.left(today+290)=="Còn 10 ngày")
+    let other=Reminder(start:today,title:"Việc khác")
+    var cabinet=PaperBook(papers:[paper])
+    var plan=cabinet.written(paper.id,into:[other],today:today)
+    precondition(plan.count==2 && plan[1].start==today+90 && plan[1].id==paper.id && plan[0]==other)
+    plan[1].completed=[today+90]
+    paper.expires=today+400;cabinet.papers=[paper]
+    plan=cabinet.written(paper.id,into:plan,today:today+10)
+    precondition(plan.count==2 && plan[1].start==today+190)
+    let late=cabinet.written(paper.id,into:[other],today:today+350)
+    precondition(late[1].start==today+350)
+    cabinet.papers[0].remind=false
+    precondition(cabinet.written(paper.id,into:plan,today:today)==[other])
+    precondition(PaperBook(papers:[HomePaper(expires:nil),HomePaper(expires:today+9),HomePaper(expires:today+3)]).sorted.map(\.expires)==[today+3,today+9,nil])
+
+    // Ages, and the WHO lines.
+    let child=HomeChild(name:"Vy",birthday:sun(2026,1,31))
+    precondition(child.months(sun(2026,2,28))==1 && child.months(sun(2026,3,30))==1 && child.months(sun(2026,3,31))==2 && child.months(sun(2027,1,30))==11 && child.months(sun(2027,1,31))==12)
+    precondition(child.age(sun(2026,2,10))=="10 ngày tuổi" && child.age(sun(2028,1,31))=="2 tuổi" && child.age(sun(2028,3,31))=="2 tuổi 2 tháng" && child.age(sun(2026,1,1))=="Chưa chào đời")
+    for girl in [false,true] {for height in [false,true] {
+        let line=GrowthChart.line(girl:girl,height:height)
+        precondition(line.count==23 && line.allSatisfy{$0.low<$0.middle && $0.middle<$0.high} && zip(line,line.dropFirst()).allSatisfy{$0.low<$1.low && $0.middle<$1.middle && $0.high<$1.high})
+    }}
+    precondition(abs(GrowthChart.at(13.5,girl:false,height:true)!.middle-77.45)<0.01 && GrowthChart.at(61,girl:true,height:true)==nil && GrowthChart.at(60,girl:true,height:true)!.middle==109.4)
+    precondition(GrowthChart.words(75,month:12,girl:false,height:true)!.hasPrefix("Trong") && GrowthChart.words(60,month:12,girl:false,height:true)!.hasPrefix("Ngoài"))
+    var grown=child;grown.measures=[ChildMeasure(day:today,height:70),ChildMeasure(day:today-30,height:68.5,weight:8)]
+    precondition(abs(grown.gain(\.height)!-1.5)<0.001 && grown.gain(\.weight)==nil && grown.latest(\.height)!.value==70)
+    var twin=child;twin.measures=[ChildMeasure(day:today,weight:9)]
+    precondition(ChildBook(children:[grown]).adding(ChildBook(children:[twin])).children[0].measures.count==3)
+    print("Papers, ages and growth lines passed")
+
+    // A film touches every month that has pictures before it takes a second one.
+    var shots=[YearStory.Shot]()
+    for i in 0..<200 {shots.append(YearStory.Shot(id:UUID(),day:sun(2026,7,1)+i%5,liked:false))}
+    for m in [1,3,12] {shots.append(YearStory.Shot(id:UUID(),day:sun(2026,m,2),liked:m==3))}
+    shots.append(YearStory.Shot(id:UUID(),day:sun(2025,12,31),liked:true))
+    let events=[Reminder(start:sun(2020,5,4),title:"Giỗ ông",mode:6,category:0),Reminder(start:sun(2020,5,4),title:"Hằng ngày",mode:1,category:2),Reminder(start:sun(2027,5,4),title:"Năm sau",category:2)]
+    let story=YearStory(year:2026,shots:shots,events:events)
+    precondition(story.photos==203 && story.counts.reduce(0,+)==203 && story.busiest==7 && story.chosen.count==24 && Set(story.chosen.map{Day($0.day).m})==[1,3,7,12])
+    precondition(zip(story.chosen,story.chosen.dropFirst()).allSatisfy{$0.day<=$1.day} && Set(story.chosen.map(\.id)).count==24 && story.days.map(\.title)==["Giỗ ông"])
+    precondition(YearStory(year:2024,shots:[],events:[]).chosen.isEmpty && YearStory(year:2024,shots:[],events:[]).busiest==nil && YearStory.bounds(2024).count==366)
+    print("The year of the family passed")
+}

@@ -306,11 +306,13 @@ struct Tools:View {
         [
             Door("Nhóm gia đình","Rings","nối máy chia sẻ"){GroupPage()},Door("Gia phả","MemoryTree","họ hàng thế hệ"){Lineage()},Door("Lịch cúng","Ancestor","rằm mùng một ngày giỗ"){OfferingCalendar()},
             Door("Nhà ký ức","AtHouse","ngôi nhà bàn thờ tranh thờ"){MemoryHouse()},Door("Album","Frame","ảnh video cây kỷ niệm timeline"){AlbumTimeline()},Door("Sách kỷ niệm","Journal","in ảnh thư"){MemoryBook()},
-            Door("Chuyện ông bà","Folk0","kể chuyện sách nói ghi âm"){StoryHome()},Door("Thư tương lai","WorldLetter","hẹn ngày mở"){FuturePost()},Door("Phim kỷ niệm","WorldCinema","video"){MemoryFilm()}
+            Door("Chuyện ông bà","Folk0","kể chuyện sách nói ghi âm"){StoryHome()},Door("Thư tương lai","WorldLetter","hẹn ngày mở"){FuturePost()},Door("Phim kỷ niệm","WorldCinema","video"){MemoryFilm()},
+            Door("Quỹ họ","Pouch","góp giỗ góp Tết sổ thu chi dòng họ"){ClanFunds()},Door("Mộ phần","Censer","bản đồ nghĩa trang tảo mộ thanh minh"){GraveMap()},Door("Con lớn khôn","Kite","chiều cao cân nặng em bé cột mốc"){ChildrenPage()}
         ]
     }
     private var feastDoors:[Door] {
         [
+            Door("Xông đất","House","hợp tuổi gia chủ mùng một"){FirstGuestPage()},Door("Mâm cúng","TetRoll","đi chợ cỗ tất niên giao thừa ông táo giỗ"){TrayPage()},Door("Hái lộc","Decal9","lời chúc đầu năm cành mai"){LuckTree()},
             Door("Sổ Tết","Gift","lì xì sắm Tết"){TetBookPage()},Door("Thiệp Tết","Fireworks","video chúc mừng năm mới"){TetStudio()},Door("Hộp thời gian","Archive","giao thừa lời chúc"){CapsulePage()},
             Door("Dấu Việt","Drum","lễ hội ẩm thực phong tục"){Heritage()},tool(5,"cúng khấn rằm giỗ"),Door("Tranh quê","Bridge","bộ sưu tập phong cảnh"){Gallery()}
         ]
@@ -319,7 +321,8 @@ struct Tools:View {
         [
             Door("Premium","WorldIsland","đảo báu vật ca xoay thu chi trợ lý"){PremiumHome()},Door("Thú cưng","VieBuddy1","chó mèo thỏ sân chơi"){PetRoom()},tool(10,"hình nền"),
             Door("Widget Studio","AtSpring","bốn mùa nhà Việt quà"){AtelierHub()},Door("Kho widget","DeskKarst","màn hình chính khối 3D phong cách lịch bloc"){WidgetGallery(day:x)},Door("Kho hình nền","Crescent","kho màn hình khóa hình nền khóa mẫu có sẵn lịch 3D ảnh động"){LockLibrary()},
-            Door("Phím tắt","Palette","tự đổi hình nền lịch khóa iCloud"){StudioSetup()},Door("Hẹn giờ khóa","Tea","tập trung tuần hương bánh chưng"){LockTimers()},Door("Báo thức","Bell","ngày quan trọng"){AlarmPage()}
+            Door("Phím tắt","Palette","tự đổi hình nền lịch khóa iCloud"){StudioSetup()},Door("Hẹn giờ khóa","Tea","tập trung tuần hương bánh chưng"){LockTimers()},Door("Báo thức","Bell","ngày quan trọng"){AlarmPage()},
+            Door("Tủ giấy tờ","Contract","hộ chiếu đăng kiểm bảo hiểm bảo hành hết hạn"){PaperCabinet()},Door("Năm nhà mình","Medal","tổng kết năm phim ảnh"){FamilyYear()},Door("Địa cầu","WorldGlobe","bản đồ ảnh nơi đã đi"){MemoryAtlas()}
         ]
     }
     private var shelves:[Shelf] {

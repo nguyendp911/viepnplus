@@ -7,7 +7,7 @@ struct BackupStore {
         "posterArt","posterMode","posterCraft","posterWidth","posterHeight","posterBottom","posterShade","posterSticker","posterShowTitles","posterSmart","posterLive","posterLiveCalendar","posterMotion","decalX","decalY","decalSize","lunarBinding",
         "riverScene","riverDensity","tiltScene","todayPaper","timelineSeconds","albumBranchEffect","timeline.care.v1","korean.favorites","korean.slow",
         "pet.trick","pet.walkMinutes","kinFocus.v2","wallet.budget","rites.done","rites.extra","power.saver","tet.card.scene","tet.card.title","tet.card.wish","tet.card.from","tet.card.pets","sharedShortcutLink",AuraLook.key,
-        "feel.sound","feel.touch","welcome.v1","house.eve","house.letters",AltarPicture.key,AltarPicture.photoKey,"story.weekly","story.weekday","story.hour","story.read","story.speed",
+        "feel.sound","feel.touch","welcome.v1","house.eve","house.letters",AltarPicture.key,AltarPicture.photoKey,"firstguest.born","firstguest.name","story.weekly","story.weekday","story.hour","story.read","story.speed",
         BookDraft.key,"tree.print.title","tree.print.style","tree.print.portraits","tree.print.memorials","tree.print.couplet",CapsuleStore.mineKey,CapsuleStore.nameKey,CapsuleStore.openedKey]+LiveEffect.allCases.map(\.key)
     static let sharedKeys=["pet.selected","pet.v1.0","pet.v1.1","pet.v1.2","atelier.v1","atelier.costume","atelier.faces",LockStore.countsKey,LockStore.goalKey]
     private static let fm=FileManager.default
@@ -36,6 +36,7 @@ struct BackupStore {
         case .letters:return inside(letters)
         case .voices:return inside(voices)
         case .box:return inside(CapsuleStore.home)
+        case .home:return inside(HomeFiles.home)
         case .settings:return []
         }
     }
@@ -46,7 +47,7 @@ struct BackupStore {
         var s=Summary(events:events,photos:json(photos),letters:json(notes),voices:clips.count,family:!tree.isEmpty,settings:true)
         if !s.family,let old=try? KinStorage.load() {s.family = !old.people.isEmpty}
         s.designs=((try? PrivateArchive.works()) ?? []).count
-        for group in [photos,notes,clips,studio,tree,files(.events),files(.tet),files(.stories),files(.box)] {
+        for group in [photos,notes,clips,studio,tree,files(.events),files(.tet),files(.stories),files(.box),files(.home)] {
             for (_,url) in group {s.bytes+=size(url)}
         }
         return s
@@ -103,7 +104,7 @@ struct BackupStore {
             case .voices:s.voices+=1
             case .family:s.family=true
             case .settings:s.settings=true
-            case .events,.studio,.tet,.stories,.box:break
+            case .events,.studio,.tet,.stories,.box,.home:break
             }
         }
         return s
@@ -161,6 +162,10 @@ struct BackupStore {
             case .letters:folder=letters
             case .voices:folder=voices
             case .box:folder=CapsuleStore.home
+            // The books themselves are joined below.
+            case .home:
+                if item.name.hasSuffix(".json") {continue}
+                folder=HomeFiles.home
             default:continue
             }
             let target=folder.appendingPathComponent(item.name)
@@ -177,6 +182,12 @@ struct BackupStore {
             let works=try JSONDecoder().decode([StudioWork].self,from:Data(contentsOf:pack.file("studio/BoSuuTap-2.json")))
             _=try PrivateArchive(studio:works).addMissing()
         }
+        func join<Value:HomeShelf>(_ type:Value.Type)throws {
+            let path="nep/"+Value.file
+            if pack.entries.contains(where:{$0.path==path}) {try HomeFiles.join(type,pack.file(path))}
+        }
+        try join(TrayBook.self);try join(LuckBook.self);try join(ClanBook.self)
+        try join(GraveBook.self);try join(PaperBook.self);try join(ChildBook.self)
         if pack.entries.contains(where:{$0.path=="tet/SoTet.json"}) {
             let old=try JSONDecoder().decode(TetBook.self,from:Data(contentsOf:pack.file("tet/SoTet.json")))
             try TetStorage.write(TetStorage.load().adding(old))

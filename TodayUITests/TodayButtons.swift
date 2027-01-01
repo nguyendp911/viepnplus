@@ -15,6 +15,148 @@ final class TodayButtons:XCTestCase {
         let check=XCTNSPredicateExpectation(predicate:NSPredicate(format:"label == %@",label),object:element)
         XCTAssertEqual(XCTWaiter.wait(for:[check],timeout:30),.completed,"Expected "+label+" but saw "+element.label)
     }
+    /// Scrolls until the thing can be tapped.
+    @MainActor private func reach(_ app:XCUIApplication,_ thing:XCUIElement,_ line:UInt=#line) {
+        for _ in 0..<12 where !(thing.exists && thing.isHittable) {app.swipeUp()}
+        XCTAssertTrue(thing.exists && thing.isHittable,"not reachable: \(thing)",line:line)
+    }
+    @MainActor private func start(_ page:Int)->XCUIApplication {
+        let app=XCUIApplication()
+        app.launchEnvironment["PREVIEW_TAB"]=String(page)
+        app.launch()
+        return app
+    }
+    @MainActor func testFeast() {
+        var app=start(221)
+        let feast=app.buttons["feast.3"].firstMatch
+        XCTAssertTrue(feast.waitForExistence(timeout:45))
+        feast.tap()
+        XCTAssertTrue(feast.isSelected)
+        let chicken=app.buttons["dish.ga"].firstMatch
+        reach(app,chicken)
+        XCTAssertTrue(chicken.isSelected)
+        chicken.tap()
+        XCTAssertFalse(app.buttons["dish.ga"].firstMatch.exists && app.buttons["dish.ga"].firstMatch.isSelected)
+        app.terminate()
+        app=start(223)
+        let bag=app.buttons["luck.bag.0"].firstMatch
+        XCTAssertTrue(bag.waitForExistence(timeout:45))
+        reach(app,bag)
+        bag.tap()
+        XCTAssertTrue(app.descendants(matching:.any).matching(identifier:"luck.card").firstMatch.waitForExistence(timeout:20))
+        app.terminate()
+        app=start(220)
+        let invite=app.buttons["Mời xông đất"].firstMatch
+        XCTAssertTrue(app.buttons["guest.family"].firstMatch.waitForExistence(timeout:45))
+        reach(app,invite)
+        invite.tap()
+        XCTAssertTrue(app.descendants(matching:.any).matching(identifier:"guest.words").firstMatch.waitForExistence(timeout:20))
+    }
+    @MainActor func testClan() {
+        var app=start(239)
+        let new=app.buttons["fund.new"].firstMatch
+        XCTAssertTrue(new.waitForExistence(timeout:45))
+        new.tap()
+        let name=app.descendants(matching:.any).matching(identifier:"fund.name").firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout:20))
+        name.tap()
+        name.typeText(" thu")
+        let save=app.buttons["fund.save"].firstMatch
+        reach(app,save)
+        save.tap()
+        let card=app.buttons.matching(NSPredicate(format:"label CONTAINS 'Giỗ họ'")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout:20))
+        reach(app,card)
+        card.tap()
+        let people=app.buttons["fund.people"].firstMatch
+        XCTAssertTrue(people.waitForExistence(timeout:20))
+        reach(app,people)
+        people.tap()
+        let typed=app.descendants(matching:.any).matching(identifier:"fund.typed").firstMatch
+        XCTAssertTrue(typed.waitForExistence(timeout:20))
+        typed.tap()
+        typed.typeText("Bac Tu")
+        app.buttons["fund.typed.add"].firstMatch.tap()
+        let add=app.buttons["fund.people.save"].firstMatch
+        reach(app,add)
+        add.tap()
+        XCTAssertTrue(app.buttons["fund.member"].firstMatch.waitForExistence(timeout:20))
+        // Written to the phone, not only to the page.
+        app.terminate()
+        app=start(239)
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format:"label CONTAINS 'Giỗ họ'")).firstMatch.waitForExistence(timeout:45))
+        app.terminate()
+        app=start(238)
+        let grave=app.buttons["grave.new"].firstMatch
+        XCTAssertTrue(grave.waitForExistence(timeout:45))
+        grave.tap()
+        let who=app.descendants(matching:.any).matching(identifier:"grave.name").firstMatch
+        XCTAssertTrue(who.waitForExistence(timeout:20))
+        who.tap()
+        who.typeText("Ong Loc")
+        let pin=app.buttons["grave.pin"].firstMatch
+        reach(app,pin)
+        pin.tap()
+        let spot=app.buttons["grave.spot"].firstMatch
+        XCTAssertTrue(spot.waitForExistence(timeout:30))
+        spot.tap()
+        let keep=app.buttons["grave.save"].firstMatch
+        XCTAssertTrue(pin.waitForExistence(timeout:20))
+        reach(app,keep)
+        keep.tap()
+        XCTAssertTrue(app.buttons["Chỉ đường"].firstMatch.waitForExistence(timeout:20))
+    }
+    @MainActor func testGrow() {
+        var app=start(244)
+        let new=app.buttons["child.new"].firstMatch
+        XCTAssertTrue(new.waitForExistence(timeout:45))
+        reach(app,new)
+        new.tap()
+        let name=app.descendants(matching:.any).matching(identifier:"child.name").firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout:20))
+        name.tap()
+        name.typeText("Vy")
+        let save=app.buttons["child.save"].firstMatch
+        reach(app,save)
+        save.tap()
+        let child=app.buttons["child.open"].firstMatch
+        XCTAssertTrue(child.waitForExistence(timeout:20))
+        child.tap()
+        let measure=app.buttons["child.measure"].firstMatch
+        XCTAssertTrue(measure.waitForExistence(timeout:20))
+        reach(app,measure)
+        measure.tap()
+        let tall=app.textFields["measure.height"].firstMatch
+        XCTAssertTrue(tall.waitForExistence(timeout:20))
+        tall.tap()
+        tall.typeText("50")
+        let keep=app.buttons["measure.save"].firstMatch
+        reach(app,keep)
+        keep.tap()
+        XCTAssertTrue(app.staticTexts["50 cm"].firstMatch.waitForExistence(timeout:20))
+        app.terminate()
+        app=start(240)
+        let paper=app.buttons["paper.new"].firstMatch
+        XCTAssertTrue(paper.waitForExistence(timeout:45))
+        paper.tap()
+        let owner=app.descendants(matching:.any).matching(identifier:"paper.owner").firstMatch
+        XCTAssertTrue(owner.waitForExistence(timeout:20))
+        reach(app,owner)
+        owner.tap()
+        owner.typeText("An")
+        let done=app.buttons["paper.save"].firstMatch
+        reach(app,done)
+        done.tap()
+        XCTAssertTrue(app.buttons["paper.row"].firstMatch.waitForExistence(timeout:20))
+    }
+    @MainActor func testYear() {
+        let app=start(235)
+        let film=app.buttons["year.film"].firstMatch
+        XCTAssertTrue(film.waitForExistence(timeout:60))
+        reach(app,film)
+        film.tap()
+        XCTAssertTrue(app.buttons["Lưu vào Ảnh"].firstMatch.waitForExistence(timeout:240))
+    }
     @MainActor func testPremium() {
         let app=XCUIApplication()
         app.launchEnvironment["PREVIEW_TAB"]="40"
@@ -22,7 +164,7 @@ final class TodayButtons:XCTestCase {
         let button=app.descendants(matching:.any).matching(identifier:"life.2").firstMatch
         // The grid is lazy: a key further down does not exist until it is near.
         XCTAssertTrue(app.descendants(matching:.any).matching(identifier:"premium.library").firstMatch.waitForExistence(timeout:45))
-        for _ in 0..<9 where !(button.exists && button.isHittable) {app.swipeUp()}
+        for _ in 0..<14 where !(button.exists && button.isHittable) {app.swipeUp()}
         XCTAssertTrue(button.exists)
         button.tap()
         let field=app.textFields["Tên việc"]

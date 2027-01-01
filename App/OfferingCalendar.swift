@@ -78,6 +78,7 @@ struct OfferingCalendar:View {
                     }
                 }.bareRow()
             }
+            Section {DoorRow("TetRoll","Mâm cúng và đi chợ","Xếp mâm, ra danh sách cần mua"){TrayPage()}}
             ForEach(days){o in
                 let open=(opened ?? first?.id)==o.id
                 Section {

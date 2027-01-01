@@ -155,8 +155,13 @@ struct MemoryFilm:View {
 actor MovieWriter {
     private let size=CGSize(width:720,height:1280)
     private let fps:Int32=15
-    func make(_ list:[TreePhoto],files:AlbumFiles,title:String,seconds:Int=2,report:@escaping @MainActor (Double)->Void) async throws->URL {
-        guard !list.isEmpty else{throw CocoaError(.fileReadUnknown)}
+    /// `opening` and `closing` are whole pictures of 720 by 1280 that stand before and after the photos.
+    func make(_ photos:[TreePhoto],files:AlbumFiles,title:String,seconds:Int=2,opening:UIImage?=nil,closing:UIImage?=nil,report:@escaping @MainActor (Double)->Void) async throws->URL {
+        guard !photos.isEmpty else{throw CocoaError(.fileReadUnknown)}
+        var list:[(photo:TreePhoto?,card:UIImage?)]=[]
+        if let card=opening {list.append((photo:nil,card:card))}
+        for p in photos {list.append((photo:p,card:nil))}
+        if let card=closing {list.append((photo:nil,card:card))}
         let url=FileManager.default.temporaryDirectory.appendingPathComponent("ViePN-"+UUID().uuidString+".mp4")
         let writer=try AVAssetWriter(outputURL:url,fileType:.mp4)
         let settings:[String:Any]=[AVVideoCodecKey:AVVideoCodecType.h264,AVVideoWidthKey:720,AVVideoHeightKey:1280]
@@ -176,11 +181,13 @@ actor MovieWriter {
             }
         }
         var number:Int64=0
-        for (i,item) in list.enumerated() {
-            let bytes=try await files.display(item,large:false,pixels:1450)
-            guard let cover=UIImage(data:bytes) else{throw CocoaError(.fileReadCorruptFile)}
+        for (i,scene) in list.enumerated() {
+            let item=scene.photo
+            var picture=scene.card
+            if let item=item {picture=UIImage(data:try await files.display(item,large:false,pixels:1450))}
+            guard let cover=picture else{throw CocoaError(.fileReadCorruptFile)}
             var generator:AVAssetImageGenerator?
-            if let source=files.movieURL(item) {
+            if let source=item.flatMap(files.movieURL) {
                 let frames=AVAssetImageGenerator(asset:AVURLAsset(url:source))
                 frames.appliesPreferredTrackTransform=true;frames.maximumSize=size
                 frames.requestedTimeToleranceBefore = .zero
@@ -192,7 +199,7 @@ actor MovieWriter {
                 try Task.checkCancellation()
                 var photo=cover
                 if let generator=generator {
-                    let second=min(Double(frame)/Double(fps),max(0,(item.duration ?? 2)-0.06))
+                    let second=min(Double(frame)/Double(fps),max(0,(item?.duration ?? 2)-0.06))
                     if let result=try? await generator.image(at:CMTime(seconds:second,preferredTimescale:600)){
                         photo=UIImage(cgImage:result.image)
                     }
@@ -218,7 +225,7 @@ actor MovieWriter {
         complete=true
         return url
     }
-    private func render(_ photo:UIImage,_ item:TreePhoto,_ title:String,_ index:Int,_ fade:Double,_ adaptor:AVAssetWriterInputPixelBufferAdaptor,_ time:CMTime)->Bool {
+    private func render(_ photo:UIImage,_ item:TreePhoto?,_ title:String,_ index:Int,_ fade:Double,_ adaptor:AVAssetWriterInputPixelBufferAdaptor,_ time:CMTime)->Bool {
         var raw:CVPixelBuffer?
         guard let pool=adaptor.pixelBufferPool,CVPixelBufferPoolCreatePixelBuffer(nil,pool,&raw)==kCVReturnSuccess,let buffer=raw else{return false}
         CVPixelBufferLockBaseAddress(buffer,[])
@@ -230,6 +237,12 @@ actor MovieWriter {
         let bg=UIColor(red:0.025,green:0.16,blue:0.17,alpha:1)
         bg.setFill();c.fill(CGRect(origin:.zero,size:size))
         c.setAlpha(CGFloat(fade))
+        guard let item=item else {
+            photo.draw(in:CGRect(origin:.zero,size:size))
+            UIGraphicsPopContext()
+            CVPixelBufferUnlockBaseAddress(buffer,[])
+            return adaptor.append(buffer,withPresentationTime:time)
+        }
         let scale=min(676/photo.size.width,900/photo.size.height)
         let w=scale*photo.size.width,h=scale*photo.size.height
         let frame=CGRect(x:(720-w)/2,y:610-h/2,width:w,height:h)
